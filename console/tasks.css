@@ -1,0 +1,39 @@
+/* tasks.css — today's board (renderer_tasks.js). Colours from the theme's
+   variables (theme.css, theme-dark.css), so light and dark both work. */
+#view-tasks .tk-quick { margin-top: 8px; }
+#view-tasks .tk-quick input { flex: 1; }
+
+.tk-board { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 12px 14px; overflow: auto; align-items: flex-start; }
+.tk-col { flex: 1; min-width: 200px; background: var(--gm-fill, #f3f3f6); border: 1px solid var(--gm-line, #e6e6ec);
+  border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 100%; }
+.tk-col.over { border-color: var(--gm-pink, #e0409a); background: var(--gm-tint, #fdf3f9); }
+.tk-col-head { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gm-muted, #5f5f69);
+  display: flex; align-items: center; gap: 6px; }
+.tk-count { font-weight: 600; color: var(--gm-pink, #e0409a); }
+.tk-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 40px; }
+.tk-empty { font-size: 11px; color: var(--gm-muted, #5f5f69); padding: 6px 2px; }
+
+.tk-card { background: var(--gm-card, #fff); border: 1px solid var(--gm-line, #e6e6ec); border-radius: 10px; padding: 9px 10px;
+  display: flex; flex-direction: column; gap: 4px; cursor: grab; color: var(--gm-ink, #1c1c20); }
+.tk-card.dragging { opacity: 0.5; }
+.tk-card.important { border-left: 3px solid var(--gm-pink, #e0409a); }
+.tk-card.proposed { border-style: dashed; }
+.tk-card.is-done .tk-title { text-decoration: line-through; color: var(--gm-muted, #5f5f69); }
+.tk-title { font-size: 13px; font-weight: 600; cursor: text; word-break: break-word; }
+.tk-prio { color: var(--gm-pink, #e0409a); font-weight: 800; }
+.tk-meta { font-size: 11px; color: var(--gm-muted, #5f5f69); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tk-src { border: 1px solid var(--gm-line, #e6e6ec); border-radius: 6px; padding: 0 5px; }
+.tk-src.warn { color: var(--gm-amber, #b26f00); border-color: var(--gm-amber, #b26f00); }
+.tk-notes { font-size: 11.5px; color: var(--gm-muted, #5f5f69); white-space: pre-wrap; }
+.tk-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+.tk-actions .chip-btn { font-size: 11px; padding: 3px 8px; }
+.tk-del { margin-left: auto; }
+
+.tk-later { padding: 0 14px 20px; }
+.tk-later-list > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.tk-later-list .tk-card { width: 240px; }
+
+.tk-input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--gm-line, #e6e6ec);
+  background: var(--gm-card, #fff); color: var(--gm-ink, #1c1c20); font: inherit; font-size: 13px; }
+.tk-check { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.tk-brief { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }

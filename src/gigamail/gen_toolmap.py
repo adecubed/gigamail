@@ -24,7 +24,8 @@ HEADINGS = {
     "it": ("## Riepilogo tool esposti ({n} — generato dal server)", "due fasi"),
 }
 
-WRITE_SAFE_TOOLS = {"mark_read", "create_folder", "save_draft", "pause_rule"}
+WRITE_SAFE_TOOLS = {"mark_read", "create_folder", "save_draft", "pause_rule",
+                    "add_task", "update_task"}
 # The only tools with a request_id that are not two-phase.
 REQUEST_ID_READS = {"read_file"}
 

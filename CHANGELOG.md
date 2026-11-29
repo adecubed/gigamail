@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **To do: a board of the day for your to-dos and the mails to answer.**
+  A new icon in the sidebar opens a kanban with four columns: To do today,
+  In progress, To answer, Done (cards for a later day sit under Later).
+  A card is written in your own words in one field, in Italian or English
+  ("call Mario tomorrow at 10", "pagare l'affitto venerdì urgente"):
+  GigaMail reads the day, the time and the priority, and you fix the card
+  after. Cards move by dragging. The same text works from the morning
+  popup, from Telegram (`/todo call Mario tomorrow at 10`), from the agent
+  (`add_task`) and from the new **+ TODAY** button on a mail.
+  Every morning, at a time you choose, the main window opens with the
+  day's list and the question "Anything to add?"; a card with a time is
+  announced 15 minutes before; the cards still open are reminded every
+  1, 2 or 4 hours until the evening (or never). On Telegram too, if you
+  turn it on. With "Remind and propose" each card has an "Ask the agent"
+  button that puts the card into the agent bar: the agent proposes or
+  prepares, and anything it prepares still waits for your approval.
+  A rule draft that expired without a decision becomes a To answer card;
+  a rejected one becomes a proposed card (Keep / Discard), because a
+  rejection may mean "no answer at all". A To answer card closes itself
+  when a reply to that mail goes out, whoever sends it. The agent gets
+  three tools (47 in all): `list_tasks`, and the safe writes `add_task`
+  and `update_task`; it cannot delete a card. The cards stay on your PC
+  (`.tasks.db` in the data folder), created the first time you open the
+  board or add a card: until then there is no morning popup.
+
 - **Proton Bridge and other STARTTLS IMAP servers connect.** GigaMail
   opened every IMAP connection with implicit TLS, so a server that starts
   in plain text and upgrades with STARTTLS (Proton Bridge on 1143, any

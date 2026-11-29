@@ -106,6 +106,7 @@ const MailView = (() => {
             <button class="btn" id="btnShowReply">↩ ${T('reply_upper','RISPONDI')}</button>
             <button class="btn" id="btnShowReplyAll">↩↩ ${T('all_upper','TUTTI')}</button>
             <button class="btn" id="btnForward">↪ ${T('forward_upper','INOLTRA')}</button>
+            <button class="btn" id="btnAddToToday" title="${T('tasks_add_mail_title','Mettila nelle cose da fare di oggi: si chiude da sola quando rispondi')}">${GMIcons.svg('check')} ${T('tasks_add_mail_upper','+ OGGI')}</button>
             <button class="btn" id="btnRiassumi" data-requires="/mail/{message_id}/summary">${GMIcons.svg('clipboard')} ${T('summarize_upper','RIASSUMI')}</button>
             <button class="btn" id="btnMove">${GMIcons.svg('folder')} ${T('move_upper','SPOSTA')}</button>
             <button class="btn" id="btnSpamFilter" title="${T('sf_intro','')}">${GMIcons.svg('ban')} ${T('sf_block_upper','BLOCCA SIMILI')}</button>
@@ -645,6 +646,13 @@ async function openMail(id, overrideFolder = null) {
         document.querySelector(`[data-id="${id}"]`)?.remove();
         resetMailDetail();
       } catch (e) { showToast(T('mv_delete_error','Errore eliminazione') + `: ${e}`); }
+    });
+
+    // + OGGI: the mail on today's board (renderer_tasks.js); the card closes
+    // itself when a reply to this mail goes out
+    byId('btnAddToToday')?.addEventListener('click', () => {
+      window.TasksBoard?.addFromMail({ account_id: activeAccountId, message_id: id,
+        subject: msg.subject || '', from: sender || '' });
     });
 
     byId('btnMarkUnread')?.addEventListener('click', async () => {

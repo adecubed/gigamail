@@ -310,7 +310,21 @@ def send_message(
         # appointment.
         logging.getLogger("gigamail.mail_router").warning(
             "appointment hook failed after sending: %s", e)
+    if reply_to_id and isinstance(esito, dict) and esito.get('success'):
+        _close_reply_cards(account_id, [reply_to_id])
     return esito
+
+
+def _close_reply_cards(account_id, message_ids) -> None:
+    """The board's "reply" cards for these mails are done (core/tasks).
+    Like the calendar, it can never make a send look failed."""
+    try:
+        aid = (_account(account_id) or {}).get('id')
+        from . import tasks
+        tasks.reply_sent(aid, message_ids)
+    except Exception as e:
+        logging.getLogger("gigamail.mail_router").warning(
+            "tasks hook failed after sending: %s", e)
 
 
 def _send_backend(
@@ -491,6 +505,9 @@ def reply_message(account_id=None, message_id: str = '', body: str = '',
         cc=cc,
         encrypt=encrypt,
     )
+    if isinstance(result, dict) and result.get('success') and risposta_a != message_id:
+        # an archive id: send_message only saw the provider's id
+        _close_reply_cards(account_id, [message_id])
     return result if isinstance(result, dict) else {'success': bool(result)}
 
 def save_draft(account_id=None, draft: Dict = None, remote_id: str = None) -> Dict:

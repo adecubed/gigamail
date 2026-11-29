@@ -241,15 +241,49 @@ async function checkFollowups() {
   } catch(e) { console.error('[FOLLOWUP]', e.message); }
 }
 
+// ── TODAY'S BOARD ─────────────────────────────────────────────────────────────
+// The backend decides what to say (core/tasks.reminder_tick) and sends the
+// same text to Telegram when the user wants it; here it becomes a desktop
+// notification, and the morning one opens its popup in the main window.
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  return true;
+}
+
+async function checkTasks() {
+  let tick;
+  try { tick = await apiGet('/tasks/tick'); } catch (e) { return; }
+  if (!tick || !tick.kind) return;
+  const tasks = Array.isArray(tick.tasks) ? tick.tasks : [];
+  if (tick.kind === 'morning') {
+    if (showMainWindow()) mainWindow.webContents.send('tasks-brief', tick);
+    return;
+  }
+  if (!Notification.isSupported()) return;
+  const title = tick.kind === 'due'
+    ? mt('tasks_due_title', { time: (tasks[0] && tasks[0].due_time) || '' })
+    : mt('tasks_reminder_title', { count: tick.open || tasks.length });
+  const lines = tasks.map((t) => `• ${t.title}`);
+  if (tick.to_answer) lines.push(mt('tasks_to_answer', { count: tick.to_answer }));
+  const notif = new Notification({ title, body: lines.join('\n'), silent: false });
+  notif.on('click', () => { if (showMainWindow()) mainWindow.webContents.send('show-tasks-view'); });
+  notif.show();
+}
+
 // ── POLLING ───────────────────────────────────────────────────────────────────
 function startPolling() {
   if (notifPoller) return;
   setTimeout(async () => {
     await checkNewMail();
     await checkFollowups();
+    await checkTasks();
     notifPoller = setInterval(async () => {
       await checkNewMail();
       await checkFollowups();
+      await checkTasks();
     }, 60 * 1000);
   }, 15000);
 }

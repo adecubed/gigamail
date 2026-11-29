@@ -107,11 +107,12 @@ from . import (  # noqa: E402 — dopo app, per l'ordine di lettura
     notify,
     rules,
     spam,
+    tasks,
     zoom,
 )
 
 for _r in (accounts, addresses, mail, calendar, google, mask, agent, approvals, rules, notify, zoom, spam,
-           files):
+           files, tasks):
     app.include_router(_r.router)
 
 # A failed request says why, and is written to the log (errors.py).

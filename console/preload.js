@@ -66,6 +66,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openExternal:   (url) => ipcRenderer.invoke('open-external', url),  // whitelist nel main
   onOpenMail:     (callback) => ipcRenderer.on('open-mail', (_, data) => callback(data)),
   onShowPending:  (callback) => ipcRenderer.on('show-pending-view', () => callback()),
+  // today's board: the morning popup and a click on a reminder (main.js checkTasks)
+  onTasksBrief:   (callback) => ipcRenderer.on('tasks-brief', (_, tick) => callback(tick)),
+  onShowTasks:    (callback) => ipcRenderer.on('show-tasks-view', () => callback()),
   onNewMail:      (callback) => ipcRenderer.on('new-mail',  (_, data) => callback(data)),
   closeWindow:    () => ipcRenderer.send('window-close'),
   minimizeWindow: () => ipcRenderer.send('window-minimize'),
