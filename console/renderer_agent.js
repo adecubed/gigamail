@@ -15,9 +15,9 @@
   // A mail the question in the box is about, set by another view (a card
   // of the board): it wins over the mail open in the pane, which may be
   // another one, of another account. `{ id: null }` means "no mail at
-  // all" (a plain to-do). It lasts as long as that question is in the box.
+  // all" (a plain to-do). It lasts as long as that question is in the box,
+  // whatever mail is opened in the meantime.
   let pinned = null;
-  let lastContext = null;    // what the last question went out with, for its retry
 
   /** Which mail and account a question goes out with. Pure. */
   function mailContext(pin, withOpenMail, open, activeAccount) {
@@ -395,12 +395,14 @@
   const LOGIN_MAX_MS = 10 * 60 * 1000;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  function loginBubble(msg, question) {
+  // `context` is the mail and the account the question went out with: each
+  // sign-in bubble keeps its own, so its retry is that same request.
+  function loginBubble(msg, question, context) {
     remember({ k: 'error', t: msg });
     const el = addBubble('agent error', `${escHtml(msg)}
       <div class="agent-login"><button class="agent-btn primary" data-act="claude-login">${
         escHtml(L('agent_login_btn', 'Accedi a Claude'))}</button></div>`);
-    el.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question));
+    el.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question, context));
   }
 
   function showManual(box, url) {
@@ -421,7 +423,7 @@
     box.appendChild(manual);
   }
 
-  async function claudeLogin(el, question) {
+  async function claudeLogin(el, question, context) {
     const box = el.querySelector('.agent-login');
     box.innerHTML = `<div class="agent-login-wait">${escHtml(L('agent_login_wait',
       'Si è aperto il browser: autorizza l\'accesso a Claude. Poi la richiesta riparte da sola.'))}</div>`;
@@ -439,7 +441,7 @@
       if (st && st.logged_in) {
         box.remove();
         say('note', L('agent_login_done', 'Accesso fatto: riprovo.'));
-        if (question) send(question);
+        if (question) send(question, context);
         return;
       }
       if (st && !st.pending) break;
@@ -450,20 +452,19 @@
     box.innerHTML = `<div class="agent-login-wait">${escHtml(L('agent_login_failed',
       'Accesso non completato.'))}</div><button class="agent-btn primary" data-act="claude-login">${
       escHtml(L('agent_login_btn', 'Accedi a Claude'))}</button>`;
-    box.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question));
+    box.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question, context));
   }
 
   // `again`: the question of a request that stopped on the sign-in, sent
-  // once more without touching what the user is typing now.
-  async function send(again) {
+  // once more without touching what the user is typing now, with the mail
+  // and the account it had the first time (`againContext`).
+  async function send(again, againContext) {
     const ta = $('agentInput');
     const retry = typeof again === 'string';
     const question = retry ? again : ta.value.trim();
     if (!question || busy) return;
-    // a retry goes out with the mail and the account of the first try
-    const context = (retry && lastContext) ? lastContext : mailContext(pinned, useMail, openMail(),
+    const context = (retry && againContext) ? againContext : mailContext(pinned, useMail, openMail(),
       (typeof activeAccountId !== 'undefined' && activeAccountId) || null);
-    lastContext = context;
     const mail = context.mail;
     // a retry: the question is on screen and in the history already
     if (!retry) {
@@ -497,7 +498,7 @@
       wait.remove();
       const msg = String(e.message || e);
       if (e.code === 'agent_login' && window.electronAPI.claudeLoginStart) {
-        loginBubble(msg, question);
+        loginBubble(msg, question, context);
         return;
       }
       say('error', /^not found$/i.test(msg)
@@ -558,7 +559,8 @@
     // nuova mail aperta: il chip torna attivo e mostra il suo oggetto
     let lastId = null;
     new MutationObserver(() => {
-      if (window._currentMailId !== lastId) { lastId = window._currentMailId; useMail = true; pinned = null; }
+      // (a question pinned to a card's mail keeps that mail: see `pinned`)
+      if (window._currentMailId !== lastId) { lastId = window._currentMailId; useMail = true; }
       refreshChip();
     }).observe($('mailDetail'), { childList: true, subtree: false });
     load();
