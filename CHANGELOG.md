@@ -15,7 +15,7 @@
   day's list and the question "Anything to add?"; a card with a time is
   announced 15 minutes before; the cards still open are reminded every
   1, 2 or 4 hours until the evening (or never). On Telegram too, if you
-  turn it on. With "Remind and propose" each card has an "Ask the agent"
+  turn it on. The reminders come while the console is running. With "Remind and propose" each card has an "Ask the agent"
   button that puts the card into the agent bar: the agent proposes or
   prepares, and anything it prepares still waits for your approval.
   A rule draft that expired without a decision becomes a To answer card;

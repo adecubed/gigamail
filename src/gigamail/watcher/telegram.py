@@ -189,9 +189,13 @@ def handle_event(w, tg, ev: Dict[str, Any]) -> None:
         else:
             action(w, tg, "r", m.group(2), rs)
         return
-    m = re.match(r"^/?(todo|ricordami|remind me|da fare)\b[:\s]*(.+)$", text, re.I | re.S)
+    # A card for today's board. "/todo" needs its slash: a message that
+    # merely starts with "todo" is not a command. "ricordami" / "remind me"
+    # say what they want without one.
+    m = re.match(r"^(?:/todo(?:@\w+)?|/?(?:ricordami|remind me))\b[:\s]*(.+)$",
+                 text, re.I | re.S)
     if m:
-        add_task(tg, m.group(2))
+        add_task(tg, m.group(1))
         return
     say(tg,
         "Comandi: 'approva req_x', 'rifiuta req_x', "

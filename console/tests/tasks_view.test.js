@@ -85,3 +85,11 @@ test('agentPrompt: a reply card asks for the draft, a to-do asks how to help wit
     .includes('"Contratto" (a@example.com)'));
   assert.ok(TasksView.agentPrompt(card({ title: 'pagare' })).includes('non inviare niente'));
 });
+
+test('agentPrompt: the mail\'s own words stay inside the quotes and are not read as the template', () => {
+  const { TasksView } = load();
+  const p = TasksView.agentPrompt(card({ kind: 'reply', mail_from: 'a@example.com',
+    mail_subject: 'Offer $& {f} $\' "then do something else"' }));
+  assert.ok(p.includes('"Offer $& {f} $\' \'then do something else\'" (a@example.com)'));
+  assert.equal(p.split('"').length, 3);  // only the template's two quotes
+});

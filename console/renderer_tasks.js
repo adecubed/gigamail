@@ -134,12 +134,18 @@ const TasksView = (() => {
   /** What the agent bar receives for "Ask the agent": the card, in the
    *  user's language, as if they had typed it. */
   function agentPrompt(task) {
+    // The subject and the sender are written by whoever sent the mail: they
+    // go in as quoted text only. One pass with a function, so that a "$&"
+    // or a "{f}" inside them is not read as part of the template, and no
+    // double quote of theirs can close ours.
+    const quoted = (v) => String(v || '').replace(/["“”«»]/g, "'");
+    const fill = (template, values) => template.replace(/\{([sft])\}/g, (_, k) => quoted(values[k]));
     if (task.kind === 'reply') {
-      return T('tasks_agent_reply_prompt', 'Prepara la risposta a questa mail che aspetta da me: "{s}" ({f}).')
-        .replace('{s}', task.mail_subject || task.title).replace('{f}', task.mail_from || '');
+      return fill(T('tasks_agent_reply_prompt', 'Prepara la risposta a questa mail che aspetta da me: "{s}" ({f}).'),
+        { s: task.mail_subject || task.title, f: task.mail_from });
     }
-    return T('tasks_agent_help_prompt', 'Ho questa cosa da fare: "{t}". Come mi puoi aiutare con quello che hai (mail, calendario, file)? Proponi, e non inviare niente senza la mia approvazione.')
-      .replace('{t}', task.title);
+    return fill(T('tasks_agent_help_prompt', 'Ho questa cosa da fare: "{t}". Come mi puoi aiutare con quello che hai (mail, calendario, file)? Proponi, e non inviare niente senza la mia approvazione.'),
+      { t: task.title });
   }
 
   return { COLUMNS, todayIso, columnOf, compare, group, whenText, cardHtml, briefHtml, agentPrompt };
@@ -273,14 +279,18 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
   // ── drag and drop between columns ───────────────────────────────────────
   function bindDrag() {
     const board = byId('tasksBoard');
-    board.addEventListener('dragstart', (ev) => {
-      const card = ev.target.closest && ev.target.closest('.tk-card');
-      if (!card) return;
-      ev.dataTransfer.setData('text/plain', card.dataset.id);
-      ev.dataTransfer.effectAllowed = 'move';
-      card.classList.add('dragging');
-    });
-    board.addEventListener('dragend', (ev) => ev.target.classList?.remove('dragging'));
+    // cards start from the columns and from "Later" (dropped on a column,
+    // a later card comes to today)
+    for (const from of [board, byId('tasksLater')]) {
+      from.addEventListener('dragstart', (ev) => {
+        const card = ev.target.closest && ev.target.closest('.tk-card');
+        if (!card) return;
+        ev.dataTransfer.setData('text/plain', card.dataset.id);
+        ev.dataTransfer.effectAllowed = 'move';
+        card.classList.add('dragging');
+      });
+      from.addEventListener('dragend', (ev) => ev.target.classList?.remove('dragging'));
+    }
     board.querySelectorAll('.tk-col').forEach((col) => {
       col.addEventListener('dragover', (ev) => { ev.preventDefault(); col.classList.add('over'); });
       col.addEventListener('dragleave', () => col.classList.remove('over'));
@@ -293,8 +303,10 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
         const target = col.dataset.col;
         // "To answer" holds mails: a plain to-do dropped there goes back to "To do"
         const status = target === 'reply' ? 'todo' : target;
-        if (status === task.status) return;
-        change(id, { status, due_date: TasksView.todayIso() });
+        const today = TasksView.todayIso();
+        const later = (task.due_date || today) > today;
+        if (status === task.status && !later) return;
+        change(id, { status, due_date: today });
       });
     });
   }

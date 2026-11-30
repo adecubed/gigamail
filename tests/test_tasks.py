@@ -41,6 +41,18 @@ def test_free_text_gives_title_day_time_and_priority(text, title, day, at, prio)
     assert out == {"title": title, "due_date": day.isoformat(), "due_time": at, "priority": prio}
 
 
+@pytest.mark.parametrize("text", [
+    "pagare 12.50 euro al bar",
+    "pagare €12.50 al bar",
+    "aggiornare alla versione 3.10",
+    "comprare 1/2 kg di pane",
+    "sconto 10.50% da confermare",
+])
+def test_a_price_a_version_or_a_quantity_is_not_a_time_or_a_date(text):
+    out = tasks.parse_text(text, TODAY)
+    assert out == {"title": text, "due_date": TODAY.isoformat(), "due_time": None, "priority": 0}
+
+
 def test_text_that_is_only_a_date_keeps_its_words_as_title():
     assert tasks.parse_text("domani", TODAY)["title"] == "domani"
 
@@ -106,13 +118,23 @@ def _draft(message_id, account_id=1, subject="Richiesta preventivo", **extra):
     return policy.store().create("reply_mail", {**args, **extra}, preview)
 
 
-def _expired_draft(message_id, **kw):
+def _expired_draft(message_id, now=None, **kw):
+    """A draft that expired a minute before `now` (default: the real
+    clock). A test that moves the clock passes its own `now`: the draft
+    must be expired at the time the test pretends it is."""
     tasks.touch()  # the board is in use: GigaMail writes reply cards
     rid = _draft(message_id, **kw)
+    now = now or time.time()
     with policy.store()._conn() as conn:
         conn.execute("UPDATE approvals SET created_at=?, expires_at=? WHERE request_id=?",
-                     (time.time() - 7200, time.time() - 60, rid))
+                     (now - 7200, now - 60, rid))
     return rid
+
+
+def _executed(rid, outcome="ok", when=None):
+    with policy.store()._conn() as conn:
+        conn.execute("UPDATE approvals SET status=?, decided_at=?, execution_outcome=?"
+                     " WHERE request_id=?", (policy.EXECUTED, when or time.time(), outcome, rid))
 
 
 def test_a_draft_that_expired_undecided_becomes_a_reply_card():
@@ -156,6 +178,56 @@ def test_sending_the_reply_closes_the_card(store):
     assert tasks.reply_sent(1, ["m-3"]) == 1
     assert tasks.list_tasks()[0]["status"] == "done"
     assert tasks.reply_sent(2, ["m-3"]) == 0  # another account's mail
+
+
+def test_an_approved_reply_that_went_out_closes_the_card_once(store):
+    """The reply left through the approval (an address read from the mail
+    body: mail_router could not match it), so the card closes at the next
+    sync. After that the card is the user's: reopened, it stays open."""
+    _expired_draft("m-7")
+    tasks.sync_reply_cards()
+    card = tasks.list_tasks()[0]
+    with tasks._conn() as conn:  # the card was written a minute ago
+        conn.execute("UPDATE tasks SET updated_at=? WHERE id=?", (time.time() - 60, card["id"]))
+    _executed(_draft("m-7"), when=time.time() - 30)
+    tasks.sync_reply_cards()
+    assert tasks.get(card["id"])["status"] == "done"
+    tasks.update(card["id"], status="todo")
+    tasks.sync_reply_cards()
+    assert tasks.get(card["id"])["status"] == "todo"
+
+
+def test_a_card_added_to_a_mail_already_answered_stays_open(store):
+    tasks.touch()
+    _executed(_draft("m-8"), when=time.time() - 60)
+    card = tasks.add("follow up", kind="reply", account_id=1, message_id="m-8")
+    tasks.sync_reply_cards()
+    assert tasks.get(card["id"])["status"] == "todo"
+
+
+@pytest.mark.parametrize("outcome", ["failed", "interrupted"])
+def test_an_approved_reply_that_did_not_leave_is_still_to_answer(outcome):
+    tasks.touch()
+    _executed(_draft("m-9"), outcome=outcome)
+    assert tasks.sync_reply_cards() == 1
+    card = tasks.list_tasks()[0]
+    assert card["kind"] == "reply" and not card["proposed"] and card["status"] == "todo"
+
+
+def test_a_failed_send_followed_by_a_good_one_gives_no_card():
+    tasks.touch()
+    _executed(_draft("m-10"), outcome="failed")
+    _executed(_draft("m-10"))
+    assert tasks.sync_reply_cards() == 0
+
+
+def test_one_open_card_per_mail(store):
+    a = tasks.add("Contratto", kind="reply", account_id=1, message_id="m-11")
+    b = tasks.add("Contratto", kind="reply", account_id=1, message_id="m-11")
+    assert a["id"] == b["id"] and len(tasks.list_tasks()) == 1
+    tasks.update(a["id"], status="done")
+    c = tasks.add("Contratto", kind="reply", account_id=1, message_id="m-11")
+    assert c["id"] != a["id"]  # the first is closed: this is a new thing to do
 
 
 def test_nothing_creates_the_store_until_the_board_is_used(store):
@@ -212,7 +284,7 @@ def test_the_morning_popup_comes_once_a_day_with_tasks_and_replies():
     tasks.add("chiamare Mario", due_date=TODAY.isoformat())
     tasks.add("domani", due_date=(TODAY + timedelta(days=1)).isoformat())
     late = tasks.add("ieri", due_date=(TODAY - timedelta(days=1)).isoformat())
-    _expired_draft("m-6")
+    _expired_draft("m-6", now=_at(9, 5).timestamp())
     out = tasks.reminder_tick(_at(9, 5))
     assert out["kind"] == "morning"
     assert [t["title"] for t in out["tasks"]] == ["ieri", "chiamare Mario"]  # late first
@@ -232,6 +304,12 @@ def test_a_card_with_a_time_is_announced_shortly_before_once():
     assert tasks.reminder_tick(_at(10, 52))["kind"] is None
     tasks.update(t["id"], due_time="12:00")  # moved: announced again
     assert tasks.reminder_tick(_at(11, 50))["kind"] == "due"
+    # saved again with the same day and time (the editor always sends them):
+    # nothing new to announce
+    tasks.update(t["id"], notes="bring the contract", due_date=TODAY.isoformat(),
+                 due_time="12:00")
+    assert tasks.get(t["id"])["notified_at"]
+    assert tasks.reminder_tick(_at(11, 52))["kind"] != "due"
 
 
 def test_periodic_reminder_follows_the_interval_and_stops_in_the_evening():
@@ -310,6 +388,16 @@ def test_add_to_today_from_a_mail_makes_a_reply_card(client):
     card = client.post("/tasks", json={"account_id": 1, "message_id": "m-9",
                                        "mail_subject": "Contratto", "mail_from": "a@example.com"}).json()
     assert card["kind"] == "reply" and card["title"] == "Contratto"
+
+
+def test_add_to_today_twice_and_without_an_account(client, monkeypatch):
+    from gigamail.http_api import tasks as api
+    monkeypatch.setattr(api, "_active_id", lambda: 3)
+    mail = {"message_id": "m-12", "mail_subject": "Contratto"}
+    first = client.post("/tasks", json=mail).json()
+    assert first["kind"] == "reply" and first["account_id"] == 3  # the active account
+    assert client.post("/tasks", json=mail).json()["id"] == first["id"]
+    assert tasks.reply_sent(3, ["m-12"]) == 1
 
 
 def test_console_moves_edits_keeps_and_removes(client):
@@ -400,5 +488,13 @@ def test_todo_command_reaches_the_board_from_the_trusted_chat_only(tmp_path, mon
         tg_watch.handle_event(None, TG(), ev)
         tg_watch.handle_event(None, TG(), {**ev, "chat_id": 7, "from_id": 7, "text": "/todo intruder"})
         assert [t["title"] for t in tasks.list_tasks()] == ["pagare l'affitto"]
+        # a message that only starts with the word is not the command
+        tg_watch.handle_event(None, TG(), {**ev, "text": "todo bien, gracias"})
+        tg_watch.handle_event(None, TG(), {**ev, "text": "da fare vedere a Mario"})
+        assert len(tasks.list_tasks()) == 1
+        tg_watch.handle_event(None, TG(), {**ev, "text": "ricordami di chiamare Mario"})
+        tg_watch.handle_event(None, TG(), {**ev, "text": "/todo@gigamail_bot comprare il latte"})
+        assert {t["title"] for t in tasks.list_tasks()} == {
+            "pagare l'affitto", "di chiamare Mario", "comprare il latte"}
     finally:
         rules_mod.set_store(None)

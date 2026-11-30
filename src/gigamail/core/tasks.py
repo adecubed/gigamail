@@ -118,6 +118,9 @@ def _row(r: sqlite3.Row) -> Dict[str, Any]:
 _IT_DAYS = ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"]
 _EN_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _LEAD = r"(?:(?:entro|per|di|il|on|by|this|next|questo|questa|prossimo|prossima)\s+)?"
+# "12.50 euro" is a price and "1/2 kg" a quantity: a number followed by a
+# currency or a unit is neither a time nor a date, and stays in the title.
+_NOT_A_QUANTITY = r"(?!\s*(?:[€$%]|(?:euro|eur|usd|kg|hg|km|cm|mm|ml|gb|mb)\b))"
 
 
 def _fold(s: str) -> str:
@@ -184,7 +187,7 @@ def parse_text(text: str, today: Optional[date] = None) -> Dict[str, Any]:
 
     # a date: 12/3, 12/03/2027, 12-3
     if due is None:
-        m = re.search(_LEAD + r"\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b", folded)
+        m = re.search(_LEAD + r"\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b" + _NOT_A_QUANTITY, folded)
         if m:
             d, mo = int(m.group(1)), int(m.group(2))
             y = int(m.group(3)) if m.group(3) else today.year
@@ -198,9 +201,13 @@ def parse_text(text: str, today: Optional[date] = None) -> Dict[str, Any]:
             except ValueError:
                 due = None
 
-    # time: "alle 10", "ore 15:30", "at 3pm", "10:30", "10.30"
+    # time: "alle 10", "ore 15:30", "at 3pm", "10:30", "10.30". The bare
+    # form with a dot is also how prices and versions are written, so it
+    # is a time only when nothing around it says otherwise.
     m = (re.search(r"\b(?:alle|ore|at)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\b", folded)
-         or re.search(r"\b(\d{1,2})[:.](\d{2})\s*(am|pm)?\b", folded)
+         or re.search(r"\b(\d{1,2}):(\d{2})\s*(am|pm)?\b", folded)
+         or re.search(r"(?<![€$])(?<!versione )(?<!version )\b(\d{1,2})\.(\d{2})\b"
+                      + _NOT_A_QUANTITY + r"\s*(am|pm)?\b", folded)
          or re.search(r"\b(\d{1,2})\s*(am|pm)\b()", folded))
     if m:
         groups = m.groups()
@@ -260,6 +267,16 @@ def add(title: str, *, notes: str = "", due_date: Optional[str] = None,
         raise ValueError(f"source must be one of {SOURCES}")
     now = time.time()
     with _conn() as conn:
+        if kind == "reply" and account_id is not None and message_id:
+            # One open card per mail: a second "Add to today" on the same
+            # mail gives back the card that is already there.
+            open_card = conn.execute(
+                "SELECT id FROM tasks WHERE account_id=? AND message_id=? AND kind='reply'"
+                " AND status != 'done' AND dismissed=0",
+                (int(account_id), str(message_id))).fetchone()
+            if open_card:
+                return _row(conn.execute("SELECT * FROM tasks WHERE id=?",
+                                         (open_card["id"],)).fetchone())
         top = conn.execute("SELECT MIN(position) FROM tasks WHERE status='todo'").fetchone()[0]
         cur = conn.execute(
             "INSERT INTO tasks (title, notes, kind, source, due_date, due_time, priority,"
@@ -343,7 +360,7 @@ def update(task_id: int, **changes: Any) -> Dict[str, Any]:
         sets[key] = value
     if "status" in sets and sets["status"] != current["status"]:
         sets["done_at"] = time.time() if sets["status"] == "done" else None
-    if "due_date" in sets or "due_time" in sets:
+    if any(k in sets and sets[k] != current[k] for k in ("due_date", "due_time")):
         sets["notified_at"] = None  # a new time is announced again
     if not sets:
         return current
@@ -411,7 +428,8 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
         pending = policy.store().list_pending()
     except Exception:
         return 0
-    answered, sent = set(), set()
+    answered = set()
+    sent: Dict[tuple, float] = {}  # mail -> when its reply was approved
     candidates = []
     for rec in decided + pending:
         if rec.get("tool") != "reply_mail":
@@ -422,14 +440,23 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
             continue
         key = (int(aid), str(mid))
         status = rec.get("status")
-        if status == policy.EXECUTED and rec.get("execution_outcome") in (None, "ok"):
-            sent.add(key)
-        if status == policy.EXECUTED or status == policy.APPROVED or (
+        outcome = rec.get("execution_outcome")
+        if status == policy.EXECUTED and outcome in ("failed", "interrupted"):
+            # Approved, but the reply did not leave: the mail is still to
+            # answer (unless another draft for it went out, see below).
+            candidates.append((key, False, rec.get("preview") or {}))
+        elif status == policy.EXECUTED:
+            answered.add(key)
+            if outcome in (None, "ok"):
+                when = float(rec.get("decided_at") or rec.get("created_at") or 0)
+                sent[key] = max(sent.get(key, 0.0), when)
+        elif status == policy.APPROVED or (
                 status == policy.PENDING and rec.get("expires_at", 0) > now):
-            answered.add(key)  # sent, about to be, or still waiting for the user
+            answered.add(key)  # about to be sent, or still waiting for the user
         elif status == policy.REJECTED or status == policy.PENDING:
             candidates.append((key, status == policy.REJECTED, rec.get("preview") or {}))
     written = 0
+    due = date.fromtimestamp(now).isoformat()
     with _conn() as conn:
         seen = set()
         for key, rejected, preview in candidates:
@@ -445,15 +472,21 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
                 "INSERT INTO tasks (title, kind, source, due_date, proposed, account_id,"
                 " message_id, mail_from, mail_subject, position, created_at, updated_at)"
                 " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                (title[:MAX_TITLE], "reply", "gigamail", date.today().isoformat(),
+                (title[:MAX_TITLE], "reply", "gigamail", due,
                  1 if rejected else 0, key[0], key[1], sender or None, subject or None,
                  0, t, t))
             written += 1
-    # A draft sent to an address read from the mail body (a site form) is
-    # not a reply in the provider's sense, and mail_router cannot match it:
-    # its card closes here, when the approval says it went out.
-    for aid, mid in sent:
-        reply_sent(aid, [mid])
+        # A draft sent to an address read from the mail body (a site form) is
+        # not a reply in the provider's sense, and mail_router cannot match it:
+        # its card closes here, when the approval says it went out. Only a
+        # card untouched since that approval: one the user reopened, or added
+        # to a mail already answered, is theirs and stays as they left it.
+        t = time.time()
+        for (aid, mid), when in sent.items():
+            conn.execute(
+                "UPDATE tasks SET status='done', done_at=?, updated_at=? WHERE account_id=?"
+                " AND message_id=? AND status != 'done' AND dismissed=0 AND updated_at <= ?",
+                (t, t, aid, mid, when))
     return written
 
 

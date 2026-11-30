@@ -8,6 +8,8 @@ from pydantic import BaseModel
 from gigamail import policy
 from gigamail.core import tasks
 
+from .common import _active_id
+
 router = APIRouter()
 
 
@@ -63,9 +65,15 @@ def list_all(opened: bool = False):
 
 @router.post("/tasks")
 def create(req: NewTask):
-    mail = {"account_id": req.account_id, "message_id": req.message_id,
+    # A mail opened before any account was picked in the console comes
+    # without an account id: it is the active account's. Without one the
+    # card could never be matched to the reply that closes it.
+    account_id = req.account_id
+    if req.message_id and account_id is None:
+        account_id = _active_id()
+    mail = {"account_id": account_id, "message_id": req.message_id,
             "mail_from": req.mail_from, "mail_subject": req.mail_subject}
-    kind = "reply" if req.message_id and req.account_id is not None else "todo"
+    kind = "reply" if req.message_id and account_id is not None else "todo"
     try:
         if req.text.strip():
             parsed = tasks.parse_text(req.text)

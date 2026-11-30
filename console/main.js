@@ -258,16 +258,21 @@ async function checkTasks() {
   try { tick = await apiGet('/tasks/tick'); } catch (e) { return; }
   if (!tick || !tick.kind) return;
   const tasks = Array.isArray(tick.tasks) ? tick.tasks : [];
-  if (tick.kind === 'morning') {
-    if (showMainWindow()) mainWindow.webContents.send('tasks-brief', tick);
+  if (tick.kind === 'morning' && showMainWindow()) {
+    mainWindow.webContents.send('tasks-brief', tick);
     return;
   }
+  // The backend says "good morning" once a day: with no main window to
+  // open (only a popup is left), the day's list still comes, as a
+  // notification like the other reminders.
   if (!Notification.isSupported()) return;
-  const title = tick.kind === 'due'
-    ? mt('tasks_due_title', { time: (tasks[0] && tasks[0].due_time) || '' })
-    : mt('tasks_reminder_title', { count: tick.open || tasks.length });
+  const title = tick.kind === 'morning' ? mt('tasks_morning_title')
+    : tick.kind === 'due'
+      ? mt('tasks_due_title', { time: (tasks[0] && tasks[0].due_time) || '' })
+      : mt('tasks_reminder_title', { count: tick.open || tasks.length });
   const lines = tasks.map((t) => `• ${t.title}`);
-  if (tick.to_answer) lines.push(mt('tasks_to_answer', { count: tick.to_answer }));
+  const toAnswer = tick.to_answer || (Array.isArray(tick.replies) ? tick.replies.length : 0);
+  if (toAnswer) lines.push(mt('tasks_to_answer', { count: toAnswer }));
   const notif = new Notification({ title, body: lines.join('\n'), silent: false });
   notif.on('click', () => { if (showMainWindow()) mainWindow.webContents.send('show-tasks-view'); });
   notif.show();
