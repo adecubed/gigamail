@@ -123,7 +123,8 @@ test('the bar follows the board: it moves under it, and a question typed there h
   const w = dom.window;
   const sent = [];
   w.electronAPI = { agentCommand: async (body) => { sent.push(body); return { answer: 'ok', approvals: [] }; } };
-  w.fetch = async () => ({ ok: true, json: async () => ({ tasks: [], settings: {} }) });
+  const fetched = [];
+  w.fetch = async (url) => { fetched.push(String(url)); return { ok: true, json: async () => ({ tasks: [], settings: {} }) }; };
   const ctx = dom.getInternalVMContext();
   vm.runInContext(`var activeAccountId = 1;
     function byId(id){ return document.getElementById(id); }
@@ -155,6 +156,8 @@ test('the bar follows the board: it moves under it, and a question typed there h
   assert.equal($('agentChip').hidden, true);  // the mail in the pane is not in front
   await ask('what is left for today?');
   assert.equal(sent[0].mail_id, null);
+  // the agent may have written a card: the board reads its cards again
+  assert.ok(fetched.some((u) => u.endsWith('/tasks?opened=1')));
 
   await show('view-mail');
   assert.equal($('agentBar').parentElement.id, 'detailCol');

@@ -483,6 +483,11 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
     // whoever shows or hides the board (the sidebar, main.js, another view)
     new MutationObserver(placeAgentBar).observe(byId('view-tasks'), { attributes: true, attributeFilter: ['class'] });
     placeAgentBar();
+    // the agent can add, move and close cards: after each of its answers
+    // the board (or, from another view, its badge) shows them
+    document.addEventListener('agent-answered', () => {
+      if (byId('view-tasks').classList.contains('active')) load(); else refreshBadge();
+    });
     if (window.electronAPI?.onTasksBrief) window.electronAPI.onTasksBrief(showBrief);
     if (window.electronAPI?.onShowTasks) window.electronAPI.onShowTasks(showView);
     setTimeout(refreshBadge, 3000);

@@ -498,6 +498,8 @@
         save();
       }
       (r.approvals || []).forEach((a) => approvalCard(a, question));
+      // the agent may have changed what a view shows (a card on the board)
+      document.dispatchEvent(new Event('agent-answered'));
     } catch (e) {
       wait.remove();
       const msg = String(e.message || e);
