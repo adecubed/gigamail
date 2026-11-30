@@ -1,5 +1,6 @@
 """Today's board (core/tasks): the console's kanban, its reminders and
 the "Add to today" button on a mail."""
+import time
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException
@@ -47,6 +48,17 @@ class Settings(BaseModel):
     interval_minutes: Optional[int] = None
     telegram: Optional[bool] = None
     initiative: Optional[str] = None
+    background: Optional[bool] = None
+    followups: Optional[bool] = None
+
+
+class FollowUp(BaseModel):
+    # "Follow up in N hours", set on a mail being sent. `deadline` (epoch
+    # seconds) is for a follow-up the console saved before it came here.
+    subject: str = ""
+    to_addr: str = ""
+    hours: Optional[float] = None
+    deadline: Optional[float] = None
 
 
 def _bad(e: Exception) -> HTTPException:
@@ -106,6 +118,24 @@ def change(task_id: int, req: TaskChanges):
         raise _bad(e) from e
 
 
+@router.post("/tasks/followup")
+def follow_up(req: FollowUp):
+    """The console asks before keeping a follow-up itself: `on_board` false
+    means "keep it as before" (the user turned this off, or never used the
+    board)."""
+    if req.deadline is None and req.hours is None:
+        raise HTTPException(400, "hours or deadline is needed")
+    deadline = req.deadline if req.deadline is not None else time.time() + req.hours * 3600
+    try:
+        task = tasks.add_followup(req.subject, req.to_addr, deadline)
+    except (ValueError, OverflowError, OSError) as e:
+        raise _bad(e) from e
+    if task:
+        policy.audit("tasks", {"id": task["id"], "kind": "followup"}, "task_added",
+                     detail="console")
+    return {"on_board": bool(task), "task": task}
+
+
 @router.post("/tasks/{task_id}/confirm")
 def keep(task_id: int):
     try:
@@ -138,6 +168,7 @@ def set_settings(req: Settings):
 def tick():
     """Called by the console every minute: what to show now, if anything.
     The same text goes to Telegram when the user turned it on."""
+    tasks.console_seen()
     out = tasks.reminder_tick()
     if out.get("kind"):
         tasks.send_to_telegram(out)

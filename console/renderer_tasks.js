@@ -63,6 +63,7 @@ const TasksView = (() => {
     agent: ['tasks_src_agent', 'agente'],
     telegram: ['tasks_src_telegram', 'Telegram'],
     gigamail: ['tasks_src_gigamail', 'GigaMail'],
+    followup: ['tasks_src_followup', 'follow-up'],
   };
 
   /** One card. Every text comes from the user, a mail or the agent: escaped. */
@@ -400,7 +401,9 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
             ${opt('propose', T('tasks_s_propose', 'Ricordare e proporre come aiutarti'), s.initiative)}
           </select>
           <label class="tk-check"><input type="checkbox" id="tsTelegram" ${s.telegram ? 'checked' : ''}/> ${esc(T('tasks_s_telegram', 'Anche su Telegram'))}</label>
-          <div class="hint">${esc(T('tasks_s_hint', "Su Telegram puoi anche aggiungere: /todo chiamare Mario domani alle 10. L'agente non invia niente senza la tua approvazione."))}</div>
+          <label class="tk-check"><input type="checkbox" id="tsBackground" ${s.background !== false ? 'checked' : ''}/> ${esc(T('tasks_s_background', 'Promemoria anche con la console chiusa'))}</label>
+          <label class="tk-check"><input type="checkbox" id="tsFollowups" ${s.followups !== false ? 'checked' : ''}/> ${esc(T('tasks_s_followups', 'I follow-up delle mail inviate diventano card'))}</label>
+          <div class="hint">${esc(T('tasks_s_hint', "Su Telegram puoi anche aggiungere: /todo chiamare Mario domani alle 10. Con la console chiusa i promemoria arrivano come notifica (e su Telegram) finché GigaMail lavora in background. L'agente non invia niente senza la tua approvazione."))}</div>
         </div>
         <div class="modal-ftr"><span style="flex:1"></span>
           <button class="chip-btn" data-act="close">${esc(T('cancel', 'Annulla'))}</button>
@@ -417,6 +420,7 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
           enabled: byId('tsEnabled').checked, morning_time: byId('tsMorning').value,
           evening_time: byId('tsEvening').value, interval_minutes: parseInt(byId('tsInterval').value, 10),
           initiative: byId('tsInitiative').value, telegram: byId('tsTelegram').checked,
+          background: byId('tsBackground').checked, followups: byId('tsFollowups').checked,
         } });
         close();
         render();

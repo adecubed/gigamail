@@ -162,6 +162,37 @@ function apiGet(urlPath) {
   });
 }
 
+function apiPost(urlPath, body) {
+  return new Promise((resolve, reject) => {
+    const payload = Buffer.from(JSON.stringify(body || {}), 'utf-8');
+    const req = http.request(`${API}${urlPath}`, {
+      method: 'POST', timeout: 8000,
+      headers: { 'X-ADE-Token': API_TOKEN, 'Content-Type': 'application/json', 'Content-Length': payload.length },
+    }, (res) => {
+      let data = '';
+      res.on('data', d => data += d);
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) { reject(new Error(`HTTP ${res.statusCode}`)); return; }
+        try { resolve(JSON.parse(data)); }
+        catch(e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    req.end(payload);
+  });
+}
+
+// A follow-up goes on today's board as a card due at its time, when the
+// backend takes it (the user uses the board and left that on). False: it
+// stays here, in followups.db, as before the board existed.
+async function followupToBoard(item) {
+  try {
+    const r = await apiPost('/tasks/followup', item);
+    return !!(r && r.on_board);
+  } catch (e) { return false; }
+}
+
 // ── NOTIFICHE NUOVA MAIL ──────────────────────────────────────────────────────
 async function checkNewMail() {
   try {
@@ -219,10 +250,18 @@ async function checkFollowups() {
   try {
     const db = getFollowupDb();
     const now = Math.floor(Date.now() / 1000);
-    const due = db.prepare(
-      'SELECT * FROM followups WHERE done=0 AND deadline <= ? ORDER BY deadline ASC LIMIT 5'
-    ).all(now);
+    const open = db.prepare('SELECT * FROM followups WHERE done=0 ORDER BY deadline ASC').all();
+    // The ones saved before the board took them move there, once: from
+    // then on the board reminds of them, and they can be closed.
+    const moved = [];
+    for (const item of open) {
+      if (!(await followupToBoard({ subject: item.subject || '', to_addr: item.to_addr || '', deadline: item.deadline }))) break;
+      moved.push(item.id);
+    }
+    const done = db.prepare('UPDATE followups SET done=1 WHERE id=?');
+    moved.forEach((id) => done.run(id));
     db.close();
+    const due = open.filter((item) => !moved.includes(item.id) && item.deadline <= now).slice(0, 5);
     for (const item of due) {
       if (!Notification.isSupported()) continue;
       const notif = new Notification({
@@ -789,8 +828,9 @@ ipcMain.on('window-maximize', () => {
 });
 
 // ── FOLLOWUP IPC ──────────────────────────────────────────────────────────────
-ipcMain.handle('followup-save', (event, { message_id, account_id, subject, to_addr, hours }) => {
+ipcMain.handle('followup-save', async (event, { message_id, account_id, subject, to_addr, hours }) => {
   try {
+    if (await followupToBoard({ subject: subject || '', to_addr: to_addr || '', hours })) return { ok: true };
     const db = getFollowupDb();
     const deadline = Math.floor(Date.now() / 1000) + (hours * 3600);
     db.prepare(

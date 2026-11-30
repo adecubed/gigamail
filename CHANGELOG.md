@@ -15,7 +15,13 @@
   day's list and the question "Anything to add?"; a card with a time is
   announced 15 minutes before; the cards still open are reminded every
   1, 2 or 4 hours until the evening (or never). On Telegram too, if you
-  turn it on. The reminders come while the console is running. With "Remind and propose" each card has an "Ask the agent"
+  turn it on. With the console closed the reminders still come, as a
+  notification and on Telegram, while GigaMail works in the background
+  (the morning window with its field is the console's: it opens when you
+  open it). A "follow up in N hours" set on a mail you send becomes a card
+  due at that time, which you can close, instead of a notification of its
+  own; the ones already saved move to the board. Both can be turned off
+  in Reminders. With "Remind and propose" each card has an "Ask the agent"
   button that puts the card into the agent bar, which sits under the
   board too, so you talk to the agent without leaving it: the agent proposes or
   prepares, and anything it prepares still waits for your approval.

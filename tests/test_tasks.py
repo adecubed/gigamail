@@ -538,3 +538,101 @@ def test_todo_command_reaches_the_board_from_the_trusted_chat_only(tmp_path, mon
             "pagare l'affitto", "di chiamare Mario", "comprare il latte"}
     finally:
         rules_mod.set_store(None)
+
+
+# ---------------------------------------------------------------- console closed
+
+def test_the_watcher_gets_the_reminders_only_while_the_console_is_silent():
+    tasks.add_from_text("call Mario at 11:00", today=TODAY)
+    tasks.console_seen(_at(9, 4).timestamp())  # the console asked a minute ago
+    assert tasks.reminder_tick(_at(9, 5), background=True)["kind"] is None
+    assert tasks.reminder_tick(_at(9, 5))["kind"] == "morning"
+    # the console was closed at 9:05: from a few minutes later the watcher speaks
+    tasks.console_seen(_at(9, 5).timestamp())
+    assert tasks.reminder_tick(_at(9, 6), background=True)["kind"] is None
+    out = tasks.reminder_tick(_at(10, 50), background=True)
+    assert out["kind"] == "due"
+    # said once, whoever asks next
+    assert tasks.reminder_tick(_at(10, 51), background=True)["kind"] is None
+    assert tasks.reminder_tick(_at(10, 52))["kind"] is None
+
+
+def test_the_watcher_says_nothing_when_background_is_off():
+    tasks.add("x", due_date=TODAY.isoformat())
+    tasks.save_settings(background=False)
+    assert tasks.reminder_tick(_at(9, 5), background=True)["kind"] is None
+    assert tasks.reminder_tick(_at(9, 5))["kind"] == "morning"  # the console still does
+
+
+def test_a_console_opened_after_the_watchers_good_morning_still_shows_its_own(monkeypatch):
+    from gigamail.core import telegram_channel
+    sent = []
+
+    class TG:
+        def send(self, text, **kw):
+            sent.append(text)
+            return True
+    monkeypatch.setattr(telegram_channel, "channel", lambda: TG())
+    tasks.add("x", due_date=TODAY.isoformat())
+    tasks.save_settings(telegram=True)
+    first = tasks.reminder_tick(_at(9, 5), background=True)
+    assert first["kind"] == "morning" and tasks.send_to_telegram(first)
+    assert tasks.reminder_tick(_at(9, 6), background=True)["kind"] is None  # once a day
+    later = tasks.reminder_tick(_at(11, 0))  # the console is opened: its window, with the field
+    assert later["kind"] == "morning" and later["announced"] is True
+    assert not tasks.send_to_telegram(later) and len(sent) == 1  # Telegram is not told twice
+    # the other way round: the console said good morning, then was closed
+    day2 = TODAY + timedelta(days=1)
+    assert tasks.reminder_tick(_at(9, 5, day2))["announced"] is False
+    assert tasks.reminder_tick(_at(9, 30, day2), background=True)["kind"] is None
+
+
+def test_the_watcher_sends_the_reminder_as_a_notification_and_to_telegram(store, monkeypatch):
+    from gigamail.core import desktop_notify, telegram_channel
+    from gigamail.watcher import board
+    shown, sent = [], []
+
+    class TG:
+        def send(self, text, **kw):
+            sent.append(text)
+            return True
+    monkeypatch.setattr(telegram_channel, "channel", lambda: TG())
+    monkeypatch.setattr(desktop_notify, "notify", lambda title, body, **kw: shown.append((title, body)))
+    assert board.tick() == 0 and not store.exists()  # a board never used: nothing, and no store
+    tasks.add("pagare l'affitto", due_date=TODAY.isoformat())
+    tasks.save_settings(telegram=True)
+    assert board.tick(_at(9, 5)) == 1
+    assert len(shown) == 1 and "pagare l'affitto" in shown[0][1] and "/todo" not in shown[0][1]
+    assert len(sent) == 1 and "/todo" in sent[0]
+    assert board.tick(_at(9, 6)) == 0 and len(shown) == 1
+
+
+# ---------------------------------------------------------------- follow-ups
+
+def test_a_follow_up_becomes_a_card_due_at_its_time(store):
+    when = _at(16, 30).timestamp()
+    assert tasks.add_followup("Preventivo", "mario.rossi@example.com", when) is None
+    assert not store.exists()  # a board never used: the console keeps the follow-up
+    tasks.touch()
+    card = tasks.add_followup("Preventivo", "mario.rossi@example.com", when)
+    assert card["title"] == "Follow-up: Preventivo → mario.rossi@example.com"
+    assert (card["due_date"], card["due_time"]) == (TODAY.isoformat(), "16:30")
+    assert card["source"] == "followup" and card["kind"] == "todo"
+    assert tasks.reminder_tick(_at(9))["kind"] == "morning"  # out of the way
+    assert tasks.reminder_tick(_at(16, 20))["kind"] == "due"
+    tasks.save_settings(followups=False)
+    assert tasks.add_followup("Preventivo", "mario.rossi@example.com", when) is None
+
+
+def test_console_hands_a_follow_up_to_the_board(client, store):
+    body = {"subject": "Preventivo", "to_addr": "mario.rossi@example.com", "hours": 24}
+    assert client.post("/tasks/followup", json=body).json() == {"on_board": False, "task": None}
+    assert not store.exists()
+    tasks.touch()
+    out = client.post("/tasks/followup", json=body).json()
+    assert out["on_board"] is True and out["task"]["title"].startswith("Follow-up: Preventivo")
+    assert out["task"]["due_date"] == (date.today() + timedelta(days=1)).isoformat()
+    assert client.post("/tasks/followup", json={"subject": "x"}).status_code == 400
+    s = client.post("/tasks/settings", json={"followups": False, "background": False}).json()
+    assert s["followups"] is False and s["background"] is False
+    assert client.post("/tasks/followup", json=body).json()["on_board"] is False

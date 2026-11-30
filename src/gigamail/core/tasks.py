@@ -39,7 +39,7 @@ from .data_paths import db_path
 
 STATUSES = ("todo", "doing", "done")
 KINDS = ("todo", "reply")
-SOURCES = ("user", "agent", "mail", "telegram", "gigamail")
+SOURCES = ("user", "agent", "mail", "telegram", "gigamail", "followup")
 MAX_TITLE = 200
 MAX_NOTES = 2000
 
@@ -51,10 +51,15 @@ DEFAULT_SETTINGS: Dict[str, Any] = {
     "interval_minutes": 120,  # 0 = no periodic reminder
     "telegram": False,        # the same reminders on Telegram too
     "initiative": "propose",  # "remind": only remind; "propose": also offer the agent's help
+    "background": True,       # with the console closed, the watcher sends the reminders
+    "followups": True,        # a "follow up in N hours" on a sent mail becomes a card
 }
 INITIATIVES = ("remind", "propose")
 # A card with a time is announced this many minutes before.
 DUE_NOTICE_MINUTES = 15
+# The console asks for the reminders every minute: silent for longer than
+# this, it is closed, and the reminders are the watcher's to send.
+CONSOLE_SILENT_SECONDS = 180
 # How far back the rule drafts are read to write "reply" cards.
 REPLY_LOOKBACK_SECONDS = 3 * 86400
 
@@ -299,6 +304,24 @@ def add_from_text(text: str, *, source: str = "user", today: Optional[date] = No
     parsed = parse_text(text, today)
     return add(parsed["title"], due_date=parsed["due_date"], due_time=parsed["due_time"],
                priority=parsed["priority"], source=source, **extra)
+
+
+def add_followup(subject: str, to_addr: str, deadline: float) -> Optional[Dict[str, Any]]:
+    """A "follow up in N hours" set on a mail being sent, as a card due at
+    that time (so it is announced like any card with a time, and can be
+    closed). None when follow-ups do not go on the board: the user turned
+    that off, or never used the board, and the console keeps them as before.
+    Never creates the store."""
+    if not exists() or not settings()["followups"]:
+        return None
+    from gigamail import policy
+    subject = _clean_text(subject, 300) or (
+        "(senza oggetto)" if policy.user_lang() == "it" else "(no subject)")
+    to_addr = _clean_text(to_addr, 320)
+    when = datetime.fromtimestamp(float(deadline))
+    return add(f"Follow-up: {subject}" + (f" \u2192 {to_addr}" if to_addr else ""),
+               due_date=when.date().isoformat(), due_time=when.strftime("%H:%M"),
+               source="followup")
 
 
 def touch() -> None:
@@ -569,20 +592,43 @@ def today_open(now: Optional[datetime] = None) -> List[Dict[str, Any]]:
     return sorted(cards, key=lambda t: _urgency(t, today))
 
 
-def reminder_tick(now: Optional[datetime] = None) -> Dict[str, Any]:
+def console_seen(now: Optional[float] = None) -> None:
+    """The console asked for the reminders: while it keeps asking, they are
+    its own to show. Never creates the store."""
+    if not exists():
+        return
+    with _conn() as conn:
+        _set_state(conn, "console_seen", str(now or time.time()))
+
+
+def reminder_tick(now: Optional[datetime] = None, background: bool = False) -> Dict[str, Any]:
     """What to show the user now, at most one thing per call (the console
-    calls this every minute):
+    calls this every minute, and so does the watcher with
+    `background=True`; the watcher gets something only while the console
+    is closed and the user left "background" on):
     - "morning": once a day after the morning time, the day's cards and
       the mails to answer, with the question "anything to add?";
     - "due": a card whose time comes within DUE_NOTICE_MINUTES;
     - "reminder": every `interval_minutes` between morning and evening,
       the most urgent open cards.
-    Returns {"kind": None} when there is nothing to say."""
+    Returns {"kind": None} when there is nothing to say.
+
+    The morning has two marks. The watcher's good morning is a
+    notification, the console's is a window with the field to add more: a
+    console opened later the same day still shows its window, with
+    `announced` set so that Telegram is not told twice."""
     now = now or datetime.now()
     s = settings()
     nothing: Dict[str, Any] = {"kind": None, "initiative": s["initiative"]}
     if not exists() or not s["enabled"]:
         return nothing
+    if background:
+        if not s["background"]:
+            return nothing
+        with _conn() as conn:
+            seen = float(_state(conn, "console_seen") or 0)
+        if now.timestamp() - seen < CONSOLE_SILENT_SECONDS:
+            return nothing
     sync_reply_cards(now.timestamp())
     minutes = now.hour * 60 + now.minute
     morning, evening = _hm(s["morning_time"]), _hm(s["evening_time"])
@@ -593,9 +639,16 @@ def reminder_tick(now: Optional[datetime] = None) -> Dict[str, Any]:
     out: Dict[str, Any] = {"initiative": s["initiative"], "telegram": s["telegram"]}
     with _conn() as conn:
         if morning <= minutes < max(evening, morning + 1) and _state(conn, "morning") != today:
-            _set_state(conn, "morning", today)
-            _set_state(conn, "reminder", str(now.timestamp()))
-            return {**out, "kind": "morning", "tasks": todos, "replies": replies}
+            announced = _state(conn, "morning_bg") == today
+            if not background:
+                _set_state(conn, "morning", today)
+                _set_state(conn, "reminder", str(now.timestamp()))
+                return {**out, "kind": "morning", "tasks": todos, "replies": replies,
+                        "announced": announced}
+            if not announced:
+                _set_state(conn, "morning_bg", today)
+                _set_state(conn, "reminder", str(now.timestamp()))
+                return {**out, "kind": "morning", "tasks": todos, "replies": replies}
         for t in todos:
             if not t.get("due_time") or t.get("notified_at") or t["due_date"] != today:
                 continue
@@ -614,8 +667,10 @@ def reminder_tick(now: Optional[datetime] = None) -> Dict[str, Any]:
     return nothing
 
 
-def reminder_text(tick: Dict[str, Any], lang: str) -> str:
-    """The reminder as plain text, for Telegram (the console draws its own)."""
+def reminder_text(tick: Dict[str, Any], lang: str, hint: bool = True) -> str:
+    """The reminder as plain text, for Telegram and for the watcher's
+    notification (the console draws its own). `hint`: the line on how to
+    add a card from Telegram."""
     it = lang == "it"
     kind = tick.get("kind")
     if not kind:
@@ -633,8 +688,9 @@ def reminder_text(tick: Dict[str, Any], lang: str) -> str:
         if replies:
             parts.append(f"✉️ Mail a cui rispondere: {len(replies)}" if it
                          else f"✉️ Mails to answer: {len(replies)}")
-        parts.append("Per aggiungere: /todo chiamare Mario domani alle 10" if it
-                     else "To add one: /todo call Mario tomorrow at 10")
+        if hint:
+            parts.append("Per aggiungere: /todo chiamare Mario domani alle 10" if it
+                         else "To add one: /todo call Mario tomorrow at 10")
     elif kind == "due":
         t = tasks[0]
         parts.append(f"⏰ Alle {t['due_time']}: {t['title']}" if it
@@ -649,8 +705,9 @@ def reminder_text(tick: Dict[str, Any], lang: str) -> str:
 
 
 def send_to_telegram(tick: Dict[str, Any]) -> bool:
-    """The same reminder on Telegram, when the user turned it on."""
-    if not tick.get("kind") or not tick.get("telegram"):
+    """The same reminder on Telegram, when the user turned it on (and not
+    a good morning the watcher already sent there)."""
+    if not tick.get("kind") or not tick.get("telegram") or tick.get("announced"):
         return False
     from gigamail import policy
     from gigamail.core import telegram_channel
