@@ -602,7 +602,7 @@
       by_telegram: "Telegram",
       by_cli: "terminale",
       // today's board (renderer_tasks.js)
-      tasks_title: "Cose da fare",
+      tasks_title: "Cose da fare (beta)",
       tasks_settings: "Promemoria",
       tasks_quick_ph: "Es. chiamare Mario domani alle 10",
       tasks_add: "Aggiungi",
@@ -1233,7 +1233,7 @@
       by_telegram: "Telegram",
       by_cli: "terminal",
       // today's board (renderer_tasks.js)
-      tasks_title: "To do",
+      tasks_title: "To do (beta)",
       tasks_settings: "Reminders",
       tasks_quick_ph: "E.g. call Mario tomorrow at 10",
       tasks_add: "Add",

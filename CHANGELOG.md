@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- **To do: a board of the day for your to-dos and the mails to answer.**
-  A new icon in the sidebar opens a kanban with four columns: To do today,
+- **To do (beta): a board of the day for your to-dos and the mails to answer.**
+  It is marked beta in the console while it gets its first real use. A new icon in the sidebar opens a kanban with four columns: To do today,
   In progress, To answer, Done (cards for a later day sit under Later).
   A card is written in your own words in one field, in Italian or English
   ("call Mario tomorrow at 10", "pagare l'affitto venerdì urgente"):
