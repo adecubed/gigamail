@@ -269,8 +269,18 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
     }
   }
 
+  // The agent bar is one: it sits under the open mail, and under the board
+  // while the board is in front, with its thread and what is being typed.
+  function placeAgentBar() {
+    const bar = byId('agentBar');
+    const view = byId('view-tasks');
+    if (!bar || !view) return;
+    const home = view.classList.contains('active') ? view.querySelector('.auto-wrap') : byId('detailCol');
+    if (home && bar.parentElement !== home) home.appendChild(bar);
+    if (window.AgentBar && window.AgentBar.refresh) window.AgentBar.refresh();
+  }
+
   function askAgent(task) {
-    leaveView();
     // The question goes out with the card's own mail and account, not with
     // the mail that happens to be open in the pane (a plain to-do: with none).
     if (window.AgentBar) window.AgentBar.ask(TasksView.agentPrompt(task), TasksView.agentMail(task));
@@ -470,6 +480,9 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
     quick.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addQuick(); } });
     byId('btnTasksAdd')?.addEventListener('click', addQuick);
     bindDrag();
+    // whoever shows or hides the board (the sidebar, main.js, another view)
+    new MutationObserver(placeAgentBar).observe(byId('view-tasks'), { attributes: true, attributeFilter: ['class'] });
+    placeAgentBar();
     if (window.electronAPI?.onTasksBrief) window.electronAPI.onTasksBrief(showBrief);
     if (window.electronAPI?.onShowTasks) window.electronAPI.onShowTasks(showView);
     setTimeout(refreshBadge, 3000);

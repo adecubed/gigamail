@@ -16,7 +16,8 @@
   announced 15 minutes before; the cards still open are reminded every
   1, 2 or 4 hours until the evening (or never). On Telegram too, if you
   turn it on. The reminders come while the console is running. With "Remind and propose" each card has an "Ask the agent"
-  button that puts the card into the agent bar: the agent proposes or
+  button that puts the card into the agent bar, which sits under the
+  board too, so you talk to the agent without leaving it: the agent proposes or
   prepares, and anything it prepares still waits for your approval.
   A rule draft that expired without a decision becomes a To answer card;
   a rejected one becomes a proposed card (Keep / Discard), because a

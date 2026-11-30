@@ -71,6 +71,10 @@
   }
 
   function openMail() {
+    // "This mail" is the one the user is looking at: with another view in
+    // front (the board, where the bar moves too) there is none.
+    const view = $('view-mail');
+    if (view && !view.classList.contains('active')) return null;
     const id = window._currentMailId;
     if (!id || !document.querySelector('#mailDetail .mail-detail-subject')) return null;
     const subj = document.querySelector('#mailDetail .mail-detail-subject');
@@ -569,7 +573,7 @@
   }
 
   window.AgentView = { formatAnswer, mailLinkTarget, mailContext, LOGIN_POLL_MS: 2000 };
-  window.AgentBar = { ask };
+  window.AgentBar = { ask, refresh: refreshChip };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

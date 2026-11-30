@@ -108,3 +108,59 @@ test('a request sent again after the sign-in keeps its own mail and account', as
   assert.equal(again.mail_id, 'm-a');
   assert.equal(again.account_id, 2);
 });
+
+test('the bar follows the board: it moves under it, and a question typed there has no mail', async () => {
+  const dom = new JSDOM(`<!DOCTYPE html><body>
+    <div class="view active" id="view-mail"><div id="detailCol"><div id="mailDetail"></div>
+      <div id="agentBar"><div id="agentThread"></div>
+        <div id="agentChip" hidden><span id="agentChipText"></span><button id="agentChipX"></button></div>
+        <textarea id="agentInput"></textarea>
+        <button id="agentSend"></button><button id="agentClear"></button></div></div></div>
+    <div class="view" id="view-tasks"><div class="auto-wrap">
+      <input id="tasksQuickInput"/><div id="tasksBoard"></div>
+      <div id="tasksLaterWrap" hidden><div id="tasksLater"></div></div></div></div>
+  </body>`, { runScripts: 'outside-only', url: 'http://localhost/' });
+  const w = dom.window;
+  const sent = [];
+  w.electronAPI = { agentCommand: async (body) => { sent.push(body); return { answer: 'ok', approvals: [] }; } };
+  w.fetch = async () => ({ ok: true, json: async () => ({ tasks: [], settings: {} }) });
+  const ctx = dom.getInternalVMContext();
+  vm.runInContext(`var activeAccountId = 1;
+    function byId(id){ return document.getElementById(id); }
+    function esc(v){ return String(v == null ? '' : v); }
+    function T(k, it){ return it; }`, ctx);
+  for (const f of ['renderer_agent.js', 'renderer_tasks.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf-8'), ctx);
+  }
+  const $ = (id) => w.document.getElementById(id);
+  const show = async (id) => {
+    w.document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+    await tick();
+  };
+  const ask = async (text) => {
+    $('agentInput').value = text;
+    $('agentInput').dispatchEvent(new w.Event('input'));
+    $('agentSend').click();
+    await tick();
+  };
+  await tick();
+  w._currentMailId = 'm-a';
+  $('mailDetail').innerHTML = '<div class="mail-detail-subject">Fattura</div>';
+  await tick();
+  assert.equal($('agentBar').parentElement.id, 'detailCol');
+  assert.equal($('agentChip').hidden, false);
+
+  await show('view-tasks');
+  assert.equal($('agentBar').parentElement, $('view-tasks').querySelector('.auto-wrap'));
+  assert.equal($('agentChip').hidden, true);  // the mail in the pane is not in front
+  await ask('what is left for today?');
+  assert.equal(sent[0].mail_id, null);
+
+  await show('view-mail');
+  assert.equal($('agentBar').parentElement.id, 'detailCol');
+  assert.equal($('agentBar').nextElementSibling, null);  // back under the mail
+  assert.equal($('agentThread').children.length > 0, true);  // with its thread
+  await ask('and this mail?');
+  assert.equal(sent[1].mail_id, 'm-a');
+  w.close();
+});
