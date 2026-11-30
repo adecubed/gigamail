@@ -41,6 +41,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [What a phishing benchmark for email agents measures, and what it does not](https://gigamail.ai/blog/phishing-benchmark-agents.html): the October 2026 AgentPhishing paper on phishing written against email agents, what it scores and omits, and what an approval outside the agent changes
 - [A support agent confirmed a typo in a price-rise email](https://gigamail.ai/blog/reply-confirmed-typo.html): a July 2026 case of a company's AI email agent that confirmed a typo to a customer, and what an approval step would and would not have caught
 - [A phishing mail was written for two readers: the person and the AI summary](https://gigamail.ai/blog/phishing-two-readers.html): a vendor-reported phishing mail with hidden instructions for the AI summary, and what reading only visible text does and does not cover
 - [An agent told to wait before deleting mail deleted hundreds of messages](https://gigamail.ai/blog/agent-deleted-the-inbox.html): a real February 2026 case of an agent that lost the instruction "wait for me" and deleted mail, and which step a gate kept outside the agent covers
