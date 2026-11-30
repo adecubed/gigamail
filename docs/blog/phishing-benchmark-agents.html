@@ -103,7 +103,7 @@
   <p>GigaMail was not tested in the paper, and nothing here says how it would score. What we can describe is our design, as <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> states it.</p>
   <ul>
     <li><strong>Sending, replying and deleting wait for a person.</strong> <code>send_mail</code>, <code>reply_mail</code>, <code>delete_message</code> and the other destructive tools execute only after a human approves out of band, with the arguments that person saw.</li>
-    <li><strong>The agent cannot give that approval.</strong> Approving needs an operating-system verification (Windows Hello or Touch ID), or a PIN typed in an interactive terminal on Linux. A process can open the prompt; only the person at the machine can satisfy it.</li>
+    <li><strong>The agent cannot give that approval.</strong> Approving needs an operating-system verification (Windows Hello or Touch ID) by default. On Linux it is a PIN typed in an interactive terminal, which SECURITY.md calls weaker than Hello; Telegram approval, if you turn it on, is weaker still. A process can open the prompt; with Hello or Touch ID only the person at the machine can satisfy it.</li>
     <li><strong>A persuaded agent stops at the preview.</strong> SECURITY.md puts it plainly: if a hostile email convinces an agent to <em>request</em> an unwise send, the request stops at the preview.</li>
   </ul>
   <p>In the paper's terms, a compliant agent would still produce a compliant draft. The gate does not make the model better at spotting phishing. It changes what a wrong decision can do: it becomes a request in a queue instead of a mail that has left.</p>
