@@ -86,6 +86,29 @@ test('agentPrompt: a reply card asks for the draft, a to-do asks how to help wit
   assert.ok(TasksView.agentPrompt(card({ title: 'pagare' })).includes('non inviare niente'));
 });
 
+test('agentMail: a card carries its own mail and account, a plain to-do none', () => {
+  const { TasksView } = load();
+  assert.deepEqual({ ...TasksView.agentMail(card({ kind: 'reply', account_id: 2, message_id: 'm-b', mail_subject: 'Preventivo' })) },
+    { id: 'm-b', account_id: 2, subject: 'Preventivo' });
+  assert.equal(TasksView.agentMail(card({ title: 'pagare' })), null);
+});
+
+test('the agent bar sends a card\'s question with the card\'s mail, not with the open one', () => {
+  const dom = new JSDOM('<!DOCTYPE html><body></body>', { runScripts: 'outside-only' });
+  const ctx = dom.getInternalVMContext();
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'renderer_agent.js'), 'utf-8'), ctx);
+  const { mailContext } = dom.window.AgentView;
+  const open = { id: 'm-a', folder: 'INBOX', subject: 'Fattura' };
+  // nothing pinned: the open mail and the active account, as before
+  assert.deepEqual({ ...mailContext(null, true, open, 1) }, { mail: open, account_id: 1 });
+  assert.deepEqual({ ...mailContext(null, false, open, 1) }, { mail: null, account_id: 1 });
+  // a reply card of another account: its mail and its account
+  const pin = { id: 'm-b', account_id: 2, folder: null, subject: 'Preventivo' };
+  assert.deepEqual({ ...mailContext(pin, true, open, 1) }, { mail: pin, account_id: 2 });
+  // a plain to-do: no mail, even with one open
+  assert.deepEqual({ ...mailContext({ id: null }, true, open, 1) }, { mail: null, account_id: 1 });
+});
+
 test('agentPrompt: the mail\'s own words stay inside the quotes and are not read as the template', () => {
   const { TasksView } = load();
   const p = TasksView.agentPrompt(card({ kind: 'reply', mail_from: 'a@example.com',

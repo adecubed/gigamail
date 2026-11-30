@@ -446,8 +446,12 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
             # answer (unless another draft for it went out, see below).
             candidates.append((key, False, rec.get("preview") or {}))
         elif status == policy.EXECUTED:
+            # "executed" means consumed, not delivered: the row gets that
+            # status before the provider is called, and the outcome after.
+            # With no outcome yet the send is still going: no new card, and
+            # no card closed until the provider says it went out.
             answered.add(key)
-            if outcome in (None, "ok"):
+            if outcome == "ok":
                 when = float(rec.get("decided_at") or rec.get("created_at") or 0)
                 sent[key] = max(sent.get(key, 0.0), when)
         elif status == policy.APPROVED or (

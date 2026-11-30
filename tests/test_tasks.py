@@ -221,6 +221,33 @@ def test_a_failed_send_followed_by_a_good_one_gives_no_card():
     assert tasks.sync_reply_cards() == 0
 
 
+def test_a_send_still_going_closes_nothing_and_a_failed_one_leaves_the_card(store):
+    """An approval is "executed" before the provider is called, with no
+    outcome yet: the card must wait for the outcome, or a send that then
+    fails leaves a mail never answered marked as done."""
+    _expired_draft("m-13")
+    tasks.sync_reply_cards()
+    card = tasks.list_tasks()[0]
+    with tasks._conn() as conn:  # the card was written a minute ago
+        conn.execute("UPDATE tasks SET updated_at=? WHERE id=?", (time.time() - 60, card["id"]))
+    rid = _draft("m-13")
+    _executed(rid, outcome=None, when=time.time() - 30)  # consumed, send in flight
+    assert tasks.sync_reply_cards() == 0
+    assert tasks.get(card["id"])["status"] == "todo"
+    _executed(rid, outcome="failed", when=time.time() - 30)
+    tasks.sync_reply_cards()
+    assert tasks.get(card["id"])["status"] == "todo"
+    _executed(rid, outcome="ok", when=time.time() - 30)
+    tasks.sync_reply_cards()
+    assert tasks.get(card["id"])["status"] == "done"
+
+
+def test_a_send_still_going_writes_no_card():
+    tasks.touch()
+    _executed(_draft("m-14"), outcome=None)
+    assert tasks.sync_reply_cards() == 0
+
+
 def test_one_open_card_per_mail(store):
     a = tasks.add("Contratto", kind="reply", account_id=1, message_id="m-11")
     b = tasks.add("Contratto", kind="reply", account_id=1, message_id="m-11")
@@ -445,6 +472,19 @@ def test_agent_adds_moves_and_lists(store):
     tools_tasks.update_task(card["id"], status="done")
     assert tools_tasks.list_tasks() == []
     assert [t["id"] for t in tools_tasks.list_tasks(include_done=True)] == [card["id"]]
+
+
+def test_agent_update_changes_only_what_it_passes(store):
+    from gigamail import tools_tasks
+    card = tools_tasks.add_task("call the plumber tomorrow at 11", priority=1)
+    out = tools_tasks.update_task(card["id"], title="call the electrician")
+    assert out["title"] == "call the electrician"
+    assert out["due_time"] == "11:00" and out["due_date"] == card["due_date"]
+    assert out["priority"] == 1 and out["status"] == "todo"
+    out = tools_tasks.update_task(card["id"], status="doing")
+    assert out["due_time"] == "11:00"
+    # an empty time is the explicit request to remove it
+    assert tools_tasks.update_task(card["id"], due_time="")["due_time"] is None
 
 
 # ---------------------------------------------------------------- Telegram

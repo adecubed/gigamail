@@ -107,7 +107,8 @@ def update_task(
     due_date: Annotated[Optional[str], Field(
         description="New day as YYYY-MM-DD (e.g. to move a card to tomorrow).")] = None,
     due_time: Annotated[Optional[str], Field(
-        description="New time as HH:MM (24h).")] = None,
+        description="New time as HH:MM (24h). Pass an empty string to remove the "
+                    "time from the card; omit to leave it as it is.")] = None,
     priority: Annotated[Optional[int], Field(description="1 = important, 0 = normal.")] = None,
 ) -> Dict[str, Any]:
     """Change a card on the user's board of the day in GigaMail: move it
@@ -116,7 +117,13 @@ def update_task(
     cannot be deleted from here: the user removes them in the console. A
     reply card closes by itself when the reply to its mail is sent.
     Returns the card as stored."""
-    card = tasks.update(task_id, status=status, title=title, due_date=due_date,
-                        due_time=due_time, priority=priority)
+    # Only what was passed: tasks.update reads due_time=None as "remove the
+    # time", so a field left out must not reach it at all.
+    changes = {k: v for k, v in (("status", status), ("title", title), ("due_date", due_date),
+                                 ("due_time", due_time), ("priority", priority))
+               if v is not None}
+    if due_time is not None and not due_time.strip():
+        changes["due_time"] = None  # asked for: the card has no time any more
+    card = tasks.update(task_id, **changes)
     _audit("task_updated", {"id": task_id, "status": status})
     return _card(card)

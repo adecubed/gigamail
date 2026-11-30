@@ -148,7 +148,15 @@ const TasksView = (() => {
       { t: task.title });
   }
 
-  return { COLUMNS, todayIso, columnOf, compare, group, whenText, cardHtml, briefHtml, agentPrompt };
+  /** The mail a card's question is about, for the agent bar; null for a
+   *  card with no mail behind it. */
+  function agentMail(task) {
+    if (!task.message_id || task.account_id == null) return null;
+    return { id: task.message_id, account_id: task.account_id,
+      subject: task.mail_subject || task.title || '' };
+  }
+
+  return { COLUMNS, todayIso, columnOf, compare, group, whenText, cardHtml, briefHtml, agentPrompt, agentMail };
 })();
 if (typeof window !== 'undefined') window.TasksView = TasksView;
 
@@ -263,11 +271,9 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
 
   function askAgent(task) {
     leaveView();
-    const ta = byId('agentInput');
-    if (!ta) return;
-    ta.value = TasksView.agentPrompt(task);
-    ta.dispatchEvent(new Event('input'));
-    ta.focus();
+    // The question goes out with the card's own mail and account, not with
+    // the mail that happens to be open in the pane (a plain to-do: with none).
+    if (window.AgentBar) window.AgentBar.ask(TasksView.agentPrompt(task), TasksView.agentMail(task));
   }
 
   function openMailOf(task) {
