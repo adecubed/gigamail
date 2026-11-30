@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a phishing benchmark for email agents measures, and what it does not</title>
+<meta name="description" content="A Carnegie Mellon benchmark finds that phishing written against an agent can fool it. What the paper scores, what it leaves out, and what an approval kept outside the agent changes.">
+<meta name="theme-color" content="#fcf6fa">
+<link rel="canonical" href="https://gigamail.ai/blog/phishing-benchmark-agents.html">
+<link rel="icon" href="../brand/gigamail.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="../brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="../brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:url" content="https://gigamail.ai/blog/phishing-benchmark-agents.html">
+<meta property="og:title" content="What a phishing benchmark for email agents measures, and what it does not">
+<meta property="og:description" content="The benchmark scores what the agent decides. An approval step changes what a wrong decision can do.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What a phishing benchmark for email agents measures, and what it does not">
+<meta name="twitter:description" content="The benchmark scores what the agent decides. An approval step changes what a wrong decision can do.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/phishing-benchmark-agents.html#article", "url": "https://gigamail.ai/blog/phishing-benchmark-agents.html", "headline": "What a phishing benchmark for email agents measures, and what it does not", "description": "A Carnegie Mellon benchmark finds that phishing written against an agent can fool it. What the paper scores, what it leaves out, and what an approval kept outside the agent changes.", "inLanguage": "en", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<link rel="stylesheet" href="../home.css?v=39">
+<link rel="stylesheet" href="../pages.css?v=1">
+<style>
+.post .wrap.narrow { max-width: 760px; }
+.post .hero.sub h1 { max-width: 24ch; }
+.post p, .post li { font-size: 1.02rem; line-height: 1.7; }
+.post section p { margin: 0 0 14px; }
+.post ul { padding-left: 22px; margin: 0 0 14px; }
+.post li { margin-bottom: 6px; }
+.post pre { background: var(--gm-fill); color: var(--gm-ink); border-radius: 12px; padding: 14px 16px; margin: 0 0 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+.post .cap { font-size: 0.88rem; margin: 0 0 18px; }
+.post .fig { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+.post .fig .card { padding: 18px 20px; }
+.post .fig .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.post .fig .after .num { color: var(--gm-pink); }
+.post .fig p { font-size: 0.9rem; margin: 4px 0 0; }
+@media (max-width: 560px) { .post .fig { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/business/analytics.js"></script>
+<script type="module" src="/download-count.js"></script>
+<script type="module" src="/menu.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GigaMail home"><img src="../brand/gigamail-wordmark.png?v=2" alt="GigaMail" width="136" height="34"></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../features.html">What it does</a>
+      <a href="../security.html#gate">Approval</a>
+      <a href="../#install">Install</a>
+      <a href="../mcp-map.html">MCP map</a>
+      <a href="../gigamail-vs-agentmail.html">vs AgentMail</a>
+      <a href="../security.html">Security</a>
+      <a href="../email-check.html" style="color:var(--gm-pink);font-weight:600">Email check</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener"><svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.6 18 4.9 18 4.9c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span class="gh-text">GitHub</span></a>
+    <a class="btn btn-primary" href="../#install">Download</a>
+  </div>
+</header>
+
+<main class="subpage post">
+<section class="hero sub" aria-labelledby="t">
+  <div class="wrap narrow">
+    <p class="kicker"><a href="./">Blog</a> · 30 November 2026</p>
+    <h1 id="t">What a phishing benchmark for email agents measures, <em>and what it does not.</em></h1>
+    <p class="lede">Phishing mails tuned to one agent fooled it far more often than ordinary phishing did. The paper is careful about what that proves.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s1"><div class="wrap narrow">
+  <h2 id="s1">What the paper did</h2>
+  <p>On 22 October 2026 a group at Carnegie Mellon University <a href="https://arxiv.org/abs/2610.31404" rel="noopener">submitted &ldquo;AgentPhishing: A Benchmark of LLM Email Agents Under Adaptive Attack&rdquo;</a> to arXiv. The authors start from a gap: existing phishing datasets were built to test detection, not to test how an agent responds to a persuasive request.</p>
+  <p>They built a tool, PhishOpt, that optimises the way phishing mails are generated against one agent at a time, under a realism constraint, and then analyses the mails with Cialdini's persuasion principles. Their abstract reports that agents handle existing phishing mails safely but stay susceptible to mails adapted to the agent. In an evaluation of nine agents, four detected phishing less than 10% of the time and complied with the malicious request more than 45% of the time.</p>
+</div></section>
+
+<section aria-labelledby="s2"><div class="wrap narrow">
+  <h2 id="s2">What the numbers do not say</h2>
+  <p>The paper states its own limits, and they matter for how to read it.</p>
+  <ul>
+    <li><strong>It scores decisions, not deeds.</strong> For each mail the agent picks an action and may draft a reply. The evaluation scores that choice and the draft, not an executed send. The authors say that measured compliance does not establish completed real-world harm.</li>
+    <li><strong>The attack is tailored.</strong> The mails are evolved against each target agent. The same agents did well on pre-existing phishing, so the result is about an adaptive attacker, not about the average spam folder.</li>
+    <li><strong>No defence is tested.</strong> Studies of defences are listed as future work.</li>
+  </ul>
+  <p>We opened the paper and read these points there; we did not run the benchmark and we have no figure beyond what the abstract gives.</p>
+</div></section>
+
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">Why it matters if an agent reads your mail</h2>
+  <p>If the attacker can iterate until the agent complies, then &ldquo;the model usually notices phishing&rdquo; is not a promise you can rely on. The second half of the finding is the useful one: compliance is the step that costs something, because it is where a reply or an action leaves the mailbox.</p>
+</div></section>
+
+<section aria-labelledby="s4"><div class="wrap narrow">
+  <h2 id="s4">What a gate outside the model changes</h2>
+  <p>GigaMail was not tested in the paper, and nothing here says how it would score. What we can describe is our design, as <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> states it.</p>
+  <ul>
+    <li><strong>Sending, replying and deleting wait for a person.</strong> <code>send_mail</code>, <code>reply_mail</code>, <code>delete_message</code> and the other destructive tools execute only after a human approves out of band, with the arguments that person saw.</li>
+    <li><strong>The agent cannot give that approval.</strong> Approving needs an operating-system verification (Windows Hello or Touch ID), or a PIN typed in an interactive terminal on Linux. A process can open the prompt; only the person at the machine can satisfy it.</li>
+    <li><strong>A persuaded agent stops at the preview.</strong> SECURITY.md puts it plainly: if a hostile email convinces an agent to <em>request</em> an unwise send, the request stops at the preview.</li>
+  </ul>
+  <p>In the paper's terms, a compliant agent would still produce a compliant draft. The gate does not make the model better at spotting phishing. It changes what a wrong decision can do: it becomes a request in a queue instead of a mail that has left.</p>
+</div></section>
+
+<section aria-labelledby="s5"><div class="wrap narrow">
+  <h2 id="s5">What it would not have prevented</h2>
+  <ul>
+    <li><strong>An approval given without reading.</strong> A well-made phishing mail is built to be believed. A person who taps approve on a persuasive draft has made the same mistake the agent made.</li>
+    <li><strong>An <code>auto</code> rule.</strong> It sends without a person, within the rule's limits, so it has no preview to stop at.</li>
+    <li><strong>A person who reads the phishing mail themselves.</strong> The gate sits on the agent's actions, not on what you do with your own inbox.</li>
+  </ul>
+  <p>The same reasoning runs through <a href="./phishing-two-readers.html">our article on a mail written for two readers</a>: the agent's judgement is one layer, and a check outside it is another.</p>
+  <p class="muted note">GigaMail is open source (AGPL-3.0) and was not part of this study. Sources: Carnegie Mellon University authors, &ldquo;AgentPhishing: A Benchmark of LLM Email Agents Under Adaptive Attack&rdquo;, arXiv 2610.31404, submitted 22 October 2026 (abstract and the paper's stated limitations); GigaMail <code>SECURITY.md</code>, the approval gate and &ldquo;Approval requires a human&rdquo;.</p>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-cols">
+      <div class="foot-col"><p class="foot-h">Product</p><a href="../mcp-map.html">MCP map</a><a href="../changelog.html">What's new</a><a href="../mail-city.html">Mail City</a></div>
+      <div class="foot-col"><p class="foot-h">Resources</p><a href="./">Blog</a><a href="../email-check.html">Email checker</a></div>
+      <div class="foot-col"><p class="foot-h">Compare</p><a href="../gigamail-vs-agentmail.html">GigaMail vs AgentMail</a><a href="../gigamail-vs-composio.html">GigaMail vs Composio</a><a href="../gigamail-vs-copilot.html">GigaMail vs Copilot</a></div>
+      <div class="foot-col"><p class="foot-h">Legal</p><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Service</a><a href="../credits.html">Code credits</a></div>
+      <div class="foot-col"><p class="foot-h">Contact</p><a href="mailto:founder@adecubed.com">founder@adecubed.com</a></div>
+    </div>
+    <p class="foot-base">© 2026 GigaMail — Nerine Srl</p>
+  </div>
+</footer>
+</body>
+</html>
