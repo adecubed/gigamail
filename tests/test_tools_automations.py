@@ -553,16 +553,16 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
     from gigamail import server
     started = []
     monkeypatch.setattr(MCPServer, "run", lambda self, *a, **k: started.append(self))
-    from gigamail import tools_files, tools_identity, tools_web
+    from gigamail import tools_files, tools_identity, tools_tasks, tools_web
     saved = {k: sys.modules[k] for k in ("gigamail.server", "gigamail.tools_automations",
                                          "gigamail.tools_identity", "gigamail.tools_files",
-                                         "gigamail.tools_web", "__main__")
+                                         "gigamail.tools_web", "gigamail.tools_tasks", "__main__")
              if k in sys.modules}
     import gigamail
     try:
         # as in a fresh process: none of the modules imported yet
         for k in ("server", "tools_automations", "tools_identity", "tools_files",
-                  "tools_web"):
+                  "tools_web", "tools_tasks"):
             sys.modules.pop("gigamail." + k, None)
             if hasattr(gigamail, k):
                 delattr(gigamail, k)
@@ -571,7 +571,7 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
         names = {t.name for t in asyncio.run(started[0].list_tools())}
     finally:
         for k in ("gigamail.server", "gigamail.tools_automations", "gigamail.tools_identity",
-                  "gigamail.tools_files", "gigamail.tools_web"):
+                  "gigamail.tools_files", "gigamail.tools_web", "gigamail.tools_tasks"):
             sys.modules.pop(k, None)
         sys.modules.update(saved)
         gigamail.server = server
@@ -579,10 +579,12 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
         gigamail.tools_identity = tools_identity
         gigamail.tools_files = tools_files
         gigamail.tools_web = tools_web
+        gigamail.tools_tasks = tools_tasks
     assert "create_rule" in names and set(RULE_TOOLS) <= names
     assert "update_identity" in names
     assert {"search_files", "read_file", "web_search"} <= names
-    assert len(names) == len(asyncio.run(server.mcp.list_tools())) == 44
+    assert {"list_tasks", "add_task", "update_task"} <= names
+    assert len(names) == len(asyncio.run(server.mcp.list_tools())) == 47
 
 
 # --- the limits are measured on what is stored --------------------------------

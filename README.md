@@ -221,14 +221,14 @@ reply, and asks you before sending.
 
 ## Tools
 
-44 typed tools, generated from the server itself:
+47 typed tools, generated from the server itself:
 
-- **Read (22)** — accounts, identity, knowledge files and search inside them, messages, unread,
+- **Read (23)** — accounts, identity, knowledge files and search inside them, messages, unread,
   folders, hybrid search, attachment text, sender history, learned
   patterns, calendar events, free-slot availability, Drive files and
   their text, reply rules and what they did, automation status, the text of
-  a PC file that an approved search found
-- **Safe writes (4, audited)** — mark read, create folder, save a draft, pause a reply rule
+  a PC file that an approved search found, the board of the day
+- **Safe writes (6, audited)** — mark read, create folder, save a draft, pause a reply rule, add and update a card on the board of the day
 - **Dangerous (18, human approval out of band)** — move message, send,
   reply, delete message, delete folder, create/delete calendar event, create a Zoom
   meeting, upload a file to Drive, move a Drive file to the trash,
@@ -574,14 +574,15 @@ risposta e ti chiede conferma prima di inviare.
 
 ## Tool
 
-44 tool tipizzati, generati dal server stesso:
+47 tool tipizzati, generati dal server stesso:
 
-- **Lettura (22)** — account, identità, file di conoscenza e ricerca al loro interno, messaggi, non
+- **Lettura (23)** — account, identità, file di conoscenza e ricerca al loro interno, messaggi, non
   lette, cartelle, ricerca ibrida, testo degli allegati, storico mittenti,
   pattern appresi, eventi di calendario, slot liberi, file di Drive e il
   loro testo, regole di risposta e cosa hanno fatto, stato delle automazioni,
-  il testo di un file del PC trovato da una ricerca approvata
-- **Scritture sicure (4, con audit)** — segna letto, crea cartella, salva una bozza, metti in pausa una regola di risposta
+  il testo di un file del PC trovato da una ricerca approvata, le cose da
+  fare della giornata
+- **Scritture sicure (6, con audit)** — segna letto, crea cartella, salva una bozza, metti in pausa una regola di risposta, aggiungi e aggiorna una card della giornata
 - **Pericolose (18, approvazione umana fuori banda)** — spostamento,
   invio, risposta, cancellazione messaggio, cancellazione cartella, creazione/cancellazione
   evento, creazione di una riunione Zoom, caricamento di un file su Drive,

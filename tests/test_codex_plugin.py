@@ -92,7 +92,7 @@ def test_skill_nomina_i_tool_veri():
     lasciare la skill a raccontare tool che non ci sono."""
     text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
     tools = _server_tools()
-    assert len(tools) == 44
+    assert len(tools) == 47
     backticked = set(re.findall(r"`([a-z_]+)`", text))
     verbs = r"(?:list|get|read|search|send|reply|delete|create|move|mark|find|drive|save)_[a-z_]+"
     mentioned = {t for t in backticked if re.fullmatch(verbs, t)}

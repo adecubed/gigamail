@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style_v2.css"/>
 <link rel="stylesheet" href="theme.css"/>
 <link rel="stylesheet" href="theme-dark.css"/>
+<link rel="stylesheet" href="tasks.css"/>
 <script src="theme_mode.js"></script>
 <script src="dialog.js"></script>
 </head>
@@ -27,6 +28,7 @@
     <div class="s-item"        id="btnShowSent"      data-label="Inviati" data-i18n-label="sent_items"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
     <div class="s-item"        id="btnShowDrafts"    data-label="Bozze" data-i18n-label="drafts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
     <div class="s-item"        id="btnShowCalendar"  data-label="Calendario" data-i18n-label="calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+    <div class="s-item"        id="btnShowTasks"     data-label="Cose da fare (beta)" data-i18n-label="tasks_title"><span class="s-badge" id="tasksBadge" hidden></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="4.5" y1="7.5" x2="7.5" y2="7.5"/><line x1="10.5" y1="7.5" x2="13.5" y2="7.5"/><line x1="10.5" y1="11.5" x2="13.5" y2="11.5"/><line x1="16.5" y1="7.5" x2="19.5" y2="7.5"/></svg></div>
     <div class="s-item"        id="btnShowMarketing" data-requires="/mail/bulk/start" data-label="Marketing" data-i18n-label="marketing"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
     <div class="s-item" id="btnRefreshCustomFolders" data-label="Aggiorna cartelle" data-i18n-label="refresh_folders"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
     <div class="s-item" id="btnVoiceCommand" data-requires="/voice/transcribe" data-label="Comando vocale" data-i18n-label="voice_command"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
@@ -106,6 +108,34 @@
           </div>
         </div>
         <div class="cal-body" id="eventsList"></div>
+      </div>
+    </div>
+    <!-- TODAY'S BOARD: the user's to-dos and the mails to answer (renderer_tasks.js) -->
+    <div class="view" id="view-tasks">
+      <div class="auto-wrap">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span data-i18n="tasks_title">Cose da fare (beta)</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="chip-btn" id="btnTasksRefresh" data-i18n-title="refresh" title="Aggiorna">↻</button>
+              <button class="chip-btn" id="btnTasksSettings" data-i18n="tasks_settings">Promemoria</button>
+            </div>
+          </div>
+          <div class="search-bar tk-quick">
+            <input type="text" id="tasksQuickInput" data-i18n-ph="tasks_quick_ph" placeholder="Es. chiamare Mario domani alle 10"/>
+            <button id="btnTasksAdd" class="search-go" data-i18n-title="tasks_add" title="Aggiungi">+</button>
+          </div>
+        </div>
+        <div class="tk-board" id="tasksBoard">
+          <div class="tk-col" data-col="todo"><div class="tk-col-head"><span data-i18n="tasks_col_todo">Da fare oggi</span> <span class="tk-count" id="tasksCount-todo"></span></div><div class="tk-list" id="tasksCol-todo"></div></div>
+          <div class="tk-col" data-col="doing"><div class="tk-col-head"><span data-i18n="tasks_col_doing">In corso</span> <span class="tk-count" id="tasksCount-doing"></span></div><div class="tk-list" id="tasksCol-doing"></div></div>
+          <div class="tk-col" data-col="reply"><div class="tk-col-head"><span data-i18n="tasks_col_reply">Da rispondere</span> <span class="tk-count" id="tasksCount-reply"></span></div><div class="tk-list" id="tasksCol-reply"></div></div>
+          <div class="tk-col" data-col="done"><div class="tk-col-head"><span data-i18n="tasks_col_done">Fatto</span> <span class="tk-count" id="tasksCount-done"></span></div><div class="tk-list" id="tasksCol-done"></div></div>
+        </div>
+        <div class="tk-later" id="tasksLaterWrap" hidden>
+          <div class="tk-col-head"><span data-i18n="tasks_col_later">Più avanti</span> <span class="tk-count" id="tasksCount-later"></span></div>
+          <div class="tk-list tk-later-list" id="tasksLater"><div id="tasksCol-later"></div></div>
+        </div>
       </div>
     </div>
     <!-- AUTOMAZIONI (0.2.1): regole semi/auto, watcher, notifiche -->
@@ -767,6 +797,7 @@
 <script src="claude_login_panel.js" defer></script>
 <script src="doc_notes.js" defer></script>
 <script src="renderer_automations.js" defer></script>
+<script src="renderer_tasks.js"     defer></script>
 <script src="popup_bridge.js"      defer></script>
 <script src="mcp_snippets.js" defer></script>
 <script src="codex_connect.js" defer></script>

@@ -162,6 +162,37 @@ function apiGet(urlPath) {
   });
 }
 
+function apiPost(urlPath, body) {
+  return new Promise((resolve, reject) => {
+    const payload = Buffer.from(JSON.stringify(body || {}), 'utf-8');
+    const req = http.request(`${API}${urlPath}`, {
+      method: 'POST', timeout: 8000,
+      headers: { 'X-ADE-Token': API_TOKEN, 'Content-Type': 'application/json', 'Content-Length': payload.length },
+    }, (res) => {
+      let data = '';
+      res.on('data', d => data += d);
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) { reject(new Error(`HTTP ${res.statusCode}`)); return; }
+        try { resolve(JSON.parse(data)); }
+        catch(e) { reject(e); }
+      });
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    req.end(payload);
+  });
+}
+
+// A follow-up goes on today's board as a card due at its time, when the
+// backend takes it (the user uses the board and left that on). False: it
+// stays here, in followups.db, as before the board existed.
+async function followupToBoard(item) {
+  try {
+    const r = await apiPost('/tasks/followup', item);
+    return !!(r && r.on_board);
+  } catch (e) { return false; }
+}
+
 // ── NOTIFICHE NUOVA MAIL ──────────────────────────────────────────────────────
 async function checkNewMail() {
   try {
@@ -219,10 +250,18 @@ async function checkFollowups() {
   try {
     const db = getFollowupDb();
     const now = Math.floor(Date.now() / 1000);
-    const due = db.prepare(
-      'SELECT * FROM followups WHERE done=0 AND deadline <= ? ORDER BY deadline ASC LIMIT 5'
-    ).all(now);
+    const open = db.prepare('SELECT * FROM followups WHERE done=0 ORDER BY deadline ASC').all();
+    // The ones saved before the board took them move there, once: from
+    // then on the board reminds of them, and they can be closed.
+    const moved = [];
+    for (const item of open) {
+      if (!(await followupToBoard({ subject: item.subject || '', to_addr: item.to_addr || '', deadline: item.deadline }))) break;
+      moved.push(item.id);
+    }
+    const done = db.prepare('UPDATE followups SET done=1 WHERE id=?');
+    moved.forEach((id) => done.run(id));
     db.close();
+    const due = open.filter((item) => !moved.includes(item.id) && item.deadline <= now).slice(0, 5);
     for (const item of due) {
       if (!Notification.isSupported()) continue;
       const notif = new Notification({
@@ -241,15 +280,54 @@ async function checkFollowups() {
   } catch(e) { console.error('[FOLLOWUP]', e.message); }
 }
 
+// ── TODAY'S BOARD ─────────────────────────────────────────────────────────────
+// The backend decides what to say (core/tasks.reminder_tick) and sends the
+// same text to Telegram when the user wants it; here it becomes a desktop
+// notification, and the morning one opens its popup in the main window.
+function showMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  return true;
+}
+
+async function checkTasks() {
+  let tick;
+  try { tick = await apiGet('/tasks/tick'); } catch (e) { return; }
+  if (!tick || !tick.kind) return;
+  const tasks = Array.isArray(tick.tasks) ? tick.tasks : [];
+  if (tick.kind === 'morning' && showMainWindow()) {
+    mainWindow.webContents.send('tasks-brief', tick);
+    return;
+  }
+  // The backend says "good morning" once a day: with no main window to
+  // open (only a popup is left), the day's list still comes, as a
+  // notification like the other reminders.
+  if (!Notification.isSupported()) return;
+  const title = tick.kind === 'morning' ? mt('tasks_morning_title')
+    : tick.kind === 'due'
+      ? mt('tasks_due_title', { time: (tasks[0] && tasks[0].due_time) || '' })
+      : mt('tasks_reminder_title', { count: tick.open || tasks.length });
+  const lines = tasks.map((t) => `• ${t.title}`);
+  const toAnswer = tick.to_answer || (Array.isArray(tick.replies) ? tick.replies.length : 0);
+  if (toAnswer) lines.push(mt('tasks_to_answer', { count: toAnswer }));
+  const notif = new Notification({ title, body: lines.join('\n'), silent: false });
+  notif.on('click', () => { if (showMainWindow()) mainWindow.webContents.send('show-tasks-view'); });
+  notif.show();
+}
+
 // ── POLLING ───────────────────────────────────────────────────────────────────
 function startPolling() {
   if (notifPoller) return;
   setTimeout(async () => {
     await checkNewMail();
     await checkFollowups();
+    await checkTasks();
     notifPoller = setInterval(async () => {
       await checkNewMail();
       await checkFollowups();
+      await checkTasks();
     }, 60 * 1000);
   }, 15000);
 }
@@ -750,8 +828,9 @@ ipcMain.on('window-maximize', () => {
 });
 
 // ── FOLLOWUP IPC ──────────────────────────────────────────────────────────────
-ipcMain.handle('followup-save', (event, { message_id, account_id, subject, to_addr, hours }) => {
+ipcMain.handle('followup-save', async (event, { message_id, account_id, subject, to_addr, hours }) => {
   try {
+    if (await followupToBoard({ subject: subject || '', to_addr: to_addr || '', hours })) return { ok: true };
     const db = getFollowupDb();
     const deadline = Math.floor(Date.now() / 1000) + (hours * 3600);
     db.prepare(

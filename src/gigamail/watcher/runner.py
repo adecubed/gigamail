@@ -14,6 +14,7 @@ from gigamail.core import telegram_channel
 from . import (
     after_appointment,
     archive,
+    board,
     drafting,
     execution,
     ingestion,
@@ -90,6 +91,8 @@ class Watcher:
         # guardia del launcher — che usa quello stesso controllo — poteva
         # farne partire un secondo.
         self.heartbeat()
+        # First: a reminder must not wait for the drafts of this tick.
+        self.board_reminders()
         stats["executed"] = self.execute_approved()
         self.heartbeat()
         stats["processed"] += self.process_retries()
@@ -351,6 +354,15 @@ class Watcher:
             return tg_risposte.process_desktop_queue(self, tg)
         except Exception as e:
             _log(f"desktop replies not processed: {e}", self.verbose)
+            return 0
+
+    def board_reminders(self) -> int:
+        """Today's board: with the console closed, its reminders leave
+        from here. A failure does not stop the tick."""
+        try:
+            return board.tick()
+        except Exception as e:
+            _log(f"board reminders not sent: {e}", self.verbose)
             return 0
 
     # -- phase C2: how the appointment went, and the follow-up -------------

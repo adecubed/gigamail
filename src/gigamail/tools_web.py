@@ -454,3 +454,8 @@ def web_search(
     if not record:
         return result
     return _results(record)
+
+
+# tools_files imports this module at its end, and this one imports the board
+# tools at its own end: the registration order stays the same in every process.
+from gigamail import tools_tasks  # noqa: E402,F401

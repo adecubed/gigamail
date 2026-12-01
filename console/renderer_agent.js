@@ -12,6 +12,21 @@
   const history = [];        // ultimi giri, mandati all'agente come contesto
   let busy = false;
   let useMail = true;        // il chip "questa mail" e' attivo
+  // A mail the question in the box is about, set by another view (a card
+  // of the board): it wins over the mail open in the pane, which may be
+  // another one, of another account. `{ id: null }` means "no mail at
+  // all" (a plain to-do). It lasts as long as that question is in the box,
+  // whatever mail is opened in the meantime.
+  let pinned = null;
+
+  /** Which mail and account a question goes out with. Pure. */
+  function mailContext(pin, withOpenMail, open, activeAccount) {
+    if (pin) {
+      return { mail: pin.id ? pin : null,
+        account_id: (pin.id && pin.account_id != null) ? pin.account_id : (activeAccount || null) };
+    }
+    return { mail: withOpenMail ? (open || null) : null, account_id: activeAccount || null };
+  }
 
   // A mail the agent mentions comes as a markdown link with this scheme
   // (the prompt asks for it): [subject](gigamail://mail/<account>/<id>?folder=<f>).
@@ -56,6 +71,10 @@
   }
 
   function openMail() {
+    // "This mail" is the one the user is looking at: with another view in
+    // front (the board, where the bar moves too) there is none.
+    const view = $('view-mail');
+    if (view && !view.classList.contains('active')) return null;
     const id = window._currentMailId;
     if (!id || !document.querySelector('#mailDetail .mail-detail-subject')) return null;
     const subj = document.querySelector('#mailDetail .mail-detail-subject');
@@ -66,8 +85,8 @@
   function refreshChip() {
     const chip = $('agentChip');
     if (!chip) return;
-    const mail = openMail();
-    if (!mail || !useMail) { chip.hidden = true; return; }
+    const mail = mailContext(pinned, useMail, openMail(), null).mail;
+    if (!mail) { chip.hidden = true; return; }
     chip.hidden = false;
     $('agentChipText').textContent = mail.subject || L('agent_this_mail', 'Questa mail');
   }
@@ -380,12 +399,14 @@
   const LOGIN_MAX_MS = 10 * 60 * 1000;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  function loginBubble(msg, question) {
+  // `context` is the mail and the account the question went out with: each
+  // sign-in bubble keeps its own, so its retry is that same request.
+  function loginBubble(msg, question, context) {
     remember({ k: 'error', t: msg });
     const el = addBubble('agent error', `${escHtml(msg)}
       <div class="agent-login"><button class="agent-btn primary" data-act="claude-login">${
         escHtml(L('agent_login_btn', 'Accedi a Claude'))}</button></div>`);
-    el.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question));
+    el.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question, context));
   }
 
   function showManual(box, url) {
@@ -406,7 +427,7 @@
     box.appendChild(manual);
   }
 
-  async function claudeLogin(el, question) {
+  async function claudeLogin(el, question, context) {
     const box = el.querySelector('.agent-login');
     box.innerHTML = `<div class="agent-login-wait">${escHtml(L('agent_login_wait',
       'Si è aperto il browser: autorizza l\'accesso a Claude. Poi la richiesta riparte da sola.'))}</div>`;
@@ -424,7 +445,7 @@
       if (st && st.logged_in) {
         box.remove();
         say('note', L('agent_login_done', 'Accesso fatto: riprovo.'));
-        if (question) send(question);
+        if (question) send(question, context);
         return;
       }
       if (st && !st.pending) break;
@@ -435,19 +456,24 @@
     box.innerHTML = `<div class="agent-login-wait">${escHtml(L('agent_login_failed',
       'Accesso non completato.'))}</div><button class="agent-btn primary" data-act="claude-login">${
       escHtml(L('agent_login_btn', 'Accedi a Claude'))}</button>`;
-    box.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question));
+    box.querySelector('[data-act="claude-login"]').addEventListener('click', () => claudeLogin(el, question, context));
   }
 
   // `again`: the question of a request that stopped on the sign-in, sent
-  // once more without touching what the user is typing now.
-  async function send(again) {
+  // once more without touching what the user is typing now, with the mail
+  // and the account it had the first time (`againContext`).
+  async function send(again, againContext) {
     const ta = $('agentInput');
     const retry = typeof again === 'string';
     const question = retry ? again : ta.value.trim();
     if (!question || busy) return;
-    const mail = useMail ? openMail() : null;
+    const context = (retry && againContext) ? againContext : mailContext(pinned, useMail, openMail(),
+      (typeof activeAccountId !== 'undefined' && activeAccountId) || null);
+    const mail = context.mail;
     // a retry: the question is on screen and in the history already
     if (!retry) {
+      pinned = null;
+      refreshChip();
       ta.value = '';
       say('user', question, mail ? (mail.subject || L('agent_this_mail', 'Questa mail')) : '');
     }
@@ -456,8 +482,8 @@
     setBusy(true);
     const body = {
       question, lang: lang(), history: history.slice(-6), run_id: currentRun,
-      account_id: (typeof activeAccountId !== 'undefined' && activeAccountId) || null,
-      mail_id: mail ? mail.id : null, folder: mail ? mail.folder : null,
+      account_id: context.account_id,
+      mail_id: mail ? mail.id : null, folder: mail ? (mail.folder || null) : null,
     };
     if (!retry) history.push({ role: 'user', text: question });
     save();
@@ -472,11 +498,13 @@
         save();
       }
       (r.approvals || []).forEach((a) => approvalCard(a, question));
+      // the agent may have changed what a view shows (a card on the board)
+      document.dispatchEvent(new Event('agent-answered'));
     } catch (e) {
       wait.remove();
       const msg = String(e.message || e);
       if (e.code === 'agent_login' && window.electronAPI.claudeLoginStart) {
-        loginBubble(msg, question);
+        loginBubble(msg, question, context);
         return;
       }
       say('error', /^not found$/i.test(msg)
@@ -498,10 +526,26 @@
     $('agentBar').classList.remove('has-thread');
   }
 
+  /** Put a question in the box for the user to send, about `mail`
+   *  ({ id, account_id, folder, subject }) or, with none, about no mail:
+   *  never about whatever happens to be open in the pane. */
+  function ask(question, mail) {
+    const ta = $('agentInput');
+    if (!ta) return;
+    pinned = (mail && mail.id) ? { id: mail.id, account_id: mail.account_id, folder: mail.folder || null,
+      subject: mail.subject || '' } : { id: null };
+    ta.value = question;
+    ta.dispatchEvent(new Event('input'));
+    refreshChip();
+    ta.focus();
+  }
+
   function init() {
     const ta = $('agentInput');
     if (!ta || !window.electronAPI || !window.electronAPI.agentCommand) return;
     ta.addEventListener('input', autoGrow);
+    // the pinned mail belongs to the question it came with: box emptied, gone
+    ta.addEventListener('input', () => { if (pinned && !ta.value.trim()) { pinned = null; refreshChip(); } });
     ta.addEventListener('keydown', (ev) => {
       if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); send(); }
     });
@@ -514,10 +558,14 @@
       ev.preventDefault();
       openMailLink(link);
     });
-    $('agentChipX').addEventListener('click', () => { useMail = false; refreshChip(); });
+    $('agentChipX').addEventListener('click', () => {
+      if (pinned) pinned = { id: null }; else useMail = false;
+      refreshChip();
+    });
     // nuova mail aperta: il chip torna attivo e mostra il suo oggetto
     let lastId = null;
     new MutationObserver(() => {
+      // (a question pinned to a card's mail keeps that mail: see `pinned`)
       if (window._currentMailId !== lastId) { lastId = window._currentMailId; useMail = true; }
       refreshChip();
     }).observe($('mailDetail'), { childList: true, subtree: false });
@@ -526,7 +574,8 @@
     autoGrow();
   }
 
-  window.AgentView = { formatAnswer, mailLinkTarget, LOGIN_POLL_MS: 2000 };
+  window.AgentView = { formatAnswer, mailLinkTarget, mailContext, LOGIN_POLL_MS: 2000 };
+  window.AgentBar = { ask, refresh: refreshChip };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

@@ -189,15 +189,38 @@ def handle_event(w, tg, ev: Dict[str, Any]) -> None:
         else:
             action(w, tg, "r", m.group(2), rs)
         return
+    # A card for today's board. "/todo" needs its slash: a message that
+    # merely starts with "todo" is not a command. "ricordami" / "remind me"
+    # say what they want without one.
+    m = re.match(r"^(?:/todo(?:@\w+)?|/?(?:ricordami|remind me))\b[:\s]*(.+)$",
+                 text, re.I | re.S)
+    if m:
+        add_task(tg, m.group(1))
+        return
     say(tg,
         "Comandi: 'approva req_x', 'rifiuta req_x', "
         "'rifiuta req_x: <modifiche>' — o i bottoni sotto la bozza. "
         "Per rispondere a un cliente: bottone Rispondi sotto il suo "
-        "avviso, oppure rispondi direttamente a quel messaggio.",
+        "avviso, oppure rispondi direttamente a quel messaggio. "
+        "Per le cose da fare: '/todo chiamare Mario domani alle 10'.",
         "Commands: 'approve req_x', 'reject req_x', "
         "'reject req_x: <changes>' — or the buttons under the draft. "
         "To answer a client: the Reply button under their alert, or "
-        "reply directly to that message.")
+        "reply directly to that message. "
+        "For your to-dos: '/todo call Mario tomorrow at 10'.")
+
+
+def add_task(tg, text: str) -> None:
+    """A card on today's board, written from Telegram (core/tasks)."""
+    from gigamail.core import tasks
+    try:
+        card = tasks.add_from_text(text, source="telegram")
+    except ValueError:
+        say(tg, "Scrivi cosa c'è da fare dopo /todo.", "Write what there is to do after /todo.")
+        return
+    when = card["due_date"] + (f" {card['due_time']}" if card.get("due_time") else "")
+    policy.audit("tasks", {"id": card["id"]}, "task_added", detail="telegram")
+    say(tg, f"✓ Aggiunto: {card['title']} ({when})", f"✓ Added: {card['title']} ({when})")
 
 
 def action(w, tg, act: str, rid: str, rs, message_id: int = 0) -> None:
