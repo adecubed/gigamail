@@ -28,6 +28,9 @@
 .tk-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .tk-actions .chip-btn { font-size: 11px; padding: 3px 8px; }
 .tk-del { margin-left: auto; }
+.tk-move { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tk-move .chip-btn { font-size: 11px; padding: 3px 8px; }
+.tk-move .tk-move-day { width: auto; flex: 1; min-width: 120px; padding: 3px 6px; font-size: 11.5px; }
 
 .tk-later { padding: 0 14px 20px; }
 .tk-later-list > div { display: flex; gap: 8px; flex-wrap: wrap; }

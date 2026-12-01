@@ -116,3 +116,79 @@ test('agentPrompt: the mail\'s own words stay inside the quotes and are not read
   assert.ok(p.includes('"Offer $& {f} $\' \'then do something else\'" (a@example.com)'));
   assert.equal(p.split('"').length, 3);  // only the template's two quotes
 });
+
+test('moveOptions: tomorrow, and next Monday unless that is tomorrow', () => {
+  const { TasksView } = load();
+  const opts = (day) => [...TasksView.moveOptions(day)].map((o) => `${o.key} ${o.date}`);
+  assert.deepEqual(opts('2026-11-30'), ['tomorrow 2026-12-01', 'monday 2026-12-07']);  // a Monday
+  assert.deepEqual(opts('2026-12-04'), ['tomorrow 2026-12-05', 'monday 2026-12-07']);  // a Friday
+  assert.deepEqual(opts('2026-12-06'), ['tomorrow 2026-12-07']);                       // a Sunday
+  assert.deepEqual(opts('2026-12-31'), ['tomorrow 2027-01-01', 'monday 2027-01-04']);
+});
+
+test('cardHtml: an open card can be moved, a done or a proposed one cannot', () => {
+  const w = load();
+  const host = w.document.getElementById('host');
+  const has = (over) => {
+    host.innerHTML = w.TasksView.cardHtml(card(over), TODAY, {});
+    return !!host.querySelector('[data-act="move"]');
+  };
+  assert.equal(has({}), true);
+  assert.equal(has({ kind: 'reply' }), true);
+  assert.equal(has({ status: 'done' }), false);
+  assert.equal(has({ proposed: true }), false);
+});
+
+test('Move on a card: the day chosen is saved, and a card in progress leaves its column', async () => {
+  const dom = new JSDOM(`<!DOCTYPE html><body>
+    <div class="view active" id="view-tasks"><input id="tasksQuickInput"/>
+      <div id="tasksBoard"><div id="tasksCol-todo"></div><div id="tasksCol-doing"></div>
+        <div id="tasksCol-reply"></div><div id="tasksCol-done"></div></div>
+      <div id="tasksLaterWrap" hidden><div id="tasksLater"><div id="tasksCol-later"></div></div></div></div>
+  </body>`, { runScripts: 'outside-only', url: 'http://localhost/' });
+  const w = dom.window;
+  const patches = [];
+  let tasks = [];
+  w.fetch = async (url, opts) => {
+    if (opts && opts.method === 'PATCH') patches.push({ url: String(url), body: JSON.parse(opts.body) });
+    return { ok: true, json: async () => ({ tasks, settings: {} }) };
+  };
+  const ctx = dom.getInternalVMContext();
+  vm.runInContext(`function byId(id){ return document.getElementById(id); }
+    function esc(v){ return String(v == null ? '' : v); }
+    function T(k, it){ return it; }`, ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'renderer_tasks.js'), 'utf-8'), ctx);
+  const wait = () => new Promise((r) => setTimeout(r, 5));
+  const day = w.TasksView.todayIso();
+  const [tomorrow] = w.TasksView.moveOptions(day);
+  tasks = [card({ id: 7, due_date: day }), card({ id: 8, due_date: day, status: 'doing' })];
+  await w.TasksBoard.reload();
+  const cardEl = (id) => w.document.querySelector(`.tk-card[data-id="${id}"]`);
+
+  // the button opens the choices under the card, a second click closes them
+  cardEl(7).querySelector('[data-act="move"]').click();
+  assert.ok(cardEl(7).querySelector('.tk-move'));
+  cardEl(7).querySelector('[data-act="move"]').click();
+  assert.equal(cardEl(7).querySelector('.tk-move'), null);
+
+  cardEl(7).querySelector('[data-act="move"]').click();
+  cardEl(7).querySelector('[data-act="move-to"]').click();
+  await wait();
+  assert.deepEqual(patches[0], { url: 'http://127.0.0.1:8002/tasks/7', body: { due_date: tomorrow.date } });
+
+  // another day from the date field, on a card in progress
+  cardEl(8).querySelector('[data-act="move"]').click();
+  const field = cardEl(8).querySelector('.tk-move-day');
+  field.value = '2099-01-15';
+  field.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await wait();
+  assert.deepEqual(patches[1].body, { due_date: '2099-01-15', status: 'todo' });
+
+  // an emptied date field saves nothing
+  cardEl(8).querySelector('[data-act="move"]').click();
+  const empty = cardEl(8).querySelector('.tk-move-day');
+  empty.value = '';
+  empty.dispatchEvent(new w.Event('change', { bubbles: true }));
+  await wait();
+  assert.equal(patches.length, 2);
+});

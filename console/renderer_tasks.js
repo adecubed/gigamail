@@ -59,6 +59,34 @@ const TasksView = (() => {
     return parts.join(' · ');
   }
 
+  function addDays(iso, n) {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    return todayIso(new Date(y, m - 1, d + n));
+  }
+
+  /** The quick choices of "Move": tomorrow, and next Monday unless that is
+   *  tomorrow. Any other day comes from the date field beside them. */
+  function moveOptions(today) {
+    const [y, m, d] = String(today).split('-').map(Number);
+    const toMonday = ((8 - new Date(y, m - 1, d).getDay()) % 7) || 7;
+    const out = [{ key: 'tomorrow', date: addDays(today, 1) }];
+    if (toMonday > 1) out.push({ key: 'monday', date: addDays(today, toMonday) });
+    return out;
+  }
+
+  const MOVE_KEYS = {
+    tomorrow: ['tasks_move_tomorrow', 'Domani'],
+    monday: ['tasks_move_monday', 'Lunedì'],
+  };
+
+  /** The row a card opens under its buttons for "Move". */
+  function moveHtml(today) {
+    const label = T('tasks_move_other', 'Altro giorno');
+    return `<div class="tk-move">${moveOptions(today).map((o) =>
+      `<button class="chip-btn tk-act" data-act="move-to" data-date="${esc(o.date)}">${esc(T(MOVE_KEYS[o.key][0], MOVE_KEYS[o.key][1]))}</button>`).join('')}
+      <input type="date" class="tk-input tk-move-day" title="${esc(label)}" aria-label="${esc(label)}"/></div>`;
+  }
+
   const SOURCE_KEYS = {
     agent: ['tasks_src_agent', 'agente'],
     telegram: ['tasks_src_telegram', 'Telegram'],
@@ -85,7 +113,8 @@ const TasksView = (() => {
       actions = btn('done', icon('check') + ' ' + T('tasks_done_btn', 'Fatto'))
         + (o.propose ? btn('agent', icon('sparkles') + ' ' + (task.kind === 'reply'
           ? T('tasks_agent_reply', 'Prepara risposta') : T('tasks_agent_help', "Chiedi all'agente"))) : '')
-        + (mail && task.account_id != null ? btn('open-mail', icon('mail') + ' ' + T('tasks_open_mail', 'Apri mail')) : '');
+        + (mail && task.account_id != null ? btn('open-mail', icon('mail') + ' ' + T('tasks_open_mail', 'Apri mail')) : '')
+        + btn('move', icon('calendar') + ' ' + T('tasks_move', 'Sposta'));
     }
     return `
       <div class="tk-card${task.priority ? ' important' : ''}${task.proposed ? ' proposed' : ''}${done ? ' is-done' : ''}"
@@ -157,7 +186,7 @@ const TasksView = (() => {
       subject: task.mail_subject || task.title || '' };
   }
 
-  return { COLUMNS, todayIso, columnOf, compare, group, whenText, cardHtml, briefHtml, agentPrompt, agentMail };
+  return { COLUMNS, todayIso, columnOf, compare, group, whenText, moveOptions, moveHtml, cardHtml, briefHtml, agentPrompt, agentMail };
 })();
 if (typeof window !== 'undefined') window.TasksView = TasksView;
 
@@ -267,7 +296,34 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
       case 'edit': return task && openEditor(task);
       case 'agent': return task && askAgent(task);
       case 'open-mail': return task && openMailOf(task);
+      case 'move': return toggleMove(card);
+      case 'move-to': return task && moveTo(task, el.dataset.date);
     }
+  }
+
+  // ── move to another day ─────────────────────────────────────────────────
+  function toggleMove(card) {
+    const open = card.querySelector('.tk-move');
+    if (open) { open.remove(); return; }
+    card.insertAdjacentHTML('beforeend', TasksView.moveHtml(TasksView.todayIso()));
+  }
+
+  async function moveTo(task, date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return;
+    const body = { due_date: date };
+    // a card being worked on that goes to a later day leaves "In progress"
+    if (task.status === 'doing' && date > TasksView.todayIso()) body.status = 'todo';
+    await change(task.id, body);
+    toast(T('tasks_moved', 'Spostata al {d}').replace('{d}', date), 'success');
+  }
+
+  /** The date field of "Move": the day picked there. */
+  function onMoveDay(ev) {
+    const input = ev.target;
+    if (!input.classList || !input.classList.contains('tk-move-day')) return;
+    const card = input.closest('.tk-card');
+    const task = card && byIdTask(card.dataset.id);
+    if (task) moveTo(task, input.value);
   }
 
   // The agent bar is one: it sits under the open mail, and under the board
@@ -477,6 +533,8 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
     });
     byId('tasksBoard').addEventListener('click', onAction);
     byId('tasksLater').addEventListener('click', onAction);
+    byId('tasksBoard').addEventListener('change', onMoveDay);
+    byId('tasksLater').addEventListener('change', onMoveDay);
     byId('btnTasksSettings')?.addEventListener('click', openSettings);
     byId('btnTasksRefresh')?.addEventListener('click', load);
     const quick = byId('tasksQuickInput');

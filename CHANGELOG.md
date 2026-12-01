@@ -8,7 +8,8 @@
   A card is written in your own words in one field, in Italian or English
   ("call Mario tomorrow at 10", "pagare l'affitto venerdì urgente"):
   GigaMail reads the day, the time and the priority, and you fix the card
-  after. Cards move by dragging. The same text works from the morning
+  after. Cards move by dragging, and **Move** on a card sends it to
+  another day (tomorrow, Monday, or a day you pick). The same text works from the morning
   popup, from Telegram (`/todo call Mario tomorrow at 10`), from the agent
   (`add_task`) and from the new **+ TODAY** button on a mail.
   Every morning, at a time you choose, the main window opens with the
