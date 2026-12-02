@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google will require AI agents to reach Gmail through its MCP servers</title>
+<meta name="description" content="From 1 February 2027 Google's Workspace terms say AI agents must use its MCP servers. What the rule, the quotas and the confirmation step say, and how it relates to an approval kept outside the agent.">
+<meta name="theme-color" content="#fcf6fa">
+<link rel="canonical" href="https://gigamail.ai/blog/google-mcp-rule-email-agents.html">
+<link rel="icon" href="../brand/gigamail.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="../brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="../brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:url" content="https://gigamail.ai/blog/google-mcp-rule-email-agents.html">
+<meta property="og:title" content="Google will require AI agents to reach Gmail through its MCP servers">
+<meta property="og:description" content="Google moves AI agents onto its own MCP servers, with confirmation in the request path. What that covers, and what stays outside it.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google will require AI agents to reach Gmail through its MCP servers">
+<meta name="twitter:description" content="Google moves AI agents onto its own MCP servers, with confirmation in the request path. What that covers, and what stays outside it.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/google-mcp-rule-email-agents.html#article", "url": "https://gigamail.ai/blog/google-mcp-rule-email-agents.html", "headline": "Google will require AI agents to reach Gmail through its MCP servers", "description": "From 1 February 2027 Google's Workspace terms say AI agents must use its MCP servers. What the rule, the quotas and the confirmation step say, and how it relates to an approval kept outside the agent.", "inLanguage": "en", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<link rel="stylesheet" href="../home.css?v=39">
+<link rel="stylesheet" href="../pages.css?v=1">
+<style>
+.post .wrap.narrow { max-width: 760px; }
+.post .hero.sub h1 { max-width: 24ch; }
+.post p, .post li { font-size: 1.02rem; line-height: 1.7; }
+.post section p { margin: 0 0 14px; }
+.post ul { padding-left: 22px; margin: 0 0 14px; }
+.post li { margin-bottom: 6px; }
+.post pre { background: var(--gm-fill); color: var(--gm-ink); border-radius: 12px; padding: 14px 16px; margin: 0 0 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+.post .cap { font-size: 0.88rem; margin: 0 0 18px; }
+.post .fig { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+.post .fig .card { padding: 18px 20px; }
+.post .fig .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.post .fig .after .num { color: var(--gm-pink); }
+.post .fig p { font-size: 0.9rem; margin: 4px 0 0; }
+@media (max-width: 560px) { .post .fig { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/business/analytics.js"></script>
+<script type="module" src="/download-count.js"></script>
+<script type="module" src="/menu.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GigaMail home"><img src="../brand/gigamail-wordmark.png?v=2" alt="GigaMail" width="136" height="34"></a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../features.html">What it does</a>
+      <a href="../security.html#gate">Approval</a>
+      <a href="../#install">Install</a>
+      <a href="../mcp-map.html">MCP map</a>
+      <a href="../gigamail-vs-agentmail.html">vs AgentMail</a>
+      <a href="../security.html">Security</a>
+      <a href="../email-check.html" style="color:var(--gm-pink);font-weight:600">Email check</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener"><svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.6 18 4.9 18 4.9c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span class="gh-text">GitHub</span></a>
+    <a class="btn btn-primary" href="../#install">Download</a>
+  </div>
+</header>
+
+<main class="subpage post">
+<section class="hero sub" aria-labelledby="t">
+  <div class="wrap narrow">
+    <p class="kicker"><a href="./">Blog</a> · 2 December 2026</p>
+    <h1 id="t">Google will require AI agents to reach Gmail <em>through its MCP servers.</em></h1>
+    <p class="lede">A new clause in Google's Workspace terms starts on 1 February 2027. It decides which door an email agent may use, and puts a confirmation step inside that door.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s1"><div class="wrap narrow">
+  <h2 id="s1">What Google announced</h2>
+  <p>On 25 November 2026 two Google executives published <a href="https://cloud.google.com/blog/products/identity-security/deploying-agents-safely-in-your-enterprise" rel="noopener">a post on deploying agents safely</a>. It announces that the Workspace MCP servers for Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat and Tasks are now generally available, with a command-line tool next to them. Its argument: REST APIs were built for human-paced apps where a valid OAuth token implied user intent, and with agents a valid token is no longer enough. Policy checks, data boundaries and human confirmation, it says, have to live in the request path.</p>
+  <p>The rule itself is in the <a href="https://workspace.google.com/terms/ai-tools" rel="noopener">Workspace AI Tools Addendum</a>. Its first additional term says that a tool which is, or is driven by, an AI agent, harness or model must use a Google MCP, and that you may not obscure what the tool is to avoid the classification. Google's <a href="https://developers.google.com/workspace/tools-safety" rel="noopener">quota documentation</a> dates the enforcement: 1 February 2027 for external AI agents, with internal agentic use exempt from the MCP requirement.</p>
+</div></section>
+
+<section aria-labelledby="s2"><div class="wrap narrow">
+  <h2 id="s2">The numbers in the documentation</h2>
+  <ul>
+    <li><strong>Quota.</strong> The free Standard Tier gives each project up to 5,000 requests a day, per product, on the generally available MCP servers. Two Gmail tools, <code>search_threads</code> and <code>list_drafts</code>, count as 10 requests each, because they make several API calls (<a href="https://developers.google.com/workspace/gmail/api/guides/quotas" rel="noopener">Gmail quota page</a>). By that arithmetic a project that only searches gets 500 searches a day.</li>
+    <li><strong>Billing.</strong> Standard Tier limits and Scaled Tier billing apply to all projects from 1 April 2027.</li>
+    <li><strong>Retention.</strong> The addendum forbids storing what it calls Google Technical Information for more than 30 days. The definition lists vector embeddings, memory indexes, user profiles and organizational graphs derived from Workspace data. It also limits processing of user data to active, user-authorized tasks.</li>
+  </ul>
+  <p>The last point matters to anyone who built an assistant that keeps a long-lived index of a mailbox. That is our reading of the text, not legal advice.</p>
+</div></section>
+
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">Why it matters if an agent reads your mail</h2>
+  <p>Two things change for a person whose mail is handled by an agent. First, the connection between the agent and the mailbox becomes something the provider specifies, with its own limits and its own list of tools. Second, Google puts a human confirmation inside that connection: the announcement says the MCP servers have native human-in-the-loop confirmations for sensitive actions, and the quota page mentions declined user confirmations as one kind of failed call.</p>
+  <p>A confirmation before a sensitive action is the right place to stop a mail that tells an agent what to do. The open question is who holds the confirmation.</p>
+</div></section>
+
+<section aria-labelledby="s4"><div class="wrap narrow">
+  <h2 id="s4">Where GigaMail stands</h2>
+  <p>We have to be careful here. GigaMail's changelog lists Gmail among the providers reached over IMAP, and Microsoft 365 over Graph; its Google Calendar support, for people who turn it on, uses a Google OAuth client you create (v0.3.3). Whether Google's addendum reaches an IMAP client is not something the pages above answer: they define an access point as an API, connector, proxy, command line or third-party service, and we found nothing about IMAP. We have not asked Google.</p>
+  <p>What we can describe is the approval design, as <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> states it. Sending, replying and deleting execute only after a person approves, out of band, with the exact arguments frozen when the request was created. The agent cannot give that approval; by default it needs Windows Hello or Touch ID, on Linux a PIN typed in a terminal, which SECURITY.md calls weaker, and Telegram approval is opt-in and the weakest.</p>
+  <p>The difference with Google's step is where it sits. A confirmation inside a provider's gateway protects the actions that go through that gateway. An approval on your own machine applies to the same action whichever mailbox it is aimed at. The two are not rivals: an agent could pass through both.</p>
+</div></section>
+
+<section aria-labelledby="s5"><div class="wrap narrow">
+  <h2 id="s5">What neither would have prevented</h2>
+  <ul>
+    <li><strong>An approval given without reading.</strong> A confirmation, Google's or ours, only helps if the person reads what they confirm. See <a href="./reply-confirmed-typo.html">the support agent that repeated a typo</a>.</li>
+    <li><strong>An <code>auto</code> rule.</strong> It sends without a person, within its limits, so it has no step to stop at.</li>
+    <li><strong>Reading is still reading.</strong> Moving agents onto MCP servers does not by itself stop a hostile mail from being read by the model. The announcement says the servers work with Google's prompt-injection screening service, Model Armor; we have not tested it and make no claim about how well it works.</li>
+  </ul>
+  <p>If you run an email agent on Gmail or Workspace, the practical step is to read the addendum and the quota pages before February and see which side of the definition your tool falls on.</p>
+  <p class="muted note">GigaMail is open source (AGPL-3.0) and is not mentioned in any of these Google documents. Sources, all opened on 2 December 2026: Google Cloud blog, &ldquo;Built for trust and control&rdquo; (deploying agents safely), 25 November 2026; Google Workspace AI Tools Addendum; Google for Developers, &ldquo;Usage tiers and quotas for Google Workspace APIs and MCP servers&rdquo; and &ldquo;Gmail API and MCP server quotas&rdquo;. A secondary report by Tech Stackups, 26 November 2026, first brought the change to our attention; we did not rely on it for any figure above. GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo;; GigaMail <code>CHANGELOG.md</code>, v0.3.3.</p>
+</div></section>
+</main>
+
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-cols">
+      <div class="foot-col"><p class="foot-h">Product</p><a href="../mcp-map.html">MCP map</a><a href="../changelog.html">What's new</a><a href="../mail-city.html">Mail City</a></div>
+      <div class="foot-col"><p class="foot-h">Resources</p><a href="./">Blog</a><a href="../email-check.html">Email checker</a></div>
+      <div class="foot-col"><p class="foot-h">Compare</p><a href="../gigamail-vs-agentmail.html">GigaMail vs AgentMail</a><a href="../gigamail-vs-composio.html">GigaMail vs Composio</a><a href="../gigamail-vs-copilot.html">GigaMail vs Copilot</a></div>
+      <div class="foot-col"><p class="foot-h">Legal</p><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms of Service</a><a href="../credits.html">Code credits</a></div>
+      <div class="foot-col"><p class="foot-h">Contact</p><a href="mailto:founder@adecubed.com">founder@adecubed.com</a></div>
+    </div>
+    <p class="foot-base">© 2026 GigaMail — Nerine Srl</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>Google will require AI agents to reach Gmail through its MCP servers</title>
+    <link>https://gigamail.ai/blog/google-mcp-rule-email-agents.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/google-mcp-rule-email-agents.html</guid>
+    <pubDate>Wed, 02 Dec 2026 09:00:00 +0000</pubDate>
+    <description>From 1 February 2027 Google's Workspace terms say AI agents must use its MCP servers. What the rule, the quotas and the confirmation step say, and how it relates to an approval kept outside the agent.</description>
+  </item>
+  <item>
     <title>What a phishing benchmark for email agents measures, and what it does not</title>
     <link>https://gigamail.ai/blog/phishing-benchmark-agents.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/phishing-benchmark-agents.html</guid>
