@@ -40,7 +40,36 @@ export function addMenu(doc) {
   return btn;
 }
 
+// The bar's Download button starts the download for the visitor's system:
+// Windows opens the Microsoft Store listing, macOS gets the Apple Silicon
+// .dmg (Intel cannot be told apart in a browser; the install page lists it)
+// and Linux the .deb. Phones, tablets and anything unknown keep the link to
+// the page's download section, as do visitors without scripts.
+const STORE = 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R';
+const RELEASE = 'https://github.com/adecubed/gigamail/releases/latest/download/';
+
+export function installerFor(nav) {
+  const ua = (nav && nav.userAgent) || '';
+  const touch = ((nav && nav.maxTouchPoints) || 0) > 1;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return '';
+  if (/Windows/i.test(ua)) return STORE;
+  if (/Macintosh|Mac OS X/i.test(ua)) return touch ? '' : RELEASE + 'GigaMail-arm64.dmg';
+  if (/Linux/i.test(ua)) return RELEASE + 'GigaMail-amd64.deb';
+  return '';
+}
+
+export function pointDownload(doc, nav) {
+  const bar = doc.querySelector('.topbar');
+  const download = bar && bar.querySelector('a.btn-primary[href*="#install"], a.btn-primary[href="#step-get"]');
+  const href = installerFor(nav);
+  if (!download || !href) return null;
+  download.href = href;
+  download.rel = 'noopener';
+  return download;
+}
+
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => addMenu(document));
-  else addMenu(document);
+  const ready = () => { addMenu(document); pointDownload(document, navigator); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
 }
