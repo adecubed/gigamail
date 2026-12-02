@@ -38,6 +38,13 @@ test('download links are named by installer, everything else is ignored', async 
   assert.equal(downloadKind('https://example.com/GigaMail-Setup.exe'), '');
 });
 
+test('the Microsoft Store listing counts as a Windows download, other Store pages do not', async () => {
+  const { downloadKind } = await load();
+  assert.equal(downloadKind('https://apps.microsoft.com/detail/XPDN41V0QGGZ9R'), 'win');
+  assert.equal(downloadKind('https://apps.microsoft.com/detail/xpdn41v0qggz9r?hl=it-IT&gl=IT'), 'win');
+  assert.equal(downloadKind('https://apps.microsoft.com/detail/9NBLGGH4NNS1'), '');
+});
+
 test('a click on an installer sends one download event, a click elsewhere nothing', async () => {
   const { trackDownloads } = await load();
   const { dom, sent } = page();
