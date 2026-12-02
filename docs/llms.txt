@@ -41,6 +41,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [Google will require AI agents to reach Gmail through its MCP servers](https://gigamail.ai/blog/google-mcp-rule-email-agents.html): the Workspace AI Tools Addendum that sends AI agents to Google's MCP servers from 1 February 2027, its quotas, and how a confirmation inside the provider relates to an approval outside the agent
 - [What a phishing benchmark for email agents measures, and what it does not](https://gigamail.ai/blog/phishing-benchmark-agents.html): the October 2026 AgentPhishing paper on phishing written against email agents, what it scores and omits, and what an approval outside the agent changes
 - [A support agent confirmed a typo in a price-rise email](https://gigamail.ai/blog/reply-confirmed-typo.html): a July 2026 case of a company's AI email agent that confirmed a typo to a customer, and what an approval step would and would not have caught
 - [A phishing mail was written for two readers: the person and the AI summary](https://gigamail.ai/blog/phishing-two-readers.html): a vendor-reported phishing mail with hidden instructions for the AI summary, and what reading only visible text does and does not cover
