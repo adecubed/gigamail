@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Site: the Download button at the top starts the download.** On a
+  computer it now picks the visitor's system: Windows opens the Microsoft
+  Store listing, macOS gets the Apple Silicon .dmg and Linux the .deb.
+  Phones, tablets and unknown systems still scroll to the download section.
+
 - **Site: Windows downloads go through the Microsoft Store.** GigaMail is
   now listed there, so the Windows buttons on every page open the Store
   listing, which installs without the SmartScreen warning. The install
