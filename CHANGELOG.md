@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Site: Windows downloads go through the Microsoft Store.** GigaMail is
+  now listed there, so the Windows buttons on every page open the Store
+  listing, which installs without the SmartScreen warning. The install
+  pages, in English, Italian and Chinese, list the Store first and keep the
+  direct `GigaMail-Setup.exe` under it, and the line under the home buttons
+  names the .exe among the other direct downloads. The site counter records
+  a click on the Store button as a Windows download.
+
 - **To do (beta): a board of the day for your to-dos and the mails to answer.**
   It is marked beta in the console while it gets its first real use. A new icon in the sidebar opens a kanban with four columns: To do today,
   In progress, To answer, Done (cards for a later day sit under Later).

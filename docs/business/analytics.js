@@ -84,8 +84,12 @@ export function installAnalytics(config, win=window, doc=document){
 // 'release-page'. One listener on the document covers every page and the
 // hero button, whose href home.js swaps for the visitor's platform. The
 // browser follows the link as usual: keepalive lets the event finish.
+// The Windows buttons open the Microsoft Store listing: that click counts as
+// 'win' too, since the backend has no separate name for it.
 const RELEASES = /^https:\/\/github\.com\/adecubed\/gigamail\/releases\b/;
+const STORE = /^https:\/\/apps\.microsoft\.com\/detail\/XPDN41V0QGGZ9R\b/i;
 export function downloadKind(href){
+ if(STORE.test(href||''))return 'win';
  if(!RELEASES.test(href||''))return '';
  const file=(href.split('?')[0].split('/').pop()||'');
  if(/\.exe$/i.test(file))return 'win';
