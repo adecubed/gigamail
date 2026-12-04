@@ -30,7 +30,7 @@ details[open]>summary{opacity:.85}
 .bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 .bottle-lens.on{opacity:1}
 .bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
-.bottle-glass h1{position:absolute;left:0;top:0;margin:0 !important;text-align:center}
+.bottle-glass>*{margin:0 !important;text-align:center}
 .bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
@@ -353,14 +353,14 @@ if (device === 'desktop' && pick) {
 }
 </script>
 <script>
-// "Bottle bottom" lens on the main title: under the mouse a round, thick
-// glass magnifies and bends the words, like looking through the bottom of a
-// bottle. Only with a real mouse; touch screens keep the plain title.
+// "Bottle bottom" lens on the hero title and the line under it: under the
+// mouse a round, thick glass magnifies and bends the words, like looking
+// through the bottom of a bottle. Only with a real mouse; touch screens keep
+// the plain text.
 (function () {
   var h1 = document.querySelector('h1');
   if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var S = 190, ZOOM = 1.6;
-  // Displacement map: pushes pixels outward more toward the rim (barrel).
   var c = document.createElement('canvas'); c.width = c.height = 256;
   var g = c.getContext('2d'), img = g.createImageData(256, 256);
   for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
@@ -373,28 +373,42 @@ if (device === 'desktop' && pick) {
   var svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
   svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-    + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/><feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
+    + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
+    + '<feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
     + '<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>';
   document.body.appendChild(svg);
+  var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  // The texts under the glass: the title and the paragraph right after it.
+  var targets = [h1];
+  var next = h1.nextElementSibling;
+  if (next && next.tagName === 'P') targets.push(next);
   var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
   var glass = document.createElement('div'); glass.className = 'bottle-glass';
-  var copy = h1.cloneNode(true); copy.removeAttribute('id');
-  glass.appendChild(copy); lens.appendChild(glass);
+  var copies = targets.map(function (t) {
+    var cp = t.cloneNode(true); cp.removeAttribute('id'); cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0';
+    glass.appendChild(cp); return cp;
+  });
+  lens.appendChild(glass);
   var rim = document.createElement('div'); rim.className = 'bottle-rim'; lens.appendChild(rim);
-  var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
   host.appendChild(lens);
   function place(e) {
-    var hb = host.getBoundingClientRect(), tb = h1.getBoundingClientRect();
-    var x = e.clientX - hb.left, y = e.clientY - hb.top;
-    lens.style.transform = 'translate(' + (x - S / 2) + 'px,' + (y - S / 2) + 'px)';
-    copy.style.width = tb.width + 'px';
-    var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
-    copy.style.transformOrigin = ox + 'px ' + oy + 'px';
-    copy.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+    var hb = host.getBoundingClientRect();
+    lens.style.transform = 'translate(' + (e.clientX - hb.left - S / 2) + 'px,' + (e.clientY - hb.top - S / 2) + 'px)';
+    targets.forEach(function (t, n) {
+      var tb = t.getBoundingClientRect(), cp = copies[n];
+      cp.style.width = tb.width + 'px';
+      var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
+      cp.style.transformOrigin = ox + 'px ' + oy + 'px';
+      cp.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+    });
   }
-  h1.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
-  h1.addEventListener('mousemove', place);
-  h1.addEventListener('mouseleave', function () { lens.classList.remove('on'); });
+  targets.forEach(function (t) {
+    t.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
+    t.addEventListener('mousemove', place);
+    t.addEventListener('mouseleave', function (e) {
+      if (targets.indexOf(e.relatedTarget) < 0) lens.classList.remove('on');
+    });
+  });
 })();
 </script>
 </body>
