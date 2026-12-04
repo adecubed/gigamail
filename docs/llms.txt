@@ -25,6 +25,7 @@ Key facts:
 
 - [Features](https://gigamail.ai/features.html): what the agent can do, with demos
 - [Security](https://gigamail.ai/security.html): what the agent can and cannot do, and what is planned
+- [FAQ](https://gigamail.ai/faq.html): which agents and mailboxes work, cost, approval, where the data stays, comparisons
 - [MCP map](https://gigamail.ai/mcp-map.html): all 31 MCP tools and their risk classes
 - [Changelog](https://gigamail.ai/changelog.html): every release
 

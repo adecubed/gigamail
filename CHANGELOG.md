@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.9 — 2026-12-04
 
 - **Site: the Download button at the top starts the download.** On a
   computer it now picks the visitor's system: Windows opens the Microsoft
