@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GigaMail — new home (preview)</title>
+<meta name="description" content="Preview of the new GigaMail home page.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../brand/gigamail.ico?v=2" sizes="any">
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<style>
+/* Preview of the new site design: not linked from the live pages, not indexed. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:Poppins,sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:Poppins,sans-serif;font-weight:800;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+</style>
+</head>
+<body>
+<div style="font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="23.00" r="19"></circle><circle cx="69.09" cy="30.91" r="19"></circle><circle cx="77.00" cy="50.00" r="19"></circle><circle cx="69.09" cy="69.09" r="19"></circle><circle cx="50.00" cy="77.00" r="19"></circle><circle cx="30.91" cy="69.09" r="19"></circle><circle cx="23.00" cy="50.00" r="19"></circle><circle cx="30.91" cy="30.91" r="19"></circle><circle cx="50" cy="50" r="30"></circle></g><g fill="var(--p-bg)"><circle cx="50.00" cy="23.00" r="17.6"></circle><circle cx="69.09" cy="30.91" r="17.6"></circle><circle cx="77.00" cy="50.00" r="17.6"></circle><circle cx="69.09" cy="69.09" r="17.6"></circle><circle cx="50.00" cy="77.00" r="17.6"></circle><circle cx="30.91" cy="69.09" r="17.6"></circle><circle cx="23.00" cy="50.00" r="17.6"></circle><circle cx="30.91" cy="30.91" r="17.6"></circle><circle cx="50" cy="50" r="28.6"></circle></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)"></path></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./" aria-label="GigaMail home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="23.00" r="19"></circle><circle cx="69.09" cy="30.91" r="19"></circle><circle cx="77.00" cy="50.00" r="19"></circle><circle cx="69.09" cy="69.09" r="19"></circle><circle cx="50.00" cy="77.00" r="19"></circle><circle cx="30.91" cy="69.09" r="19"></circle><circle cx="23.00" cy="50.00" r="19"></circle><circle cx="30.91" cy="30.91" r="19"></circle><circle cx="50" cy="50" r="30"></circle></g><circle cx="50" cy="50" r="15.5" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Star GigaMail on GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: clamp(13px,3.4vw,15px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--p-ink)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GitHub</a><details class="pmenu"><summary style="font-family: Poppins, sans-serif; font-weight: 800; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="./">Home</a><a href="../features.html">Features</a><a href="../install.html">Install</a><a href="../security.html">Security</a><a href="./faq.html">FAQ</a><a href="../email-check.html">Email check</a><a href="../blog/">Blog</a><a href="../changelog.html">What's new</a></nav></details></span>
+    </div>
+  </header>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(56px,8vw,96px) 20px 0; text-align: center">
+    <p style="margin: 0; font-size: 15px; color: var(--p-muted)">Free forever · Windows, macOS, Linux · no account</p>
+    <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px">Bring your agent. GIGA gives it&nbsp; the inbox of the future.</h1>
+    <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px">Mail, calendar, identities, files and privacy, working together with Claude, Codex or any agent. It handles the inbox. You approve what goes out.</p>
+    <a href="../install.html#step-get" class="cta" style="background: var(--p-accent); margin-top: 40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>DOWNLOAD GIGAMAIL FREE</a>
+  </section>
+
+  <section style="max-width: 1100px; margin: 64px auto 0; padding: 0 20px">
+    <div style="background: var(--p-frame); border-radius: 28px; padding: clamp(16px,3vw,32px) clamp(16px,3vw,32px) 0; overflow: hidden">
+      <div style="background: var(--p-panel); border-radius: 16px 16px 0 0; display: flex; flex-wrap: wrap; font-size: 14px">
+        <aside style="flex: 1 1 200px; padding: 20px; border-right: 1px solid var(--p-line); display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em">ACCOUNTS</span>
+          <span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 10px; font-weight: 600">Gmail</span><span style="padding: 6px 10px">Outlook</span><span style="padding: 6px 10px">Studio IMAP</span>
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em; margin-top: 10px">WAITING FOR YOU</span>
+          <span style="padding: 6px 10px">Re: Quote for installation</span>
+        </aside>
+        <div style="flex: 3 1 420px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <span style="color: var(--p-muted)">From: Laura Bianchi</span>
+          <b style="font-family: Poppins, sans-serif; font-size: 20px">Quote for installation</b>
+          <span style="color: var(--p-muted)">Hi, how much would the installation cost, and when could you come by next week?</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">Price list.pdf</span><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">Thu 10:00 free</span></div>
+          <div style="border: 1px solid var(--p-line); border-radius: 12px; padding: 14px; color: var(--p-ink)">Hi Laura, installation is [PRICE], price list attached. I can come Thursday at 10:00.</div>
+          <span style="display: flex; gap: 8px"><span style="background: var(--p-accent); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 600">Approve and send</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">Edit</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">Reject</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 72px 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
+    <span style="font-size: 15px; color: var(--p-muted); align-self: center; margin-right: 8px">Works with</span>
+    <span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Claude Code</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Codex</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Antigravity</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">OpenClaw</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Hermes</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Gmail</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Outlook</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Any IMAP</span>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 0; display: flex; flex-direction: column; gap: 28px">
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px); text-align: center">The agent proposes. <span style="color: var(--p-accent)">You decide.</span></h2>
+    <nav style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: Poppins, sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approval</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Your agent</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Rules</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendar</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archive and search</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Writing and sending</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Security and privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifications</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">Desktop app</a></nav>
+    
+    <div id="approval" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Approval</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Every email waits for your yes. Fingerprint at the desk, PIN on Linux, Telegram on the go.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows Hello and Touch ID</li><li>PIN on Linux</li><li>Approve, edit or reject from Telegram, with optional PIN</li><li>Edit the text and send it edited</li><li>Save a request for 7 days</li><li>Single-use approval, out of band: the agent only gets a request ID</li><li>One approval can never run twice</li><li>Preview shows real addresses and the subject</li><li>Waiting for you: pending, decided history, what was sent</li><li>Approved requests resume on their own</li><li>Audit log of every action</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Telegram · expires in 15 min</span>
+          <p style="margin: 6px 0 0; font-weight: 600">Re: Quote for installation</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Approve</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Edit</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Reject</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Save 7 days</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="agents" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Your agent</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Bring the agent you already use. GigaMail gives it your mail, your files and your tone, never your password.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Claude Code, Claude Desktop, Codex, ChatGPT, Antigravity, OpenClaw, Hermes or any MCP client</li><li>One-click Connect for Codex</li><li>Plugins for Claude Code and Codex</li><li>Identity from your website: who you are, what you do, your tone, key information</li><li>Drafts in your learned style and in the sender's language</li><li>Agent bar in the console: remembers the conversation, Stop button, clickable mails</li><li>Mail credentials managed from the console, never given to the agent</li><li>Over 30 MCP tools</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Identity · Studio account</span>
+          <p style="margin: 6px 0 0; font-weight: 600">https://yourcompany.com</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Build</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Who you are</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Tone</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="rules" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Rules</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Requests from listing portals and repeat questions get a ready draft, with the right attachments.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Semi-auto and auto reply rules</li><li>Expiry, daily caps and cooldowns</li><li>Replies to the address in the body, for portal relays</li><li>CC and attachments in rules</li><li>Edit and renew rules in place, warning 3 days before expiry</li><li>Anti-spam barriers before any rule replies</li><li>Watcher keeps archiving, survives logout and restarts after updates</li><li>Every outgoing mail puts its thread on watch</li><li>Block similar: a spam mail becomes a filter</li><li>Portal mail sorted into its folder</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Automations</span>
+          <p style="margin: 6px 0 0; font-weight: 600">When a portal request arrives</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Draft</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Attach price list</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Ask me</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="calendar" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Calendar</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Your agent knows when you're free, books the meeting and follows up.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Two-way mail and calendar sync</li><li>Google Calendar and Microsoft calendar</li><li>Free slots checked before proposing times</li><li>The client's pick goes in the calendar</li><li>Zoom meetings created for video calls, with your personal link</li><li>One confirmation per appointment, no duplicates</li><li>Notes after the meeting and a follow-up 7 days later</li><li>All-day events, month view, invitations with attendees</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Thursday</span>
+          <p style="margin: 6px 0 0; font-weight: 600">10:00 Laura Bianchi · Zoom</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Confirmed</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Follow-up in 7 days</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="archive" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Archive and search</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Your mail and your documents, searchable on your own computer.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Built-in archive with continuous sync</li><li>Outlook history import</li><li>Full-text search across accounts</li><li>Mail deleted from the server stays findable</li><li>Several accounts merged in one view</li><li>Knowledge files: price lists, terms, product sheets</li><li>Finds the right passage in your files</li><li>Documents up to 30,000 characters read whole</li><li>Spreadsheets and old .xls files</li><li>Google Drive tools</li><li>Stalled accounts flagged to you and the agent</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Search</span>
+          <p style="margin: 6px 0 0; font-weight: 600">contract Rossi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Archive</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Files</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Drive</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="writing" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Writing and sending</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Everything a mail client should do, ready for the agent too.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Gmail, Microsoft 365, Outlook.com, iCloud, Aruba, Libero, Yahoo, Fastmail, GMX and any IMAP</li><li>Attachments checked byte for byte before sending</li><li>The agent attaches a named file, after your approval</li><li>Drag attachments from one mail to another</li><li>Save drafts to your mailbox's Drafts folder</li><li>Several CC and BCC, with address suggestions</li><li>Forward with Generate</li><li>Signature per account</li><li>Sent via gigamail.ai footer, switchable</li><li>Print with a header</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">New mail</span>
+          <p style="margin: 6px 0 0; font-weight: 600">To: Laura Bianchi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Attach</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">CC</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Generate</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="security" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Security and privacy</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Mail is untrusted input. GigaMail treats it that way.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Guard against mails that try to give orders</li><li>The agent reads only visible text</li><li>Executable attachments never opened</li><li>Hostile HTML neutralised</li><li>Encrypted PGP mail with one button (beta)</li><li>Replies to encrypted mail stay encrypted</li><li>IMAP and SMTP certificates verified</li><li>Replies go only to the authenticated sender</li><li>Mail, indexes and credentials stay on your machine</li><li>Masking of sensitive data from the console</li><li>No link previews in Telegram</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Security</span>
+          <p style="margin: 6px 0 0; font-weight: 600">Instruction inside a mail</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Blocked</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">invoice.exe not opened</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="notify" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Notifications</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Know what's happening without opening the app.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (5)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Desktop notifications with Approve, Edit, Read and Reply</li><li>Client replies as notifications</li><li>Full mail and draft in Telegram</li><li>Write replies from Telegram</li><li>Summaries instead of a flood of toasts</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Notification</span>
+          <p style="margin: 6px 0 0; font-weight: 600">Laura Bianchi replied</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Open</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Reply</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="desktop" style="border-radius: 24px; overflow: hidden">
+      <div style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px)">
+        <p style="margin: 0; font-size: 18px; opacity: 0.85">Desktop app</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Free, signed and self-updating on every system.</p>
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: Poppins, sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows, also on the Microsoft Store, no admin rights needed</li><li>macOS for Apple Silicon and Intel, signed and notarized</li><li>Linux .deb and AppImage</li><li>Updates install themselves</li><li>English, Italian and Chinese</li><li>Light and dark themes, pink or blue accent</li><li>Guided first launch</li><li>gigamail check: end-to-end test on a real account</li><li>Update notices for MCP-only installs</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">GigaMail</span>
+          <p style="margin: 6px 0 0; font-weight: 600">Up to date</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Windows</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">macOS</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Linux</span></span>
+        </div>
+      </div>
+    </div>
+    <div style="border-radius: 24px; border: 2px dashed var(--p-line); padding: clamp(28px,4.5vw,56px)">
+      <details><summary style="cursor: pointer; font-size: 18px; color: var(--p-accent); font-weight: 600">Coming in the next release (10)</summary>
+      <ul style="margin: 18px 0 0; padding-left: 20px; columns: 2 280px; column-gap: 32px; font-size: 16px; line-height: 1.6"><li>To-do board (beta): Today, In progress, To answer, Done, with reminders</li><li>Masking of names, IBANs, card and phone numbers before the agent reads</li><li>Scanned forms: field labels covered on a copy</li><li>Web search and PC file search, only after approval</li><li>The agent asks to update the identity; you approve</li><li>Rule tools for the agent, approval-gated</li><li>Remote server over HTTP</li><li>Encryption keys: changed keys wait for you, key backup</li><li>Proton Bridge and STARTTLS servers</li><li>47 tools</li></ul></details>
+    </div>
+  </section>
+
+  <section style="text-align: center; padding: 140px 20px 160px">
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px)">Let your agent handle the inbox.<br><span style="color: var(--p-accent)">Keep the last word.</span></h2>
+    <a href="../install.html#step-get" class="cta" style="background: var(--p-accent); margin-top: 40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>DOWNLOAD GIGAMAIL FREE</a>
+  </section>
+
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="23.00" r="19"></circle><circle cx="69.09" cy="30.91" r="19"></circle><circle cx="77.00" cy="50.00" r="19"></circle><circle cx="69.09" cy="69.09" r="19"></circle><circle cx="50.00" cy="77.00" r="19"></circle><circle cx="30.91" cy="69.09" r="19"></circle><circle cx="23.00" cy="50.00" r="19"></circle><circle cx="30.91" cy="30.91" r="19"></circle><circle cx="50" cy="50" r="30"></circle></g><circle cx="50" cy="50" r="15.5" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">The inbox that has it all. Even your AI agent.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Product</b><a href="../features.html">Features</a><a href="../install.html#step-get">Download</a><a href="../security.html">Security</a><a href="../email-check.html">Email check</a><a href="../mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Resources</b><a href="../changelog.html">What's new</a><a href="../blog/">Blog</a><a href="../install.html">Install</a><a href="../index.html#setup-mcp">Developers (MCP)</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Compare</b><a href="../gigamail-vs-agentmail.html">vs AgentMail</a><a href="../gigamail-vs-composio.html">vs Composio</a><a href="../gigamail-vs-copilot.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Legal</b><a href="../terms.html">Terms of Service</a><a href="../privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">License</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contact</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Report a bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span>EN · IT · 中文</span></div>
+  </footer>
+  </div>
+  <a href="../install.html#step-get" class="cta" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>TRY GIGAMAIL FREE</a>
+</div>
+</body>
+</html>
