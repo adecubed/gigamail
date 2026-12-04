@@ -23,7 +23,14 @@ test('every big Windows button opens the Store listing', () => {
       buttons += 1;
     }
   }
-  assert.ok(buttons >= 14, String(buttons));
+  assert.ok(buttons >= 11, String(buttons));
+});
+
+test('the home lists the Store first among its downloads', () => {
+  // The home has its own markup: no .btn.os-win, a grid of download tiles.
+  const links = [...doc('index.html').querySelectorAll('#download a')].map((a) => a.getAttribute('href'));
+  assert.equal(links[0], STORE);
+  assert.equal(links[1], EXE);
 });
 
 test('the install pages offer the Store first and the .exe after it', () => {
