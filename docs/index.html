@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .card{border-radius:24px;padding:clamp(28px,4vw,44px)}
 .card p{font-size:18px;line-height:1.5;margin:14px 0 0}
 .ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
-@media (max-width: 600px){.band{gap:14px !important;padding:24px 20px !important}.band>svg{width:52px !important}.band .h{font-size:22px !important}.hero-cta{flex-wrap:wrap;white-space:normal;justify-content:center;row-gap:12px;border-radius:28px;padding:18px 20px;max-width:100%}}
+@media (max-width: 600px){.band{gap:14px !important;padding:24px 20px !important}.band>svg{width:52px !important}.band .h{font-size:22px !important}.hero-cta{width:100%;padding:24px 20px !important;font-size:19px !important}}
 .cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
 details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
 details[open]>summary{opacity:.85}
@@ -59,6 +59,7 @@ details[open]>summary{opacity:.85}
 .bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+.hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
 .dl-board{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:14px auto 0;padding:8px 10px;background:#111014;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
 .dl-board[hidden]{display:none}
 .dl-label{display:inline-flex;gap:1px}
