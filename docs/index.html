@@ -59,12 +59,16 @@ details[open]>summary{opacity:.85}
 .bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
-.dl-board{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 16px;width:max-content;max-width:100%;box-sizing:border-box;margin:18px auto 0;padding:12px 18px;background:#111014;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+.dl-board{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:14px auto 0;padding:8px 10px;background:#111014;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
 .dl-board[hidden]{display:none}
-.dl-label{color:#fff;font-weight:700;letter-spacing:.14em;font-size:14px}
+.dl-label{display:inline-flex;gap:1px}
+.dl-ch,.dl-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;letter-spacing:0;border-radius:3px;background:linear-gradient(#2a2830 50%,#1f1d24 50%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.dl-ch::after,.dl-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.dl-ch{width:11px;height:16px;font-size:9.5px;border-radius:2px}
+.dl-gap{width:4px}
 .dl-w{color:var(--p-accent)}
-.dl-digits{display:inline-flex;gap:3px}
-.dl-tile{display:inline-flex;width:24px;height:34px;align-items:center;justify-content:center;background:linear-gradient(#2a2830 50%,#232128 50%);color:#fff;border-radius:5px;font-weight:700;font-size:20px;letter-spacing:0;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.dl-digits{display:inline-flex;gap:2px}
+.dl-tile{width:18px;height:26px;font-size:15px;border-radius:3px}
 .cta-float{transition:opacity .25s,transform .25s}
 .cta-float.is-hidden{opacity:0;pointer-events:none;transform:translate(-50%,20px) !important}
 .pmenu>summary{cursor:pointer}
@@ -89,7 +93,7 @@ details[open]>summary{opacity:.85}
     <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">Bring your AI agent. We'll give it a GIGA inbox</h1>
     <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">Mail, calendar, identities, files and privacy, working together with Claude, Codex or any agent. It handles the inbox. You approve what goes out.</p>
     <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 40px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">DOWNLOAD GIGAMAIL FREE</span></a>
-    <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-label">DO<span class="dl-w">W</span>NLOADS SO FAR</span><span id="dl-tiles" class="dl-digits" aria-label="downloads"></span></div>
+    <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-label" aria-label="Downloads so far"><span class="dl-ch">D</span><span class="dl-ch">O</span><span class="dl-ch dl-w">W</span><span class="dl-ch">N</span><span class="dl-ch">L</span><span class="dl-ch">O</span><span class="dl-ch">A</span><span class="dl-ch">D</span><span class="dl-ch">S</span><span class="dl-gap"></span><span class="dl-ch">S</span><span class="dl-ch">O</span><span class="dl-gap"></span><span class="dl-ch">F</span><span class="dl-ch">A</span><span class="dl-ch">R</span></span><span id="dl-tiles" class="dl-digits" aria-label="downloads"></span></div>
   </section>
 
   <section style="max-width: 1100px; margin: 64px auto 0; padding: 0 20px">
