@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcf6fa">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
 <title>GigaMail — 把 ChatGPT 和 Claude 安全地带进你的邮箱</title>
 <meta name="description" content="把 ChatGPT、Claude 或任何 AI 智能体带进你的 Gmail 或 Outlook：搜索邮件、阅读附件、起草回复并安排会议。未经你同意，不会发出任何邮件。免费支持 Windows、macOS 和 Linux。">
 <link rel="canonical" href="https://gigamail.ai/zh.html">
@@ -17,8 +18,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GigaMail">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://gigamail.ai/zh.html">
 <meta property="og:title" content="GigaMail — 把 ChatGPT 和 Claude 安全地带进你的邮箱">
 <meta property="og:description" content="你的智能体在你自己的邮箱里搜索、阅读和起草；未经你同意，不会发送或删除任何内容。免费桌面应用，支持 Windows、macOS 和 Linux。">
@@ -34,237 +35,437 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://gigamail.ai/#software", "name": "GigaMail", "url": "https://gigamail.ai/", "description": "面向 AI 智能体的开源智能体邮件。你的智能体负责阅读、搜索和起草；未经你批准，不会发送或删除任何内容。Microsoft Graph + IMAP，数据在本地，AGPL-3.0。", "applicationCategory": "BusinessApplication", "applicationSubCategory": "Email client for AI agents", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.6.7", "downloadUrl": "https://github.com/adecubed/gigamail/releases/latest", "installUrl": "https://github.com/adecubed/gigamail/releases/latest", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://gigamail.ai/brand/gigamail-logo-1024.png", "screenshot": "https://gigamail.ai/demo/gigamail-launch-poster.png", "featureList": ["把任何 AI 智能体连接到你收件箱的 MCP 服务器", "支持 Microsoft Graph 和 IMAP", "搜索索引、记忆和凭据都在本地", "任何发送或删除之前都需要人工批准", "带范围、到期时间和每日上限的自动化规则"], "sameAs": ["https://github.com/adecubed/gigamail", "https://pypi.org/project/gigamail/"], "author": {"@type": "Organization", "name": "Adecubed", "url": "https://github.com/adecubed"}}, {"@type": "WebPage", "@id": "https://gigamail.ai/zh.html#webpage", "url": "https://gigamail.ai/zh.html", "name": "GigaMail", "inLanguage": "zh-Hans", "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}, "video": [{"@type": "VideoObject", "name": "GigaMail 四步完成设置", "description": "连接邮箱，说明由谁回复，连接你的智能体。未经你批准，一封也不会发出。", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-onboarding-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-onboarding.mp4", "uploadDate": "2026-11-04", "duration": "PT21S"}, {"@type": "VideoObject", "name": "GigaMail：智能体提议，由你批准", "description": "客户来信，你的智能体起草回复；它可以请求发送，但不能批准。由你在它触及不到的地方批准。", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-approval-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-approval.mp4", "uploadDate": "2026-11-04", "duration": "PT15S"}, {"@type": "VideoObject", "name": "GigaMail：脱敏器隐藏敏感信息", "description": "在一封关于三张演唱会门票的邮件中，桌面应用里的脱敏器会在智能体读取之前隐藏 IBAN 和电话号码。靠规则和校验和，不用 AI。", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-masker-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-masker.mp4", "uploadDate": "2026-11-04", "duration": "PT15S"}]}, {"@type": "FAQPage", "@id": "https://gigamail.ai/zh.html#faq", "mainEntity": [{"@type": "Question", "name": "什么是智能体邮件？", "acceptedAnswer": {"@type": "Answer", "text": "由 AI 智能体替你阅读、搜索和起草，而重要的决定仍由人来做的邮件方式。在 GigaMail 中，智能体负责准备；发送、回复和删除都等你批准。"}}, {"@type": "Question", "name": "GigaMail 支持哪些 AI 智能体？", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code 和 Claude Desktop、Codex、OpenClaw、Hermes，以及任何支持 MCP 的客户端。GigaMail 自身不带 AI：智能来自你连接的智能体，它读取的内容适用该智能体的数据政策。"}}, {"@type": "Question", "name": "可以连接哪些邮箱？", "acceptedAnswer": {"@type": "Answer", "text": "通过 Microsoft Graph 连接 Microsoft 365 和 Outlook.com，以及任何 IMAP 服务器：Gmail、Aruba、Libero 等。多个账号可以并存，各自从自己的地址回复。"}}, {"@type": "Question", "name": "我的数据在哪里？", "acceptedAnswer": {"@type": "Answer", "text": "在你的电脑上。邮件索引、归档、凭据、记忆和配置都留在本地；GigaMail 不运行任何服务器，也不接收任何数据。在桌面应用中，脱敏器可以在智能体起草回复之前隐藏敏感字段。详见隐私政策（英文）。"}}, {"@type": "Question", "name": "会有邮件未经我批准就发出吗？", "acceptedAnswer": {"@type": "Answer", "text": "只有通过你在应用中创建并签署的自动化规则才会，并且受其范围、到期时间和每日上限约束。没有任何 MCP 工具可以创建或修改规则，所以智能体或邮件都无法开启规则。"}}, {"@type": "Question", "name": "GigaMail 收费吗？", "acceptedAnswer": {"@type": "Answer", "text": "不收费。桌面应用和 MCP 服务器都免费：无需账号，无需订阅，没有广告。GigaMail 以 AGPL-3.0 许可开源，发布在 GitHub 和 PyPI 上。"}}, {"@type": "Question", "name": "GigaMail 和 AgentMail 有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "AgentMail 在它自己的云端为 AI 智能体创建新邮箱，通过 API 驱动。GigaMail 把你的智能体连接到你已经在用的邮箱，运行在你的电脑上，每一次发送、回复和删除都要经过你的批准。查看逐项对比（英文）。"}}, {"@type": "Question", "name": "GigaMail 和 Composio 有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "Composio 通过它的云端为智能体提供一千多个应用的工具，登录信息由云端保管，调用也由云端发起。GigaMail 只做邮件和日历，从你的电脑运行，每一次发送、回复和删除都要经过你的批准。两者可以并用。查看对比（英文）。"}}, {"@type": "Question", "name": "GigaMail 和 Outlook 中的 Copilot 有什么不同？", "acceptedAnswer": {"@type": "Answer", "text": "Copilot 是微软内置在 Outlook 中的助手：它是 Microsoft 365 的付费附加功能（在基础许可之外，每用户每月 21 美元起），使用微软选定的模型，运行在微软的云端，只处理微软的邮箱。GigaMail 免费，运行在你的电脑上，支持 Microsoft 365 和任何 IMAP 邮箱，智能体由你选择：Claude、Codex、OpenClaw、Hermes 或任何 MCP 客户端。而且智能体无法批准自己的操作：发送和删除都等你决定，并在它触及不到的地方确认。查看对比（英文）。"}}]}]}</script>
 <link rel="stylesheet" href="./fonts/poppins.css?v=1">
 <link rel="stylesheet" href="./fonts/space-grotesk.css?v=1">
-<link rel="stylesheet" href="./home.css?v=40">
-<script>if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){document.documentElement.classList.add('js-fx');setTimeout(function(){var t=document.querySelector('.hero h1');if(!t||!t.classList.contains('words'))document.documentElement.classList.remove('js-fx');},2500);}</script>
-<script type="module" src="/business/analytics.js"></script>
-<script type="module" src="/download-count.js"></script>
-<script type="module" src="/menu.js"></script>
-<script type="module" src="/send-to-computer.js"></script>
-<script type="module" src="/home-demo.js"></script>
+<style>
+/* Home and FAQ design: self-contained styles, light and dark. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+@media (max-width: 600px){.band{gap:14px !important;padding:24px 20px !important}.band>svg{width:52px !important}.band .h{font-size:22px !important}.hero-cta{width:100%;padding:24px 20px !important;font-size:19px !important}}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+#download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens.on{opacity:1}
+.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass>*{margin:0 !important;text-align:center}
+.bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+.hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
+.dl-board{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:36px auto 16px;padding:8px 10px;background:#111014;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+.dl-board[hidden]{display:flex;visibility:hidden}
+.dl-label{display:inline-flex;gap:1px}
+.dl-ch,.dl-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;letter-spacing:0;border-radius:3px;background:linear-gradient(#2a2830 50%,#1f1d24 50%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.dl-ch::after,.dl-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.dl-ch{width:13px;height:19px;font-size:11.2px;border-radius:2px}
+.dl-gap{width:4px}
+.dl-w{color:var(--p-accent)}
+.dl-digits{display:inline-flex;gap:2px}
+.dl-row{display:inline-flex;align-items:center;gap:8px}
+.has-graf>:not(.graf-wrap){position:relative;z-index:1}.graf-wrap{position:absolute;display:block;pointer-events:none;z-index:0}.graf-card{position:absolute;inset:0;display:block;color:#FF4FA3;background:currentColor;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.75}.graf-drip{position:absolute;top:82%;width:3px;border-radius:2px;background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}@media (prefers-color-scheme: dark){.graf-card{opacity:.85}}.graf-card.on-band{color:#fff;filter:url(#spray) drop-shadow(0 0 4px rgba(255,255,255,.35));opacity:.6}.graf-drip.on-band{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}@media (prefers-color-scheme: dark){.graf-card.on-band{color:#FF4FA3;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.7}.graf-drip.on-band{background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}}@media (max-width:700px){.band.has-graf>.graf-wrap{left:auto!important;right:-18px!important;top:-22px!important;bottom:auto!important;transform:scale(.5);transform-origin:top right}.has-graf:not(.band)>.graf-wrap{left:auto!important;right:10px;top:6px!important;bottom:auto!important;transform:scale(.62);transform-origin:top right}}
+.dl-graf{position:absolute;right:-16px;top:-22px;width:58px;height:58px;transform:rotate(14deg);background:#FF4FA3;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 3px rgba(255,79,163,.55));pointer-events:none}
+.dl-drip{position:absolute;display:block;width:3px;border-radius:0 0 3px 3px;background:linear-gradient(#FF4FA3,rgba(255,79,163,.2));filter:drop-shadow(0 0 2px rgba(255,79,163,.5));pointer-events:none}
+.dl-tile{width:18px;height:26px;font-size:15px;border-radius:3px}
+.cta-float{transition:opacity .25s,transform .25s}
+.cta-float.is-hidden{opacity:0;pointer-events:none;transform:translate(-50%,20px) !important}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+</style>
+<style>h1{word-break:keep-all}</style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./zh.html" aria-label="GigaMail 首页"><img src="./brand/gigamail-wordmark.png?v=2" alt="GigaMail" width="136" height="34"></a>
-    <nav class="topnav" aria-label="页面导航">
-      <a href="./features-zh.html#videos">演示</a>
-      <a href="./features-zh.html">功能</a>
-      <a href="./security-zh.html#gate">掌控</a>
-      <a href="#install">安装</a>
-      <a href="#faq">常见问题</a>
-      <a href="./security-zh.html">安全</a>
-      <a href="./email-check.html" style="color:var(--gm-pink);font-weight:600">邮件检查</a>
-    </nav>
-    <span class="spacer"></span>
-    <a class="lang" href="./" hreflang="en" lang="en">EN</a><a class="lang" href="./it.html" hreflang="it" lang="it">IT</a>
-    <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener"><svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span class="gh-text">GitHub</span></a>
-    <a class="btn btn-primary" href="#install">下载</a>
-  </div>
-</header>
-
-<main>
-
-<section class="hero hero-center" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div>
-      <p class="kicker">桌面应用，永久免费</p>
-      <h1 id="hero-title">邮件回复已经写好，用的是<em>你的文件</em>和<em>你的日历</em>。</h1>
-      <p class="lede">GigaMail 把 Claude 或 ChatGPT 连接到你正在使用的邮箱。它查找信息、起草回复，并请你批准。</p>
-      <div class="hero-actions">
-        <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-        <span class="alt"><a href="./install-zh.html#step-get">Windows .exe、Intel Mac、AppImage、校验和</a></span>
-        <span class="alt">开发者？<a href="#setup-mcp">通过 MCP 连接</a></span>
-      </div>
-      <ul class="agents" aria-label="智能体"><li class="tone-4"><img src="./brand/works/claude.svg" alt="" width="22" height="22" loading="lazy">Claude Code</li><li class="tone-5"><img src="./brand/works/claude.svg" alt="" width="22" height="22" loading="lazy">Claude Desktop</li><li class="tone-6"><img src="./brand/works/openai.svg" alt="" width="22" height="22" loading="lazy">Codex</li><li class="tone-1"><img src="./brand/works/openclaw.svg" alt="" width="22" height="22" loading="lazy">OpenClaw</li><li class="tone-2"><img src="./brand/works/hermes.png" alt="" width="22" height="22" loading="lazy">Hermes</li><li class="tone-3"><img src="./brand/works/googlegemini.svg" alt="" width="22" height="22" loading="lazy">Antigravity</li><li class="any">任何 MCP 客户端</li></ul>
+<div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="var(--p-bg)"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./zh.html" aria-label="GigaMail 首页" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="在 GitHub 上为 GigaMail 点星" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">菜单</summary><nav><a href="./zh.html">首页</a><a href="./features-zh.html">功能</a><a href="./install-zh.html">安装</a><a href="./security-zh.html">安全</a><a href="./faq.html">常见问题</a><a href="./email-check.html">邮件检查</a><a href="./blog/">Blog</a><a href="./changelog.html">更新日志</a></nav></details></span>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="showcase">
-  <div class="wrap">
-    <figure class="card demo" data-phase="draft">
-      <figcaption class="sr-only">演示：客户询问价格并希望通个电话。智能体找到价目表和日历中的空闲时间，起草回复，你批准后才发送。</figcaption>
-      <div class="demo-list" aria-hidden="true"><p class="demo-head">收件箱 · 3 个账户</p><div class="demo-mail on"><b>Laura Bianchi<span>Gmail</span></b><strong>安装费用是多少？</strong><small>你好，标准安装多少钱…</small></div><div class="demo-mail"><b>Marco Verdi<span>Outlook</span></b><strong>发票 2026/114</strong><small>能发我一份副本吗…</small></div><div class="demo-mail"><b>Giulia Neri<span>IMAP</span></b><strong>周五能改期吗？</strong><small>周五我临时有事…</small></div></div>
-      <div class="demo-open" aria-hidden="true">
-        <div><p class="demo-subj">安装费用是多少？</p><p class="demo-from">Laura Bianchi · laura.bianchi@example.com</p></div>
-        <p>你好，标准安装多少钱？周四可以通个电话吗？</p>
-        <p class="demo-reading">新邮件 · 智能体正在阅读…</p>
-        <div class="demo-work"><p class="demo-k"><span class="s-search">正在查找你的文件和日历…</span><span class="s-done">在你的文件和日历中找到</span></p><ul class="demo-facts"><li class="on"><span><i>PDF</i>2026 价目表</span><b>€340</b></li><li class="on"><span><i>CAL</i>周四 10:00</span><b class="busy">忙</b></li><li class="on"><span><i>CAL</i>周四 11:30</span><b class="free">空闲</b></li><li class="on"><span><i>CAL</i>周四 15:00</span><b class="free">空闲</b></li></ul></div>
-        <div class="demo-draft"><p class="demo-k">草稿 · 等待你的同意</p><p>Laura 你好，标准安装费用为 <em>€340</em>，全部包含。我可以在周四 <em>11:30</em> 或 <em>15:00</em> 给你打电话。哪个时间更方便？</p><div class="demo-btns"><span>批准并发送</span><span>拒绝</span></div></div>
-        <p class="demo-done">你已批准 · 已发送</p>
-      </div>
-    </figure>
-    <div class="after-video">
-      <div class="trust">
-        <span>数据留在你自己的电脑上</span>
-        <span>无需账号，无需订阅</span>
-      </div>
-    </div>
-  </div>
-</section>
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(16px,5vw,56px) 20px 0; text-align: center">
+    <p style="margin: 0; font-size: 15px; color: var(--p-muted)">永久免费 · Windows、macOS、Linux · 无需账号</p>
+    <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">带上你的 AI 智能体，我们给它一个 GIGA 收件箱</h1>
+    <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">邮件、日历、身份、文件和隐私，与 Claude、Codex 或任何智能体协同工作。它打理收件箱，发出去的内容由你批准。</p>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="spray" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.4"/></filter></svg>
+    <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-graf" aria-hidden="true"></span><span class="dl-drip" aria-hidden="true" style="right: 12px; top: 26px; height: 22px"></span><span class="dl-drip" aria-hidden="true" style="right: 2px; top: 22px; height: 14px"></span><span class="dl-label" aria-label="累计下载"><span class="dl-ch">累</span><span class="dl-ch">计</span><span class="dl-ch dl-w">下</span><span class="dl-ch">载</span></span><span class="dl-row"><span id="dl-tiles" class="dl-digits" aria-label="次下载"></span></span></div>
+    <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">免费下载 GIGAMAIL</span></a>
+  </section>
 
-<section id="works" class="works" aria-labelledby="works-title">
-  <div class="wrap">
-    <h2 class="kicker" id="works-title">支持</h2>
-    <div class="works-row"><span>邮件服务商</span><ul><li class="tone-1"><img src="./brand/works/microsoft.svg" alt="" width="22" height="22" loading="lazy">Microsoft 365</li><li class="tone-2"><img src="./brand/works/microsoftoutlook.svg" alt="" width="22" height="22" loading="lazy">Outlook.com</li><li class="tone-3"><img src="./brand/works/gmail.svg" alt="" width="22" height="22" loading="lazy">Gmail</li><li class="tone-4"><img src="./brand/works/icloud.svg" alt="" width="22" height="22" loading="lazy">iCloud Mail</li><li class="tone-5"><img src="./brand/works/aruba.png" alt="" width="22" height="22" loading="lazy">Aruba</li><li class="tone-6"><img src="./brand/works/libero.svg" alt="" width="22" height="22" loading="lazy">Libero</li><li class="tone-1"><img src="./brand/works/yahoo.svg" alt="" width="22" height="22" loading="lazy">Yahoo Mail</li><li class="tone-2"><img src="./brand/works/fastmail.svg" alt="" width="22" height="22" loading="lazy">Fastmail</li><li class="tone-3"><img src="./brand/works/aol.svg" alt="" width="22" height="22" loading="lazy">AOL Mail</li><li class="tone-4"><img src="./brand/works/xfinity.png" alt="" width="22" height="22" loading="lazy">Xfinity</li><li class="tone-5"><img src="./brand/works/gmx.svg" alt="" width="22" height="22" loading="lazy">GMX</li><li class="tone-6"><img src="./brand/works/webdotde.svg" alt="" width="22" height="22" loading="lazy">WEB.DE</li><li class="any">任何 IMAP 服务器</li></ul></div>
-  </div>
-</section>
-
-<section id="features" aria-labelledby="features-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">你的智能体能做什么</p>
-      <h2 id="features-title">远不止一个发送按钮。</h2>
-      <p class="lede">阅读、搜索、记忆和起草都无需询问你。只有会在外部留下痕迹的操作才等你决定。</p>
-    </div>
-    <div class="see-more">
-      <a class="btn btn-primary btn-send" href="./features-zh.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>查看它能做什么</span></a>
-      <span class="muted">演示视频和全部功能，都在这一页。</span>
-    </div>
-  </div>
-</section>
-
-<section id="approval" aria-labelledby="control-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">为掌控而设计</p>
-      <h2 id="control-title">智能体提议，由你决定。</h2>
-      <p class="lede">智能体可以请求发送邮件，但它永远拿不到任何能用来批准自己请求的东西。</p>
-    </div>
-    <div class="see-more">
-      <a class="btn btn-primary btn-send" href="./security-zh.html#gate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>了解审批如何运作</span></a>
-      <span class="muted">目前已有的全部保护措施，以及尚未解决的问题。</span>
-    </div>
-  </div>
-</section>
-
-<section id="install" aria-labelledby="setup-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">开始使用</p>
-      <h2 id="setup-title">两种方式，同一个引擎。</h2>
-    </div>
-    <div class="paths">
-      <article class="card primary">
-        <p class="kicker">使用 GigaMail</p>
-        <h3>桌面应用</h3>
-        <p class="who">适合所有人。无需终端，无需预装任何东西，无需管理员密码。</p>
-        <ol>
-          <li>下载并打开应用。</li>
-          <li>连接邮箱：登录 Microsoft 365，或用应用专用密码连接 IMAP。</li>
-          <li>说明由谁回复，以及智能体可以引用哪些文件。应用会替你连接智能体。</li>
-        </ol>
-        <div class="actions">
-          <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-          <a href="./install-zh.html#step-get">Intel Mac、AppImage 与校验和 →</a>
+  <section style="max-width: 1100px; margin: 64px auto 0; padding: 0 20px">
+    <div style="background: var(--p-frame); border-radius: 28px; padding: clamp(16px,3vw,32px) clamp(16px,3vw,32px) 0; overflow: hidden">
+      <div style="background: var(--p-panel); border-radius: 16px 16px 0 0; display: flex; flex-wrap: wrap; font-size: 14px">
+        <aside style="flex: 1 1 200px; padding: 20px; border-right: 1px solid var(--p-line); display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em">账户</span>
+          <span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 10px; font-weight: 600">Gmail</span><span style="padding: 6px 10px">Outlook</span><span style="padding: 6px 10px">Studio IMAP</span>
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em; margin-top: 10px">等你处理</span>
+          <span style="padding: 6px 10px">回复：安装报价</span>
+        </aside>
+        <div style="flex: 3 1 420px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <span style="color: var(--p-muted)">发件人：Laura Bianchi</span>
+          <b style="font-family: 'Space Grotesk', sans-serif; font-size: 20px">安装报价</b>
+          <span style="color: var(--p-muted)">你好，安装大概多少钱？下周什么时候可以过来？</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">价目表.pdf</span><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">周四 10:00 空闲</span></div>
+          <div style="border: 1px solid var(--p-line); border-radius: 12px; padding: 14px; color: var(--p-ink)">Laura 你好，安装费用为 [价格]，附上价目表。我周四 10:00 可以过来。</div>
+          <span style="display: flex; gap: 8px"><span style="background: var(--p-accent); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 600">批准并发送</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">修改</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">拒绝</span></span>
         </div>
-      </article>
-      <article class="card" id="setup-mcp">
-        <p class="kicker">连接你的智能体</p>
-        <h3>MCP 服务器</h3>
-        <p class="who">面向开发者和已在使用智能体的人：Claude Code、Claude Desktop、Codex、OpenClaw、Hermes 以及任何 MCP 客户端。</p>
-        <pre><code>pip install gigamail</code></pre>
-        <ul class="tabs" aria-label="智能体" style="list-style:none;padding:0"><li class="tab">Claude Code</li><li class="tab">Claude Desktop</li><li class="tab">Codex</li><li class="tab">OpenClaw</li><li class="tab">Hermes</li><li class="tab">任何 MCP 客户端</li></ul>
-        <div class="actions">
-          <a class="btn btn-ghost" href="./install-zh.html">开发者安装指南</a>
-          <a href="./mcp-map.html">31 个工具：18 个只读，3 个带审计的写入，10 个需要批准 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 72px 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-family: 'Space Grotesk', sans-serif">
+    <span style="font-size: 15px; color: var(--p-muted); align-self: center; margin-right: 8px">支持</span>
+    <span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Claude Code</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Codex</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Antigravity</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">OpenClaw</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Hermes</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Gmail</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Outlook</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">任何 IMAP</span>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 0; display: flex; flex-direction: column; gap: 28px">
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px); text-align: center; font-family: 'Space Grotesk', sans-serif">智能体负责干活。 <span style="color: rgb(193, 38, 121)">由你决定。</span></h2>
+    <nav style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">新功能</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">审批</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">你的智能体</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">规则</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">日历</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">归档与搜索</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">撰写与发送</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">安全与隐私</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">通知</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">桌面应用</a></nav>
+    
+    <div id="new" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="right: -26px; top: -36px; width: 150px; height: 150px"><span class="graf-card on-band" style="transform: rotate(16deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-new"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-new)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)" style="stroke: #ffffff; border-color: #ffffff"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">本版本新增</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 700; margin-top: 16px; max-width: 760px; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif">待办看板、敏感信息遮盖、网页与电脑搜索、远程服务器。&nbsp;</p></div>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details open="" style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>待办看板（beta）：今天、进行中、待回复、已完成，带提醒</li><li>在智能体读取之前遮盖姓名、IBAN、银行卡号和电话号码</li><li>扫描表单：在副本上遮盖字段标签</li><li>网页搜索和电脑文件搜索，仅在批准之后</li><li>智能体请求更新身份信息，由你批准</li><li>供智能体使用的规则工具，需要批准</li><li>通过 HTTP 的远程服务器</li><li>加密密钥：变更的密钥等你确认，支持密钥备份</li><li>Proton Bridge 和 STARTTLS 服务器</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">待办看板 · beta</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">今天</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">给客户打电话</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">发送合同</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">进行中</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">已完成</span></span>
         </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="contact" aria-labelledby="contact-title">
-  <div class="wrap">
-    <div class="card subscribe contact">
-      <div>
-        <p class="kicker">联系我们</p>
-        <h2 id="contact-title">保持联系。</h2>
-        <p class="muted">有什么地方和你想的不一样？有想法，或者安装前有疑问？给我们写封邮件：每一封我们都会看。</p>
-      </div>
-      <div>
-        <a class="btn btn-primary" href="mailto:founder@adecubed.com?subject=GigaMail">给我们写信</a>
-        <p class="alt-follow"><a href="mailto:founder@adecubed.com">founder@adecubed.com</a></p>
-        <p class="alt-follow">发现了 bug？<a href="https://github.com/adecubed/gigamail/issues" rel="noopener">在 GitHub 上提交 issue</a>。</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="faq" aria-labelledby="faq-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">常见问题</p>
-      <h2 id="faq-title">智能体邮件，用大白话说。</h2>
-    </div>
-    <div class="faq">
-      <details class="card" open><summary>什么是智能体邮件？</summary><p>由 AI 智能体替你阅读、搜索和起草，而重要的决定仍由人来做的邮件方式。在 GigaMail 中，智能体负责准备；发送、回复和删除都等你批准。</p></details>
-      <details class="card"><summary>GigaMail 支持哪些 AI 智能体？</summary><p>Claude Code 和 Claude Desktop、Codex、OpenClaw、Hermes，以及任何支持 MCP 的客户端。GigaMail 自身不带 AI：智能来自你连接的智能体，它读取的内容适用该智能体的数据政策。</p></details>
-      <details class="card"><summary>可以连接哪些邮箱？</summary><p>通过 Microsoft Graph 连接 Microsoft 365 和 Outlook.com，以及任何 IMAP 服务器：Gmail、Aruba、Libero 等。多个账号可以并存，各自从自己的地址回复。</p></details>
-      <details class="card"><summary>我的数据在哪里？</summary><p>在你的电脑上。邮件索引、归档、凭据、记忆和配置都留在本地；GigaMail 不运行任何服务器，也不接收任何数据。在桌面应用中，脱敏器可以在智能体起草回复之前隐藏敏感字段。详见<a href="./privacy.html">隐私政策</a>（英文）。</p></details>
-      <details class="card"><summary>会有邮件未经我批准就发出吗？</summary><p>只有通过你在应用中创建并签署的自动化规则才会，并且受其范围、到期时间和每日上限约束。没有任何 MCP 工具可以创建或修改规则，所以智能体或邮件都无法开启规则。</p></details>
-      <details class="card"><summary>GigaMail 收费吗？</summary><p>不收费。桌面应用和 MCP 服务器都免费：无需账号，无需订阅，没有广告。GigaMail 以 AGPL-3.0 许可开源，发布在 <a href="https://github.com/adecubed/gigamail" rel="noopener">GitHub</a> 和 <a href="https://pypi.org/project/gigamail/" rel="noopener">PyPI</a> 上。</p></details>
-      <details class="card"><summary>GigaMail 和 AgentMail 有什么不同？</summary><p>AgentMail 在它自己的云端为 AI 智能体创建新邮箱，通过 API 驱动。GigaMail 把你的智能体连接到你已经在用的邮箱，运行在你的电脑上，每一次发送、回复和删除都要经过你的批准。<a href="./gigamail-vs-agentmail.html">查看逐项对比</a>（英文）。</p></details>
-      <details class="card"><summary>GigaMail 和 Composio 有什么不同？</summary><p>Composio 通过它的云端为智能体提供一千多个应用的工具，登录信息由云端保管，调用也由云端发起。GigaMail 只做邮件和日历，从你的电脑运行，每一次发送、回复和删除都要经过你的批准。两者可以并用。<a href="./gigamail-vs-composio.html">查看对比</a>（英文）。</p></details>
-      <details class="card"><summary>GigaMail 和 Outlook 中的 Copilot 有什么不同？</summary><p>Copilot 是微软内置在 Outlook 中的助手：它是 Microsoft 365 的付费附加功能（在基础许可之外，每用户每月 21 美元起），使用微软选定的模型，运行在微软的云端，只处理微软的邮箱。GigaMail 免费，运行在你的电脑上，支持 Microsoft 365 和任何 IMAP 邮箱，智能体由你选择：Claude、Codex、OpenClaw、Hermes 或任何 MCP 客户端。而且智能体无法批准自己的操作：发送和删除都等你决定，并在它触及不到的地方确认。<a href="./gigamail-vs-copilot.html">查看对比</a>（英文）。</p></details>
-    </div>
-  </div>
-</section>
-
-<section id="updates" aria-labelledby="updates-title">
-  <div class="wrap">
-    <div class="card subscribe">
-      <div>
-        <p class="kicker">版本更新</p>
-        <h2 id="updates-title">第一时间了解新版本。</h2>
-        <p class="muted">GigaMail 发布新版本时给你发一封邮件，告诉你更新了什么。除此之外不发别的，一键即可退订。邮件为英文。</p>
+    <div id="approval" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="left: 50%; bottom: -52px; width: 132px; height: 132px"><span class="graf-card on-band" style="transform: rotate(-18deg)"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">审批</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 700; margin-top: 16px; max-width: 760px; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif">每封邮件都等你点头。办公桌前用指纹，Linux 上用 PIN，外出时用 Telegram。</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-1"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-1)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)" style="stroke: #ffffff; border-color: #ffffff"></path></svg>
+        
       </div>
-      <div>
-        <form class="sub-form" method="post" target="_blank" data-newsletter hidden>
-          <div class="row">
-            <label class="sr-only" for="sub-email">你的邮箱</label>
-            <input id="sub-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
-            <input type="hidden" name="embed" value="1">
-            <button class="btn btn-primary" type="submit">订阅</button>
-          </div>
-          <p class="fine">由 Buttondown 发送；你需要在第一封邮件中确认。<a href="./privacy.html#newsletter">隐私</a></p>
-        </form>
-        <p class="alt-follow">不想用邮件？可以订阅<a href="https://github.com/adecubed/gigamail/releases.atom" rel="noopener">版本发布源（RSS）</a>，或在 GitHub 上选择 <a href="https://github.com/adecubed/gigamail" rel="noopener">Watch → Custom → Releases</a>。</p>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 34%; top: 10px; width: 104px; height: 104px"><span class="graf-card" aria-hidden="true" style="width: 104px; height: 104px; transform: rotate(-12deg)"></span><span class="graf-drip" style="left: 43px; height: 26px"></span><span class="graf-drip" style="left: 62px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows Hello 和 Touch ID</li><li>Linux 上用 PIN</li><li>在 Telegram 中批准、修改或拒绝，可选 PIN</li><li>修改文本后发送修改后的版本</li><li>将请求保留 7 天</li><li>一次性带外审批：智能体只拿到请求 ID</li><li>同一次批准永远不能执行两次</li><li>预览显示真实地址和主题</li><li>等你处理：待审批、已决定的历史、已发送的内容</li><li>批准后的请求自动继续</li><li>每个操作都有审计日志</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Telegram · 15 分钟后过期</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">回复：安装报价</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">批准</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">修改</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">拒绝</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">保留 7 天</span></span>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="final-title">
-  <div class="wrap">
-    <div class="card final">
-      <h2 id="final-title">把收件箱交给你的智能体，最后拍板的仍是你。</h2>
-      <p class="lede" style="margin:10px auto 18px">免费、开源，在应用中几步即可完成设置。</p>
-      <div class="hero-actions">
-        <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-        <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener">在 GitHub 上查看</a>
+    <div id="agents" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 6%; bottom: -44px; width: 130px; height: 130px"><span class="graf-card on-band" style="transform: rotate(-22deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-2"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-2)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">你的智能体</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">带上你已经在用的智能体。GigaMail 给它你的邮件、文件和语气，但从不给它你的密码。</p></div>
+        
       </div>
-      <p class="muted" style="margin-top:14px;font-size:.9rem"><a href="./mail-city.html">Mail City：一封邮件旅程的地图</a>（英文）</p>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 38%; bottom: -30px; width: 110px; height: 110px"><span class="graf-card" style="transform: rotate(14deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Claude Code、Claude Desktop、Codex、ChatGPT、Antigravity、OpenClaw、Hermes 或任何 MCP 客户端</li><li>一键连接 Codex</li><li>Claude Code 和 Codex 插件</li><li>从你的网站生成身份：你是谁、做什么、你的语气、关键信息</li><li>按学到的你的风格、用发件人的语言起草</li><li>控制台中的智能体栏：记住对话，有停止按钮，邮件可点击</li><li>邮箱凭据在控制台中管理，从不交给智能体</li><li>30 多个 MCP 工具</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">身份 · Studio 账户</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">https://yourcompany.com</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">生成</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">你是谁</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">语气</span></span>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <div class="foot-cols">
-      <div class="foot-col"><p class="foot-h">产品</p><a href="./security-zh.html">安全</a><a href="./changelog.html">更新日志</a><a href="./mail-city.html">Mail City</a><a href="./mcp-map.html">MCP 工具图</a></div>
-      <div class="foot-col"><p class="foot-h">资源</p><a href="./blog/">Blog</a></div>
-      <div class="foot-col"><p class="foot-h">对比</p><a href="./gigamail-vs-agentmail.html">GigaMail vs AgentMail</a><a href="./gigamail-vs-composio.html">GigaMail vs Composio</a><a href="./gigamail-vs-copilot.html">GigaMail vs Copilot</a></div>
-      <div class="foot-col"><p class="foot-h">法律</p><a href="./privacy.html">隐私政策</a><a href="./terms.html">服务条款</a><a href="./credits.html">代码致谢</a></div>
-      <div class="foot-col"><p class="foot-h">联系</p><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="./" hreflang="en" lang="en">English</a><a href="./it.html" hreflang="it" lang="it">Italiano</a></div>
+    <div id="rules" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">规则</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">来自房源平台的咨询和重复的问题，都会得到一份准备好的草稿，附上正确的附件。</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-3"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-3)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 18px; bottom: -22px; width: 92px; height: 92px"><span class="graf-card" aria-hidden="true" style="width: 92px; height: 92px; transform: rotate(22deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>半自动和全自动回复规则</li><li>到期时间、每日上限和冷却时间</li><li>回复正文中的地址，适用于平台转发的邮件</li><li>规则中可设抄送和附件</li><li>就地修改和续期规则，到期前 3 天提醒</li><li>规则回复之前先经过反垃圾邮件防线</li><li>监视器持续归档，注销后仍在运行，更新后自动重启</li><li>每封发出的邮件都会让它的会话进入关注</li><li>屏蔽相似邮件：一封垃圾邮件变成一个过滤器</li><li>平台邮件自动归入对应文件夹</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">自动化</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">收到平台咨询时</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">起草</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">附上价目表</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">问我</span></span>
+        </div>
+      </div>
     </div>
-    <p class="foot-base">© 2026 GigaMail — Nerine Srl</p>
-  </div>
-</footer>
+    <div id="calendar" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-4"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-4)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">日历</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">你的智能体知道你何时有空，安排会面并跟进。</p></div>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 42%; bottom: -14px; width: 76px; height: 76px"><span class="graf-card" aria-hidden="true" style="width: 76px; height: 76px; transform: rotate(-30deg)"></span><span class="graf-drip" style="left: 31px; height: 26px"></span><span class="graf-drip" style="left: 45px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>邮件与日历双向同步</li><li>Google 日历和 Microsoft 日历</li><li>提议时间前先检查空闲时段</li><li>客户选定的时间写入日历</li><li>为视频通话创建 Zoom 会议，使用你的个人链接</li><li>每个预约只确认一次，不会重复</li><li>会后记录要点，7 天后跟进</li><li>全天事件、月视图、带参与者的邀请</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">周四</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">10:00 Laura Bianchi · Zoom</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">已确认</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">7 天后跟进</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="archive" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 22%; top: -42px; width: 122px; height: 122px"><span class="graf-card on-band" style="transform: rotate(24deg)"></span><span class="graf-drip on-band" style="left: 51px; height: 28px"></span><span class="graf-drip on-band" style="left: 73px; height: 44px"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">归档与搜索</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px; font-family: 'Space Grotesk', sans-serif">你的邮件和文档，在你自己的电脑上就能搜索。</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-5"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-5)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 28%; top: 6px; width: 120px; height: 120px"><span class="graf-card" aria-hidden="true" style="width: 120px; height: 120px; transform: rotate(8deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>内置归档，持续同步</li><li>导入 Outlook 历史邮件</li><li>跨账户全文搜索</li><li>从服务器删除的邮件仍可找到</li><li>多个账户合并在一个视图中</li><li>知识文件：价目表、条款、产品资料</li><li>在你的文件中找到正确的段落</li><li>3 万字符以内的文档完整读取</li><li>电子表格和旧版 .xls 文件</li><li>Google Drive 工具</li><li>同步停滞的账户会提醒你和智能体</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">搜索</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Rossi 合同</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">归档</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">文件</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Drive</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="writing" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: -30px; bottom: -42px; width: 146px; height: 146px"><span class="graf-card on-band" style="transform: rotate(30deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-6"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-6)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">撰写与发送</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">邮件客户端该做的一切，也都为智能体准备好了。</p></div>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Gmail、Microsoft 365、Outlook.com、iCloud、Aruba、Libero、Yahoo、Fastmail、GMX 以及任何 IMAP</li><li>发送前逐字节检查附件</li><li>智能体按文件名附加文件，需你批准</li><li>把附件从一封邮件拖到另一封</li><li>草稿保存到邮箱的草稿文件夹</li><li>多个抄送和密送，带地址建议</li><li>转发时一键生成</li><li>每个账户独立签名</li><li>“通过 gigamail.ai 发送”页脚，可关闭</li><li>带页眉打印</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">新邮件</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">收件人：Laura Bianchi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">附件</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">抄送</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">生成</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="security" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 23%; top: -30px; width: 118px; height: 118px"><span class="graf-card on-band" style="transform: rotate(-10deg)"></span><span class="graf-drip on-band" style="left: 31px; height: 30px"></span><span class="graf-drip on-band" style="left: 45px; height: 46px"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">安全与隐私</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">邮件是不可信的输入，GigaMail 就按这个原则处理它。</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-7"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-7)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>防范试图下达指令的邮件</li><li>智能体只读取可见文本</li><li>可执行附件从不打开</li><li>恶意 HTML 被无害化</li><li>一键收发 PGP 加密邮件（beta）</li><li>对加密邮件的回复保持加密</li><li>验证 IMAP 和 SMTP 证书</li><li>回复只发给经过验证的发件人</li><li>邮件、索引和凭据都留在你的电脑上</li><li>在控制台中遮盖敏感数据</li><li>Telegram 中不显示链接预览</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">安全</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">邮件中的指令</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">已拦截</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">invoice.exe 未打开</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="notify" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-8"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-8)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">通知</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px; font-family: 'Space Grotesk', sans-serif">不用打开应用，也知道发生了什么。</p></div>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 46%; top: 18px; width: 84px; height: 84px"><span class="graf-card" aria-hidden="true" style="width: 84px; height: 84px; transform: rotate(-20deg)"></span><span class="graf-drip" style="left: 35px; height: 26px"></span><span class="graf-drip" style="left: 50px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (5)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>桌面通知，带批准、修改、阅读和回复</li><li>客户的回复以通知显示</li><li>在 Telegram 中查看完整邮件和草稿</li><li>在 Telegram 中撰写回复</li><li>用摘要代替大量弹窗</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">通知</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Laura Bianchi 已回复</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">打开</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">回复</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="desktop" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 22%; bottom: -46px; width: 140px; height: 140px"><span class="graf-card on-band" style="transform: rotate(12deg)"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">桌面应用</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">免费、已签名，在所有系统上自动更新。</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-9"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-9)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 30%; top: 8px; width: 96px; height: 96px"><span class="graf-card" style="transform: rotate(-24deg)"></span><span class="graf-drip" style="left: 40px; height: 28px"></span><span class="graf-drip" style="left: 57px; height: 44px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">展开 (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows，也可从 Microsoft Store 安装，无需管理员权限</li><li>macOS 支持 Apple Silicon 和 Intel，已签名并经过公证</li><li>Linux .deb 和 AppImage</li><li>更新自动安装</li><li>英文、意大利文和中文</li><li>浅色和深色主题，粉色或蓝色强调色</li><li>首次启动引导</li><li>gigamail check：在真实账户上的端到端测试</li><li>仅安装 MCP 时的更新提醒</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">GigaMail</span>
+          <p style="margin: 6px 0 0; font-weight: 600">已是最新</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Windows</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">macOS</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Linux</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<script src="./home.js?v=12" defer></script>
+  <section id="download" style="text-align: center; padding: 140px 20px 160px">
+    <span id="install"></span>
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px)">把收件箱交给你的智能体。<br><span style="color: var(--p-accent)">最后拍板的仍是你。</span></h2>
+    <p style="font-size: 18px; color: var(--p-muted); margin: 20px 0 0">永久免费。选择你的系统。</p>
+    <div style="max-width: 980px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px"><a href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Windows</span><b style="font-size: 18px">Microsoft Store</b><span style="font-size: 13px; opacity: 0.85">推荐</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Windows</span><b style="font-size: 18px">安装程序（.exe）</b><span style="font-size: 13px; opacity: 0.85">直接下载</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">macOS</span><b style="font-size: 18px">Apple Silicon</b><span style="font-size: 13px; opacity: 0.85">M1 及更新机型（.dmg）</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x64.dmg" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">macOS</span><b style="font-size: 18px">Intel</b><span style="font-size: 13px; opacity: 0.85">x64（.dmg）</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Linux</span><b style="font-size: 18px">Debian / Ubuntu</b><span style="font-size: 13px; opacity: 0.85">.deb · beta</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x86_64.AppImage" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Linux</span><b style="font-size: 18px">AppImage</b><span style="font-size: 13px; opacity: 0.85">任何发行版 · beta</span></span></a></div>
+    <div id="setup-mcp" style="max-width: 980px; margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 18px; padding: 16px 22px; text-align: left">
+      <span><b>仅 MCP 服务器</b> <span style="color: var(--p-muted)">· 面向开发者，任何系统</span></span>
+      <code style="background: var(--p-tint); color: var(--p-accentText); border-radius: 10px; padding: 8px 14px; font-size: 15px">pip install gigamail</code>
+    </div>
+    <p style="margin: 22px 0 0; font-size: 15px; color: var(--p-muted)"><a href="https://github.com/adecubed/gigamail/releases/latest" style="color: var(--p-accentText); font-weight: 600">所有版本与校验和 →</a></p>
+  </section>
+
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">什么都有的收件箱，连你的 AI 智能体也在。</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">产品</b><a href="./features-zh.html">功能</a><a href="./#download">下载</a><a href="./security-zh.html">安全</a><a href="./email-check.html">邮件检查</a><a href="./mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">资源</b><a href="./changelog.html">更新日志</a><a href="./blog/">Blog</a><a href="./install-zh.html">安装</a><a href="./#setup-mcp">开发者（MCP）</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">对比</b><a href="./gigamail-vs-agentmail.html">vs AgentMail</a><a href="./gigamail-vs-composio.html">vs Composio</a><a href="./gigamail-vs-copilot.html">vs Outlook 中的 Copilot</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">法律</b><a href="./terms.html">服务条款</a><a href="./privacy.html">隐私政策</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">许可证</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">联系</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">报告 bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span><a href="./" hreflang="en" lang="en">EN</a> · <a href="./it.html" hreflang="it" lang="it">IT</a> · 中文</span></div>
+  </footer>
+  </div>
+  <a href="#download" class="cta cta-float is-hidden" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>免费试用 GIGAMAIL</a>
+</div>
+<script>
+// The floating download button shows only once the hero button has left the
+// screen, so the two never appear together.
+(function () {
+  var hero = document.querySelector('.hero-cta'), fl = document.querySelector('.cta-float');
+  if (!hero || !fl) return;
+  if (!('IntersectionObserver' in window)) { fl.classList.remove('is-hidden'); return; }
+  new IntersectionObserver(function (es) {
+    fl.classList.toggle('is-hidden', es[0].isIntersecting);
+  }).observe(hero);
+})();
+</script>
+<script type="module">
+// Fill the departure-board counter under the hero button with the live download total.
+import {fetchTotal, digitsOf} from './download-count.js';
+const box = document.getElementById('dl-tiles');
+async function update() {
+  const d = digitsOf(await fetchTotal());
+  if (!box || !d) return;
+  box.replaceChildren(...[...d].map((c) => { const t = document.createElement('span'); t.className = 'dl-tile'; t.textContent = c; return t; }));
+  document.getElementById('dl-board').hidden = false;
+  box.setAttribute('aria-label', d + ' 次下载');
+}
+update();
+setInterval(update, 60000);
+</script>
+<script type="module">
+// On a phone or tablet GigaMail cannot be installed: the download buttons
+// become "Send to your PC", which shares (or copies) the link to gigamail.ai.
+import {isHandheld, sendLink, textFor} from './send-to-computer.js';
+import {track} from './business/analytics.js';
+if (isHandheld(navigator)) {
+  const t = textFor('zh');
+  const label = '发送到我的电脑';
+  const toast = document.createElement('div');
+  toast.className = 'send-toast'; toast.hidden = true; document.body.append(toast);
+  const send = async (e) => {
+    e.preventDefault();
+    const how = await sendLink(navigator, t);
+    if (!how) return;
+    if (how === 'copied') { toast.textContent = t.copied; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3000); }
+    track('send_link', {text: how});
+  };
+  document.querySelectorAll('a.cta').forEach((a) => {
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/免费(下载|试用) GIGAMAIL/.test(n.nodeValue)) n.nodeValue = label; }
+    a.addEventListener('click', send);
+  });
+  document.querySelectorAll('#download p').forEach((p) => { if (p.textContent.trim() === '永久免费。选择你的系统。') p.textContent = '永久免费。把链接发到你的电脑。'; });
+  const grid = document.querySelector('#download > div');
+  if (grid) {
+    const box = document.createElement('div');
+    box.className = 'send-box';
+    const b = document.createElement('a');
+    b.href = '#'; b.className = 'cta'; b.textContent = label; b.addEventListener('click', send);
+    const note = document.createElement('p'); note.textContent = t.hint;
+    box.append(b, note);
+    grid.replaceWith(box);
+  }
+}
+</script>
+<script type="module">
+// On a computer the download buttons go straight to the visitor's installer,
+// as home.js does on the Italian and Chinese homes: Windows opens the Microsoft Store,
+// macOS gets the Apple Silicon .dmg (a browser cannot tell it from Intel),
+// Linux the .deb. Phones and unknown systems keep the download section.
+import {deviceInfo} from './business/analytics.js';
+const {device, os} = deviceInfo(navigator);
+const R = 'https://github.com/adecubed/gigamail/releases/latest/download/';
+const pick = {
+  windows: {href: 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R', name: 'WINDOWS'},
+  mac: {href: R + 'GigaMail-arm64.dmg', name: 'MAC'},
+  linux: {href: R + 'GigaMail-amd64.deb', name: 'LINUX'},
+}[os];
+if (device === 'desktop' && pick) {
+  document.querySelectorAll('a.cta').forEach((a) => {
+    a.href = pick.href;
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/免费(下载|试用) GIGAMAIL/.test(n.nodeValue)) n.nodeValue = '下载 ' + pick.name + ' 版'; }
+  });
+  document.querySelectorAll('#download a').forEach((a) => {
+    if (a.getAttribute('href') === pick.href) a.classList.add('is-mine');
+  });
+}
+</script>
+<script>
+// "Bottle bottom" lens on the hero title and the line under it: under the
+// mouse a round, thick glass magnifies and bends the words, like looking
+// through the bottom of a bottle. Only with a real mouse; touch screens keep
+// the plain text.
+(function () {
+  var h1 = document.querySelector('h1');
+  if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var S = 190, ZOOM = 1.6;
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var g = c.getContext('2d'), img = g.createImageData(256, 256);
+  for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
+    var dx = (x - 128) / 128, dy = (y - 128) / 128, r = Math.min(1, Math.hypot(dx, dy)), k = Math.pow(r, 2.2);
+    var i = (y * 256 + x) * 4;
+    img.data[i] = 128 + dx * k * 127; img.data[i + 1] = 128 + dy * k * 127; img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
+  svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+    + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
+    + '<feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
+    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  document.body.appendChild(svg);
+  var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  // The texts under the glass: the title and the paragraph right after it.
+  var targets = [h1];
+  var next = h1.nextElementSibling;
+  if (next && next.tagName === 'P') targets.push(next);
+  var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
+  var glass = document.createElement('div'); glass.className = 'bottle-glass';
+  var copies = targets.map(function (t) {
+    var cp = t.cloneNode(true); cp.removeAttribute('id'); cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0';
+    glass.appendChild(cp); return cp;
+  });
+  lens.appendChild(glass);
+  var rim = document.createElement('div'); rim.className = 'bottle-rim'; lens.appendChild(rim);
+  host.appendChild(lens);
+  function place(e) {
+    var hb = host.getBoundingClientRect();
+    lens.style.transform = 'translate(' + (e.clientX - hb.left - S / 2) + 'px,' + (e.clientY - hb.top - S / 2) + 'px)';
+    targets.forEach(function (t, n) {
+      var tb = t.getBoundingClientRect(), cp = copies[n];
+      cp.style.width = tb.width + 'px';
+      var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
+      cp.style.transformOrigin = ox + 'px ' + oy + 'px';
+      cp.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+    });
+  }
+  targets.forEach(function (t) {
+    t.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
+    t.addEventListener('mousemove', place);
+    t.addEventListener('mouseleave', function (e) {
+      if (targets.indexOf(e.relatedTarget) < 0) lens.classList.remove('on');
+    });
+  });
+})();
+</script>
 </body>
 </html>

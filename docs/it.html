@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fcf6fa">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
 <title>GigaMail — Porta ChatGPT e Claude nella tua email, in sicurezza</title>
 <meta name="description" content="Porta ChatGPT, Claude o qualsiasi agente AI nella tua Gmail o Outlook: cerca nella posta, legge gli allegati, prepara le risposte e fissa gli appuntamenti. Niente parte senza il tuo OK. Gratis per Windows, macOS e Linux.">
 <link rel="canonical" href="https://gigamail.ai/it.html">
@@ -33,237 +34,436 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareApplication", "@id": "https://gigamail.ai/#software", "name": "GigaMail", "url": "https://gigamail.ai/", "description": "Agentic email open source per agenti AI. Il tuo agente legge, cerca e prepara le risposte; niente viene inviato o cancellato senza la tua approvazione. Microsoft Graph + IMAP, dati locali, AGPL-3.0.", "applicationCategory": "BusinessApplication", "applicationSubCategory": "Email client for AI agents", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.6.7", "downloadUrl": "https://github.com/adecubed/gigamail/releases/latest", "installUrl": "https://github.com/adecubed/gigamail/releases/latest", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "image": "https://gigamail.ai/brand/gigamail-logo-1024.png", "screenshot": "https://gigamail.ai/demo/gigamail-launch-poster.png", "featureList": ["Server MCP che collega qualsiasi agente AI alla tua casella", "Provider Microsoft Graph e IMAP", "Indice di ricerca, memoria e credenziali locali", "Approvazione umana prima di ogni invio o cancellazione", "Regole di autopilota con ambito, scadenza e limite giornaliero"], "sameAs": ["https://github.com/adecubed/gigamail", "https://pypi.org/project/gigamail/"], "author": {"@type": "Organization", "name": "Adecubed", "url": "https://github.com/adecubed"}}, {"@type": "WebPage", "@id": "https://gigamail.ai/it.html#webpage", "url": "https://gigamail.ai/it.html", "name": "GigaMail", "inLanguage": "it", "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}, "video": [{"@type": "VideoObject", "name": "GigaMail: la configurazione in quattro passi", "description": "Collega una casella, di’ chi risponde, collega il tuo agente. Niente parte senza la tua approvazione.", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-onboarding-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-onboarding.mp4", "uploadDate": "2026-11-04", "duration": "PT21S"}, {"@type": "VideoObject", "name": "GigaMail: l’agente propone, tu approvi", "description": "Un cliente scrive, il tuo agente prepara la risposta, può chiedere di inviare ma non può approvare. Approvi tu, fuori dalla sua portata.", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-approval-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-approval.mp4", "uploadDate": "2026-11-04", "duration": "PT15S"}, {"@type": "VideoObject", "name": "GigaMail: il masker nasconde i dati sensibili", "description": "In una mail su tre biglietti per un concerto, il masker nasconde IBAN e telefono prima che l’agente la legga, nell’app desktop. Regole e checksum, niente AI.", "thumbnailUrl": "https://gigamail.ai/demo/gigamail-masker-poster.jpg", "contentUrl": "https://gigamail.ai/demo/gigamail-masker.mp4", "uploadDate": "2026-11-04", "duration": "PT15S"}]}, {"@type": "FAQPage", "@id": "https://gigamail.ai/it.html#faq", "mainEntity": [{"@type": "Question", "name": "Che cos’è l’agentic email?", "acceptedAnswer": {"@type": "Answer", "text": "Una posta in cui un agente AI legge, cerca e prepara le risposte al posto tuo, e una persona tiene le decisioni che contano. In GigaMail l’agente prepara; inviare, rispondere e cancellare aspettano la tua approvazione."}}, {"@type": "Question", "name": "Con quali agenti AI funziona GigaMail?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code e Claude Desktop, Codex, OpenClaw, Hermes e qualsiasi client che parli MCP. GigaMail non ha un’intelligenza propria: l’intelligenza è l’agente che colleghi."}}, {"@type": "Question", "name": "Quali caselle posso collegare?", "acceptedAnswer": {"@type": "Answer", "text": "Microsoft 365 e Outlook.com tramite Microsoft Graph, e qualsiasi server IMAP: Gmail, Aruba, Libero e altri. Più account affiancati."}}, {"@type": "Question", "name": "Dove stanno i miei dati?", "acceptedAnswer": {"@type": "Answer", "text": "Sul tuo computer. Indice, archivio, credenziali, memoria e configurazione restano locali; GigaMail non ha server e non riceve nulla. Ciò che l’agente legge è gestito da quell’agente secondo le regole del suo fornitore, e nell’app desktop il masker può nascondere prima i campi sensibili."}}, {"@type": "Question", "name": "Può partire qualcosa senza la mia approvazione?", "acceptedAnswer": {"@type": "Answer", "text": "Solo con una regola di automazione che hai creato nell’app e firmato, dentro il suo perimetro, la sua scadenza e il limite giornaliero. Nessuno strumento MCP può creare o modificare una regola: né un agente né una mail possono accenderne una."}}, {"@type": "Question", "name": "Quanto costa GigaMail?", "acceptedAnswer": {"@type": "Answer", "text": "Niente. L’app desktop e il server MCP sono gratis: nessun account, nessun abbonamento, nessuna pubblicità. GigaMail è open source con licenza AGPL-3.0, su GitHub e PyPI, costruito da un’azienda che lo usa ogni giorno nel proprio lavoro."}}, {"@type": "Question", "name": "Che differenza c’è tra GigaMail e AgentMail?", "acceptedAnswer": {"@type": "Answer", "text": "AgentMail crea caselle nuove per gli agenti AI nel suo cloud, gestite da un’API. GigaMail collega il tuo agente alla casella che usi già, gira sul tuo computer e tiene ogni invio, risposta e cancellazione dietro la tua approvazione."}}, {"@type": "Question", "name": "Che differenza c’è tra GigaMail e Composio?", "acceptedAnswer": {"@type": "Answer", "text": "Composio dà a un agente strumenti per oltre mille app attraverso il suo cloud, che tiene i login ed esegue le chiamate. GigaMail fa solo posta e calendario, dal tuo computer, con ogni invio, risposta e cancellazione dietro la tua approvazione. I due possono lavorare insieme."}}, {"@type": "Question", "name": "Che differenza c’è tra GigaMail e Copilot in Outlook?", "acceptedAnswer": {"@type": "Answer", "text": "Copilot è l’assistente di Microsoft dentro Outlook: un’aggiunta a pagamento a Microsoft 365 (da 21 $ per utente al mese oltre alla licenza base), con il modello scelto da Microsoft, che gira nel cloud di Microsoft e lavora sulle caselle Microsoft. GigaMail è gratis, gira sul tuo computer, funziona con Microsoft 365 e con qualsiasi casella IMAP, e l’agente lo scegli tu: Claude, Codex, OpenClaw, Hermes o qualsiasi client MCP. E l’agente non può approvarsi da solo: invio e cancellazione aspettano te, con una conferma fuori dalla sua portata."}}]}]}</script>
 <link rel="stylesheet" href="./fonts/poppins.css?v=1">
 <link rel="stylesheet" href="./fonts/space-grotesk.css?v=1">
-<link rel="stylesheet" href="./home.css?v=40">
-<script>if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){document.documentElement.classList.add('js-fx');setTimeout(function(){var t=document.querySelector('.hero h1');if(!t||!t.classList.contains('words'))document.documentElement.classList.remove('js-fx');},2500);}</script>
-<script type="module" src="/business/analytics.js"></script>
-<script type="module" src="/download-count.js"></script>
-<script type="module" src="/menu.js"></script>
-<script type="module" src="/send-to-computer.js"></script>
-<script type="module" src="/home-demo.js"></script>
+<style>
+/* Home and FAQ design: self-contained styles, light and dark. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+@media (max-width: 600px){.band{gap:14px !important;padding:24px 20px !important}.band>svg{width:52px !important}.band .h{font-size:22px !important}.hero-cta{width:100%;padding:24px 20px !important;font-size:19px !important}}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+#download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens.on{opacity:1}
+.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass>*{margin:0 !important;text-align:center}
+.bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+.hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
+.dl-board{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:36px auto 16px;padding:8px 10px;background:#111014;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+.dl-board[hidden]{display:flex;visibility:hidden}
+.dl-label{display:inline-flex;gap:1px}
+.dl-ch,.dl-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;letter-spacing:0;border-radius:3px;background:linear-gradient(#2a2830 50%,#1f1d24 50%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.dl-ch::after,.dl-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.dl-ch{width:13px;height:19px;font-size:11.2px;border-radius:2px}
+.dl-gap{width:4px}
+.dl-w{color:var(--p-accent)}
+.dl-digits{display:inline-flex;gap:2px}
+.dl-row{display:inline-flex;align-items:center;gap:8px}
+.has-graf>:not(.graf-wrap){position:relative;z-index:1}.graf-wrap{position:absolute;display:block;pointer-events:none;z-index:0}.graf-card{position:absolute;inset:0;display:block;color:#FF4FA3;background:currentColor;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.75}.graf-drip{position:absolute;top:82%;width:3px;border-radius:2px;background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}@media (prefers-color-scheme: dark){.graf-card{opacity:.85}}.graf-card.on-band{color:#fff;filter:url(#spray) drop-shadow(0 0 4px rgba(255,255,255,.35));opacity:.6}.graf-drip.on-band{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}@media (prefers-color-scheme: dark){.graf-card.on-band{color:#FF4FA3;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.7}.graf-drip.on-band{background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}}@media (max-width:700px){.band.has-graf>.graf-wrap{left:auto!important;right:-18px!important;top:-22px!important;bottom:auto!important;transform:scale(.5);transform-origin:top right}.has-graf:not(.band)>.graf-wrap{left:auto!important;right:10px;top:6px!important;bottom:auto!important;transform:scale(.62);transform-origin:top right}}
+.dl-graf{position:absolute;right:-16px;top:-22px;width:58px;height:58px;transform:rotate(14deg);background:#FF4FA3;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 3px rgba(255,79,163,.55));pointer-events:none}
+.dl-drip{position:absolute;display:block;width:3px;border-radius:0 0 3px 3px;background:linear-gradient(#FF4FA3,rgba(255,79,163,.2));filter:drop-shadow(0 0 2px rgba(255,79,163,.5));pointer-events:none}
+.dl-tile{width:18px;height:26px;font-size:15px;border-radius:3px}
+.cta-float{transition:opacity .25s,transform .25s}
+.cta-float.is-hidden{opacity:0;pointer-events:none;transform:translate(-50%,20px) !important}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+</style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./it.html" aria-label="GigaMail, pagina iniziale"><img src="./brand/gigamail-wordmark.png?v=2" alt="GigaMail" width="136" height="34"></a>
-    <nav class="topnav" aria-label="Sezioni">
-      <a href="./features-it.html#videos">Demo</a>
-      <a href="./features-it.html">Cosa fa</a>
-      <a href="./security-it.html#gate">Controllo</a>
-      <a href="#install">Installazione</a>
-      <a href="#faq">Domande</a>
-      <a href="./security-it.html">Sicurezza</a>
-      <a href="./email-check.html" style="color:var(--gm-pink);font-weight:600">Email check</a>
-    </nav>
-    <span class="spacer"></span>
-    <a class="lang" href="./" hreflang="en" lang="en">EN</a><a class="lang" href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a>
-    <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener"><svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span class="gh-text">GitHub</span></a>
-    <a class="btn btn-primary" href="#install">Scarica</a>
-  </div>
-</header>
-
-<main>
-
-<section class="hero hero-center" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div>
-      <p class="kicker">App desktop, gratis per sempre</p>
-      <h1 id="hero-title">Risposte alle email già pronte, con <em>i tuoi documenti</em> e <em>il tuo calendario</em>.</h1>
-      <p class="lede">GigaMail collega Claude o ChatGPT alla posta che usi già. Recupera le informazioni, prepara la risposta e ti chiede di approvarla.</p>
-      <div class="hero-actions">
-        <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-        <span class="alt"><a href="./install-it.html#step-get">Windows .exe, Mac Intel, AppImage, impronte SHA-256</a></span>
-        <span class="alt">Sviluppatore? <a href="#setup-mcp">Collega via MCP</a></span>
-      </div>
-      <ul class="agents" aria-label="Agenti"><li class="tone-4"><img src="./brand/works/claude.svg" alt="" width="22" height="22" loading="lazy">Claude Code</li><li class="tone-5"><img src="./brand/works/claude.svg" alt="" width="22" height="22" loading="lazy">Claude Desktop</li><li class="tone-6"><img src="./brand/works/openai.svg" alt="" width="22" height="22" loading="lazy">Codex</li><li class="tone-1"><img src="./brand/works/openclaw.svg" alt="" width="22" height="22" loading="lazy">OpenClaw</li><li class="tone-2"><img src="./brand/works/hermes.png" alt="" width="22" height="22" loading="lazy">Hermes</li><li class="tone-3"><img src="./brand/works/googlegemini.svg" alt="" width="22" height="22" loading="lazy">Antigravity</li><li class="any">Qualsiasi client MCP</li></ul>
+<div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="var(--p-bg)"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./it.html" aria-label="GigaMail, home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Metti una stella a GigaMail su GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="./it.html">Home</a><a href="./features-it.html">Funzioni</a><a href="./install-it.html">Installazione</a><a href="./security-it.html">Sicurezza</a><a href="./faq.html">Domande</a><a href="./email-check.html">Email check</a><a href="./blog/">Blog</a><a href="./changelog-it.html">Novità</a></nav></details></span>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="showcase">
-  <div class="wrap">
-    <figure class="card demo" data-phase="draft">
-      <figcaption class="sr-only">Demo: un cliente chiede un prezzo e una telefonata. L'agente trova il listino e gli orari liberi in calendario, prepara la risposta e la invia quando la approvi.</figcaption>
-      <div class="demo-list" aria-hidden="true"><p class="demo-head">Posta in arrivo · 3 account</p><div class="demo-mail on"><b>Laura Bianchi<span>Gmail</span></b><strong>Prezzo per l'installazione?</strong><small>Buongiorno, quanto costa…</small></div><div class="demo-mail"><b>Marco Verdi<span>Outlook</span></b><strong>Fattura 2026/114</strong><small>Mi manda una copia…</small></div><div class="demo-mail"><b>Giulia Neri<span>IMAP</span></b><strong>Possiamo spostare venerdì?</strong><small>Venerdì ho un imprevisto…</small></div></div>
-      <div class="demo-open" aria-hidden="true">
-        <div><p class="demo-subj">Prezzo per l'installazione?</p><p class="demo-from">Laura Bianchi · laura.bianchi@example.com</p></div>
-        <p>Buongiorno, quanto costa l'installazione standard? Possiamo sentirci giovedì?</p>
-        <p class="demo-reading">Nuova email · l'agente la sta leggendo…</p>
-        <div class="demo-work"><p class="demo-k"><span class="s-search">Cerco nei tuoi file e nel calendario…</span><span class="s-done">Trovato nei tuoi file e nel calendario</span></p><ul class="demo-facts"><li class="on"><span><i>PDF</i>Listino 2026</span><b>340 €</b></li><li class="on"><span><i>CAL</i>Giovedì 10:00</span><b class="busy">occupato</b></li><li class="on"><span><i>CAL</i>Giovedì 11:30</span><b class="free">libero</b></li><li class="on"><span><i>CAL</i>Giovedì 15:00</span><b class="free">libero</b></li></ul></div>
-        <div class="demo-draft"><p class="demo-k">Bozza · aspetta il tuo OK</p><p>Buongiorno Laura, l'installazione standard costa <em>340 €</em>, tutto incluso. Posso chiamarla giovedì alle <em>11:30</em> o alle <em>15:00</em>. Quale preferisce?</p><div class="demo-btns"><span>Approva e invia</span><span>Rifiuta</span></div></div>
-        <p class="demo-done">Hai approvato · inviata</p>
-      </div>
-    </figure>
-    <div class="after-video">
-      <div class="trust">
-        <span>I dati restano sul tuo computer</span>
-        <span>Nessun account, nessun abbonamento</span>
-      </div>
-    </div>
-  </div>
-</section>
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(16px,5vw,56px) 20px 0; text-align: center">
+    <p style="margin: 0; font-size: 15px; color: var(--p-muted)">Gratis per sempre · Windows, macOS, Linux · nessun account</p>
+    <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">Porta il tuo agente AI. Gli diamo una casella GIGA</h1>
+    <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">Posta, calendario, identità, file e privacy, che lavorano insieme a Claude, Codex o qualsiasi agente. Lui gestisce la casella. Tu approvi quello che parte.</p>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="spray" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.4"/></filter></svg>
+    <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-graf" aria-hidden="true"></span><span class="dl-drip" aria-hidden="true" style="right: 12px; top: 26px; height: 22px"></span><span class="dl-drip" aria-hidden="true" style="right: 2px; top: 22px; height: 14px"></span><span class="dl-label" aria-label="Download finora"><span class="dl-ch">D</span><span class="dl-ch">O</span><span class="dl-ch dl-w">W</span><span class="dl-ch">N</span><span class="dl-ch">L</span><span class="dl-ch">O</span><span class="dl-ch">A</span><span class="dl-ch">D</span><span class="dl-gap"></span><span class="dl-ch">F</span><span class="dl-ch">I</span><span class="dl-ch">N</span><span class="dl-ch">O</span><span class="dl-ch">R</span><span class="dl-ch">A</span></span><span class="dl-row"><span id="dl-tiles" class="dl-digits" aria-label="download"></span></span></div>
+    <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">SCARICA GIGAMAIL GRATIS</span></a>
+  </section>
 
-<section id="works" class="works" aria-labelledby="works-title">
-  <div class="wrap">
-    <h2 class="kicker" id="works-title">Funziona con</h2>
-    <div class="works-row"><span>Provider email</span><ul><li class="tone-1"><img src="./brand/works/microsoft.svg" alt="" width="22" height="22" loading="lazy">Microsoft 365</li><li class="tone-2"><img src="./brand/works/microsoftoutlook.svg" alt="" width="22" height="22" loading="lazy">Outlook.com</li><li class="tone-3"><img src="./brand/works/gmail.svg" alt="" width="22" height="22" loading="lazy">Gmail</li><li class="tone-4"><img src="./brand/works/icloud.svg" alt="" width="22" height="22" loading="lazy">iCloud Mail</li><li class="tone-5"><img src="./brand/works/aruba.png" alt="" width="22" height="22" loading="lazy">Aruba</li><li class="tone-6"><img src="./brand/works/libero.svg" alt="" width="22" height="22" loading="lazy">Libero</li><li class="tone-1"><img src="./brand/works/yahoo.svg" alt="" width="22" height="22" loading="lazy">Yahoo Mail</li><li class="tone-2"><img src="./brand/works/fastmail.svg" alt="" width="22" height="22" loading="lazy">Fastmail</li><li class="tone-3"><img src="./brand/works/aol.svg" alt="" width="22" height="22" loading="lazy">AOL Mail</li><li class="tone-4"><img src="./brand/works/xfinity.png" alt="" width="22" height="22" loading="lazy">Xfinity</li><li class="tone-5"><img src="./brand/works/gmx.svg" alt="" width="22" height="22" loading="lazy">GMX</li><li class="tone-6"><img src="./brand/works/webdotde.svg" alt="" width="22" height="22" loading="lazy">WEB.DE</li><li class="any">Qualsiasi server IMAP</li></ul></div>
-  </div>
-</section>
-
-<section id="features" aria-labelledby="features-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">Cosa può fare il tuo agente</p>
-      <h2 id="features-title">Molto più di un tasto Invia.</h2>
-      <p class="lede">Leggere, cercare, ricordare e preparare avvengono senza chiederti nulla. Solo le azioni che lasciano una traccia fuori aspettano te.</p>
-    </div>
-    <div class="see-more">
-      <a class="btn btn-primary btn-send" href="./features-it.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>Scopri cosa fa</span></a>
-      <span class="muted">I video demo e tutte le funzioni, in una pagina.</span>
-    </div>
-  </div>
-</section>
-
-<section id="approval" aria-labelledby="control-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">Pensato per il controllo</p>
-      <h2 id="control-title">L’agente propone. Decidi tu.</h2>
-      <p class="lede">Un agente può chiedere di inviare un messaggio. Non riceve mai nulla con cui approvare da solo la propria richiesta.</p>
-    </div>
-    <div class="see-more">
-      <a class="btn btn-primary btn-send" href="./security-it.html#gate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>Scopri la sicurezza</span></a>
-      <span class="muted">Tutte le protezioni attive oggi, e cosa resta aperto.</span>
-    </div>
-  </div>
-</section>
-
-<section id="install" aria-labelledby="setup-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">Per iniziare</p>
-      <h2 id="setup-title">Due strade. Lo stesso motore.</h2>
-    </div>
-    <div class="paths">
-      <article class="card primary">
-        <p class="kicker">Usa GigaMail</p>
-        <h3>L’app desktop</h3>
-        <p class="who">Per tutti. Niente terminale, nessun prerequisito, nessuna password di amministratore.</p>
-        <ol>
-          <li>Scarica e apri l’app.</li>
-          <li>Collega la tua casella: login Microsoft 365, oppure IMAP con una password per le app.</li>
-          <li>Di’ chi risponde e quali file l’agente può citare. L’app collega il tuo agente per te.</li>
-        </ol>
-        <div class="actions">
-          <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-          <a href="./install-it.html#step-get">Mac Intel, AppImage e impronte SHA-256 →</a>
+  <section style="max-width: 1100px; margin: 64px auto 0; padding: 0 20px">
+    <div style="background: var(--p-frame); border-radius: 28px; padding: clamp(16px,3vw,32px) clamp(16px,3vw,32px) 0; overflow: hidden">
+      <div style="background: var(--p-panel); border-radius: 16px 16px 0 0; display: flex; flex-wrap: wrap; font-size: 14px">
+        <aside style="flex: 1 1 200px; padding: 20px; border-right: 1px solid var(--p-line); display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em">ACCOUNT</span>
+          <span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 10px; font-weight: 600">Gmail</span><span style="padding: 6px 10px">Outlook</span><span style="padding: 6px 10px">Studio IMAP</span>
+          <span style="font-size: 12px; color: var(--p-muted); letter-spacing: 0.06em; margin-top: 10px">ASPETTANO TE</span>
+          <span style="padding: 6px 10px">Re: Preventivo installazione</span>
+        </aside>
+        <div style="flex: 3 1 420px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+          <span style="color: var(--p-muted)">Da: Laura Bianchi</span>
+          <b style="font-family: 'Space Grotesk', sans-serif; font-size: 20px">Preventivo installazione</b>
+          <span style="color: var(--p-muted)">Buongiorno, quanto costerebbe l'installazione e quando potreste passare la settimana prossima?</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">Listino.pdf</span><span style="background: var(--p-tint); border-radius: 999px; padding: 4px 12px">Gio 10:00 libero</span></div>
+          <div style="border: 1px solid var(--p-line); border-radius: 12px; padding: 14px; color: var(--p-ink)">Buongiorno Laura, l'installazione costa [PREZZO], le allego il listino. Posso passare giovedì alle 10:00.</div>
+          <span style="display: flex; gap: 8px"><span style="background: var(--p-accent); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 600">Approva e invia</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">Modifica</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 18px">Rifiuta</span></span>
         </div>
-      </article>
-      <article class="card" id="setup-mcp">
-        <p class="kicker">Collega il tuo agente</p>
-        <h3>Il server MCP</h3>
-        <p class="who">Per sviluppatori e per chi usa già un agente: Claude Code, Claude Desktop, Codex, OpenClaw, Hermes, qualsiasi client MCP.</p>
-        <pre><code>pip install gigamail</code></pre>
-        <ul class="tabs" aria-label="Agenti" style="list-style:none;padding:0"><li class="tab">Claude Code</li><li class="tab">Claude Desktop</li><li class="tab">Codex</li><li class="tab">OpenClaw</li><li class="tab">Hermes</li><li class="tab">Qualsiasi client MCP</li></ul>
-        <div class="actions">
-          <a class="btn btn-ghost" href="./install-it.html">Installazione per sviluppatori</a>
-          <a href="./mcp-map-it.html">31 strumenti: 18 letture, 3 scritture registrate, 10 dietro approvazione →</a>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 72px 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-family: 'Space Grotesk', sans-serif">
+    <span style="font-size: 15px; color: var(--p-muted); align-self: center; margin-right: 8px">Funziona con</span>
+    <span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Claude Code</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Codex</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Antigravity</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">OpenClaw</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Hermes</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Gmail</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Outlook</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Qualsiasi IMAP</span>
+  </section>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 0; display: flex; flex-direction: column; gap: 28px">
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px); text-align: center; font-family: 'Space Grotesk', sans-serif">L'agente fa il lavoro. <span style="color: rgb(193, 38, 121)">Decidi tu.</span></h2>
+    <nav style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">Novità</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approvazione</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Il tuo agente</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Regole</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendario</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archivio e ricerca</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Scrivere e inviare</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Sicurezza e privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifiche</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">App desktop</a></nav>
+    
+    <div id="new" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="right: -26px; top: -36px; width: 150px; height: 150px"><span class="graf-card on-band" style="transform: rotate(16deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-new"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-new)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)" style="stroke: #ffffff; border-color: #ffffff"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Novità di questa versione</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 700; margin-top: 16px; max-width: 760px; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif">Una bacheca delle cose da fare, il mascheramento, la ricerca sul web e nel PC, un server remoto.&nbsp;</p></div>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details open="" style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Bacheca delle cose da fare (beta): Oggi, In corso, Da rispondere, Fatto, con promemoria</li><li>Mascheramento di nomi, IBAN, numeri di carta e di telefono prima che l'agente legga</li><li>Moduli scansionati: le etichette dei campi coperte su una copia</li><li>Ricerca sul web e nei file del PC, solo dopo approvazione</li><li>L'agente chiede di aggiornare l'identità; tu approvi</li><li>Strumenti per le regole all'agente, dietro approvazione</li><li>Server remoto via HTTP</li><li>Chiavi di cifratura: le chiavi cambiate aspettano te, backup delle chiavi</li><li>Proton Bridge e server STARTTLS</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Cose da fare · beta</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Oggi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Chiama il cliente</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Manda il contratto</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">In corso</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Fatto</span></span>
         </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="contact" aria-labelledby="contact-title">
-  <div class="wrap">
-    <div class="card subscribe contact">
-      <div>
-        <p class="kicker">Contatti</p>
-        <h2 id="contact-title">Restiamo in contatto.</h2>
-        <p class="muted">Qualcosa non funziona come pensavi? Un’idea, o un dubbio prima di installare? Scrivici una mail: le leggiamo tutte.</p>
-      </div>
-      <div>
-        <a class="btn btn-primary" href="mailto:founder@adecubed.com?subject=GigaMail">Scrivici</a>
-        <p class="alt-follow"><a href="mailto:founder@adecubed.com">founder@adecubed.com</a></p>
-        <p class="alt-follow">Hai trovato un bug? <a href="https://github.com/adecubed/gigamail/issues" rel="noopener">Apri una segnalazione su GitHub</a>.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="faq" aria-labelledby="faq-title">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">Domande</p>
-      <h2 id="faq-title">L’agentic email, in parole semplici.</h2>
-    </div>
-    <div class="faq">
-      <details class="card" open><summary>Che cos’è l’agentic email?</summary><p>Una posta in cui un agente AI legge, cerca e prepara le risposte al posto tuo, e una persona tiene le decisioni che contano. In GigaMail l’agente prepara; inviare, rispondere e cancellare aspettano la tua approvazione.</p></details>
-      <details class="card"><summary>Con quali agenti AI funziona GigaMail?</summary><p>Claude Code e Claude Desktop, Codex, OpenClaw, Hermes e qualsiasi client che parli MCP. GigaMail non ha un’intelligenza propria: l’intelligenza è l’agente che colleghi, e a ciò che legge si applicano le regole sui dati di quell’agente.</p></details>
-      <details class="card"><summary>Quali caselle posso collegare?</summary><p>Microsoft 365 e Outlook.com tramite Microsoft Graph, e qualsiasi server IMAP: Gmail, Aruba, Libero e altri. Più account affiancati, ciascuno risponde dal proprio indirizzo.</p></details>
-      <details class="card"><summary>Dove stanno i miei dati?</summary><p>Sul tuo computer. Indice, archivio, credenziali, memoria e configurazione restano locali; GigaMail non ha server e non riceve nulla. Nell’app desktop, il masker può nascondere i campi sensibili prima che l’agente prepari una risposta. I dettagli nella <a href="./privacy.html">Privacy Policy</a>.</p></details>
-      <details class="card"><summary>Può partire qualcosa senza la mia approvazione?</summary><p>Solo con una regola di automazione che hai creato nell’app e firmato, dentro il suo perimetro, la sua scadenza e il limite giornaliero. Nessuno strumento MCP può creare o modificare una regola: né un agente né una mail possono accenderne una.</p></details>
-      <details class="card"><summary>Quanto costa GigaMail?</summary><p>Niente. L’app desktop e il server MCP sono gratis: nessun account, nessun abbonamento, nessuna pubblicità. GigaMail è open source con licenza AGPL-3.0, su <a href="https://github.com/adecubed/gigamail" rel="noopener">GitHub</a> e <a href="https://pypi.org/project/gigamail/" rel="noopener">PyPI</a>.</p></details>
-      <details class="card"><summary>Che differenza c’è tra GigaMail e AgentMail?</summary><p>AgentMail crea caselle nuove per gli agenti AI nel suo cloud, gestite da un’API. GigaMail collega il tuo agente alla casella che usi già, gira sul tuo computer e tiene ogni invio, risposta e cancellazione dietro la tua approvazione. <a href="./gigamail-vs-agentmail-it.html">Guarda il confronto punto per punto</a>.</p></details>
-      <details class="card"><summary>Che differenza c’è tra GigaMail e Composio?</summary><p>Composio dà a un agente strumenti per oltre mille app attraverso il suo cloud, che tiene i login ed esegue le chiamate. GigaMail fa solo posta e calendario, dal tuo computer, con ogni invio, risposta e cancellazione dietro la tua approvazione. I due possono lavorare insieme. <a href="./gigamail-vs-composio-it.html">Vedi il confronto</a>.</p></details>
-      <details class="card"><summary>Che differenza c’è tra GigaMail e Copilot in Outlook?</summary><p>Copilot è l’assistente di Microsoft dentro Outlook: un’aggiunta a pagamento a Microsoft 365 (da 21 $ per utente al mese oltre alla licenza base), con il modello scelto da Microsoft, che gira nel cloud di Microsoft e lavora sulle caselle Microsoft. GigaMail è gratis, gira sul tuo computer, funziona con Microsoft 365 e con qualsiasi casella IMAP, e l’agente lo scegli tu: Claude, Codex, OpenClaw, Hermes o qualsiasi client MCP. E l’agente non può approvarsi da solo: invio e cancellazione aspettano te, con una conferma fuori dalla sua portata. <a href="./gigamail-vs-copilot-it.html">Vedi il confronto</a>.</p></details>
-    </div>
-  </div>
-</section>
-
-<section id="updates" aria-labelledby="updates-title">
-  <div class="wrap">
-    <div class="card subscribe">
-      <div>
-        <p class="kicker">Aggiornamenti</p>
-        <h2 id="updates-title">Resta aggiornato sulle ultime release.</h2>
-        <p class="muted">Una mail quando esce una nuova versione di GigaMail, con quello che porta. Nient’altro, e un clic per disiscriverti.</p>
+    <div id="approval" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="left: 50%; bottom: -52px; width: 132px; height: 132px"><span class="graf-card on-band" style="transform: rotate(-18deg)"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Approvazione</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 700; margin-top: 16px; max-width: 760px; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif">Ogni email aspetta il tuo sì. Impronta alla scrivania, PIN su Linux, Telegram fuori ufficio.</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-1"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-1)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)" style="stroke: #ffffff; border-color: #ffffff"></path></svg>
+        
       </div>
-      <div>
-        <form class="sub-form" method="post" target="_blank" data-newsletter hidden>
-          <div class="row">
-            <label class="sr-only" for="sub-email">La tua email</label>
-            <input id="sub-email" type="email" name="email" required autocomplete="email" placeholder="nome@example.com">
-            <input type="hidden" name="embed" value="1">
-            <button class="btn btn-primary" type="submit">Iscriviti</button>
-          </div>
-          <p class="fine">Inviata da Buttondown; confermi dalla prima mail. <a href="./privacy.html#newsletter">Privacy</a></p>
-        </form>
-        <p class="alt-follow">Niente email? Segui il <a href="https://github.com/adecubed/gigamail/releases.atom" rel="noopener">feed delle release (RSS)</a>, oppure su GitHub scegli <a href="https://github.com/adecubed/gigamail" rel="noopener">Watch → Custom → Releases</a>.</p>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 34%; top: 10px; width: 104px; height: 104px"><span class="graf-card" aria-hidden="true" style="width: 104px; height: 104px; transform: rotate(-12deg)"></span><span class="graf-drip" style="left: 43px; height: 26px"></span><span class="graf-drip" style="left: 62px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows Hello e Touch ID</li><li>PIN su Linux</li><li>Approva, modifica o rifiuta da Telegram, con PIN facoltativo</li><li>Modifica il testo e invialo modificato</li><li>Tieni da parte una richiesta per 7 giorni</li><li>Approvazione monouso, fuori dal canale dell'agente: l'agente riceve solo l'ID della richiesta</li><li>Un'approvazione non può mai essere usata due volte</li><li>L'anteprima mostra gli indirizzi reali e l'oggetto</li><li>Aspettano te: in attesa, storico delle decisioni, cosa è partito</li><li>Le richieste approvate ripartono da sole</li><li>Registro di ogni azione</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Telegram · scade tra 15 min</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Re: Preventivo installazione</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Approva</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Modifica</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Rifiuta</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Tieni 7 giorni</span></span>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section aria-labelledby="final-title">
-  <div class="wrap">
-    <div class="card final">
-      <h2 id="final-title">Lascia la posta al tuo agente. L’ultima parola resta tua.</h2>
-      <p class="lede" style="margin:10px auto 18px">Gratis, open source, si configura dall’app in pochi passi.</p>
-      <div class="hero-actions">
-        <div class="dl3"><a class="btn os-win" href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" rel="noopener"><span>Windows</span></a><a class="btn os-mac" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" rel="noopener"><span>macOS</span></a><a class="btn os-linux" href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" rel="noopener"><span>Linux <small>beta</small></span></a></div>
-        <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener">Vedi su GitHub</a>
+    <div id="agents" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 6%; bottom: -44px; width: 130px; height: 130px"><span class="graf-card on-band" style="transform: rotate(-22deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-2"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-2)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Il tuo agente</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Porta l'agente che usi già. GigaMail gli dà la tua posta, i tuoi file e il tuo tono, mai la tua password.</p></div>
+        
       </div>
-      <p class="muted" style="margin-top:14px;font-size:.9rem"><a href="./mail-city-it.html">Mail City, la mappa del viaggio di una mail</a></p>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 38%; bottom: -30px; width: 110px; height: 110px"><span class="graf-card" style="transform: rotate(14deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Claude Code, Claude Desktop, Codex, ChatGPT, Antigravity, OpenClaw, Hermes o qualsiasi client MCP</li><li>Collega Codex con un clic</li><li>Plugin per Claude Code e Codex</li><li>Identità dal tuo sito: chi sei, cosa fai, il tuo tono, le informazioni chiave</li><li>Bozze nel tuo stile e nella lingua di chi scrive</li><li>Barra dell'agente nella console: ricorda la conversazione, tasto Stop, mail cliccabili</li><li>Credenziali della posta gestite dalla console, mai date all'agente</li><li>Oltre 30 strumenti MCP</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Identità · account Studio</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">https://latuaazienda.it</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Crea</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Chi sei</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Tono</span></span>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <div class="foot-cols">
-      <div class="foot-col"><p class="foot-h">Prodotto</p><a href="./security-it.html">Sicurezza</a><a href="./changelog-it.html">Novità</a><a href="./mail-city-it.html">Mail City</a><a href="./mcp-map-it.html">Mappa MCP</a></div>
-      <div class="foot-col"><p class="foot-h">Risorse</p><a href="./blog/">Blog</a></div>
-      <div class="foot-col"><p class="foot-h">Confronti</p><a href="./gigamail-vs-agentmail-it.html">GigaMail vs AgentMail</a><a href="./gigamail-vs-composio-it.html">GigaMail vs Composio</a><a href="./gigamail-vs-copilot-it.html">GigaMail vs Copilot</a></div>
-      <div class="foot-col"><p class="foot-h">Note legali</p><a href="./privacy.html">Privacy Policy</a><a href="./terms.html">Termini di servizio</a><a href="./credits.html">Crediti del codice</a></div>
-      <div class="foot-col"><p class="foot-h">Contatti</p><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="./" hreflang="en" lang="en">English</a><a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></div>
+    <div id="rules" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Regole</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Le richieste dai portali di annunci e le domande ricorrenti ricevono una bozza pronta, con gli allegati giusti.</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-3"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-3)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 18px; bottom: -22px; width: 92px; height: 92px"><span class="graf-card" aria-hidden="true" style="width: 92px; height: 92px; transform: rotate(22deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Regole di risposta semiautomatiche e automatiche</li><li>Scadenza, limiti giornalieri e pause</li><li>Risposta all'indirizzo nel testo, per le mail inoltrate dai portali</li><li>CC e allegati nelle regole</li><li>Modifica e rinnovo delle regole sul posto, avviso 3 giorni prima della scadenza</li><li>Barriere anti-spam prima che una regola risponda</li><li>Il watcher continua ad archiviare, resiste al logout e riparte dopo gli aggiornamenti</li><li>Ogni mail inviata mette sotto osservazione la sua conversazione</li><li>Blocca simili: una mail di spam diventa un filtro</li><li>Le mail dei portali smistate nella loro cartella</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Automazioni</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Quando arriva una richiesta da un portale</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Bozza</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Allega listino</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Chiedimelo</span></span>
+        </div>
+      </div>
     </div>
-    <p class="foot-base">© 2026 GigaMail — Nerine Srl</p>
-  </div>
-</footer>
+    <div id="calendar" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-4"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-4)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Calendario</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Il tuo agente sa quando sei libero, fissa l'appuntamento e fa il follow-up.</p></div>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 42%; bottom: -14px; width: 76px; height: 76px"><span class="graf-card" aria-hidden="true" style="width: 76px; height: 76px; transform: rotate(-30deg)"></span><span class="graf-drip" style="left: 31px; height: 26px"></span><span class="graf-drip" style="left: 45px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Sincronizzazione nei due sensi tra posta e calendario</li><li>Google Calendar e calendario Microsoft</li><li>Orari liberi controllati prima di proporre</li><li>L'orario scelto dal cliente va in calendario</li><li>Riunioni Zoom create per le videochiamate, con il tuo link personale</li><li>Una sola conferma per appuntamento, niente doppioni</li><li>Note dopo l'incontro e un follow-up 7 giorni dopo</li><li>Eventi di un giorno intero, vista mensile, inviti con partecipanti</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Giovedì</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">10:00 Laura Bianchi · Zoom</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Confermato</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Follow-up tra 7 giorni</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="archive" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 22%; top: -42px; width: 122px; height: 122px"><span class="graf-card on-band" style="transform: rotate(24deg)"></span><span class="graf-drip on-band" style="left: 51px; height: 28px"></span><span class="graf-drip on-band" style="left: 73px; height: 44px"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Archivio e ricerca</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px; font-family: 'Space Grotesk', sans-serif">La tua posta e i tuoi documenti, cercabili sul tuo computer.</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-5"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-5)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 28%; top: 6px; width: 120px; height: 120px"><span class="graf-card" aria-hidden="true" style="width: 120px; height: 120px; transform: rotate(8deg)"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Archivio integrato con sincronizzazione continua</li><li>Importazione dello storico di Outlook</li><li>Ricerca nel testo su tutti gli account</li><li>Le mail cancellate dal server restano trovabili</li><li>Più account riuniti in una sola vista</li><li>File di conoscenza: listini, condizioni, schede prodotto</li><li>Trova il passaggio giusto nei tuoi file</li><li>Documenti fino a 30.000 caratteri letti per intero</li><li>Fogli di calcolo e vecchi file .xls</li><li>Strumenti per Google Drive</li><li>Account bloccati segnalati a te e all'agente</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Cerca</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">contratto Rossi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Archivio</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">File</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Drive</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="writing" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: -30px; bottom: -42px; width: 146px; height: 146px"><span class="graf-card on-band" style="transform: rotate(30deg)"></span></span>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-6"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-6)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Scrivere e inviare</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Tutto quello che deve fare un client di posta, pronto anche per l'agente.</p></div>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Gmail, Microsoft 365, Outlook.com, iCloud, Aruba, Libero, Yahoo, Fastmail, GMX e qualsiasi IMAP</li><li>Allegati controllati byte per byte prima dell'invio</li><li>L'agente allega un file per nome, dopo la tua approvazione</li><li>Trascina gli allegati da una mail all'altra</li><li>Salva le bozze nella cartella Bozze della tua casella</li><li>Più CC e CCN, con suggerimento degli indirizzi</li><li>Inoltra con Genera</li><li>Firma per ogni account</li><li>Piè di pagina «Inviato con gigamail.ai», disattivabile</li><li>Stampa con intestazione</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Nuova mail</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">A: Laura Bianchi</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Allega</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">CC</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Genera</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="security" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 23%; top: -30px; width: 118px; height: 118px"><span class="graf-card on-band" style="transform: rotate(-10deg)"></span><span class="graf-drip on-band" style="left: 31px; height: 30px"></span><span class="graf-drip on-band" style="left: 45px; height: 46px"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Sicurezza e privacy</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">La posta è un input non fidato. GigaMail la tratta così.</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-7"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-7)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Protezione dalle mail che provano a dare ordini</li><li>L'agente legge solo il testo visibile</li><li>Allegati eseguibili mai aperti</li><li>HTML ostile neutralizzato</li><li>Mail cifrate PGP con un tasto (beta)</li><li>Le risposte alle mail cifrate restano cifrate</li><li>Certificati IMAP e SMTP verificati</li><li>Le risposte vanno solo al mittente autenticato</li><li>Posta, indici e credenziali restano sul tuo computer</li><li>Mascheramento dei dati sensibili dalla console</li><li>Nessuna anteprima dei link su Telegram</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Sicurezza</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Istruzione dentro una mail</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Bloccata</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">fattura.exe non aperto</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="notify" style="border-radius: 24px; overflow: hidden">
+      <div class="band" style="background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px">
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-8"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-8)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">Notifiche</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px; font-family: 'Space Grotesk', sans-serif">Sai cosa succede senza aprire l'app.</p></div>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 46%; top: 18px; width: 84px; height: 84px"><span class="graf-card" aria-hidden="true" style="width: 84px; height: 84px; transform: rotate(-20deg)"></span><span class="graf-drip" style="left: 35px; height: 26px"></span><span class="graf-drip" style="left: 50px; height: 40px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (5)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Notifiche desktop con Approva, Modifica, Leggi e Rispondi</li><li>Le risposte dei clienti come notifiche</li><li>Mail e bozza complete su Telegram</li><li>Scrivi le risposte da Telegram</li><li>Riepiloghi invece di una pioggia di notifiche</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">Notifica</span>
+          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Laura Bianchi ha risposto</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Apri</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Rispondi</span></span>
+        </div>
+      </div>
+    </div>
+    <div id="desktop" style="border-radius: 24px; overflow: hidden">
+      <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px"><span class="graf-wrap" aria-hidden="true" style="right: 22%; bottom: -46px; width: 140px; height: 140px"><span class="graf-card on-band" style="transform: rotate(12deg)"></span></span>
+        <div><p style="margin: 0; font-size: 18px; opacity: 0.85">App desktop</p>
+        <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 500; margin-top: 16px; max-width: 760px">Gratis, firmata e si aggiorna da sola su ogni sistema.</p></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-9"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-9)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)"></path></svg>
+        
+      </div>
+      <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 30%; top: 8px; width: 96px; height: 96px"><span class="graf-card" style="transform: rotate(-24deg)"></span><span class="graf-drip" style="left: 40px; height: 28px"></span><span class="graf-drip" style="left: 57px; height: 44px"></span></span>
+        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Leggi tutto (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows, anche sul Microsoft Store, senza diritti di amministratore</li><li>macOS per Apple Silicon e Intel, firmata e notarizzata</li><li>Linux .deb e AppImage</li><li>Gli aggiornamenti si installano da soli</li><li>Inglese, italiano e cinese</li><li>Tema chiaro e scuro, accento rosa o blu</li><li>Primo avvio guidato</li><li>gigamail check: prova completa su un account reale</li><li>Avvisi di aggiornamento per chi installa solo MCP</li></ul></details>
+        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
+          <span style="color: var(--p-muted); font-size: 14px">GigaMail</span>
+          <p style="margin: 6px 0 0; font-weight: 600">Aggiornata</p>
+          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Windows</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">macOS</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Linux</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<script src="./home.js?v=12" defer></script>
+  <section id="download" style="text-align: center; padding: 140px 20px 160px">
+    <span id="install"></span>
+    <h2 class="h" style="font-size: clamp(34px,4.6vw,60px)">Lascia la casella al tuo agente.<br><span style="color: var(--p-accent)">L'ultima parola resta tua.</span></h2>
+    <p style="font-size: 18px; color: var(--p-muted); margin: 20px 0 0">Gratis per sempre. Scegli il tuo sistema.</p>
+    <div style="max-width: 980px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px"><a href="https://apps.microsoft.com/detail/XPDN41V0QGGZ9R" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Windows</span><b style="font-size: 18px">Microsoft Store</b><span style="font-size: 13px; opacity: 0.85">Consigliato</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Windows</span><b style="font-size: 18px">Installer (.exe)</b><span style="font-size: 13px; opacity: 0.85">Download diretto</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">macOS</span><b style="font-size: 18px">Apple Silicon</b><span style="font-size: 13px; opacity: 0.85">M1 e successivi (.dmg)</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x64.dmg" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">macOS</span><b style="font-size: 18px">Intel</b><span style="font-size: 13px; opacity: 0.85">x64 (.dmg)</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Linux</span><b style="font-size: 18px">Debian / Ubuntu</b><span style="font-size: 13px; opacity: 0.85">.deb · beta</span></span></a><a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x86_64.AppImage" style="display: flex; align-items: center; gap: 14px; background: var(--p-accent); color: #fff; border-radius: 18px; padding: 18px 22px; text-align: left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 13px; opacity: 0.85; letter-spacing: 0.06em; text-transform: uppercase">Linux</span><b style="font-size: 18px">AppImage</b><span style="font-size: 13px; opacity: 0.85">Qualsiasi distribuzione · beta</span></span></a></div>
+    <div id="setup-mcp" style="max-width: 980px; margin: 14px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 18px; padding: 16px 22px; text-align: left">
+      <span><b>Solo server MCP</b> <span style="color: var(--p-muted)">· per sviluppatori, qualsiasi sistema</span></span>
+      <code style="background: var(--p-tint); color: var(--p-accentText); border-radius: 10px; padding: 8px 14px; font-size: 15px">pip install gigamail</code>
+    </div>
+    <p style="margin: 22px 0 0; font-size: 15px; color: var(--p-muted)"><a href="https://github.com/adecubed/gigamail/releases/latest" style="color: var(--p-accentText); font-weight: 600">Tutte le versioni e le impronte →</a></p>
+  </section>
+
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">La casella che ha tutto. Anche il tuo agente AI.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Prodotto</b><a href="./features-it.html">Funzioni</a><a href="./#download">Download</a><a href="./security-it.html">Sicurezza</a><a href="./email-check.html">Email check</a><a href="./mail-city-it.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Risorse</b><a href="./changelog-it.html">Novità</a><a href="./blog/">Blog</a><a href="./install-it.html">Installazione</a><a href="./#setup-mcp">Sviluppatori (MCP)</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Confronti</b><a href="./gigamail-vs-agentmail-it.html">vs AgentMail</a><a href="./gigamail-vs-composio-it.html">vs Composio</a><a href="./gigamail-vs-copilot-it.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Note legali</b><a href="./terms.html">Termini di servizio</a><a href="./privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">Licenza</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contatti</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Segnala un bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span><a href="./" hreflang="en" lang="en">EN</a> · IT · <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
+  </div>
+  <a href="#download" class="cta cta-float is-hidden" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>PROVA GIGAMAIL GRATIS</a>
+</div>
+<script>
+// The floating download button shows only once the hero button has left the
+// screen, so the two never appear together.
+(function () {
+  var hero = document.querySelector('.hero-cta'), fl = document.querySelector('.cta-float');
+  if (!hero || !fl) return;
+  if (!('IntersectionObserver' in window)) { fl.classList.remove('is-hidden'); return; }
+  new IntersectionObserver(function (es) {
+    fl.classList.toggle('is-hidden', es[0].isIntersecting);
+  }).observe(hero);
+})();
+</script>
+<script type="module">
+// Fill the departure-board counter under the hero button with the live download total.
+import {fetchTotal, digitsOf} from './download-count.js';
+const box = document.getElementById('dl-tiles');
+async function update() {
+  const d = digitsOf(await fetchTotal());
+  if (!box || !d) return;
+  box.replaceChildren(...[...d].map((c) => { const t = document.createElement('span'); t.className = 'dl-tile'; t.textContent = c; return t; }));
+  document.getElementById('dl-board').hidden = false;
+  box.setAttribute('aria-label', d + ' download finora');
+}
+update();
+setInterval(update, 60000);
+</script>
+<script type="module">
+// On a phone or tablet GigaMail cannot be installed: the download buttons
+// become "Send to your PC", which shares (or copies) the link to gigamail.ai.
+import {isHandheld, sendLink, textFor} from './send-to-computer.js';
+import {track} from './business/analytics.js';
+if (isHandheld(navigator)) {
+  const t = textFor('it');
+  const label = 'MANDALO AL TUO PC';
+  const toast = document.createElement('div');
+  toast.className = 'send-toast'; toast.hidden = true; document.body.append(toast);
+  const send = async (e) => {
+    e.preventDefault();
+    const how = await sendLink(navigator, t);
+    if (!how) return;
+    if (how === 'copied') { toast.textContent = t.copied; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3000); }
+    track('send_link', {text: how});
+  };
+  document.querySelectorAll('a.cta').forEach((a) => {
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL GRATIS/.test(n.nodeValue)) n.nodeValue = label; }
+    a.addEventListener('click', send);
+  });
+  document.querySelectorAll('#download p').forEach((p) => { if (p.textContent.trim() === 'Gratis per sempre. Scegli il tuo sistema.') p.textContent = 'Gratis per sempre. Manda il link al tuo computer.'; });
+  const grid = document.querySelector('#download > div');
+  if (grid) {
+    const box = document.createElement('div');
+    box.className = 'send-box';
+    const b = document.createElement('a');
+    b.href = '#'; b.className = 'cta'; b.textContent = label; b.addEventListener('click', send);
+    const note = document.createElement('p'); note.textContent = t.hint;
+    box.append(b, note);
+    grid.replaceWith(box);
+  }
+}
+</script>
+<script type="module">
+// On a computer the download buttons go straight to the visitor's installer,
+// as home.js does on the Italian and Chinese homes: Windows opens the Microsoft Store,
+// macOS gets the Apple Silicon .dmg (a browser cannot tell it from Intel),
+// Linux the .deb. Phones and unknown systems keep the download section.
+import {deviceInfo} from './business/analytics.js';
+const {device, os} = deviceInfo(navigator);
+const R = 'https://github.com/adecubed/gigamail/releases/latest/download/';
+const pick = {
+  windows: {href: 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R', name: 'WINDOWS'},
+  mac: {href: R + 'GigaMail-arm64.dmg', name: 'MAC'},
+  linux: {href: R + 'GigaMail-amd64.deb', name: 'LINUX'},
+}[os];
+if (device === 'desktop' && pick) {
+  document.querySelectorAll('a.cta').forEach((a) => {
+    a.href = pick.href;
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL GRATIS/.test(n.nodeValue)) n.nodeValue = 'SCARICA PER ' + pick.name; }
+  });
+  document.querySelectorAll('#download a').forEach((a) => {
+    if (a.getAttribute('href') === pick.href) a.classList.add('is-mine');
+  });
+}
+</script>
+<script>
+// "Bottle bottom" lens on the hero title and the line under it: under the
+// mouse a round, thick glass magnifies and bends the words, like looking
+// through the bottom of a bottle. Only with a real mouse; touch screens keep
+// the plain text.
+(function () {
+  var h1 = document.querySelector('h1');
+  if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var S = 190, ZOOM = 1.6;
+  var c = document.createElement('canvas'); c.width = c.height = 256;
+  var g = c.getContext('2d'), img = g.createImageData(256, 256);
+  for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
+    var dx = (x - 128) / 128, dy = (y - 128) / 128, r = Math.min(1, Math.hypot(dx, dy)), k = Math.pow(r, 2.2);
+    var i = (y * 256 + x) * 4;
+    img.data[i] = 128 + dx * k * 127; img.data[i + 1] = 128 + dy * k * 127; img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
+  svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+    + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
+    + '<feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
+    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  document.body.appendChild(svg);
+  var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  // The texts under the glass: the title and the paragraph right after it.
+  var targets = [h1];
+  var next = h1.nextElementSibling;
+  if (next && next.tagName === 'P') targets.push(next);
+  var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
+  var glass = document.createElement('div'); glass.className = 'bottle-glass';
+  var copies = targets.map(function (t) {
+    var cp = t.cloneNode(true); cp.removeAttribute('id'); cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0';
+    glass.appendChild(cp); return cp;
+  });
+  lens.appendChild(glass);
+  var rim = document.createElement('div'); rim.className = 'bottle-rim'; lens.appendChild(rim);
+  host.appendChild(lens);
+  function place(e) {
+    var hb = host.getBoundingClientRect();
+    lens.style.transform = 'translate(' + (e.clientX - hb.left - S / 2) + 'px,' + (e.clientY - hb.top - S / 2) + 'px)';
+    targets.forEach(function (t, n) {
+      var tb = t.getBoundingClientRect(), cp = copies[n];
+      cp.style.width = tb.width + 'px';
+      var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
+      cp.style.transformOrigin = ox + 'px ' + oy + 'px';
+      cp.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+    });
+  }
+  targets.forEach(function (t) {
+    t.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
+    t.addEventListener('mousemove', place);
+    t.addEventListener('mouseleave', function (e) {
+      if (targets.indexOf(e.relatedTarget) < 0) lens.classList.remove('on');
+    });
+  });
+})();
+</script>
 </body>
 </html>
