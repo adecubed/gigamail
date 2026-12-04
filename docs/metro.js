@@ -175,7 +175,7 @@ function build() {
     el('rect', { x: cx, y: cy, width: 160, height: 62, rx: 8, fill: '#fff', stroke: '#3d4836', 'stroke-width': 2 }, g);
     const w = 160 / ls.length;
     [...ls].forEach((l, i) => el('rect', { x: cx + i * w, y: cy, width: w, height: 6, fill: COL[l] }, g));
-    const t = (s, yy, sz, wt, f) => { const e = el('text', { x: cx + 10, y: cy + yy, 'font-size': sz, 'font-weight': wt, fill: f, 'font-family': 'Poppins, Arial, sans-serif' }, g); e.textContent = s; fit(e, 140); };
+    const t = (s, yy, sz, wt, f) => { const e = el('text', { x: cx + 10, y: cy + yy, 'font-size': sz, 'font-weight': wt, fill: f, 'font-family': 'Space Grotesk, Arial, sans-serif' }, g); e.textContent = s; fit(e, 140); };
     t(label.toUpperCase(), 22, 9, 500, '#8a7a5c'); t(name, 41, 15, 700, '#1d1d1b'); t(short, 55, 10, 400, '#5e5a4c');
     C[k] = g;
     const h = el('svg', { class: 'mc-lift', viewBox: `${cx - 2} ${cy - 2} 164 66`, width: 164, height: 66, 'aria-hidden': 'true' });

@@ -25,6 +25,8 @@ a{color:inherit;text-decoration:none}
 details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
 details[open]>summary{opacity:.85}
 .pmenu{position:relative}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
 #dl-tiles:not([hidden]){display:inline-flex}
 .dl-tile{display:inline-flex;width:18px;height:26px;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;font-weight:700;font-size:15px;letter-spacing:0}
 .pmenu>summary{cursor:pointer}
@@ -92,5 +94,40 @@ details[open]>summary{opacity:.85}
   <a href="./#download" class="cta" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>TRY GIGAMAIL FREE</a>
 </div>
 
+<script type="module">
+// On a phone or tablet GigaMail cannot be installed: the download buttons
+// become "Send to your PC", which shares (or copies) the link to gigamail.ai.
+import {isHandheld, sendLink, textFor} from '../send-to-computer.js';
+import {track} from '../business/analytics.js';
+if (isHandheld(navigator)) {
+  const t = textFor('en');
+  const label = 'SEND TO YOUR PC';
+  const toast = document.createElement('div');
+  toast.className = 'send-toast'; toast.hidden = true; document.body.append(toast);
+  const send = async (e) => {
+    e.preventDefault();
+    const how = await sendLink(navigator, t);
+    if (!how) return;
+    if (how === 'copied') { toast.textContent = t.copied; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3000); }
+    track('send_link', {text: how});
+  };
+  document.querySelectorAll('a.cta').forEach((a) => {
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL FREE/.test(n.nodeValue)) n.nodeValue = label; }
+    a.addEventListener('click', send);
+  });
+  document.querySelectorAll('#download p').forEach((p) => { if (p.textContent.trim() === 'Free forever. Pick your system.') p.textContent = 'Free forever. Send the link to your computer.'; });
+  const grid = document.querySelector('#download > div');
+  if (grid) {
+    const box = document.createElement('div');
+    box.className = 'send-box';
+    const b = document.createElement('a');
+    b.href = '#'; b.className = 'cta'; b.textContent = label; b.addEventListener('click', send);
+    const note = document.createElement('p'); note.textContent = t.hint;
+    box.append(b, note);
+    grid.replaceWith(box);
+  }
+}
+</script>
 </body>
 </html>
