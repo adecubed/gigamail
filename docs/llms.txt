@@ -42,6 +42,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [“Nothing arrived”, said with full confidence](https://gigamail.ai/blog/archive-stopped-syncing.html): how an agent over a stale mail archive answers "nothing", and how GigaMail 0.6.8 flags an account that stopped syncing
 - [GigaMail's team joined Anthropic's Cyber Verification Program](https://gigamail.ai/blog/anthropic-cyber-verification-program.html): approval for Defense Access in Anthropic's Cyber Verification Program, what GigaMail will use it for (malicious mail, attachments, code review, attacks on its own defenses, encryption)
 - [Google will require AI agents to reach Gmail through its MCP servers](https://gigamail.ai/blog/google-mcp-rule-email-agents.html): the Workspace AI Tools Addendum that sends AI agents to Google's MCP servers from 1 February 2027, its quotas, and how a confirmation inside the provider relates to an approval outside the agent
 - [What a phishing benchmark for email agents measures, and what it does not](https://gigamail.ai/blog/phishing-benchmark-agents.html): the October 2026 AgentPhishing paper on phishing written against email agents, what it scores and omits, and what an approval outside the agent changes
