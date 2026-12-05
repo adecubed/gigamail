@@ -10,7 +10,7 @@ option) any later version. See the LICENSE file for details.
 <!-- mcp-name: io.github.adecubed/gigamail -->
 
 <a id="lang-en"></a>
-<p align="center"><img src="docs/brand/gigamail-logo-anim.gif" alt="GigaMail — Mail for your AI agent" width="720"></p>
+<p align="center"><img src="docs/social-card.png" alt="GigaMail — GIGA powered inbox" width="720"></p>
 
 **English** · [Italiano](#lang-it) · [中文](#lang-zh)
 
