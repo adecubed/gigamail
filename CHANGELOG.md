@@ -7,6 +7,9 @@
   line under it is unchanged.
 - **README: new card at the top.** The README opens with the site's social
   card ("GIGA powered inbox") instead of the old animated logo.
+- **Site: headings in one colour.** On the home page the second half of
+  two headings ("You decide.", "Keep the last word.") was pink; every
+  heading is now in the same colour, in the three languages.
 
 ## v0.6.9 — 2026-12-04
 
