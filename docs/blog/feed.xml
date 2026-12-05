@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>&#8220;Nothing arrived&#8221;, said with full confidence</title>
+    <link>https://gigamail.ai/blog/archive-stopped-syncing.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/archive-stopped-syncing.html</guid>
+    <pubDate>Sat, 05 Dec 2026 09:00:00 +0000</pubDate>
+    <description>When one account stops syncing, the archive stops growing and a search over it answers "nothing". What GigaMail 0.6.8 does about that silence, and what it cannot know.</description>
+  </item>
+  <item>
     <title>GigaMail&apos;s team joined Anthropic&apos;s Cyber Verification Program</title>
     <link>https://gigamail.ai/blog/anthropic-cyber-verification-program.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/anthropic-cyber-verification-program.html</guid>
