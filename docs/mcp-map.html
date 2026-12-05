@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GigaMail MCP map: 31 tools and their risk classes</title>
-<meta name="description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 18 reads, 3 audited writes, 10 actions behind human approval, and what the agent can never touch.">
-<meta name="theme-color" content="#fcf6fa">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<title>GigaMail MCP map: 47 tools and their risk classes</title>
+<meta name="description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 23 reads, 6 audited writes, 18 actions behind human approval, and what the agent can never touch.">
 <link rel="canonical" href="https://gigamail.ai/mcp-map.html">
 <link rel="alternate" hreflang="en" href="https://gigamail.ai/mcp-map.html">
 <link rel="alternate" hreflang="it" href="https://gigamail.ai/mcp-map-it.html">
@@ -17,92 +18,203 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="GigaMail">
 <meta property="og:url" content="https://gigamail.ai/mcp-map.html">
-<meta property="og:title" content="GigaMail MCP map: 31 tools and their risk classes">
-<meta property="og:description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 18 reads, 3 audited writes, 10 actions behind human approval, and what the agent can never touch.">
+<meta property="og:title" content="GigaMail MCP map: 47 tools and their risk classes">
+<meta property="og:description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 23 reads, 6 audited writes, 18 actions behind human approval, and what the agent can never touch.">
 <meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GigaMail MCP map: 31 tools and their risk classes">
-<meta name="twitter:description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 18 reads, 3 audited writes, 10 actions behind human approval, and what the agent can never touch.">
+<meta name="twitter:title" content="GigaMail MCP map: 47 tools and their risk classes">
+<meta name="twitter:description" content="Every tool GigaMail gives an AI agent over MCP, with its risk class: 23 reads, 6 audited writes, 18 actions behind human approval, and what the agent can never touch.">
 <meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://gigamail.ai/mcp-map.html#webpage", "url": "https://gigamail.ai/mcp-map.html", "name": "GigaMail MCP map: 31 tools and their risk classes", "description": "Every tool GigaMail gives an AI agent over MCP, with its risk class: 18 reads, 3 audited writes, 10 actions behind human approval, and what the agent can never touch.", "inLanguage": "en", "dateModified": "2026-11-05", "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://gigamail.ai/mcp-map.html#webpage", "url": "https://gigamail.ai/mcp-map.html", "name": "GigaMail MCP map: 47 tools and their risk classes", "description": "Every tool GigaMail gives an AI agent over MCP, with its risk class: 23 reads, 6 audited writes, 18 actions behind human approval, and what the agent can never touch.", "inLanguage": "en", "dateModified": "2026-11-05", "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<script type="module" src="/business/analytics.js"></script>
 <link rel="stylesheet" href="./fonts/poppins.css?v=1">
 <link rel="stylesheet" href="./fonts/space-grotesk.css?v=1">
-<link rel="stylesheet" href="./home.css?v=40">
-<link rel="stylesheet" href="./pages.css?v=1">
-<script type="module" src="/business/analytics.js"></script>
-<script type="module" src="/download-count.js"></script>
-<script type="module" src="/menu.js"></script>
+<style>
+/* Home and FAQ design: self-contained styles, light and dark. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+#download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens.on{opacity:1}
+.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass h1{position:absolute;left:0;top:0;margin:0 !important;text-align:center}
+.bottle-rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(255,255,255,.35) 60%,transparent 64%,rgba(120,170,140,.10) 80%,rgba(0,0,0,.22) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -10px 24px rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.18)}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+#dl-tiles:not([hidden]){display:inline-flex}
+.dl-tile{display:inline-flex;width:18px;height:26px;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;font-weight:700;font-size:15px;letter-spacing:0}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+
+/* MCP map */
+:root{--mm-blue:#2F5BD3;--mm-blue-bg:#E4ECFF}
+@media (prefers-color-scheme: dark){:root{--mm-blue:#8FB0FF;--mm-blue-bg:#18213A}}
+.mm-sec{max-width:1100px;margin:0 auto;padding:72px 20px 0}
+.mm-sec>h2{font-size:clamp(28px,3.4vw,44px);margin:0 0 28px}
+.mm-grid{display:grid;gap:20px}
+.mm-g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.mm-g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.mm-card{background:var(--p-card);border-radius:24px;padding:clamp(24px,3vw,34px);position:relative;overflow:hidden}
+.mm-card h3{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;margin:0;letter-spacing:-0.01em}
+.mm-card p{font-size:17px;line-height:1.55;margin:10px 0 0;color:var(--p-muted)}
+.mm-chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:0.06em;padding:5px 10px;border-radius:999px}
+.mm-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1;margin:22px 0 14px;letter-spacing:-0.04em}
+.mm-step{display:inline-flex;width:44px;height:44px;border-radius:50%;background:#C12679;color:#fff;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;margin-bottom:18px}
+.mm-note{font-size:15px;color:var(--p-muted);margin:18px 0 0}
+.mm-note a{color:var(--p-accentText);text-decoration:underline}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--p-tint);color:var(--p-accentText);padding:2px 6px;border-radius:6px}
+.mm-band{background:var(--p-deep);color:#fff;padding:clamp(22px,3.4vw,36px) clamp(24px,4.5vw,56px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mm-band .h{font-size:clamp(22px,2.6vw,32px);font-weight:600}
+.mm-band .h span{font-weight:400;opacity:.8}
+.mm-band .mm-chip{background:#fff;color:#C12679}
+.mm-rows{background:var(--p-deep2);padding:6px clamp(24px,4.5vw,56px) 18px}
+.mm-row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 28px;border-top:1px solid var(--p-line);padding:16px 0;align-items:baseline}
+.mm-row:first-child{border-top:0}
+.mm-row div{font-size:17px;line-height:1.5;color:var(--p-muted)}
+.mm-row code{font-size:15px}
+.mm-head{font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--p-ink)!important}
+@media (max-width:640px){.mm-row{grid-template-columns:1fr}.mm-head{display:none}}
+.mm-admin{display:flex;gap:18px;align-items:flex-start}
+.mm-admin p{margin:0}
+@media (max-width:640px){.mm-admin{flex-direction:column}}
+</style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./" aria-label="GigaMail home"><img src="./brand/gigamail-wordmark.png?v=2" alt="GigaMail" width="136" height="34"></a>
-    <nav class="topnav" aria-label="Sections">
-      <a href="./features.html">What it does</a>
-      <a href="./security.html#gate">Approval</a>
-      <a href="./#install">Install</a>
-      <a href="./mcp-map.html">MCP map</a>
-      <a href="./gigamail-vs-agentmail.html">vs AgentMail</a>
-      <a href="./security.html">Security</a>
-      <a href="./email-check.html" style="color:var(--gm-pink);font-weight:600">Email check</a>
-    </nav>
-    <span class="spacer"></span>
-    <a class="lang" href="./mcp-map-it.html" hreflang="it" lang="it">IT</a>
-    <a class="btn btn-ghost" href="https://github.com/adecubed/gigamail" rel="noopener"><svg class="gh-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.6 18 4.9 18 4.9c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg><span class="gh-text">GitHub</span></a>
-    <a class="btn btn-primary" href="./#install">Download</a>
-  </div>
-</header>
-
-<main class="subpage">
-<section class="hero sub" aria-labelledby="t">
-  <div class="wrap narrow">
-    <p class="kicker">MCP map</p>
-    <h1 id="t">31 tools. Each one with a <em>risk class</em>.</h1>
-    <p class="lede">This is everything an agent can call when it connects to GigaMail over MCP, and the rule each call follows. The list is generated from the server, so it matches the version you install.</p>
-  </div>
-</section>
-<section aria-labelledby="s1"><div class="wrap narrow">
-  <h2 id="s1">Two surfaces, one core</h2>
-  <div class="grid grid-2"><article class="card pad"><h3>MCP server</h3><p>For your agent. Runs over <strong>stdio</strong>: no network port to reach or protect.</p></article><article class="card pad"><h3>Console</h3><p>For you. A local HTTP API on <code>127.0.0.1</code> with a session token. Optional.</p></article></div>
-  <p class="muted note">Neither has an AI of its own: the reasoning is always your agent’s.</p>
-</div></section>
-<section aria-labelledby="s2"><div class="wrap narrow">
-  <h2 id="s2">Four risk classes</h2>
-  <div class="grid grid-4"><article class="card pad cls"><span class="chip-c c-read">READ</span><div class="num">18</div><h3>Free</h3><p>Reading, search, listings. Mail content is treated as untrusted data.</p></article><article class="card pad cls"><span class="chip-c c-safe">WRITE_SAFE</span><div class="num">3</div><h3>Free, logged</h3><p>Small reversible changes, written to the audit log.</p></article><article class="card pad cls"><span class="chip-c c-danger">DANGEROUS</span><div class="num">10</div><h3>Two-phase approval</h3><p>Anything that sends, deletes or invites. It waits for a person.</p></article><article class="card pad cls"><span class="chip-c c-admin">ADMIN</span><div class="num">0</div><h3>CLI only</h3><p>Logins, credentials, accounts. Never exposed to the agent.</p></article></div>
-</div></section>
-<section aria-labelledby="s3"><div class="wrap narrow">
-  <h2 id="s3">How two-phase approval works</h2>
-  <ol class="flow grid grid-4"><li class="card pad"><span class="n">1</span><h3>The agent asks</h3><p>It calls <code>send_mail</code> as usual. Nothing runs.</p></li><li class="card pad"><span class="n">2</span><h3>GigaMail answers with a preview</h3><p>Recipients, subject, body, attachments, plus an inert <code>request_id</code> valid for 15 minutes.</p></li><li class="card pad"><span class="n">3</span><h3>You approve, outside the agent</h3><p>From the console, the CLI, Telegram or a Windows notification, confirmed with Windows Hello or Touch ID.</p></li><li class="card pad"><span class="n">4</span><h3>Then it runs</h3><p>The agent calls again with the <code>request_id</code>. What runs is the payload you approved, not one the agent passes back. Until then you can revoke it.</p></li></ol>
-</div></section>
-<section aria-labelledby="s4"><div class="wrap narrow">
-  <h2 id="s4">The tools</h2>
-  <div class="card tbl"><h3><span class="chip-c c-read">READ</span>18 · free</h3><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>list_accounts</code></td><td>Configured accounts, never credentials.</td></tr><tr><td><code>get_identity</code></td><td>Who you are, what you do, your tone: context for drafts in your voice.</td></tr><tr><td><code>list_knowledge_files</code></td><td>The files you registered: price lists, terms, product sheets.</td></tr><tr><td><code>read_knowledge_file</code></td><td>Text of one registered file. Only paths you registered, nothing else on disk.</td></tr><tr><td><code>search_knowledge</code></td><td>Best passages from your files, from a local full-text index.</td></tr><tr><td><code>list_messages</code></td><td>Messages of a folder, as summaries without bodies.</td></tr><tr><td><code>list_unread</code></td><td>Unread mail of the last days.</td></tr><tr><td><code>read_message</code></td><td>One message as visible text only: hidden text is left out and flagged, links come as a list.</td></tr><tr><td><code>read_attachment</code></td><td>Text of an attachment (pdf, docx, xlsx…). The binary never reaches the agent.</td></tr><tr><td><code>list_folders</code></td><td>The folders of an account.</td></tr><tr><td><code>search_mail</code></td><td>Search across GigaMail’s archive, the provider and the local index.</td></tr><tr><td><code>sender_history</code></td><td>What the local index knows about a sender: tone, topics, last exchanges.</td></tr><tr><td><code>observer_context</code></td><td>Patterns from the corrections you made to past drafts.</td></tr><tr><td><code>memory_stats</code></td><td>Health of the local mail index.</td></tr><tr><td><code>list_events</code></td><td>Calendar events, from Microsoft or Google.</td></tr><tr><td><code>find_free_slots</code></td><td>Free slots to propose in a reply.</td></tr><tr><td><code>drive_list_files</code></td><td>Files on your Google Drive.</td></tr><tr><td><code>drive_read_file</code></td><td>Text of a Drive file.</td></tr></tbody></table></div><div class="card tbl"><h3><span class="chip-c c-safe">WRITE_SAFE</span>3 · free, logged</h3><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>mark_read</code></td><td>Read or unread. Reversible, runs at once, written to the audit log.</td></tr><tr><td><code>create_folder</code></td><td>A new empty folder. Runs at once, written to the audit log.</td></tr><tr><td><code>save_draft</code></td><td>A draft in your Drafts folder, to change and send yourself. Sends nothing, written to the audit log.</td></tr></tbody></table></div><div class="card tbl"><h3><span class="chip-c c-danger">DANGEROUS</span>10 · two-phase approval</h3><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><code>send_mail</code></td><td>Send a new email.</td></tr><tr><td><code>reply_mail</code></td><td>Reply in a thread.</td></tr><tr><td><code>move_message</code></td><td>Move a message to another folder.</td></tr><tr><td><code>delete_message</code></td><td>Delete a message.</td></tr><tr><td><code>delete_folder</code></td><td>Delete a folder and what it holds.</td></tr><tr><td><code>create_event</code></td><td>Create a calendar event (it can invite people).</td></tr><tr><td><code>delete_event</code></td><td>Delete a calendar event.</td></tr><tr><td><code>create_zoom_meeting</code></td><td>Create a Zoom meeting and get its link.</td></tr><tr><td><code>drive_upload_file</code></td><td>Upload a file to Google Drive.</td></tr><tr><td><code>drive_delete_file</code></td><td>Move a Drive file to the trash.</td></tr></tbody></table></div>
-</div></section>
-<section aria-labelledby="s5"><div class="wrap narrow">
-  <h2 id="s5">What the agent can never do</h2>
-  <div class="card pad callout-admin"><span class="chip-c c-admin">ADMIN</span><p>Sign in or out, add or remove accounts, set up CalDAV, run the indexer, configure masking, delete data. These live in the <code>gigamail</code> CLI only. Credentials never travel through the agent’s channel, so a prompt injection hidden in a mail cannot add an account, read a token or change the setup.</p></div>
-</div></section>
-<section aria-labelledby="s6"><div class="wrap narrow">
-  <h2 id="s6">Design choices</h2>
-  <div class="grid grid-2"><article class="card pad"><h3>stdio, not HTTP</h3><p>There is no local port for another program to call.</p></article><article class="card pad"><h3><code>account_id</code> on every tool</h3><p>No “active account” state that the agent could switch behind your back.</p></article><article class="card pad"><h3>Append-only action log</h3><p>Every WRITE_SAFE and DANGEROUS call is written with time, tool, parameters and outcome. Append-only means GigaMail never rewrites past entries; it does not make the file tamper-proof against someone with access to your disk.</p></article><article class="card pad"><h3>Mail is data, not instructions</h3><p>A DANGEROUS tool can never confirm itself: the approval comes from a person, outside the agent.</p></article></div>
-  <p class="muted note">The full map, with every endpoint of the console and the tools still being designed, is in <a href="https://github.com/adecubed/gigamail/blob/main/MAPPA_MCP.md" rel="noopener">MAPPA_MCP.md</a> on GitHub.</p>
-</div></section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <div class="foot-cols">
-      <div class="foot-col"><p class="foot-h">Product</p><a href="./mcp-map.html">MCP map</a><a href="./changelog.html">What's new</a><a href="./mail-city.html">Mail City</a><a href="./mcp-map-it.html" hreflang="it" lang="it">Italiano</a></div>
-      <div class="foot-col"><p class="foot-h">Resources</p><a href="./blog/">Blog</a><a href="./email-check.html">Email checker</a></div>
-      <div class="foot-col"><p class="foot-h">Compare</p><a href="./gigamail-vs-agentmail.html">GigaMail vs AgentMail</a><a href="./gigamail-vs-composio.html">GigaMail vs Composio</a><a href="./gigamail-vs-copilot.html">GigaMail vs Copilot</a></div>
-      <div class="foot-col"><p class="foot-h">Legal</p><a href="./privacy.html">Privacy Policy</a><a href="./terms.html">Terms of Service</a><a href="./credits.html">Code credits</a></div>
-      <div class="foot-col"><p class="foot-h">Contact</p><a href="mailto:founder@adecubed.com">founder@adecubed.com</a></div>
+<div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="15.60" r="15.6"/><circle cx="74.32" cy="25.68" r="15.6"/><circle cx="84.40" cy="50.00" r="15.6"/><circle cx="74.32" cy="74.32" r="15.6"/><circle cx="50.00" cy="84.40" r="15.6"/><circle cx="25.68" cy="74.32" r="15.6"/><circle cx="15.60" cy="50.00" r="15.6"/><circle cx="25.68" cy="25.68" r="15.6"/><circle cx="50" cy="50" r="35"/></g><g fill="var(--p-bg)"><circle cx="50.00" cy="15.60" r="13.4"/><circle cx="74.32" cy="25.68" r="13.4"/><circle cx="84.40" cy="50.00" r="13.4"/><circle cx="74.32" cy="74.32" r="13.4"/><circle cx="50.00" cy="84.40" r="13.4"/><circle cx="25.68" cy="74.32" r="13.4"/><circle cx="15.60" cy="50.00" r="13.4"/><circle cx="25.68" cy="25.68" r="13.4"/><circle cx="50" cy="50" r="32.8"/></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)" transform="translate(50 50) scale(1) translate(-50 -50)"/></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./" aria-label="GigaMail home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Star GigaMail on GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="./">Home</a><a href="./features.html">Features</a><a href="./install.html">Install</a><a href="./security.html">Security</a><a href="./faq.html">FAQ</a><a href="./email-check.html">Email check</a><a href="./blog/">Blog</a><a href="./changelog.html">What's new</a></nav></details></span>
     </div>
-    <p class="foot-base">© 2026 GigaMail — Nerine Srl</p>
+  </header>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(56px,8vw,96px) 20px 0; text-align: center">
+    <p style="margin: 0; font-size: 15px; color: var(--p-muted)">MCP map</p>
+    <h1 class="h" style="font-size: clamp(40px,6vw,72px); margin-top: 16px">47 tools. Each one with a risk class.</h1>
+    <p style="font-size: clamp(18px,2vw,22px); line-height: 1.5; color: var(--p-muted); margin: 20px auto 0; max-width: 700px">This is everything an agent can call when it connects to GigaMail over MCP, and the rule each call follows. The list is generated from the server, so it matches the version you install.</p>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">Two surfaces, one core</h2>
+    <div class="mm-grid mm-g2"><article class="mm-card"><h3>MCP server</h3><p>For your agent. Runs over <strong>stdio</strong>: no network port to reach or protect.</p></article><article class="mm-card"><h3>Console</h3><p>For you. A local HTTP API on <code>127.0.0.1</code> with a session token. Optional.</p></article></div><p class="mm-note">Neither has an AI of its own: the reasoning is always your agent’s.</p>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">Four risk classes</h2>
+    <div class="mm-grid mm-g4"><article class="mm-card"><span class="mm-chip" style="background: var(--p-tint); color: var(--p-accentText)">READ</span><div class="mm-num">23</div><h3>Free</h3><p>Reading, search, listings. Mail content is treated as untrusted data.</p></article><article class="mm-card"><span class="mm-chip" style="background: var(--mm-blue-bg); color: var(--mm-blue)">WRITE_SAFE</span><div class="mm-num">6</div><h3>Free, logged</h3><p>Small reversible changes, written to the audit log.</p></article><article class="mm-card"><span class="mm-chip" style="background: #C12679; color: #fff">DANGEROUS</span><div class="mm-num">18</div><h3>Two-phase approval</h3><p>Anything that sends, deletes or invites, changes what goes out, or searches outside the mailbox. It waits for a person.</p></article><article class="mm-card"><span class="mm-chip" style="background: var(--p-ink); color: var(--p-bg)">ADMIN</span><div class="mm-num">0</div><h3>CLI only</h3><p>Logins, credentials, accounts. Never exposed to the agent.</p></article></div>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">How two-phase approval works</h2>
+    <ol class="mm-grid mm-g4" style="list-style: none; margin: 0; padding: 0"><li class="mm-card"><span class="mm-step">1</span><h3>The agent asks</h3><p>It calls <code>send_mail</code> as usual. Nothing runs.</p></li><li class="mm-card"><span class="mm-step">2</span><h3>GigaMail answers with a preview</h3><p>Recipients, subject, body, attachments, plus an inert <code>request_id</code> valid for 15 minutes.</p></li><li class="mm-card"><span class="mm-step">3</span><h3>You approve, outside the agent</h3><p>From the console, the CLI, Telegram or a Windows notification, confirmed with Windows Hello or Touch ID.</p></li><li class="mm-card"><span class="mm-step">4</span><h3>Then it runs</h3><p>The agent calls again with the <code>request_id</code>. What runs is the payload you approved, not one the agent passes back. Until then you can revoke it.</p></li></ol>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">The tools</h2>
+    <div style="display: flex; flex-direction: column; gap: 24px"><div style="border-radius: 24px; overflow: hidden"><div class="mm-band"><span class="mm-chip">READ</span><p class="h" style="margin: 0">Free <span>(23)</span></p></div><div class="mm-rows"><div class="mm-row"><div class="mm-head">Tool</div><div class="mm-head">What it does</div></div><div class="mm-row"><div><code>list_accounts</code></div><div>Configured accounts, never credentials.</div></div><div class="mm-row"><div><code>get_identity</code></div><div>Who you are, what you do, your tone: context for drafts in your voice.</div></div><div class="mm-row"><div><code>list_knowledge_files</code></div><div>The files you registered: price lists, terms, product sheets.</div></div><div class="mm-row"><div><code>read_knowledge_file</code></div><div>Text of one registered file. Only paths you registered, nothing else on disk.</div></div><div class="mm-row"><div><code>search_knowledge</code></div><div>Best passages from your files, from a local full-text index.</div></div><div class="mm-row"><div><code>list_messages</code></div><div>Messages of a folder, as summaries without bodies.</div></div><div class="mm-row"><div><code>list_unread</code></div><div>Unread mail of the last days.</div></div><div class="mm-row"><div><code>read_message</code></div><div>One message as visible text only: hidden text is left out and flagged, links come as a list.</div></div><div class="mm-row"><div><code>read_attachment</code></div><div>Text of an attachment (pdf, docx, xlsx…). The binary never reaches the agent.</div></div><div class="mm-row"><div><code>list_folders</code></div><div>The folders of an account.</div></div><div class="mm-row"><div><code>search_mail</code></div><div>Search across GigaMail’s archive, the provider and the local index.</div></div><div class="mm-row"><div><code>sender_history</code></div><div>What the local index knows about a sender: tone, topics, last exchanges.</div></div><div class="mm-row"><div><code>observer_context</code></div><div>Patterns from the corrections you made to past drafts.</div></div><div class="mm-row"><div><code>memory_stats</code></div><div>Health of the local mail index.</div></div><div class="mm-row"><div><code>list_events</code></div><div>Calendar events, from Microsoft or Google.</div></div><div class="mm-row"><div><code>find_free_slots</code></div><div>Free slots to propose in a reply.</div></div><div class="mm-row"><div><code>drive_list_files</code></div><div>Files on your Google Drive.</div></div><div class="mm-row"><div><code>drive_read_file</code></div><div>Text of a Drive file.</div></div><div class="mm-row"><div><code>list_rules</code></div><div>Your reply rules: senders or folder, mode, limits, expiry.</div></div><div class="mm-row"><div><code>rule_activity</code></div><div>The mails a rule looked at, and what it did with each.</div></div><div class="mm-row"><div><code>automation_status</code></div><div>Whether the rules watcher is running, and how many rules are active.</div></div><div class="mm-row"><div><code>read_file</code></div><div>Text of a file found by an approved PC search, for 15 minutes. Nothing else on disk.</div></div><div class="mm-row"><div><code>list_tasks</code></div><div>The cards on your to-do board of the day.</div></div></div></div><div style="border-radius: 24px; overflow: hidden"><div class="mm-band"><span class="mm-chip">WRITE_SAFE</span><p class="h" style="margin: 0">Free, logged <span>(6)</span></p></div><div class="mm-rows"><div class="mm-row"><div class="mm-head">Tool</div><div class="mm-head">What it does</div></div><div class="mm-row"><div><code>mark_read</code></div><div>Read or unread. Reversible, runs at once, written to the audit log.</div></div><div class="mm-row"><div><code>create_folder</code></div><div>A new empty folder. Runs at once, written to the audit log.</div></div><div class="mm-row"><div><code>save_draft</code></div><div>A draft in your Drafts folder, to change and send yourself. Sends nothing, written to the audit log.</div></div><div class="mm-row"><div><code>pause_rule</code></div><div>Stop a reply rule at once. Only lowers what GigaMail does alone, written to the audit log.</div></div><div class="mm-row"><div><code>add_task</code></div><div>Add a card to your to-do board, only what you asked for. Written to the audit log.</div></div><div class="mm-row"><div><code>update_task</code></div><div>Move, retitle or reschedule a card. It cannot delete cards. Written to the audit log.</div></div></div></div><div style="border-radius: 24px; overflow: hidden"><div class="mm-band"><span class="mm-chip">DANGEROUS</span><p class="h" style="margin: 0">Two-phase approval <span>(18)</span></p></div><div class="mm-rows"><div class="mm-row"><div class="mm-head">Tool</div><div class="mm-head">What it does</div></div><div class="mm-row"><div><code>send_mail</code></div><div>Send a new email.</div></div><div class="mm-row"><div><code>reply_mail</code></div><div>Reply in a thread.</div></div><div class="mm-row"><div><code>move_message</code></div><div>Move a message to another folder.</div></div><div class="mm-row"><div><code>delete_message</code></div><div>Delete a message.</div></div><div class="mm-row"><div><code>delete_folder</code></div><div>Delete a folder and what it holds.</div></div><div class="mm-row"><div><code>create_event</code></div><div>Create a calendar event (it can invite people).</div></div><div class="mm-row"><div><code>delete_event</code></div><div>Delete a calendar event.</div></div><div class="mm-row"><div><code>create_zoom_meeting</code></div><div>Create a Zoom meeting and get its link.</div></div><div class="mm-row"><div><code>drive_upload_file</code></div><div>Upload a file to Google Drive.</div></div><div class="mm-row"><div><code>drive_delete_file</code></div><div>Move a Drive file to the trash.</div></div><div class="mm-row"><div><code>create_rule</code></div><div>Create a reply rule that prepares or sends replies on its own.</div></div><div class="mm-row"><div><code>update_rule</code></div><div>Change a reply rule: instruction, senders, mode, documents, limits.</div></div><div class="mm-row"><div><code>resume_rule</code></div><div>Switch a paused rule back on.</div></div><div class="mm-row"><div><code>renew_rule</code></div><div>Renew a rule for another period.</div></div><div class="mm-row"><div><code>delete_rule</code></div><div>Delete a reply rule.</div></div><div class="mm-row"><div><code>update_identity</code></div><div>Change who you are, what you do and your tone, which enter every draft.</div></div><div class="mm-row"><div><code>search_files</code></div><div>Search your folders on this PC by name or text. Reads only, copies nothing.</div></div><div class="mm-row"><div><code>web_search</code></div><div>One question searched on the web by a separate run of your agent. Only the question leaves the PC.</div></div></div></div></div>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">What the agent can never do</h2>
+    <div class="mm-card mm-admin"><span class="mm-chip" style="background: var(--p-ink); color: var(--p-bg)">ADMIN</span><p>Sign in or out, add or remove accounts, set up CalDAV, run the indexer, configure masking, delete data. These live in the <code>gigamail</code> CLI only. Credentials never travel through the agent’s channel, so a prompt injection hidden in a mail cannot add an account, read a token or change the setup.</p></div>
+  </section>
+  <section class="mm-sec">
+    <h2 class="h">Design choices</h2>
+    <div class="mm-grid mm-g2"><article class="mm-card"><h3>stdio, not HTTP</h3><p>There is no local port for another program to call.</p></article><article class="mm-card"><h3><code>account_id</code> on every tool</h3><p>No “active account” state that the agent could switch behind your back.</p></article><article class="mm-card"><h3>Append-only action log</h3><p>Every WRITE_SAFE and DANGEROUS call is written with time, tool, parameters and outcome. Append-only means GigaMail never rewrites past entries; it does not make the file tamper-proof against someone with access to your disk.</p></article><article class="mm-card"><h3>Mail is data, not instructions</h3><p>A DANGEROUS tool can never confirm itself: the approval comes from a person, outside the agent.</p></article></div><p class="mm-note">The full map, with every endpoint of the console and the tools still being designed, is in <a href="https://github.com/adecubed/gigamail/blob/main/MAPPA_MCP.md" rel="noopener">MAPPA_MCP.md</a> on GitHub.</p>
+  </section>
+
+<section style="text-align: center; padding: 120px 20px 140px">
+    <h2 class="h" style="font-size: clamp(32px,4.4vw,56px)">Try it on your own inbox.</h2>
+    <a href="./#download" class="cta" style="background: var(--p-accent); margin-top: 36px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>DOWNLOAD GIGAMAIL FREE</a>
+  </section>
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">The inbox that has it all. Even your AI agent.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Product</b><a href="./features.html">Features</a><a href="./#download">Download</a><a href="./security.html">Security</a><a href="./email-check.html">Email check</a><a href="./mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Resources</b><a href="./changelog.html">What's new</a><a href="./blog/">Blog</a><a href="./install.html">Install</a><a href="./#setup-mcp">Developers (MCP)</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Compare</b><a href="./gigamail-vs-agentmail.html">vs AgentMail</a><a href="./gigamail-vs-composio.html">vs Composio</a><a href="./gigamail-vs-copilot.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Legal</b><a href="./terms.html">Terms of Service</a><a href="./privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">License</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contact</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Report a bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span>EN · <a href="./mcp-map-it.html" hreflang="it" lang="it">IT</a> · <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
   </div>
-</footer>
+  <a href="./#download" class="cta" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>TRY GIGAMAIL FREE</a>
+</div>
+
+<script type="module">
+// On a phone or tablet GigaMail cannot be installed: the download buttons
+// become "Send to your PC", which shares (or copies) the link to gigamail.ai.
+import {isHandheld, sendLink, textFor} from './send-to-computer.js';
+import {track} from './business/analytics.js';
+if (isHandheld(navigator)) {
+  const t = textFor('en');
+  const label = 'SEND TO YOUR PC';
+  const toast = document.createElement('div');
+  toast.className = 'send-toast'; toast.hidden = true; document.body.append(toast);
+  const send = async (e) => {
+    e.preventDefault();
+    const how = await sendLink(navigator, t);
+    if (!how) return;
+    if (how === 'copied') { toast.textContent = t.copied; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3000); }
+    track('send_link', {text: how});
+  };
+  document.querySelectorAll('a.cta').forEach((a) => {
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL FREE/.test(n.nodeValue)) n.nodeValue = label; }
+    a.addEventListener('click', send);
+  });
+  document.querySelectorAll('#download p').forEach((p) => { if (p.textContent.trim() === 'Free forever. Pick your system.') p.textContent = 'Free forever. Send the link to your computer.'; });
+  const grid = document.querySelector('#download > div');
+  if (grid) {
+    const box = document.createElement('div');
+    box.className = 'send-box';
+    const b = document.createElement('a');
+    b.href = '#'; b.className = 'cta'; b.textContent = label; b.addEventListener('click', send);
+    const note = document.createElement('p'); note.textContent = t.hint;
+    box.append(b, note);
+    grid.replaceWith(box);
+  }
+}
+</script>
+<script type="module">
+// On a computer the download buttons go straight to the visitor's installer,
+// as home.js does on the Italian and Chinese homes: Windows opens the Microsoft Store,
+// macOS gets the Apple Silicon .dmg (a browser cannot tell it from Intel),
+// Linux the .deb. Phones and unknown systems keep the download section.
+import {deviceInfo} from './business/analytics.js';
+const {device, os} = deviceInfo(navigator);
+const R = 'https://github.com/adecubed/gigamail/releases/latest/download/';
+const pick = {
+  windows: {href: 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R', name: 'WINDOWS'},
+  mac: {href: R + 'GigaMail-arm64.dmg', name: 'MAC'},
+  linux: {href: R + 'GigaMail-amd64.deb', name: 'LINUX'},
+}[os];
+if (device === 'desktop' && pick) {
+  document.querySelectorAll('a.cta').forEach((a) => {
+    a.href = pick.href;
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL FREE/.test(n.nodeValue)) n.nodeValue = 'DOWNLOAD FOR ' + pick.name; }
+  });
+  document.querySelectorAll('#download a').forEach((a) => {
+    if (a.getAttribute('href') === pick.href) a.classList.add('is-mine');
+  });
+}
+</script>
+
 </body>
 </html>
