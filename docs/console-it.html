@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<title>La console di GigaMail, tasto per tasto</title>
+<meta name="description" content="A cosa serve ogni tasto dell'app desktop di GigaMail: la barra a sinistra, l'elenco delle mail, una mail aperta, la barra dell'agente, la finestra di risposta e quella della nuova mail.">
+<link rel="canonical" href="https://gigamail.ai/console-it.html">
+<link rel="alternate" hreflang="en" href="https://gigamail.ai/console.html">
+<link rel="alternate" hreflang="it" href="https://gigamail.ai/console-it.html">
+<link rel="alternate" hreflang="x-default" href="https://gigamail.ai/console.html">
+<link rel="icon" href="./brand/gigamail.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="./brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="./brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:locale" content="it_IT">
+<meta property="og:url" content="https://gigamail.ai/console-it.html">
+<meta property="og:title" content="La console di GigaMail, tasto per tasto">
+<meta property="og:description" content="A cosa serve ogni tasto dell'app desktop di GigaMail: la barra a sinistra, l'elenco delle mail, una mail aperta, la barra dell'agente, la finestra di risposta e quella della nuova mail.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="La console di GigaMail, tasto per tasto">
+<meta name="twitter:description" content="A cosa serve ogni tasto dell'app desktop di GigaMail: la barra a sinistra, l'elenco delle mail, una mail aperta, la barra dell'agente, la finestra di risposta e quella della nuova mail.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
+<link rel="stylesheet" href="./fonts/poppins.css?v=1">
+<link rel="stylesheet" href="./fonts/space-grotesk.css?v=1">
+<style>
+/* Home and FAQ design: self-contained styles, light and dark. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+#download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens.on{opacity:1}
+.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass h1{position:absolute;left:0;top:0;margin:0 !important;text-align:center}
+.bottle-rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(255,255,255,.35) 60%,transparent 64%,rgba(120,170,140,.10) 80%,rgba(0,0,0,.22) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -10px 24px rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.18)}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+#dl-tiles:not([hidden]){display:inline-flex}
+.dl-tile{display:inline-flex;width:18px;height:26px;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:#fff;border-radius:4px;font-weight:700;font-size:15px;letter-spacing:0}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+
+/* Console page */
+.cp-sec{max-width:1100px;margin:0 auto;padding:56px 20px 0}
+.cp-card{border-radius:24px;overflow:hidden}
+.cp-band{background:var(--p-deep);color:#fff;padding:clamp(22px,3.4vw,36px) clamp(24px,4.5vw,56px)}
+.cp-band .h{font-size:clamp(24px,3vw,36px);font-weight:700;margin:0}
+.cp-band p{margin:10px 0 0;font-size:17px;line-height:1.5;opacity:.9;max-width:720px}
+.cp-body{background:var(--p-deep2);padding:clamp(20px,3.5vw,40px) clamp(20px,4.5vw,56px);display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.cp-fig{position:relative;margin:0;flex:0 1 auto;border-radius:14px;box-shadow:0 14px 40px rgba(120,20,70,.16);line-height:0}
+.cp-fig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--p-line)}
+.cp-fig.rail{width:120px}.cp-fig.list{width:min(100%,340px)}.cp-fig.wide{width:100%}.cp-fig.win{width:min(100%,560px)}
+.cm{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#C12679;color:#fff;border:2px solid #fff;font:700 12px/18px 'Space Grotesk',sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.cp-list{flex:1 1 320px;margin:0;padding:0;list-style:none;counter-reset:cp;display:grid;gap:12px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cp-list li{counter-increment:cp;display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:16px;line-height:1.5;color:var(--p-muted)}
+.cp-list li::before{content:counter(cp);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#C12679;color:#fff;font:700 12px 'Space Grotesk',sans-serif;margin-top:1px}
+.cp-list b{display:block;color:var(--p-ink);font-family:'Space Grotesk',sans-serif}
+.cp-scroll{flex:0 1 auto;max-width:100%}
+.cp-scroll:has(.wide){flex-basis:100%}
+@media (max-width:700px){.cp-scroll{overflow-x:auto;margin:0 -20px;padding:12px 20px;-webkit-overflow-scrolling:touch}.cp-fig.wide{width:760px}.cp-fig.win{width:520px}}
+.cp-note{font-size:15px;color:var(--p-muted);margin:16px 0 0}
+</style>
+</head>
+<body>
+<div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="15.60" r="15.6"/><circle cx="74.32" cy="25.68" r="15.6"/><circle cx="84.40" cy="50.00" r="15.6"/><circle cx="74.32" cy="74.32" r="15.6"/><circle cx="50.00" cy="84.40" r="15.6"/><circle cx="25.68" cy="74.32" r="15.6"/><circle cx="15.60" cy="50.00" r="15.6"/><circle cx="25.68" cy="25.68" r="15.6"/><circle cx="50" cy="50" r="35"/></g><g fill="var(--p-bg)"><circle cx="50.00" cy="15.60" r="13.4"/><circle cx="74.32" cy="25.68" r="13.4"/><circle cx="84.40" cy="50.00" r="13.4"/><circle cx="74.32" cy="74.32" r="13.4"/><circle cx="50.00" cy="84.40" r="13.4"/><circle cx="25.68" cy="74.32" r="13.4"/><circle cx="15.60" cy="50.00" r="13.4"/><circle cx="25.68" cy="25.68" r="13.4"/><circle cx="50" cy="50" r="32.8"/></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)" transform="translate(50 50) scale(1) translate(-50 -50)"/></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./it.html" aria-label="GigaMail, home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Metti una stella a GigaMail su GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="./it.html">Home</a><a href="./features-it.html">Funzioni</a><a href="./console-it.html">Console</a><a href="./install-it.html">Installazione</a><a href="./security-it.html">Sicurezza</a><a href="./faq.html">Domande</a><a href="./email-check.html">Email check</a><a href="./blog/">Blog</a><a href="./changelog-it.html">Novità</a></nav></details></span>
+    </div>
+  </header>
+
+  <section style="max-width: 1100px; margin: 0 auto; padding: clamp(56px,8vw,96px) 20px 0; text-align: center">
+    <p style="margin: 0; font-size: 15px; color: var(--p-muted)">Console</p>
+    <h1 class="h" style="font-size: clamp(40px,6vw,72px); margin-top: 16px">La console, tasto per tasto.</h1>
+    <p style="font-size: clamp(18px,2vw,22px); line-height: 1.5; color: var(--p-muted); margin: 20px auto 0; max-width: 720px">L'app desktop è dove leggi la posta, rispondi e approvi quello che prepara il tuo agente. Ecco a cosa serve ogni tasto.</p>
+  </section>
+  <section class="cp-sec" id="rail">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">La barra a sinistra</h2><p>Dove sei nell'app. I numerini dicono cosa ti aspetta.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig rail"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-rail-dark-it.webp"><img src="./shots/console-rail-light-it.webp" width="184" height="1300" loading="lazy" alt="La barra a sinistra della console"></picture><span class="cm" style="left: 75.0%; top: 8.31%">1</span><span class="cm" style="left: 75.0%; top: 14.92%">2</span><span class="cm" style="left: 75.0%; top: 21.54%">3</span><span class="cm" style="left: 75.0%; top: 28.15%">4</span><span class="cm" style="left: 75.0%; top: 34.77%">5</span><span class="cm" style="left: 75.0%; top: 41.38%">6</span><span class="cm" style="left: 75.0%; top: 49.54%">7</span><span class="cm" style="left: 75.0%; top: 56.15%">8</span><span class="cm" style="left: 75.0%; top: 62.77%">9</span><span class="cm" style="left: 75.0%; top: 69.38%">10</span><span class="cm" style="left: 75.0%; top: 76.0%">11</span><span class="cm" style="left: 75.0%; top: 82.62%">12</span><span class="cm" style="left: 75.0%; top: 89.23%">13</span><span class="cm" style="left: 75.0%; top: 95.85%">14</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>Posta in arrivo</b> le mail arrivate, per l'account che hai scelto.</span></li><li><span><b>Inviati</b> quello che è partito.</span></li><li><span><b>Bozze</b> le bozze salvate nella cartella Bozze della tua casella.</span></li><li><span><b>Calendario</b> il tuo calendario Google o Microsoft: eventi, orari liberi, il mese a colpo d'occhio.</span></li><li><span><b>Cose da fare (beta)</b> la bacheca di oggi: Oggi, In corso, Da rispondere, Fatto, con promemoria.</span></li><li><span><b>Aggiorna cartelle</b> ricarica le cartelle della tua casella.</span></li><li><span><b>Spam</b> le mail finite nello spam, per mano tua o dei tuoi filtri.</span></li><li><span><b>Cestino</b> le mail eliminate.</span></li><li><span><b>Modalità compatta</b> stringe la finestra in una colonna sottile che resta sopra le altre. Premi di nuovo per tornare indietro.</span></li><li><span><b>Automazioni</b> le tue regole di risposta: cosa GigaMail prepara o invia da sola, con limiti e scadenza.</span></li><li><span><b>Richieste in attesa</b> quello che il tuo agente ha chiesto di fare, come inviare, cancellare o invitare, in attesa della tua approvazione.</span></li><li><span><b>Tema</b> di sistema, chiaro o scuro.</span></li><li><span><b>Colore</b> accento rosa o blu.</span></li><li><span><b>Lingua</b> italiano, inglese o cinese.</span></li></ol></div></div>
+    </div>
+  </section>
+  <section class="cp-sec" id="list">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">L'elenco delle mail</h2><p>Una casella alla volta, le più recenti in alto.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig list"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-list-dark-it.webp"><img src="./shots/console-list-light-it.webp" width="604" height="1720" loading="lazy" alt="La colonna con l'elenco delle mail"></picture><span class="cm" style="left: 72.85%; top: 7.09%">1</span><span class="cm" style="left: 83.11%; top: 7.21%">2</span><span class="cm" style="left: 93.38%; top: 7.21%">3</span><span class="cm" style="left: 29.9%; top: 11.05%">4</span><span class="cm" style="left: 55.71%; top: 11.05%">5</span><span class="cm" style="left: 93.38%; top: 15.35%">6</span><span class="cm" style="left: 15.23%; top: 21.86%">7</span><span class="cm" style="left: 49.67%; top: 29.29%">8</span><span class="cm" style="left: 95.36%; top: 53.36%">9</span><span class="cm" style="left: 95.03%; top: 94.07%">10</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>Account</b> la casella che stai guardando.</span></li><li><span><b>Identità</b> chi sei, cosa fai e il tuo tono, per questo account. L'agente scrive partendo da qui.</span></li><li><span><b>Aggiorna</b> scarica le mail nuove e aggiorna l'identità.</span></li><li><span><b>+ Account</b> aggiunge un'altra casella.</span></li><li><span><b>+ Cartella</b> crea una cartella.</span></li><li><span><b>Cerca</b> cerca nella tua posta.</span></li><li><span><b>Snoozed</b> le mail che hai rimandato a più tardi.</span></li><li><span><b>Le tue cartelle</b> qui compaiono le cartelle che hai creato.</span></li><li><span><b>Una mail</b> clic per aprirla, doppio clic per aprirla in una finestra sua. Con il tasto destro trovi il resto: apri in popup, rimanda di un'ora, a stasera, a domani, alla settimana prossima o a una data che scegli, segna come letta o non letta.</span></li><li><span><b>Nuova mail</b> apre la finestra per scrivere una mail nuova.</span></li></ol></div></div>
+    </div>
+  </section>
+  <section class="cp-sec" id="mail">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">Una mail aperta</h2><p>La mail che hai cliccato, con tutto quello che puoi farci.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig wide"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-mail-dark-it.webp"><img src="./shots/console-mail-light-it.webp" width="2132" height="480" loading="lazy" alt="Una mail aperta con i suoi tasti"></picture><span class="cm" style="left: 4.22%; top: 9.79%">1</span><span class="cm" style="left: 89.31%; top: 8.33%">2</span><span class="cm" style="left: 12.28%; top: 64.17%">3</span><span class="cm" style="left: 21.72%; top: 64.17%">4</span><span class="cm" style="left: 31.35%; top: 64.17%">5</span><span class="cm" style="left: 40.23%; top: 64.17%">6</span><span class="cm" style="left: 49.73%; top: 64.17%">7</span><span class="cm" style="left: 62.99%; top: 64.17%">8</span><span class="cm" style="left: 71.19%; top: 64.17%">9</span><span class="cm" style="left: 80.82%; top: 64.17%">10</span><span class="cm" style="left: 91.7%; top: 64.17%">11</span><span class="cm" style="left: 11.82%; top: 80.42%">12</span><span class="cm" style="left: 18.32%; top: 102.92%">13</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>Apri in finestra</b> la mail in una finestra tutta sua.</span></li><li><span><b>Finestra</b> nascondi, tutto schermo, chiudi.</span></li><li><span><b>Rispondi</b> apre la finestra di risposta, indirizzata al mittente.</span></li><li><span><b>Tutti</b> risponde a tutti quelli della mail.</span></li><li><span><b>Inoltra</b> apre la stessa finestra in modalità inoltro, con gli allegati originali.</span></li><li><span><b>+ Oggi</b> mette la mail nella bacheca di oggi. La scheda si chiude da sola quando rispondi.</span></li><li><span><b>Sposta</b> la sposta in un'altra cartella.</span></li><li><span><b>Blocca simili</b> le mail con questo oggetto finiscono nello spam, chiunque le mandi. Il mittente non viene bloccato.</span></li><li><span><b>Spam</b> sposta la mail nello spam e blocca le prossime dello stesso mittente. Prima te lo chiede.</span></li><li><span><b>Elimina</b> cancella la mail, dopo la tua conferma.</span></li><li><span><b>Non letta</b> la segna di nuovo come non letta.</span></li><li><span><b>Stampa</b> la stampa, con mittente, destinatari e data in alto.</span></li><li><span><b>Allegato</b> clic per aprirlo; i file eseguibili non vengono mai aperti. Trascinalo in una mail che stai scrivendo per allegarlo lì.</span></li></ol></div></div>
+    </div>
+  </section>
+  <section class="cp-sec" id="agent">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">Chiedi all'agente</h2><p>La barra in fondo alla mail aperta parla con l'agente che hai collegato: Claude, Codex o un altro.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig wide"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-agent-dark-it.webp"><img src="./shots/console-agent-light-it.webp" width="2132" height="196" loading="lazy" alt="La barra dell'agente sotto la mail aperta"></picture><span class="cm" style="left: 23.87%; top: 17.35%">1</span><span class="cm" style="left: 51.41%; top: 62.24%">2</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>Questa mail</b> la mail aperta va insieme alla domanda. Clicca × per chiedere senza.</span></li><li><span><b>Chiedi qualsiasi cosa</b> una domanda o un compito. Le risposte tornano qui; quello che invia, cancella o invita torna come richiesta che approvi qui.</span></li></ol></div></div>
+    </div>
+  </section>
+  <section class="cp-sec" id="reply">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">La finestra di risposta</h2><p>Si apre con Rispondi, Tutti o Inoltra. Scrivi tu, oppure l'agente prepara la bozza e tu la ritocchi.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig win"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-reply-dark-it.webp"><img src="./shots/console-reply-light-it.webp" width="1520" height="1400" loading="lazy" alt="La finestra di risposta con una bozza e gli allegati suggeriti"></picture><span class="cm" style="left: 9.61%; top: 16.36%">1</span><span class="cm" style="left: 39.61%; top: 37.57%">2</span><span class="cm" style="left: 97.76%; top: 79.43%">3</span><span class="cm" style="left: 6.45%; top: 94.93%">4</span><span class="cm" style="left: 12.24%; top: 94.93%">5</span><span class="cm" style="left: 54.85%; top: 95.07%">6</span><span class="cm" style="left: 69.21%; top: 94.93%">7</span><span class="cm" style="left: 74.87%; top: 94.97%">8</span><span class="cm" style="left: 87.0%; top: 95.01%">9</span><span class="cm" style="left: 98.03%; top: 94.86%">10</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>A, CC, Oggetto</b> compilati dalla mail. Mentre scrivi ti suggerisce gli indirizzi che conosci.</span></li><li><span><b>Il testo</b> lo scrivi tu, oppure premi Genera e ritocchi quello che ha scritto l'agente. Trascina qui file o immagini per allegarli, o incolla un'immagine con Ctrl+V.</span></li><li><span><b>Allegati suggeriti</b> i file dei tuoi documenti di conoscenza adatti alla risposta. Spuntali e premi Aggiungi selezionati.</span></li><li><span><b>Allega</b> sceglie i file dal tuo computer.</span></li><li><span><b>Follow-up</b> un promemoria dopo 24, 48 o 72 ore.</span></li><li><span><b>Istruzione</b> dice all'agente cosa scrivere, per esempio “proponi martedì e allega il listino”. Invio fa partire Genera. Trascina qui un file per darlo come contesto.</span></li><li><span><b>Cifra (beta)</b> solo i destinatari potranno leggerla. La risposta a una mail cifrata parte già cifrata.</span></li><li><span><b>Maschera</b> i dati sensibili trovati nella mail, come IBAN, codici fiscali o indirizzi, vengono mascherati prima che l'agente li legga. Clicca per controllare cosa è mascherato.</span></li><li><span><b>Genera</b> l'agente scrive la bozza partendo dalla mail, dalla tua identità, dal tuo tono e dai tuoi file. Una mail che prova a dare ordini all'agente viene fermata prima che venga scritta qualsiasi bozza.</span></li><li><span><b>Invia</b> invia dopo 5 secondi. Premilo di nuovo durante il conto alla rovescia per annullare.</span></li></ol><p class="cp-note">La bozza nell'immagine è un esempio.</p></div></div>
+    </div>
+  </section>
+  <section class="cp-sec" id="newmail">
+    <div class="cp-card">
+      <div class="cp-band"><h2 class="h">La finestra della nuova mail</h2><p>Si apre con Nuova mail. La stessa barra della risposta, con qualche differenza.</p></div>
+      <div class="cp-body"><div class="cp-scroll"><figure class="cp-fig win"><picture><source media="(prefers-color-scheme: dark)" srcset="./shots/console-newmail-dark-it.webp"><img src="./shots/console-newmail-light-it.webp" width="1520" height="1400" loading="lazy" alt="La finestra della nuova mail con un allegato"></picture><span class="cm" style="left: 9.61%; top: 17.07%">1</span><span class="cm" style="left: 39.61%; top: 43.0%">2</span><span class="cm" style="left: 99.61%; top: 89.86%">3</span><span class="cm" style="left: 98.03%; top: 94.86%">4</span></figure></div><div style="flex: 1 1 320px"><ol class="cp-list"><li><span><b>A, CC, CCN, Oggetto</b> chi la riceve e di cosa parla. Qui c'è anche il CCN.</span></li><li><span><b>Il testo</b> lo scrivi tu, oppure lo descrivi nell'istruzione e premi Genera: l'agente lo scrive nel tuo tono.</span></li><li><span><b>Allegati</b> i file che hai allegato o trascinato. La × ne toglie uno.</span></li><li><span><b>La barra</b> allega, follow-up, istruzione, cifra, maschera, genera e invia, come nella finestra di risposta.</span></li></ol></div></div>
+    </div>
+  </section>
+
+  <section style="text-align: center; padding: 120px 20px 140px">
+    <h2 class="h" style="font-size: clamp(32px,4.4vw,56px)">Provala sulla tua casella.</h2>
+    <a href="./it.html#download" class="cta" style="background: var(--p-accent); margin-top: 36px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>SCARICA GIGAMAIL GRATIS</a>
+  </section>
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">La casella che ha tutto. Anche il tuo agente AI.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Prodotto</b><a href="./features-it.html">Funzioni</a><a href="./console-it.html">Console</a><a href="./it.html#download">Download</a><a href="./security-it.html">Sicurezza</a><a href="./email-check.html">Email check</a><a href="./mail-city-it.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Risorse</b><a href="./changelog-it.html">Novità</a><a href="./blog/">Blog</a><a href="./install-it.html">Installazione</a><a href="./#setup-mcp">Sviluppatori (MCP)</a><a href="./mcp-map-it.html">Mappa MCP</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Confronti</b><a href="./gigamail-vs-agentmail-it.html">vs AgentMail</a><a href="./gigamail-vs-composio-it.html">vs Composio</a><a href="./gigamail-vs-copilot-it.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Note legali</b><a href="./terms.html">Termini di servizio</a><a href="./privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">Licenza</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contatti</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Segnala un bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span><a href="./console.html" hreflang="en" lang="en">EN</a> · IT</span></div>
+  </footer>
+  </div>
+  <a href="./it.html#download" class="cta" style="background: var(--p-accent); position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 10; width: min(92vw, 620px); box-sizing: border-box; justify-content: center; white-space: nowrap; padding: 18px 24px; font-size: clamp(15px,3.6vw,18px); box-shadow: 0 12px 40px rgba(60,20,40,0.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>PROVA GIGAMAIL GRATIS</a>
+</div>
+
+<script type="module">
+// On a phone or tablet GigaMail cannot be installed: the download buttons
+// become "Send to your PC", which shares (or copies) the link to gigamail.ai.
+import {isHandheld, sendLink, textFor} from './send-to-computer.js';
+import {track} from './business/analytics.js';
+if (isHandheld(navigator)) {
+  const t = textFor('it');
+  const label = 'MANDALO AL TUO PC';
+  const toast = document.createElement('div');
+  toast.className = 'send-toast'; toast.hidden = true; document.body.append(toast);
+  const send = async (e) => {
+    e.preventDefault();
+    const how = await sendLink(navigator, t);
+    if (!how) return;
+    if (how === 'copied') { toast.textContent = t.copied; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3000); }
+    track('send_link', {text: how});
+  };
+  document.querySelectorAll('a.cta').forEach((a) => {
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL GRATIS/.test(n.nodeValue)) n.nodeValue = label; }
+    a.addEventListener('click', send);
+  });
+  document.querySelectorAll('#download p').forEach((p) => { if (p.textContent.trim() === 'Free forever. Pick your system.') p.textContent = 'Free forever. Send the link to your computer.'; });
+  const grid = document.querySelector('#download > div');
+  if (grid) {
+    const box = document.createElement('div');
+    box.className = 'send-box';
+    const b = document.createElement('a');
+    b.href = '#'; b.className = 'cta'; b.textContent = label; b.addEventListener('click', send);
+    const note = document.createElement('p'); note.textContent = t.hint;
+    box.append(b, note);
+    grid.replaceWith(box);
+  }
+}
+</script>
+<script type="module">
+// On a computer the download buttons go straight to the visitor's installer,
+// as home.js does on the Italian and Chinese homes: Windows opens the Microsoft Store,
+// macOS gets the Apple Silicon .dmg (a browser cannot tell it from Intel),
+// Linux the .deb. Phones and unknown systems keep the download section.
+import {deviceInfo} from './business/analytics.js';
+const {device, os} = deviceInfo(navigator);
+const R = 'https://github.com/adecubed/gigamail/releases/latest/download/';
+const pick = {
+  windows: {href: 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R', name: 'WINDOWS'},
+  mac: {href: R + 'GigaMail-arm64.dmg', name: 'MAC'},
+  linux: {href: R + 'GigaMail-amd64.deb', name: 'LINUX'},
+}[os];
+if (device === 'desktop' && pick) {
+  document.querySelectorAll('a.cta').forEach((a) => {
+    a.href = pick.href;
+    const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+    let n; while ((n = w.nextNode())) { if (/GIGAMAIL GRATIS/.test(n.nodeValue)) n.nodeValue = 'SCARICA PER ' + pick.name; }
+  });
+  document.querySelectorAll('#download a').forEach((a) => {
+    if (a.getAttribute('href') === pick.href) a.classList.add('is-mine');
+  });
+}
+</script>
+
+</body>
+</html>
