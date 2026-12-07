@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Site: "Why you leaving?".** On a computer, a visitor who moves to
+  leave the home page is asked once why: too complicated, no AI agents,
+  not sure it's safe, or their own words. Answers are counted anonymously;
+  closing the question counts nothing. Phones never see it.
 - **Site: a hand-drawn look on every page.** Black ink outlines with a
   solid shadow, hand lettering for all the text (the wordmark and code excepted), paper-coloured card
   bands with pink only as an accent; an opened card turns light pink. The

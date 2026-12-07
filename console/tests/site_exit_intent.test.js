@@ -1,0 +1,115 @@
+// "Why you leaving?" on the website (docs/exit-intent.js): on a computer,
+// leaving through the top edge asks once why; an answer counts one
+// exit_reason event, closing counts nothing, phones never see it.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+const MODULE = 'file://' + path.join(__dirname, '..', '..', 'docs', 'exit-intent.js');
+const CONFIG = { eventsEndpoint: 'https://counter.example.com/event', site: 'gigamail', productionHosts: ['gigamail.ai'] };
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+
+function page(ua = WINDOWS, lang = 'en') {
+  const dom = new JSDOM(`<!doctype html><html lang="${lang}"><body><h1>GigaMail</h1></body></html>`,
+    { url: 'https://gigamail.ai/' });
+  const win = dom.window;
+  Object.defineProperty(win.navigator, 'userAgent', { value: ua });
+  Object.defineProperty(win.navigator, 'maxTouchPoints', { value: ua === IPHONE ? 5 : 0 });
+  const sent = [];
+  win.fetch = (u, opts) => { sent.push(JSON.parse(opts.body)); return Promise.resolve(); };
+  return { win, doc: win.document, sent };
+}
+
+function leave(win, doc, y = -2) {
+  doc.dispatchEvent(new win.MouseEvent('mouseout', { clientY: y, relatedTarget: null, bubbles: true }));
+}
+
+async function load() { return import(MODULE); }
+
+test('leaving through the top edge after a while asks once', async () => {
+  const { install } = await load();
+  const { win, doc } = page();
+  let t = 0;
+  assert.equal(install(doc, win, CONFIG, () => t), true);
+  leave(win, doc);
+  assert.equal(doc.querySelector('.xi'), null, 'not to someone who just arrived');
+  t = 9000;
+  leave(win, doc, 300);
+  assert.equal(doc.querySelector('.xi'), null, 'not when the pointer stays low');
+  leave(win, doc);
+  const box = doc.querySelector('.xi');
+  assert.ok(box);
+  assert.equal(box.querySelector('h2').textContent, 'Why you leaving?');
+  assert.deepEqual([...box.querySelectorAll('.xi-opts .xi-o')].map(b => b.textContent),
+    ['Looks too complicated', "I don't use AI agents", "Not sure it's safe", 'Other']);
+  box.querySelector('.xi-x').click();
+  assert.equal(doc.querySelector('.xi'), null);
+  leave(win, doc);
+  assert.equal(doc.querySelector('.xi'), null, 'never twice on the same page');
+  assert.equal(win.localStorage.getItem('gm_exit_seen'), '1');
+});
+
+test('a browser that has seen it does not see it again', async () => {
+  const { install } = await load();
+  const { win, doc } = page();
+  win.localStorage.setItem('gm_exit_seen', '1');
+  assert.equal(install(doc, win, CONFIG, () => 0), false);
+});
+
+test('phones never get it', async () => {
+  const { install } = await load();
+  const { win, doc } = page(IPHONE);
+  assert.equal(install(doc, win, CONFIG, () => 0), false);
+});
+
+test('an answer counts one event; closing counts none', async () => {
+  const { install } = await load();
+  const { win, doc, sent } = page();
+  let t = 0;
+  install(doc, win, CONFIG, () => t);
+  t = 9000;
+  leave(win, doc);
+  doc.querySelector('[data-reason="not_safe"]').click();
+  assert.deepEqual(sent, [{ type: 'exit_reason', site: 'gigamail', text: 'not_safe' }]);
+  assert.equal(doc.querySelector('.xi-thanks').hidden, false);
+});
+
+test('Other opens a box and sends the words, trimmed and capped', async () => {
+  const { install, MAX_TEXT } = await load();
+  const { win, doc, sent } = page(WINDOWS, 'it');
+  let t = 0;
+  install(doc, win, CONFIG, () => t);
+  t = 9000;
+  leave(win, doc);
+  assert.equal(doc.querySelector('h2').textContent, 'Perché te ne vai?');
+  const form = doc.querySelector('.xi-other');
+  assert.equal(form.hidden, true);
+  doc.querySelector('[data-reason="other"]').click();
+  assert.equal(form.hidden, false);
+  const input = form.querySelector('input');
+  input.value = '   ';
+  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+  assert.equal(sent.length, 0, 'an empty answer sends nothing');
+  input.value = '  ' + 'x'.repeat(MAX_TEXT + 50);
+  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].text, 'other');
+  assert.equal(sent[0].detail.length, MAX_TEXT);
+});
+
+test('Escape and a click outside close it', async () => {
+  const { install } = await load();
+  for (const how of ['escape', 'outside']) {
+    const { win, doc, sent } = page();
+    let t = 0;
+    install(doc, win, CONFIG, () => t);
+    t = 9000;
+    leave(win, doc);
+    if (how === 'escape') doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    else doc.querySelector('.xi-back').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    assert.equal(doc.querySelector('.xi'), null, how);
+    assert.equal(sent.length, 0, how);
+  }
+});
