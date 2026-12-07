@@ -40,8 +40,10 @@ names, addresses, numbers and non-`example.com` email addresses.
 - Run the lint CI runs, before handing over:
   `.venv\Scripts\python.exe -m ruff check src tests extras`. Tests green
   with lint red is still a red CI.
-- A user-visible change gets an entry under `## Unreleased` in
-  `CHANGELOG.md`.
+- A user-visible change to the app gets an entry under `## Unreleased`
+  in `CHANGELOG.md`. Changes to the website (`docs/`) and the README do not: the
+  CHANGELOG is for people who install GigaMail. Those are recorded
+  in the private repo `adecubed/website`, in `gigamail-site/CHANGELOG.md`.
 - Trade-specific behaviour (real estate, ...) belongs in `extras/`, not in
   the core.
 - Opening a store creates its database file: do not touch the

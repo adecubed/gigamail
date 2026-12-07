@@ -82,7 +82,7 @@ main .callout{border:2.5px solid var(--ink)!important;border-left:6px solid #C12
 
 <main>
   <h1>Privacy Policy</h1>
-  <p class="updated mono">Last updated: 5 November 2026</p>
+  <p class="updated mono">Last updated: 8 December 2026</p>
 
   <p class="lede">GigaMail is software you install and run on your own
   computer. It has no servers, no accounts and no backend. We do not
@@ -169,7 +169,9 @@ main .callout{border:2.5px solid var(--ink)!important;border-left:6px solid #C12
   under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">its own privacy statement</a>.
   The pages, their fonts, images and videos are served from gigamail.ai
   itself, so opening a page sends nothing to Google or other third
-  parties. The site uses no cookies and no local storage. The Mail City
+  parties. The site uses no cookies. Its only use of local storage is one
+  flag that remembers you have already seen the "Why you leaving?"
+  question described below. The Mail City
   page asks GitHub's public API which release is the latest, to show its
   version number; that request carries no data about you beyond what any
   request does.</p>
@@ -211,6 +213,16 @@ main .callout{border:2.5px solid var(--ink)!important;border-left:6px solid #C12
   or Global Privacy Control. GitHub, which hosts the installers, counts
   downloads as a number per file. Neither we nor that counter learn who
   downloaded them.</p>
+  <p>On a computer, the home page may ask once "Why you leaving?" when
+  the pointer leaves the page through the top edge. If you click an answer,
+  the page sends one event with that answer (too complicated, no AI agents,
+  not sure it's safe, or other); if you choose Other and type something,
+  your words are sent with it, cut at 200 characters, so please leave out
+  anything personal. Closing the question sends nothing. The same rules
+  apply: no cookies, no identifier, nothing with Do Not Track or Global
+  Privacy Control. To ask only once, the page keeps a single flag
+  (gm_exit_seen) in your browser's local storage; it holds no data about
+  you and you can clear it with the site's data.</p>
   <p>None of this concerns the GigaMail application, which sends nothing to
   us.</p>
 

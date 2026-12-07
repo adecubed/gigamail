@@ -2,50 +2,7 @@
 
 ## Unreleased
 
-- **Site: "Why you leaving?".** On a computer, a visitor who moves to
-  leave the home page is asked once why: too complicated, no AI agents,
-  not sure it's safe, or their own words. Answers are counted anonymously;
-  closing the question counts nothing. Phones never see it.
-- **Site: a hand-drawn look on every page.** Black ink outlines with a
-  solid shadow, hand lettering for all the text (the wordmark and code excepted), paper-coloured card
-  bands with pink only as an accent; an opened card turns light pink. The
-  older pages (Features, Install, Security, What's new, Blog, Email check,
-  Mail City, the comparisons) get the same menu and footer as the new ones,
-  in their language; the 404, Privacy, Terms and Credits pages and the
-  business and real-estate landings follow too. The lettering font is Patrick Hand (SIL OFL), served
-  from the site.
-- **Site: the console, button by button.** A new page in English and
-  Italian explains every button of the desktop app on real screenshots:
-  the left bar, the mail list, an open mail, the agent bar, the reply and
-  new mail windows. It is linked from the menu, the footer and the homes.
-- **Site: Features brought up to 0.6.9**, in English, Italian and Chinese:
-  masking for any agent, Zoom and follow-ups, rules the agent prepares,
-  Proton Bridge, and new cards for the to-do board, searching with your
-  OK, the identity and encrypted mail.
-
-- **Site: shorter home title.** The home page now opens with "The inbox
-  with GIGA powers" (Italian and Chinese pages translated to match); the
-  line under it is unchanged.
-- **README: new card at the top.** The README opens with the site's social
-  card ("GIGA powered inbox") instead of the old animated logo.
-- **Site: headings in one colour.** On the home page the second half of
-  two headings ("You decide.", "Keep the last word.") was pink; every
-  heading is now in the same colour, in the three languages.
-
 ## v0.6.9 — 2026-12-04
-
-- **Site: the Download button at the top starts the download.** On a
-  computer it now picks the visitor's system: Windows opens the Microsoft
-  Store listing, macOS gets the Apple Silicon .dmg and Linux the .deb.
-  Phones, tablets and unknown systems still scroll to the download section.
-
-- **Site: Windows downloads go through the Microsoft Store.** GigaMail is
-  now listed there, so the Windows buttons on every page open the Store
-  listing, which installs without the SmartScreen warning. The install
-  pages, in English, Italian and Chinese, list the Store first and keep the
-  direct `GigaMail-Setup.exe` under it, and the line under the home buttons
-  names the .exe among the other direct downloads. The site counter records
-  a click on the Store button as a Windows download.
 
 - **To do (beta): a board of the day for your to-dos and the mails to answer.**
   It is marked beta in the console while it gets its first real use. A new icon in the sidebar opens a kanban with four columns: To do today,
@@ -136,38 +93,6 @@
 - **Encrypted mail written by GnuPG without a signature now opens.**
   Before, such a mail failed to open.
 
-- **Site: What's new lists 0.6.8**, in English and Italian: encrypted mail
-  (beta), Edit in place and Save in the approval window, saving drafts,
-  printing, mail in columns reaching the agent, update notices for
-  installs used only from Codex or Claude.
-- **Site: the Blog in every footer**, Italian and Chinese pages included.
-
-- **Site: colour only on the download buttons.** The mail providers under
-  "Works with", the feature cards and the FAQ are now plain cards and
-  pills like the agents in the hero, in light and dark mode; the pastel
-  colours stay on the download buttons. On phones, "Send to my computer"
-  is centred under the centred title, and the lines meant for installing
-  (Intel Mac and checksums, connecting via MCP) are hidden there. The "Built for trust" block on the
-  home page is gone: its links are already in the top bar and the footer.
-
-- **Site: the home page opens with what GigaMail does, and shows it.** The
-  title now says the result ("Email replies ready to send, with your
-  documents and your calendar"), with a line naming Claude and ChatGPT,
-  in English, Italian and Chinese. Under it a live demo plays by itself:
-  an email asks for a price and a call, the agent finds the price list
-  and the free slots, the draft waits for the OK and is sent. It plays
-  only while on screen and stands still with reduced motion. The
-  animation that was on the home page moved to the top of the demos on
-  the features page, where the demos explain how it finds documents.
-  The hero is centred, with the downloads and the agents (Antigravity
-  added) right under the title.
-- **Site: a Menu button on narrow screens.** Below 1240 px the section
-  links did not fit in the top bar and were simply hidden, phones
-  included; a Menu button next to the logo now opens them as a list.
-  "What's new" moved from the top bar to the footer.
-- **Site: the footer in columns** (product, resources, compare, legal,
-  contact) on every page, in each page's language.
-
 - **GigaMail on a server, used from your PC (first step, for developers).**
   `gigamail-server --http` serves the same tools over MCP's Streamable
   HTTP, so GigaMail can run on a machine that is always on and be used
@@ -220,23 +145,6 @@
   rest of your PATH is left as it was, variables such as `%USERPROFILE%`
   included.
 
-- **Website: Mail City is now a metro map.** The 3D world is replaced by a
-  map with five lines, one per thing a visitor may want to do: answer a
-  client, search mail and files, keep data private, let it work alone, try
-  to trick it. A train rides the chosen line, the card of each stop lifts
-  as it arrives, and the stop is explained under the map. Interchanges
-  join the lines where features meet (local archive, registered
-  documents, approval, delivery). Download buttons and contacts at the
-  bottom; English and Italian.
-- **Website: Mail City gets a town.** The map now sits on a small city
-  just larger than the network, with countryside around, a river with
-  green banks, more parks and garden squares, and white casing under the
-  lines. Fixes the "Change line" button, whose id clashed with the line
-  group.
-- **Send to my computer.** On a phone or tablet, where GigaMail cannot be
-  installed, the site's download buttons become one "Send to my computer"
-  button: it opens the phone's share sheet with the link (or copies it), so
-  the visitor can install from their computer later.
 - **The accounts key is protected on macOS and Linux too.** The key that
   encrypts saved accounts and PGP secret keys was DPAPI-protected on
   Windows, but on macOS and Linux it sat in clear in `.accounts.key` in
@@ -248,52 +156,6 @@
   readable only by its owner (0600). If the key is in the keyring and the
   keyring cannot be read, GigaMail stops with an error instead of making
   a new key. SECURITY.md says which protection each system gets.
-- **Star on the GitHub button.** The GitHub button in the site's top bar
-  shows a star before the logo.
-- **Download total on the site.** Under the Download button in the top bar,
-  a light-blue departure-board counter shows how many times GigaMail was downloaded
-  (desktop app and PyPI together). It moves while the page is open: a
-  click on an installer adds one at once, and new downloads flip in every
-  minute.
-- **Site stats: visits are arrivals.** A visit is now counted once, on the
-  first page someone opens; further pages and reloads count as pages viewed.
-- **Site stats: source and device.** The visit counter of gigamail.ai now
-  also sends where a visit came from (the linking site or its utm tags) and
-  the kind of device and system, for visits and download clicks. The
-  privacy page says so.
-- **Email checker: clearer page for search.** The title, description and
-  FAQ now use the words people search with ("phishing email checker",
-  "is this email a scam", "how to spot a phishing email").
-- **Email checker: known bad sites and popular look-alikes.** Senders and
-  links are looked up in public lists of phishing and malware sites
-  (Phishing.Database, curben's phishing filter, URLhaus) and compared with
-  the 10,000 most visited sites (Tranco): popular sites are no longer
-  called look-alikes, and imitations of any of them are spotted
-  (paypa1.com, wikipedla.org). A daily workflow rebuilds the lists on the
-  `checker-data` branch; the page fetches only the hashed pieces it needs,
-  so no name leaves the browser. Credits and privacy policy say so.
-  URLhaus is read from curben's list built from it, or from abuse.ch's
-  list of online URLs: its old host file is gone.
-- **Email checker: check a single file.** Drop or open any file, not only
-  a saved mail: a PDF, a Word or Excel file, a zip is checked on its own,
-  as an attachment, with its own verdict. A saved mail (.eml) is still
-  checked whole, attachments included.
-- **Site: free email checker.** gigamail.ai/email-check.html: paste an
-  email and see its phishing signs (sender and Reply-To, SPF/DKIM/DMARC,
-  links that open another address, pressure words, risky attachments) and
-  any hidden text an AI agent would read (white on white, zero size, off
-  screen, clipped, comments). It spots look-alike domains of the brands
-  phishing imitates most (paypa1.com, micros0ft-support.com,
-  paypal.com.example.net) and checks attachments for what they really
-  are: programs disguised as documents, double extensions, Office macros
-  and remote templates, PDFs with JavaScript, password-asking web pages,
-  archives hiding programs or locked with a password. A section and a
-  note under every result say what it can get wrong: false alarms on
-  unknown senders, mailing services and forwarded mail, and scams it
-  misses (new sites, brands it does not list, text in images). Paste the message or open its .eml file
-  (Gmail: Download message). It runs in the browser: the mail is not
-  uploaded, and its remote images are blocked. A pink "Email check" link
-  after Security in the top menu of every page leads to it.
 - **IMAP: HTML mails with a single part show as HTML.** A mail made of one
   `text/html` part that starts with `<div>`, with no `<html>` tag or
   doctype, was read as plain text, and the console showed its raw markup.
@@ -429,13 +291,6 @@
   stays visible; the number is the document's, so two forms from the same
   person cannot be told apart. Needs the new optional `scans` component
   (`pip install "gigamail[scans]"`), not in the installers yet.
-
-- **Site: `llms.txt`.** A plain-text summary of GigaMail at
-  gigamail.ai/llms.txt, with the key facts and links to every page, for
-  AI assistants that read the site.
-- **Site: new link preview.** The social card shown when gigamail.ai is
-  shared now carries the tagline "your agent inside your mailbox" (Italian
-  pages: "il tuo agente dentro la tua casella").
 
 - **The console's agent runs with GigaMail's tools only, and the console
   says when it does not.** With Codex as the console's agent, the run
@@ -597,15 +452,6 @@
 
 ## v0.6.8 — 2026-11-17
 
-- **The README downloads Linux too.** Windows, macOS and Linux (beta)
-  download buttons in the site's style, and the fixed links (site, MCP,
-  plugins, licence) as matching pills, for light and dark themes; the
-  badges with live numbers stay. The desktop-app section lists the `.deb`
-  and the AppImage.
-- **Site: the home's title in search results is "Bring ChatGPT and Claude
-  into your email, safely"** (in Italian and Chinese too), instead of
-  "open-source AI email agent for Gmail, Outlook & MCP". The description
-  and the link previews say the same and no longer lead with the licence.
 - **Installs that never update by themselves now hear about a new
   version.** A pip install, or the desktop app used only through MCP from
   Claude Code or Codex, stayed on the version installed and nothing said
@@ -661,30 +507,6 @@
   the mail with it. Only a click in the console can add one; the agent
   still attaches only registered files. Programs are refused and the
   attachments of one mail stop at 25 MB in total.
-- **The demo videos and the feature cards have their own page, and the
-  approval steps live on the security page.** The home showed three demo videos and eight feature cards between the
-  hero video and the approval section. They now live on a features page
-  in English, Italian and Chinese (`features.html`, `features-it.html`,
-  `features-zh.html`); the home keeps the "More than a send button"
-  heading with one button to it. The approval section ("The agent
-  proposes. You decide.") left the home too: the security page already
-  shows the same three steps, so the home keeps the heading and a button
-  to it. The Demo, Features and Control links in every page's menu point
-  to the new places, and the sitemap lists the three features pages.
-  The hero's paragraph under the headline moved too: it now opens the
-  features page, under a title of its own.
-  The download buttons sit right under the hero exchange, and the
-  hero's first line says "Desktop app, free forever"; the platforms are
-  on the buttons.
-  The hero exchange opens with a scene the visitor plays: a reply waiting
-  for the OK, with the buttons of the app's approval window. Read opens
-  the draft as the window shows it, Edit opens it in a text box with
-  "Send edited", and Save, Reject and Approve end the scene as in the
-  app; a bubble walks over the buttons to say they can be clicked. The
-  mail is invented and nothing is sent. It is now the hero's only
-  scene: the animated exchanges between you and the agent are gone.
-  In "Works with", the mail row is now "Email providers" and lists
-  AOL Mail, Xfinity, GMX and WEB.DE too.
 
 - **The approval card in the agent chat has Edit.** It offered only
   Approve and Reject: correcting the text meant going to the approvals
@@ -924,32 +746,6 @@
   saved and counts the days left. It is approved, edited or rejected
   later as usual, with the same verification. Only a click in the
   console can save a request.
-- **The website asks nothing of Google.** Poppins was loaded from Google
-  Fonts on every page, so each visitor's address reached Google. The font
-  is now served from gigamail.ai (`docs/fonts/`, SIL Open Font License),
-  and the Privacy Policy says where the site is hosted (GitHub Pages) and
-  that it uses no cookies or local storage. The home's menu links What's
-  new.
-- **What's new on the website.** A page in English and Italian
-  (`changelog.html`, `changelog-it.html`) tells what every release
-  brought, from 0.1.0 to 0.6.7: the highlights of each minor version, then
-  each release with its date and one line.
-- **The home's install section is one button.** Step 1 is a download
-  button that picks the installer for the visitor's system, steps 2 and 3
-  say what the app does for you, and each links to a new install page
-  (`install.html`, `install-it.html`) with every installer, `pip install`,
-  the terminal commands and the setup for each agent. The hero no longer
-  shows `pip install` either.
-- **GigaMail vs Composio.** A comparison page in English and Italian
-  (`gigamail-vs-composio.html`, `gigamail-vs-composio-it.html`), from
-  Composio's own pages read on 5 November 2026, with a question about it in
-  the home's FAQ.
-- **Release updates by email.** The home and What's new pages have a
-  subscribe card for one email per release, sent through Buttondown, plus
-  the releases RSS feed and GitHub's "Watch → Releases". The list name
-  lives in `docs/home.js` (the form stays hidden if it is empty); the
-  Privacy Policy says where the address goes.
-- **The hero says Linux too**: "Windows, macOS & Linux".
 
 ## v0.6.7 — 2026-11-04
 
@@ -1399,10 +1195,6 @@
   sits at the bottom of the icon bar, flower above and name below, where
   the account-initial circle was; the wordmark above the mail list is
   gone, since the account selector already names the account in use.
-- **Demo requests from the website reach us.** The demo forms on the
-  business and real-estate pages had no destination configured, so they
-  only said "not configured" and the request was lost. They now open the
-  visitor's mail program with the request addressed to the founder's inbox.
 
 ## v0.6.0 — 2026-10-20
 
@@ -1686,17 +1478,6 @@
   level deeper (a hash-named folder inside the version folder), so the
   fallback no longer matched and the console reported Claude Code missing.
   Both layouts are now searched, newest version first.
-- **The website counts its visits on every page, without cookies.** The
-  anonymous visit counter of the business page (one event per visit:
-  referring domain and browser language, no cookies, nothing sent under Do
-  Not Track or Global Privacy Control) now runs on every page of
-  gigamail.ai, and the Privacy Policy describes it. The Download buttons
-  now always point at the fixed-name installer: the app's updater uses the
-  versioned file, so the fixed-name file's download count on GitHub is the
-  website's own.
-- **Terms of Service on the website**, next to the Privacy Policy, both
-  linked from the footer: the software under the AGPL-3.0, the agent you
-  choose, your conduct, and the mailboxes we provide to testers.
 
 ## v0.5.1 — 2026-10-09
 
@@ -1705,8 +1486,7 @@
   account in an office can install and update it; an administrator can
   still choose "all users" in the installer. Until the new signing
   certificate earns SmartScreen's trust, the first launch may say
-  "unrecognized app": More info, then Run anyway. The website says so under
-  the Download button.
+  "unrecognized app": More info, then Run anyway.
 - **A macOS app.** Each release now also builds `GigaMail-<version>-arm64.dmg`
   (Apple Silicon; Intel is not built, because `cryptography` 50 no longer
   ships wheels for it) on GitHub's macOS runners, with the same bundle as
@@ -1720,16 +1500,7 @@
   updates itself from the Release, like the Windows one. The Windows app
   is unchanged. On macOS the console keeps its
   session token and data in `~/.ade`, where the backend already looked:
-  before, the main process used `~/ADE` and the two never met. The website
-  links the Apple Silicon dmg under the Windows button.
-- **The website's Download button downloads the installer at once.** It
-  used to open the GitHub Release page, and only became a direct link
-  when the GitHub API answered (it does not, after a few dozen visits
-  from the same network). Both buttons now point at
-  `releases/latest/download/GigaMail-Setup.exe`, a fixed-name copy of
-  the signed installer that `scripts/sign-release.ps1` uploads with every
-  release; the note under the button no longer calls the installer
-  unsigned.
+  before, the main process used `~/ADE` and the two never met.
 - **No Windows Hello for a click in the console.** Deleting a mail or a
   folder, moving a mail, marking spam or not spam, and editing the
   calendar from the console no longer open the Windows Hello / Touch ID
@@ -2413,7 +2184,6 @@
   with every take, so subtitles fixed on paper would drift off at the
   first retake.
 
-
 - **Moving a mail now asks for approval.** `move_message` sat among the
   free writes because it destroys nothing and is undone by putting the
   message back where it was. Except that blast radius and cost of
@@ -2547,8 +2317,6 @@ Small things noticed while recording the 0.3.0 demo.
 - **Reply and new-mail windows are children of the main window**, so they
   cannot end up behind a maximized main window (they had to be fished out
   of the taskbar).
-- **A 90-second demo video** of the console lives in `docs/demo/` and is
-  linked from the README.
 - `npm test` only runs `tests/*.test.js` (it used to pick up any `.js`
   under the console folder, including the embedded Python's own test files).
 
@@ -2889,8 +2657,7 @@ success and did the wrong thing quietly.
   long as the approval is valid and removes itself when it dies — no
   Approva button on a request that can no longer be approved.
 
-- **中文**: the README has a full Chinese section and the console speaks
-  Chinese (language switch cycles IT → EN → 中; first-pass translation of
+- **中文**: the console speaks Chinese (language switch cycles IT → EN → 中; first-pass translation of
   all ~270 strings, with English fallback for anything missed — polish
   and corrections are very welcome: `console/i18n.js`).
 
@@ -3120,8 +2887,7 @@ effort, one per request (dedup does not re-notify).
 `GIGAMAIL_APPROVAL_TTL`; MCP server now identifies as `gigamail` with its
 package version; console refuses to reuse a port-8002 backend that is not
 GigaMail; Dependabot grouped; `server.json` for the official MCP Registry
-(`io.github.adecubed/gigamail`) and a README note for agents installing on
-a human's behalf.
+(`io.github.adecubed/gigamail`).
 
 Tests: 111 → 159. New dependency on Windows: `winrt-Windows.Security.
 Credentials.UI` (Microsoft's PyWinRT projection); on macOS:
