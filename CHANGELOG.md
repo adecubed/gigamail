@@ -7,7 +7,8 @@
   bands with pink only as an accent; an opened card turns light pink. The
   older pages (Features, Install, Security, What's new, Blog, Email check,
   Mail City, the comparisons) get the same menu and footer as the new ones,
-  in their language. The lettering font is Patrick Hand (SIL OFL), served
+  in their language; the 404, Privacy, Terms and Credits pages and the
+  business and real-estate landings follow too. The lettering font is Patrick Hand (SIL OFL), served
   from the site.
 - **Site: the console, button by button.** A new page in English and
   Italian explains every button of the desktop app on real screenshots:

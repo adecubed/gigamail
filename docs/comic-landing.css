@@ -1,0 +1,13 @@
+/* comic-landing.css: the hand-drawn look for the trade landings (business/, real-estate/).
+   They stay dark, with their own accent colour; this adds the site's lettering
+   and ink outlines without touching their colour variables. */
+@font-face{font-family:'Hand';src:url(/fonts/patrick-hand.woff2) format('woff2');font-display:swap}
+h1,h2,h3,.eyebrow+h1{font-family:'Hand',cursive!important;font-weight:400!important;letter-spacing:0!important}
+h1{line-height:1.02!important}
+.button{border:2.5px solid var(--ink)!important;border-radius:12px!important;box-shadow:4px 4px 0 var(--ink)!important;font-family:'Hand',cursive;font-size:19px!important;font-weight:400!important}
+.button.primary{border-color:var(--ink)!important}
+.node,.chat,.product-summary,.node-info,.scenario-picker button,details,.card,article{border:2px solid var(--ink)!important;border-radius:10px!important;box-shadow:4px 4px 0 var(--ink)!important}
+.header{border-bottom:2.5px solid var(--ink)!important}
+.brand>span,nav{font-family:'Hand',cursive;font-size:18px!important;letter-spacing:0!important}
+.text-button{border-bottom:2.5px solid var(--ink)!important;font-family:'Hand',cursive;font-size:19px}
+summary,.faq h3{font-family:'Hand',cursive;font-size:22px}

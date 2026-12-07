@@ -23,6 +23,7 @@ div[style*="border-radius: 24px; overflow: hidden"],.mm-card,.cp-card{border:3.5
 .cp-fig img{border:2.5px solid var(--ink)!important;border-radius:10px!important}
 
 /* Buttons, chips, counter, console picture, download */
+.cta *{font-family:inherit!important}
 .cta{font-family:'Hand',cursive!important;letter-spacing:0.02em!important;border:3px solid var(--ink)!important;border-radius:16px!important;box-shadow:5px 5px 0 var(--ink)!important}
 .hero-cta{font-size:28px!important}
 .dl-board{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
