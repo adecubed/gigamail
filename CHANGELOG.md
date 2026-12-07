@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Site: a hand-drawn look on every page.** Black ink outlines with a
+  solid shadow, hand lettering for titles and buttons, paper-coloured card
+  bands with pink only as an accent; an opened card turns light pink. The
+  older pages (Features, Install, Security, What's new, Blog, Email check,
+  Mail City, the comparisons) get the same menu and footer as the new ones,
+  in their language. The lettering font is Patrick Hand (SIL OFL), served
+  from the site.
+- **Site: the console, button by button.** A new page in English and
+  Italian explains every button of the desktop app on real screenshots:
+  the left bar, the mail list, an open mail, the agent bar, the reply and
+  new mail windows. It is linked from the menu, the footer and the homes.
+- **Site: Features brought up to 0.6.9**, in English, Italian and Chinese:
+  masking for any agent, Zoom and follow-ups, rules the agent prepares,
+  Proton Bridge, and new cards for the to-do board, searching with your
+  OK, the identity and encrypted mail.
+
 - **Site: shorter home title.** The home page now opens with "The inbox
   with GIGA powers" (Italian and Chinese pages translated to match); the
   line under it is unchanged.

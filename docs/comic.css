@@ -1,0 +1,63 @@
+/* comic.css: the hand-drawn look of gigamail.ai, on top of each page's own styles.
+   Black ink outlines with a solid offset shadow, hand lettering for titles,
+   paper-coloured bands, pink only as an accent. Loaded last by every page. */
+@font-face{font-family:'Hand';src:url(./fonts/patrick-hand.woff2) format('woff2');font-display:swap}
+:root{--ink:#16121A;--paper:#EFE9E3}
+@media (prefers-color-scheme: dark){:root{--ink:#F1E9F0}}
+
+/* Lettering */
+h1,h2,.h{font-family:'Hand',cursive!important;font-weight:400!important;letter-spacing:0!important}
+h1.h{line-height:1.02!important}
+.lbl{font-family:'Hand',cursive!important;font-weight:400!important;font-size:clamp(24px,2.6vw,32px)!important}
+footer b{font-family:'Hand',cursive;font-weight:400!important;font-size:21px}
+
+/* Header */
+header>div{border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:4px 4px 0 var(--ink)}
+.pmenu summary,header a[href*="github"]{font-family:'Hand',cursive!important;font-size:21px!important;letter-spacing:0!important}
+.pmenu nav{border:2.5px solid var(--ink)!important;border-radius:12px!important;box-shadow:4px 4px 0 var(--ink)!important}
+
+/* Cards and panels of the new pages */
+div[style*="border-radius: 24px; overflow: hidden"],.mm-card,.cp-card{border:3.5px solid var(--ink)!important;border-radius:10px!important;box-shadow:7px 7px 0 var(--ink)!important;margin-bottom:6px}
+[style*="var(--p-panel)"]:not(a):not(header *){border:2.5px solid var(--ink)!important;border-radius:8px!important;box-shadow:4px 4px 0 var(--ink)!important}
+.cp-fig{border-radius:10px!important;box-shadow:5px 5px 0 var(--ink)!important}
+.cp-fig img{border:2.5px solid var(--ink)!important;border-radius:10px!important}
+
+/* Buttons, chips, counter, console picture, download */
+.cta{font-family:'Hand',cursive!important;letter-spacing:0.02em!important;border:3px solid var(--ink)!important;border-radius:16px!important;box-shadow:5px 5px 0 var(--ink)!important}
+.hero-cta{font-size:28px!important}
+.dl-board{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.console-tilt>div{border:3px solid var(--ink);border-radius:14px!important;box-shadow:-10px 12px 0 var(--ink)!important}
+.console-tilt img{border-radius:8px!important;box-shadow:none!important}
+span[style*="border-radius: 999px; padding: 8px 16px"],a[style*="border-radius: 999px; padding: 10px 20px"]{border:2.5px solid var(--ink)!important;border-radius:10px!important;font-family:'Hand',cursive!important;font-weight:400!important;font-size:21px!important;box-shadow:3px 3px 0 var(--ink);padding:4px 14px!important}
+#download a[style*="background: var(--p-accent)"]{border:3px solid var(--ink);border-radius:12px!important;box-shadow:5px 5px 0 var(--ink)}
+#download a[style*="background: var(--p-accent)"] b{font-family:'Hand',cursive;font-weight:400;font-size:25px!important}
+
+/* Light theme: paper bands, ink text, pink accents */
+@media (prefers-color-scheme: light){
+ .band,div[style*="background: var(--p-deep);"],.mm-band,.cp-band{background:var(--paper)!important;color:var(--ink)!important;border-bottom:3px solid var(--ink)}
+ .band *,div[style*="background: var(--p-deep);"] *,.mm-band *,.cp-band *{color:var(--ink)!important}
+ .mm-band .mm-chip{background:#C12679!important;color:#fff!important}
+ .band svg [stroke="#fff"],.band svg [stroke="white"]{stroke:var(--ink)!important}
+ .band svg [mask],.band svg > path[fill="#fff"]{fill:#C12679!important}
+ .band svg > path[fill="#fff"]{stroke:#C12679!important}
+ .band .graf-card,.graf-card.on-band{color:#C12679!important;filter:url(#spray)!important;opacity:.7!important}
+ .graf-drip.on-band{background:linear-gradient(rgba(193,38,121,.45),rgba(193,38,121,0))!important}
+ .mark path{stroke:#C12679!important}
+ [style*="background: var(--p-deep2)"],.mm-rows,.cp-body{background:#FFF8FB!important}
+}
+
+/* Older pages (home.css / pages.css): same palette and the same ink */
+:root{--gm-bg:#FFFFFF;--gm-card:#FFFFFF;--gm-card2:#FFF8FB;--gm-ink:#16121A;--gm-muted:#5E5560;--gm-line:#EEDDE5;--gm-pink:#C12679;--gm-pink-hi:#D63A8E;--gm-pink-dn:#A01F64;--gm-tint:#FBE3EF;--gm-radius:10px;--gm-shadow:6px 6px 0 var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--gm-bg:#0B0B0D;--gm-card:#16161A;--gm-card2:#1E1E23;--gm-ink:#F4F4F5;--gm-muted:#A1A1AA;--gm-line:#2A2A30;--gm-pink:#E04B97;--gm-pink-hi:#FF6FB3;--gm-pink-dn:#C12679;--gm-tint:#2A1520}}
+main .card{border:3px solid var(--ink)!important;border-radius:10px!important;box-shadow:6px 6px 0 var(--ink)!important}
+main .card .card,main .card-in{box-shadow:none!important;border-width:2px!important}
+main h3{font-family:'Hand',cursive;font-weight:400;font-size:1.35em!important}
+main .btn,main a.button,main .dl a,main .tabs button{border:2.5px solid var(--ink)!important;border-radius:12px!important;box-shadow:4px 4px 0 var(--ink)!important}
+main nav.jump a{border:2.5px solid var(--ink)!important;border-radius:10px!important;box-shadow:3px 3px 0 var(--ink);font-family:'Hand',cursive;font-size:19px}
+
+/* An opened card turns light pink */
+@media (prefers-color-scheme: light){
+ #new>[style*="background: var(--p-deep2)"]:has(details[open]),#approval>[style*="background: var(--p-deep2)"]:has(details[open]),#agents>[style*="background: var(--p-deep2)"]:has(details[open]),#rules>[style*="background: var(--p-deep2)"]:has(details[open]),#calendar>[style*="background: var(--p-deep2)"]:has(details[open]),#archive>[style*="background: var(--p-deep2)"]:has(details[open]),#writing>[style*="background: var(--p-deep2)"]:has(details[open]),#security>[style*="background: var(--p-deep2)"]:has(details[open]),#notify>[style*="background: var(--p-deep2)"]:has(details[open]),#desktop>[style*="background: var(--p-deep2)"]:has(details[open]){background:#FCE8F2!important}
+ [style*="background: var(--p-deep2)"] details[open][style*="border-top"]{background:#FCE8F2;margin:0 -16px;padding-left:16px!important;padding-right:16px!important;border-radius:8px}
+ main details[open]{background:#FCE8F2}
+}
