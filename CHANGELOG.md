@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Site: a hand-drawn look on every page.** Black ink outlines with a
-  solid shadow, hand lettering for titles and buttons, paper-coloured card
+  solid shadow, hand lettering for all the text (the wordmark and code excepted), paper-coloured card
   bands with pink only as an accent; an opened card turns light pink. The
   older pages (Features, Install, Security, What's new, Blog, Email check,
   Mail City, the comparisons) get the same menu and footer as the new ones,

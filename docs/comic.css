@@ -62,3 +62,9 @@ main nav.jump a{border:2.5px solid var(--ink)!important;border-radius:10px!impor
  [style*="background: var(--p-deep2)"] details[open][style*="border-top"]{background:#FCE8F2;margin:0 -16px;padding-left:16px!important;padding-right:16px!important;border-radius:8px}
  main details[open]{background:#FCE8F2}
 }
+h1+p{font-family:'Hand',cursive!important;font-size:clamp(21px,2.4vw,27px)!important;line-height:1.35!important}
+
+/* One lettering for the whole site, counter included; code stays monospace. */
+body,body *:not(code):not(pre):not(pre *):not(kbd):not(samp):not(.material-icons){font-family:'Hand','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif!important}
+/* The GigaMail wordmark keeps its own typeface. */
+html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font-family:Poppins,sans-serif!important}

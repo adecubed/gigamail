@@ -11,3 +11,6 @@ h1{line-height:1.02!important}
 .brand>span,nav{font-family:'Hand',cursive;font-size:18px!important;letter-spacing:0!important}
 .text-button{border-bottom:2.5px solid var(--ink)!important;font-family:'Hand',cursive;font-size:19px}
 summary,.faq h3{font-family:'Hand',cursive;font-size:22px}
+
+/* Same lettering for all text, as on the rest of the site. */
+body,body *:not(code):not(pre):not(pre *):not(kbd):not(samp):not(.material-icons){font-family:'Hand','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif!important}
