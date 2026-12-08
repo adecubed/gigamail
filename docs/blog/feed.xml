@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>The agent reads your mail without seeing the IBAN</title>
+    <link>https://gigamail.ai/blog/masked-before-the-agent-reads.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/masked-before-the-agent-reads.html</guid>
+    <pubDate>Tue, 08 Dec 2026 09:00:00 +0000</pubDate>
+    <description>GigaMail can replace IBANs, tax codes and addresses with placeholders before an agent reads a mail, and puts the real value back only in the approval you read.</description>
+  </item>
+  <item>
     <title>&#8220;Nothing arrived&#8221;, said with full confidence</title>
     <link>https://gigamail.ai/blog/archive-stopped-syncing.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/archive-stopped-syncing.html</guid>

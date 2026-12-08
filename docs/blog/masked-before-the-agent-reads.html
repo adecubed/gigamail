@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent reads your mail without seeing the IBAN</title>
+<meta name="description" content="GigaMail can replace IBANs, tax codes and addresses with placeholders before an agent reads a mail, and puts the real value back only in the approval you read.">
+<meta name="theme-color" content="#fcf6fa">
+<link rel="canonical" href="https://gigamail.ai/blog/masked-before-the-agent-reads.html">
+<link rel="icon" href="../brand/gigamail.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="../brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="../brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:url" content="https://gigamail.ai/blog/masked-before-the-agent-reads.html">
+<meta property="og:title" content="The agent reads your mail without seeing the IBAN">
+<meta property="og:description" content="An agent can summarise, count and reply without the sensitive values in its context. What the masking covers, and what it leaves in clear.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The agent reads your mail without seeing the IBAN">
+<meta name="twitter:description" content="An agent can summarise, count and reply without the sensitive values in its context. What the masking covers, and what it leaves in clear.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/masked-before-the-agent-reads.html#article", "url": "https://gigamail.ai/blog/masked-before-the-agent-reads.html", "headline": "The agent reads your mail without seeing the IBAN", "description": "When one account stops syncing, the archive stops growing and a search over it answers \"nothing\". What GigaMail 0.6.8 does about that silence.", "inLanguage": "en", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<link rel="stylesheet" href="../fonts/space-grotesk.css?v=1">
+<link rel="stylesheet" href="../home.css?v=40">
+<link rel="stylesheet" href="../pages.css?v=1">
+<style>
+.post .wrap.narrow { max-width: 760px; }
+.post .hero.sub h1 { max-width: 24ch; }
+.post p, .post li { font-size: 1.02rem; line-height: 1.7; }
+.post section p { margin: 0 0 14px; }
+.post ul { padding-left: 22px; margin: 0 0 14px; }
+.post li { margin-bottom: 6px; }
+.post pre { background: var(--gm-fill); color: var(--gm-ink); border-radius: 12px; padding: 14px 16px; margin: 0 0 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+.post .cap { font-size: 0.88rem; margin: 0 0 18px; }
+.post .fig { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+.post .fig .card { padding: 18px 20px; }
+.post .fig .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.post .fig .after .num { color: var(--gm-pink); }
+.post .fig p { font-size: 0.9rem; margin: 4px 0 0; }
+@media (max-width: 560px) { .post .fig { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/business/analytics.js"></script>
+<script type="module" src="/download-count.js"></script>
+<link rel="stylesheet" href="../shell.css?v=1">
+<link rel="stylesheet" href="../comic.css?v=1">
+</head>
+<body>
+
+<header class="site-head" style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="../" aria-label="GigaMail home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Star GigaMail on GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="../">Home</a><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../install.html">Install</a><a href="../security.html">Security</a><a href="../faq.html">FAQ</a><a href="../email-check.html">Email check</a><a href="../blog/">Blog</a><a href="../changelog.html">What's new</a></nav></details></span>
+    </div>
+  </header>
+
+<main class="subpage post">
+<section class="hero sub" aria-labelledby="t">
+  <div class="wrap narrow">
+    <p class="kicker"><a href="./">Blog</a> · 8 December 2026</p>
+    <h1 id="t">The agent reads your mail <em>without seeing the IBAN.</em></h1>
+    <p class="lede">Most of the work on a mail or a contract does not need the values that make it sensitive.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s1"><div class="wrap narrow">
+  <h2 id="s1">The problem</h2>
+  <p>An agent that summarises an invoice, counts the contracts in a folder or drafts a reply has to read the text. The text carries a bank account, a tax code, a phone number, a street address. Once they are in the agent's context they can be repeated in a reply, written into a log, or sent somewhere by a hostile mail that asks for them (<a href="./phishing-benchmark-agents.html">the benchmark we wrote about</a> measures how often such a request works). The agent rarely needs the value itself: it needs to know that a field exists, and whether two documents name the same one.</p>
+</div></section>
+
+<section aria-labelledby="s2"><div class="wrap narrow">
+  <h2 id="s2">What GigaMail does</h2>
+  <p>Version 0.6.9 adds a switch in the account's identity, off by default. When it is on, the body of every mail the agent reads, the previews of archive search results, the subjects and the text of every attachment pass through masking first. Tax codes, VAT numbers, IBANs, payment cards, email addresses, phone numbers, street addresses, company names, US Social Security, ITIN and EIN numbers and the masks you saved for that account become placeholders such as <code>[EMAIL_1a2b3c4d]</code>. You choose which types stay ticked.</p>
+  <p>The same value gets the same placeholder in every attachment. So the agent can say that two invoices name the same account, or count how many contracts mention one company, without learning which. Two properties matter for safety:</p>
+  <ul>
+    <li><strong>The agent cannot switch it off.</strong> The setting is not among the things an agent can change.</li>
+    <li><strong>A failure gives no text.</strong> If masking fails, the agent gets nothing instead of the unmasked mail. The drafts GigaMail writes itself, such as those of watch rules, are masked the same way, and if masking fails no draft is written.</li>
+  </ul>
+  <p>For what has no recognisable shape, such as the name on a form, you can type the label as the document prints it (&ldquo;Full name&rdquo;) and choose what the value becomes: a placeholder, an invented name or a fixed text.</p>
+</div></section>
+
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">The one moment the values come back</h2>
+  <p>Sometimes the agent has to write the value: a reply that confirms an IBAN, an event with a guest's address. It writes the placeholder, for example <code>[IBAN_1a2b3c4d]</code>. Before the approval request is made, GigaMail puts the real value back, so you approve the mail exactly as it will leave. The approval also says that the mail reveals data the agent only saw masked, and how many of each kind, and asks you to check that the recipient should get it. The reason is plain: a hostile mail could ask the agent to send someone else's data to an address of its choosing.</p>
+  <p>What goes back to the agent stays masked. A placeholder GigaMail does not know stops the mail with an error; it is never sent as written. The real values are kept on your computer, next to the mail archive, in a local file created by the first masked read.</p>
+  <p>This is the same design as the rest of the approval gate: the check happens outside the agent, at the point where something leaves, and shows you the real content.</p>
+</div></section>
+
+<section aria-labelledby="s4"><div class="wrap narrow">
+  <h2 id="s4">What it does not cover</h2>
+  <p>The changelog lists the limits, and they are real:</p>
+  <ul>
+    <li>Without a field rule or a saved mask, people's names stay in the text.</li>
+    <li>The sender, the recipients and the attachment names are not masked, or the agent could not tell who wrote.</li>
+    <li>US routing and account numbers are caught only after the words that name them, and addresses are recognised by their shape, so an unusual one can slip through.</li>
+    <li>Invented names are for reading, not for counting: there are about 3.8 million, so two people in a few hundred hardly ever share one, but among a thousand it happens about one time in eight.</li>
+    <li>With the appointments extension on, a mail that seems to be about a meeting is still given to the agent in clear, to read its date and place.</li>
+    <li>A scanned document has no text to mask. For scanned forms GigaMail can make a copy with the listed fields painted over, but only for labels you listed.</li>
+  </ul>
+  <p>Masking also does not decide whether you should approve a mail. If you click through the approval without reading it, the real value goes out all the same; the extra line in the approval only helps if you read it.</p>
+</div></section>
+
+<section aria-labelledby="s5"><div class="wrap narrow">
+  <h2 id="s5">Sources</h2>
+  <p class="muted note">The GigaMail <a href="https://github.com/adecubed/gigamail/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG.md</a>, version 0.6.9: &ldquo;Mail and attachments can be masked before the agent reads them&rdquo; and &ldquo;The agent can write the values it only saw masked, and you see them before the mail leaves&rdquo;, and <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> on masking. No mailbox data is shown: the placeholders are examples.</p>
+</div></section>
+</main>
+
+<footer class="site-foot" style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">The inbox that has it all. Even your AI agent.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Product</b><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../#download">Download</a><a href="../security.html">Security</a><a href="../email-check.html">Email check</a><a href="../mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Resources</b><a href="../changelog.html">What's new</a><a href="../blog/">Blog</a><a href="../install.html">Install</a><a href="../#setup-mcp">Developers (MCP)</a><a href="../mcp-map.html">MCP map</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Compare</b><a href="../gigamail-vs-agentmail.html">vs AgentMail</a><a href="../gigamail-vs-composio.html">vs Composio</a><a href="../gigamail-vs-copilot.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Legal</b><a href="../terms.html">Terms of Service</a><a href="../privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">License</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contact</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Report a bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span>EN · <a href="../it.html" hreflang="it" lang="it">IT</a> · <a href="../zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
+</body>
+</html>
