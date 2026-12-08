@@ -1,7 +1,8 @@
 // "Why you leaving?": on a computer, when the pointer leaves the page
 // through the top edge (towards the tabs or the close button), a small
 // question asks why, once per browser. A click on an answer counts one
-// anonymous 'exit_reason' event; closing it counts nothing. "Downloading
+// anonymous 'exit_reason' event. Showing it counts one 'exit_shown', closing
+// it without an answer one 'exit_closed'; neither carries anything else. "Downloading
 // GigaMail" also starts the download, through the page's main button. Phones get
 // nothing: there is no reliable sign that someone is about to leave.
 import {analyticsConfig} from './business/analytics-config.js';
@@ -92,8 +93,16 @@ export function install(doc = document, win = window, config = analyticsConfig, 
     back = null;
     doc.removeEventListener('keydown', onKey);
   };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  let answered = false;
+  // Closed by the visitor (×, Escape, a click outside) before any answer.
+  const dismiss = () => {
+    if (!back) return;
+    if (!answered) track('exit_closed', {}, config, win);
+    close();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
   const answer = (reason, words) => {
+    answered = true;
     track('exit_reason', words ? {text: reason, detail: words} : {text: reason}, config, win);
     if (reason === 'will_try') {
       // Straight to the download: the page's main button already points at
@@ -115,10 +124,11 @@ export function install(doc = document, win = window, config = analyticsConfig, 
     doc.removeEventListener('mouseout', onOut);
     markSeen(win);
     back = build(doc, t, answer);
-    back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
-    back.querySelector('.xi-x').addEventListener('click', close);
+    back.addEventListener('click', (ev) => { if (ev.target === back) dismiss(); });
+    back.querySelector('.xi-x').addEventListener('click', dismiss);
     doc.addEventListener('keydown', onKey);
     doc.body.append(back);
+    track('exit_shown', {}, config, win);
   };
   doc.addEventListener('mouseout', onOut);
   return true;

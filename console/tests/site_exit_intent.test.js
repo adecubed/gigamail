@@ -72,8 +72,11 @@ test('an answer counts one event; closing counts none', async () => {
   t = 9000;
   leave(win, doc);
   doc.querySelector('[data-reason="not_safe"]').click();
-  assert.deepEqual(sent, [{ type: 'exit_reason', site: 'gigamail', text: 'not_safe' }]);
+  assert.deepEqual(sent, [{ type: 'exit_shown', site: 'gigamail' },
+    { type: 'exit_reason', site: 'gigamail', text: 'not_safe' }]);
   assert.equal(doc.querySelector('.xi-thanks').hidden, false);
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+  assert.deepEqual(sent.map(e => e.type), ['exit_shown', 'exit_reason'], 'closing after an answer counts no exit_closed');
 });
 
 test('Other is a box to write in: it sends the words, trimmed and capped', async () => {
@@ -90,26 +93,27 @@ test('Other is a box to write in: it sends the words, trimmed and capped', async
   const input = form.querySelector('input');
   input.value = '   ';
   form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-  assert.equal(sent.length, 0, 'an empty answer sends nothing');
+  assert.equal(sent.length, 1, 'an empty answer sends nothing');
   input.value = '  ' + 'x'.repeat(MAX_TEXT + 50);
   form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].text, 'other');
-  assert.equal(sent[0].detail.length, MAX_TEXT);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].text, 'other');
+  assert.equal(sent[1].detail.length, MAX_TEXT);
 });
 
-test('Escape and a click outside close it', async () => {
+test('×, Escape and a click outside close it and count one exit_closed', async () => {
   const { install } = await load();
-  for (const how of ['escape', 'outside']) {
+  for (const how of ['x', 'escape', 'outside']) {
     const { win, doc, sent } = page();
     let t = 0;
     install(doc, win, CONFIG, () => t);
     t = 9000;
     leave(win, doc);
-    if (how === 'escape') doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
+    if (how === 'x') doc.querySelector('.xi-x').click();
+    else if (how === 'escape') doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape' }));
     else doc.querySelector('.xi-back').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     assert.equal(doc.querySelector('.xi'), null, how);
-    assert.equal(sent.length, 0, how);
+    assert.deepEqual(sent.map(e => e.type), ['exit_shown', 'exit_closed'], how);
   }
 });
 
@@ -124,7 +128,8 @@ test('Downloading GigaMail counts the answer and clicks the main download button
   t = 9000;
   leave(win, doc);
   doc.querySelector('[data-reason="will_try"]').click();
-  assert.deepEqual(sent, [{ type: 'exit_reason', site: 'gigamail', text: 'will_try' }]);
+  assert.deepEqual(sent.map(e => e.type), ['exit_shown', 'exit_reason']);
+  assert.equal(sent[1].text, 'will_try');
   assert.equal(clicked, 1);
   assert.equal(doc.querySelector('.xi'), null);
 });
