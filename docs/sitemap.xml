@@ -206,7 +206,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/blog/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://gigamail.ai/blog/hidden-text.html</loc>
@@ -243,5 +243,9 @@
   <url>
     <loc>https://gigamail.ai/blog/archive-stopped-syncing.html</loc>
     <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/blog/masked-before-the-agent-reads.html</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
 </urlset>
