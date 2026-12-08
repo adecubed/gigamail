@@ -72,8 +72,8 @@ html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font
 /* "Why you leaving?" (exit-intent.js): white card in ink, whatever the theme. */
 .xi-back{position:fixed;inset:0;background:rgba(22,18,26,.45);display:flex;align-items:center;justify-content:center;z-index:1000}
 .xi{position:relative;background:#fff;color:#16121A;border:3px solid #16121A;border-radius:22px;box-shadow:8px 8px 0 #16121A;width:min(440px,92vw);padding:22px 26px 26px;text-align:center;transform:rotate(-1deg)}
-.xi img{width:100%;max-width:330px;height:auto;display:block;margin:0 auto}
-.xi h2{font-size:42px!important;margin:6px 0 14px;color:#16121A!important}
+.xi img{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
+.xi h2{font-size:40px!important;margin:4px 0 8px;color:#16121A!important}
 .xi .xi-o{display:block;width:100%;margin-top:11px;background:#fff;border:2.5px solid #16121A;border-radius:12px;box-shadow:4px 4px 0 #16121A;padding:10px;font-size:23px;color:#16121A;cursor:pointer}
 .xi .xi-o:hover,.xi .xi-o:focus-visible{background:#FCE8F2}
 .xi-other{display:flex;gap:10px;margin-top:11px}
@@ -83,3 +83,8 @@ html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font
 .xi-x{position:absolute;top:8px;right:14px;background:none;border:0;font-size:32px;line-height:1;color:#16121A;cursor:pointer}
 .xi-thanks{font-size:26px;margin-top:6px}
 .xi [hidden]{display:none!important}
+.xi-sub{font-size:20px;line-height:1.2;margin:0 0 8px;color:#4a4350}
+.xi .xi-o{padding:8px;font-size:22px;margin-top:9px}
+.xi-note{font-size:18px;line-height:1.2;margin:14px 0 0;color:#6b6470}
+.xi-other input{border-style:dashed!important;background:#FFF8FB!important}
+.xi-other input::placeholder{color:#6b6470;opacity:1}

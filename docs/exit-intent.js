@@ -1,7 +1,8 @@
 // "Why you leaving?": on a computer, when the pointer leaves the page
 // through the top edge (towards the tabs or the close button), a small
 // question asks why, once per browser. A click on an answer counts one
-// anonymous 'exit_reason' event; closing it counts nothing. Phones get
+// anonymous 'exit_reason' event; closing it counts nothing. "Downloading
+// GigaMail" also starts the download, through the page's main button. Phones get
 // nothing: there is no reliable sign that someone is about to leave.
 import {analyticsConfig} from './business/analytics-config.js';
 import {deviceInfo, track} from './business/analytics.js';
@@ -11,17 +12,20 @@ export const MIN_MS = 8000;   // no question to someone who just arrived
 export const MAX_TEXT = 200;
 
 const TEXT = {
-  en: {title: 'Why you leaving?', complicated: 'Looks too complicated', no_agents: "I don't use AI agents",
-    not_safe: "Not sure it's safe", other: 'Other', placeholder: 'Tell us in a few words', send: 'Send',
-    close: 'Close', thanks: 'Thanks, we read every answer.'},
-  it: {title: 'Perché te ne vai?', complicated: 'Sembra troppo complicato', no_agents: 'Non uso agenti AI',
-    not_safe: 'Non sono sicuro che sia sicuro', other: 'Altro', placeholder: 'Dicci in poche parole', send: 'Invia',
-    close: 'Chiudi', thanks: 'Grazie, leggiamo ogni risposta.'},
-  zh: {title: '为什么要走？', complicated: '看起来太复杂', no_agents: '我不用 AI 智能体',
-    not_safe: '不确定是否安全', other: '其他', placeholder: '简单说说原因', send: '发送',
-    close: '关闭', thanks: '谢谢，每条回答我们都会看。'},
+  en: {title: 'Why you leaving?!', note: "We're a young open-source project: your feedback helps us.",
+    complicated: "Too complicated. I'm out.", no_agents: 'AI agents? In this economy?',
+    not_safe: 'Give an AI my inbox? lol no.', will_try: 'Cool meme. Downloading GigaMail.', other: 'Other',
+    placeholder: 'Other? Write it here...', send: 'Send', close: 'Close', thanks: "Noted. We'll cry about it later."},
+  it: {title: 'Perché te ne vai?!', note: 'Siamo un progetto open source giovane: il tuo feedback ci aiuta.',
+    complicated: 'Troppo complicato, ciao.', no_agents: 'Agenti AI? Anche no.',
+    not_safe: "Dare la mia posta a un'AI? Ma figurati.", will_try: 'Bel meme. Scarico GigaMail.', other: 'Altro',
+    placeholder: 'Altro? Scrivilo qui...', send: 'Invia', close: 'Chiudi', thanks: 'Ricevuto. Piangeremo dopo.'},
+  zh: {title: '为什么要走？！', note: '我们是一个年轻的开源项目，你的反馈对我们有帮助。',
+    complicated: '太复杂了，溜了。', no_agents: 'AI 智能体？不需要。',
+    not_safe: '把邮箱交给 AI？算了吧。', will_try: '表情包不错，我下载 GigaMail。', other: '其他',
+    placeholder: '其他？写在这里……', send: '发送', close: '关闭', thanks: '收到。我们待会儿再哭。'},
 };
-export const REASONS = ['complicated', 'no_agents', 'not_safe'];
+export const REASONS = ['complicated', 'no_agents', 'not_safe', 'will_try'];
 
 export function textFor(lang) {
   return TEXT[(lang || 'en').slice(0, 2).toLowerCase()] || TEXT.en;
@@ -46,11 +50,12 @@ export function build(doc, t, answer) {
     + '<button type="button" class="xi-x">×</button>'
     + '<img src="/shots/leaving.webp" alt="" width="330" height="220">'
     + '<h2 class="h"></h2><div class="xi-opts"></div>'
-    + '<form class="xi-other" hidden><input maxlength="' + MAX_TEXT + '"><button type="submit" class="xi-o"></button></form>'
-    + '<p class="xi-thanks" hidden></p></div>';
+    + '<form class="xi-other"><input maxlength="' + MAX_TEXT + '"><button type="submit" class="xi-o"></button></form>'
+    + '<p class="xi-thanks" hidden></p><p class="xi-note"></p></div>';
   const box = back.querySelector('.xi');
   box.setAttribute('aria-label', t.title);
   back.querySelector('h2').textContent = t.title;
+  back.querySelector('.xi-note').textContent = t.note;
   back.querySelector('.xi-x').setAttribute('aria-label', t.close);
   const opts = back.querySelector('.xi-opts');
   const form = back.querySelector('.xi-other');
@@ -58,18 +63,14 @@ export function build(doc, t, answer) {
   input.placeholder = t.placeholder;
   input.setAttribute('aria-label', t.other);
   form.querySelector('button').textContent = t.send;
-  for (const key of [...REASONS, 'other']) {
+  // Other is a box to write in, always open under the answers.
+  for (const key of REASONS) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = 'xi-o';
     b.dataset.reason = key;
     b.textContent = t[key];
-    b.addEventListener('click', () => {
-      if (key !== 'other') { answer(key); return; }
-      form.hidden = false;
-      b.hidden = true;
-      input.focus();
-    });
+    b.addEventListener('click', () => answer(key));
     opts.append(b);
   }
   form.addEventListener('submit', (e) => {
@@ -94,6 +95,14 @@ export function install(doc = document, win = window, config = analyticsConfig, 
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   const answer = (reason, words) => {
     track('exit_reason', words ? {text: reason, detail: words} : {text: reason}, config, win);
+    if (reason === 'will_try') {
+      // Straight to the download: the page's main button already points at
+      // this visitor's installer and counts the click like any other.
+      close();
+      const cta = doc.querySelector('a.cta');
+      if (cta) cta.click(); else win.location.hash = '#download';
+      return;
+    }
     back.querySelector('.xi-opts').hidden = true;
     back.querySelector('.xi-other').hidden = true;
     const thanks = back.querySelector('.xi-thanks');

@@ -41,9 +41,9 @@ test('leaving through the top edge after a while asks once', async () => {
   leave(win, doc);
   const box = doc.querySelector('.xi');
   assert.ok(box);
-  assert.equal(box.querySelector('h2').textContent, 'Why you leaving?');
+  assert.equal(box.querySelector('h2').textContent, 'Why you leaving?!');
   assert.deepEqual([...box.querySelectorAll('.xi-opts .xi-o')].map(b => b.textContent),
-    ['Looks too complicated', "I don't use AI agents", "Not sure it's safe", 'Other']);
+    ["Too complicated. I'm out.", 'AI agents? In this economy?', 'Give an AI my inbox? lol no.', 'Cool meme. Downloading GigaMail.']);
   box.querySelector('.xi-x').click();
   assert.equal(doc.querySelector('.xi'), null);
   leave(win, doc);
@@ -76,18 +76,17 @@ test('an answer counts one event; closing counts none', async () => {
   assert.equal(doc.querySelector('.xi-thanks').hidden, false);
 });
 
-test('Other opens a box and sends the words, trimmed and capped', async () => {
+test('Other is a box to write in: it sends the words, trimmed and capped', async () => {
   const { install, MAX_TEXT } = await load();
   const { win, doc, sent } = page(WINDOWS, 'it');
   let t = 0;
   install(doc, win, CONFIG, () => t);
   t = 9000;
   leave(win, doc);
-  assert.equal(doc.querySelector('h2').textContent, 'Perché te ne vai?');
+  assert.equal(doc.querySelector('h2').textContent, 'Perché te ne vai?!');
   const form = doc.querySelector('.xi-other');
-  assert.equal(form.hidden, true);
-  doc.querySelector('[data-reason="other"]').click();
   assert.equal(form.hidden, false);
+  assert.equal(form.querySelector('input').placeholder, 'Altro? Scrivilo qui...');
   const input = form.querySelector('input');
   input.value = '   ';
   form.dispatchEvent(new win.Event('submit', { cancelable: true }));
@@ -112,4 +111,20 @@ test('Escape and a click outside close it', async () => {
     assert.equal(doc.querySelector('.xi'), null, how);
     assert.equal(sent.length, 0, how);
   }
+});
+
+test('Downloading GigaMail counts the answer and clicks the main download button', async () => {
+  const { install } = await load();
+  const { win, doc, sent } = page();
+  doc.body.insertAdjacentHTML('beforeend', '<a class="cta" href="#download">Download</a>');
+  let clicked = 0;
+  doc.querySelector('a.cta').addEventListener('click', (e) => { e.preventDefault(); clicked += 1; });
+  let t = 0;
+  install(doc, win, CONFIG, () => t);
+  t = 9000;
+  leave(win, doc);
+  doc.querySelector('[data-reason="will_try"]').click();
+  assert.deepEqual(sent, [{ type: 'exit_reason', site: 'gigamail', text: 'will_try' }]);
+  assert.equal(clicked, 1);
+  assert.equal(doc.querySelector('.xi'), null);
 });
