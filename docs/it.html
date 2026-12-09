@@ -93,7 +93,7 @@ details[open]>summary{opacity:.85}
 .console-tilt>div{transform:rotateY(-22deg) rotateX(8deg) rotateZ(1.5deg);box-shadow:-30px 50px 80px rgba(120,20,70,.25)}
 @media (max-width:700px){.console-tilt{padding:16px 0 8px;perspective:1400px}.console-tilt>div{transform:rotateY(-12deg) rotateX(5deg) scale(.94)}}
 </style>
-<link rel="stylesheet" href="./comic.css?v=1">
+<link rel="stylesheet" href="./comic.css?v=2">
 </head>
 <body>
 <div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
@@ -459,9 +459,20 @@ if (device === 'desktop' && pick) {
       glass.appendChild(cp); return cp;
     });
   }
+  // A mask clips whatever overflows the element (the counter's graffiti
+  // flower, the bolt's sparks), so it goes only on the elements the circle
+  // touches, and it is drawn PAD pixels larger than the element on every side.
+  var PAD = 60, unclip = window.CSS && CSS.supports('mask-clip', 'no-clip');
+  function clear(t) { t.style.webkitMaskImage = ''; t.style.maskImage = ''; }
   function hole(t, x, y) {
-    var m = 'radial-gradient(circle at ' + x + 'px ' + y + 'px,transparent ' + (R - 7) + 'px,#000 ' + (R - 4) + 'px)';
+    var w = t.offsetWidth, h = t.offsetHeight;
+    if (x < -R || y < -R || x > w + R || y > h + R) { clear(t); return; }
+    var m = 'radial-gradient(circle at ' + (x + PAD) + 'px ' + (y + PAD) + 'px,transparent ' + (R - 7) + 'px,#000 ' + (R - 4) + 'px)';
     t.style.webkitMaskImage = m; t.style.maskImage = m;
+    t.style.maskSize = t.style.webkitMaskSize = (w + 2 * PAD) + 'px ' + (h + 2 * PAD) + 'px';
+    t.style.maskPosition = t.style.webkitMaskPosition = -PAD + 'px ' + -PAD + 'px';
+    t.style.maskRepeat = t.style.webkitMaskRepeat = 'no-repeat';
+    if (unclip) t.style.maskClip = 'no-clip';
   }
   function place(e) {
     var hb = host.getBoundingClientRect();
@@ -476,7 +487,7 @@ if (device === 'desktop' && pick) {
   }
   function off() {
     lens.classList.remove('on');
-    targets.forEach(function (t) { t.style.webkitMaskImage = ''; t.style.maskImage = ''; });
+    targets.forEach(clear);
   }
   targets.forEach(function (t) {
     t.addEventListener('mouseenter', function (e) {
