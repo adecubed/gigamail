@@ -110,3 +110,22 @@ dialog.how::backdrop{background:rgba(22,18,26,.55)}
 dialog.how img{display:block;width:100%;height:auto}
 @media (max-width:760px){dialog.how img{width:1100px;max-width:none}}
 .how-x{position:sticky;float:right;top:8px;left:0;margin:8px 8px -48px 0;width:40px;height:40px;border-radius:50%;border:2.5px solid #16121A;background:#fff;color:#16121A;font-size:26px;line-height:1;cursor:pointer;z-index:1}
+
+/* Home: a narrower console with a speech bubble beside it. */
+.console-row{display:flex;align-items:center;justify-content:center;gap:28px}
+.console-row .console-tilt{flex:0 1 800px;min-width:0}
+.console-bubbles{flex:0 0 250px;display:flex;flex-direction:column;gap:22px}
+.console-bubble{position:relative;margin:0;background:#fff;color:#16121A;border:3px solid var(--ink,#16121A);border-radius:22px;box-shadow:5px 5px 0 var(--ink,#16121A);padding:16px 18px;font-size:21px;line-height:1.25;transform:rotate(2deg)}
+.console-bubble::before,.console-bubble::after{content:"";position:absolute;top:42%;width:0;height:0;border-style:solid}
+.console-bubble::before{left:-22px;border-width:13px 22px 13px 0;border-color:transparent var(--ink,#16121A) transparent transparent}
+.console-bubble::after{left:-15px;top:calc(42% + 4px);border-width:9px 16px 9px 0;border-color:transparent #fff transparent transparent}
+@media (max-width:900px){.console-row{flex-direction:column-reverse;gap:6px}.console-row .console-tilt{flex:none;width:100%}.console-bubbles{flex:none;max-width:420px;gap:22px}
+ .console-bubble::before{left:46%;top:auto;bottom:-22px;border-width:22px 13px 0 13px;border-color:var(--ink,#16121A) transparent transparent transparent}
+ .console-bubble::after{left:calc(46% + 4px);top:auto;bottom:-15px;border-width:16px 9px 0 9px;border-color:#fff transparent transparent transparent}}
+.console-bubble.pink{align-self:flex-start;margin-left:-6px;background:#C12679;color:#fff;font-size:24px;padding:10px 18px;transform:rotate(-3deg)}
+.console-bubble.pink::after{border-right-color:#C12679}
+@media (max-width:900px){.console-bubbles{gap:16px}.console-bubble.pink{align-self:flex-start;margin-left:18px}
+ .console-bubble.pink::after{border-right-color:transparent;border-top-color:#C12679}}
+/* Section tag above "The agent does the job. You decide." */
+.giga-tag{align-self:center;margin:0 0 -10px;background:#fff;color:#16121A;border:3px solid #C12679;border-radius:14px;box-shadow:4px 4px 0 #C12679;padding:6px 22px;font-size:34px;transform:rotate(-2deg)}
+.giga-tag span{color:#C12679}
