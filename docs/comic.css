@@ -97,3 +97,16 @@ html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font
 .nav-bubble::after{top:-9px;border-width:0 8px 10px;border-color:transparent transparent #fff}
 @keyframes nb-pop{from{opacity:0;transform:rotate(var(--tilt,0deg)) scale(.85)}to{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}}
 @media (prefers-reduced-motion:reduce){.nav-bubble{animation:none}}
+
+/* "How it works" panel next to the hero line, and its diagram (how-it-works.js). */
+.hero-row{display:flex;flex-direction:column;align-items:center;gap:26px;max-width:760px;margin:24px auto 0}
+.hero-row .hero-sub{margin:0 !important;text-align:center}
+.how-thumb{display:block;width:min(100%,540px);text-decoration:none;color:var(--p-ink);transform:rotate(-1.2deg);transition:transform .15s}
+.how-thumb img{display:block;width:100%;height:auto;border:3px solid var(--ink,#16121A);border-radius:12px;box-shadow:5px 5px 0 var(--ink,#16121A);background:#EFE9E3}
+.how-thumb span{display:block;margin-top:10px;font-size:19px;color:var(--p-muted);text-align:center}
+.how-thumb:hover,.how-thumb:focus-visible{transform:rotate(0deg) scale(1.03)}
+dialog.how{padding:0;border:3px solid #16121A;border-radius:18px;box-shadow:8px 8px 0 #16121A;background:#EFE9E3;max-width:min(1200px,96vw);max-height:92vh;overflow:auto}
+dialog.how::backdrop{background:rgba(22,18,26,.55)}
+dialog.how img{display:block;width:100%;height:auto}
+@media (max-width:760px){dialog.how img{width:1100px;max-width:none}}
+.how-x{position:sticky;float:right;top:8px;left:0;margin:8px 8px -48px 0;width:40px;height:40px;border-radius:50%;border:2.5px solid #16121A;background:#fff;color:#16121A;font-size:26px;line-height:1;cursor:pointer;z-index:1}

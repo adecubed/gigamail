@@ -95,7 +95,7 @@ details[open]>summary{opacity:.85}
 @media (max-width:700px){.console-tilt{padding:16px 0 8px;perspective:1400px}.console-tilt>div{transform:rotateY(-12deg) rotateX(5deg) scale(.94)}}
 </style>
 <style>h1{word-break:keep-all}</style>
-<link rel="stylesheet" href="./comic.css?v=2">
+<link rel="stylesheet" href="./comic.css?v=3">
 </head>
 <body>
 <div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
@@ -111,7 +111,7 @@ details[open]>summary{opacity:.85}
   <section style="max-width: 1100px; margin: 0 auto; padding: clamp(16px,5vw,56px) 20px 0; text-align: center">
     <p style="margin: 0; font-size: 15px; color: var(--p-muted)">永久免费 · Windows、macOS、Linux · 无需账号</p>
     <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">拥有 GIGA 超能力<svg class="hbolt" viewBox="0 0 40 60" aria-hidden="true" style="height:.95em;width:auto;vertical-align:-.1em;margin-left:.2em;transform:rotate(12deg);overflow:visible"><path d="M25 2.5 C19 12 12 23 6.5 33.5 L18.5 32.8 C16.6 40.5 14.7 48.5 12.8 57.5 C20 46 27 35 34.2 22.6 L21.4 23.6 C23.3 16.5 25.4 9.5 27.6 3.2 Z" fill="#C12679" stroke="var(--ink,#16121A)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 6 L33 2M35 11 L39 9" stroke="var(--ink,#16121A)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>的收件箱</h1>
-    <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">把你正在用的邮箱连接到 Claude、Codex、Hermes、OpenClaw，或任何你自己在车库里搭的智能体。它查找信息、起草回复；发送之前，会先征得你的同意。</p>
+    <div class="hero-row"><p class="hero-sub" style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">把你正在用的邮箱连接到 Claude、Codex、Hermes、OpenClaw，或任何你自己在车库里搭的智能体。它查找信息、起草回复；发送之前，会先征得你的同意。</p><a class="how-thumb" href="/shots/how-it-works.webp" data-how><img src="/shots/how-it-works.webp" width="1600" height="900" alt=""><span>点击放大</span></a></div>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="spray" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.4"/></filter></svg>
     <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-graf" aria-hidden="true"></span><span class="dl-drip" aria-hidden="true" style="right: 12px; top: 26px; height: 22px"></span><span class="dl-drip" aria-hidden="true" style="right: 2px; top: 22px; height: 14px"></span><span class="dl-label" aria-label="累计下载"><span class="dl-ch">累</span><span class="dl-ch">计</span><span class="dl-ch dl-w">下</span><span class="dl-ch">载</span></span><span class="dl-row"><span id="dl-tiles" class="dl-digits" aria-label="次下载"></span></span></div>
     <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">免费下载 GIGAMAIL</span></a>
@@ -445,7 +445,7 @@ if (device === 'desktop' && pick) {
   document.body.appendChild(svg);
   var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
   // The line above the title, the title, the line under it, the counter.
-  var targets = [h1.previousElementSibling, h1, h1.nextElementSibling, document.getElementById('dl-board')]
+  var targets = [h1.previousElementSibling, h1, document.querySelector('.hero-sub') || h1.nextElementSibling, document.getElementById('dl-board')]
     .filter(function (t) { return t && (t === h1 || t.tagName === 'P' || t.id === 'dl-board'); });
   var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
   var glass = document.createElement('div'); glass.className = 'bottle-glass';
@@ -507,8 +507,10 @@ if (device === 'desktop' && pick) {
 <script type="module">
 import {install} from './exit-intent.js';
 import {install as navBubbles} from './nav-bubbles.js';
+import {install as howItWorks} from './how-it-works.js';
 install();
 navBubbles();
+howItWorks();
 </script>
 </body>
 </html>
