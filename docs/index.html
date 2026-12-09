@@ -52,11 +52,11 @@ details>summary{list-style:none} details>summary::-webkit-details-marker{display
 details[open]>summary{opacity:.85}
 .pmenu{position:relative}
 #download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
-.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 .bottle-lens.on{opacity:1}
-.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass{position:absolute;inset:0;overflow:hidden;filter:url(#bottle) saturate(1.15);-webkit-mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%);mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%)}
 .bottle-glass>*{margin:0 !important;text-align:center}
-.bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
+.bottle-glass [hidden]{visibility:visible}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
 .hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
@@ -411,20 +411,26 @@ if (device === 'desktop' && pick) {
 }
 </script>
 <script>
-// "Bottle bottom" lens on the hero title and the line under it: under the
-// mouse a round, thick glass magnifies and bends the words, like looking
-// through the bottom of a bottle. Only with a real mouse; touch screens keep
-// the plain text.
+// "Bottle bottom" lens on the hero: under the mouse the words swell as if
+// seen through thick glass lying under the page. There is no visible glass:
+// inside a circle the text is replaced by a copy bulged by a displacement
+// map that magnifies about 1.7x at the centre and fades to no change at the
+// edge, so the swap is seamless and the flowers behind stay visible. It covers
+// the "Free forever" line, the title, the line under it and the download
+// counter. Only with a real mouse; touch screens keep the plain text.
 (function () {
   var h1 = document.querySelector('h1');
   if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  var S = 190, ZOOM = 1.6;
+  var S = 190, R = S / 2, BULGE = 0.4, SCALE = 40;
   var c = document.createElement('canvas'); c.width = c.height = 256;
   var g = c.getContext('2d'), img = g.createImageData(256, 256);
   for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
-    var dx = (x - 128) / 128, dy = (y - 128) / 128, r = Math.min(1, Math.hypot(dx, dy)), k = Math.pow(r, 2.2);
+    // Sample nearer the centre: offset = -d * BULGE * (1 - r^2)^2, zero at the rim.
+    var dx = (x - 127.5) / 127.5, dy = (y - 127.5) / 127.5, r = Math.hypot(dx, dy);
+    var m = r < 1 ? BULGE * Math.pow(1 - r * r, 2) : 0;
     var i = (y * 256 + x) * 4;
-    img.data[i] = 128 + dx * k * 127; img.data[i + 1] = 128 + dy * k * 127; img.data[i + 2] = 128; img.data[i + 3] = 255;
+    img.data[i] = 128 - dx * R * m / SCALE * 255; img.data[i + 1] = 128 - dy * R * m / SCALE * 255;
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   var ns = 'http://www.w3.org/2000/svg';
@@ -432,39 +438,55 @@ if (device === 'desktop' && pick) {
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
   svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
     + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
-    + '<feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
-    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    + '<feGaussianBlur in="raw" stdDeviation="1" result="map"/>'
+    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
   document.body.appendChild(svg);
   var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-  // The texts under the glass: the title and the paragraph right after it.
-  var targets = [h1];
-  var next = h1.nextElementSibling;
-  if (next && next.tagName === 'P') targets.push(next);
+  // The line above the title, the title, the line under it, the counter.
+  var targets = [h1.previousElementSibling, h1, h1.nextElementSibling, document.getElementById('dl-board')]
+    .filter(function (t) { return t && (t === h1 || t.tagName === 'P' || t.id === 'dl-board'); });
   var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
   var glass = document.createElement('div'); glass.className = 'bottle-glass';
-  var copies = targets.map(function (t) {
-    var cp = t.cloneNode(true); cp.removeAttribute('id'); cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0';
-    glass.appendChild(cp); return cp;
-  });
-  lens.appendChild(glass);
-  var rim = document.createElement('div'); rim.className = 'bottle-rim'; lens.appendChild(rim);
-  host.appendChild(lens);
+  lens.appendChild(glass); host.appendChild(lens);
+  var copies = [];
+  // Fresh copies on every entry: the counter changes while the page is open.
+  function copy() {
+    glass.textContent = '';
+    copies = targets.map(function (t) {
+      var cp = t.cloneNode(true);
+      [cp].concat([].slice.call(cp.querySelectorAll('[id]'))).forEach(function (el) { el.removeAttribute('id'); });
+      cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0'; cp.style.maxWidth = 'none';
+      glass.appendChild(cp); return cp;
+    });
+  }
+  function hole(t, x, y) {
+    var m = 'radial-gradient(circle at ' + x + 'px ' + y + 'px,transparent ' + (R - 7) + 'px,#000 ' + (R - 4) + 'px)';
+    t.style.webkitMaskImage = m; t.style.maskImage = m;
+  }
   function place(e) {
     var hb = host.getBoundingClientRect();
-    lens.style.transform = 'translate(' + (e.clientX - hb.left - S / 2) + 'px,' + (e.clientY - hb.top - S / 2) + 'px)';
+    lens.style.transform = 'translate(' + (e.clientX - hb.left - R) + 'px,' + (e.clientY - hb.top - R) + 'px)';
     targets.forEach(function (t, n) {
       var tb = t.getBoundingClientRect(), cp = copies[n];
       cp.style.width = tb.width + 'px';
       var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
-      cp.style.transformOrigin = ox + 'px ' + oy + 'px';
-      cp.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+      cp.style.transform = 'translate(' + (R - ox) + 'px,' + (R - oy) + 'px)';
+      hole(t, ox, oy);
     });
   }
+  function off() {
+    lens.classList.remove('on');
+    targets.forEach(function (t) { t.style.webkitMaskImage = ''; t.style.maskImage = ''; });
+  }
   targets.forEach(function (t) {
-    t.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
+    t.addEventListener('mouseenter', function (e) {
+      if (!lens.classList.contains('on')) copy();
+      place(e); lens.classList.add('on');
+    });
     t.addEventListener('mousemove', place);
     t.addEventListener('mouseleave', function (e) {
-      if (targets.indexOf(e.relatedTarget) < 0) lens.classList.remove('on');
+      var to = e.relatedTarget;
+      if (!targets.some(function (x) { return to && (x === to || x.contains(to)); })) off();
     });
   });
 })();
