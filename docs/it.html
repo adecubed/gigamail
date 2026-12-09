@@ -134,7 +134,7 @@ details[open]>summary{opacity:.85}
 
   <section style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 0; display: flex; flex-direction: column; gap: 28px">
     <h2 class="h" style="font-size: clamp(34px,4.6vw,60px); text-align: center; font-family: 'Space Grotesk', sans-serif">L'agente fa il lavoro. Decidi tu.</h2>
-    <nav style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">Novità</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approvazione</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Il tuo agente</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Regole</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendario</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archivio e ricerca</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Scrivere e inviare</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Sicurezza e privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifiche</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">App desktop</a></nav>
+    <nav class="sections" style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">Novità</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approvazione</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Il tuo agente</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Regole</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendario</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archivio e ricerca</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Scrivere e inviare</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Sicurezza e privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifiche</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">App desktop</a></nav>
     
     <div id="new" style="border-radius: 24px; overflow: hidden">
       <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="right: -26px; top: -36px; width: 150px; height: 150px"><span class="graf-card on-band" style="transform: rotate(16deg)"></span></span>
@@ -471,7 +471,9 @@ if (device === 'desktop' && pick) {
 </script>
 <script type="module">
 import {install} from './exit-intent.js';
+import {install as navBubbles} from './nav-bubbles.js';
 install();
+navBubbles();
 </script>
 </body>
 </html>

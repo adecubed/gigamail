@@ -88,3 +88,12 @@ html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font
 .xi-note{font-size:18px;line-height:1.2;margin:14px 0 0;color:#6b6470}
 .xi-other input{border-style:dashed!important;background:#FFF8FB!important}
 .xi-other input::placeholder{color:#6b6470;opacity:1}
+
+/* Section menu speech bubbles (nav-bubbles.js). */
+.nav-bubble{position:absolute;z-index:50;max-width:300px;background:#fff;color:#16121A;border:2.5px solid #16121A;border-radius:16px;box-shadow:4px 4px 0 #16121A;padding:10px 14px;font-size:19px;line-height:1.2;text-align:center;transform:rotate(var(--tilt,0deg));pointer-events:none;animation:nb-pop .14s ease-out}
+.nav-bubble[hidden]{display:none}
+.nav-bubble::before,.nav-bubble::after{content:"";position:absolute;left:var(--tail,50%);width:0;height:0;border-style:solid;transform:translateX(-50%)}
+.nav-bubble::before{top:-14px;border-width:0 11px 14px;border-color:transparent transparent #16121A}
+.nav-bubble::after{top:-9px;border-width:0 8px 10px;border-color:transparent transparent #fff}
+@keyframes nb-pop{from{opacity:0;transform:rotate(var(--tilt,0deg)) scale(.85)}to{opacity:1;transform:rotate(var(--tilt,0deg)) scale(1)}}
+@media (prefers-reduced-motion:reduce){.nav-bubble{animation:none}}
