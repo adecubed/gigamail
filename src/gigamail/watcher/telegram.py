@@ -392,18 +392,24 @@ THREAD_SEEN = "tg_thread_seen:"
 
 
 def thread_moved(tg, rid: str, rec: Dict[str, Any], rs) -> bool:
-    """True when the thread of a reply has new mails the person has not
-    seen here: they are sent to the chat, and the first tap on Approve
-    stops at them. A second tap on the same mails approves (with a PIN,
-    it asks the PIN as usual). A mail that arrives in between changes the
-    token and stops the tap again (core/thread_drift)."""
+    """True when a reply that waited has new mails in its thread the
+    person has not seen here: they are sent to the chat, and that tap on
+    Approve stops at them. The next tap on the same mails approves (with a
+    PIN, it asks the PIN as usual). A mail that arrives in between changes
+    the token and stops the tap again (core/thread_drift). A reply approved
+    soon after its draft is not looked at: one tap, as always."""
     from gigamail.core import thread_drift
     try:
+        if not thread_drift.worth_checking(rec):
+            return False
         drift = thread_drift.check(rec)
     except Exception as e:   # never stop an approval over a lookup
         logger.info("thread of %s not checked: %s", rid, e)
         return False
     if not thread_drift.holds_back(drift, rs.kv_get(THREAD_SEEN + rid, "")):
+        # read here, or nothing new: the mark is no longer needed
+        if hasattr(rs, "kv_delete"):
+            rs.kv_delete(THREAD_SEEN + rid)
         return False
     rs.kv_set(THREAD_SEEN + rid, drift["token"])
     it = policy.user_lang() == "it"

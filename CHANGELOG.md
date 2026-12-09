@@ -2,27 +2,28 @@
 
 ## Unreleased
 
-- **A reply waiting for approval shows what arrived in its thread since
-  it was drafted.** A reply is approved exactly as it was drafted, and a
-  request saved for later can wait days: meanwhile the correspondent may
-  have written again. Before a reply is approved, GigaMail looks at the
-  mailbox again. Mails that arrived after the draft from the same
-  correspondent or with the same subject are listed in the approval
-  window with the first lines of each, and **Approve stays off until you
-  open them** ("Read them"). Mails you sent yourself in that thread, from
-  another device or from webmail, are listed too but never hold Approve
-  back. The draft never changes: if the new mails change the answer,
-  reject it and ask again. A mail that arrives between reading and
-  approving asks again. On Telegram the first tap on Approve sends the
-  new mails to the chat, and a second tap approves (with the PIN, if you
-  set one); at the terminal, `gigamail approvals approve` prints them
-  above the operating system's check. The agent bar and the "Waiting for
-  you" list open the request's window instead of approving. If the
-  mailbox cannot be read, the approval is not held back. Limits: the
-  thread is matched by correspondent and subject, not by the mail's
-  threading headers, so a mail from the same person on another subject
-  counts as new; only the 30 most recent mails of the folder and of Sent
-  are looked at; rule drafts approved automatically are not checked.
+- **A reply that waited shows what arrived in its thread since it was
+  drafted.** A reply is approved exactly as it was drafted, and a request
+  saved for later can wait days: meanwhile the correspondent may have
+  written again. When a reply was saved for later, or drafted more than an
+  hour ago, GigaMail looks at the mailbox again as you open it: mails that
+  arrived after the draft from the same correspondent or with the same
+  subject are listed in the approval window under the draft, with the
+  first lines of each. Approve stays on: the draft never changes, and if
+  the new mails change the answer you reject it and ask again. Mails you
+  sent yourself in that thread are listed too. A reply approved within the
+  hour is not looked at, so approving it is as quick as before. Where you
+  cannot see the thread first, a reply that waited and has new mails opens
+  its window instead of being approved: from the agent bar and the
+  "Waiting for you" list, and on Telegram, where the first tap sends the
+  new mails to the chat and the next one approves (with the PIN, if you
+  set one). At the terminal, `gigamail approvals approve` prints them
+  above the operating system's check. If the mailbox cannot be read, the
+  approval is not held back. Limits: the thread is matched by
+  correspondent and subject, not by the mail's threading headers, so a
+  mail from the same person on another subject counts as new; only the 30
+  most recent mails of the folder and of Sent are looked at; rule drafts
+  approved automatically are not checked.
 
 ## v0.6.9 — 2026-12-04
 

@@ -64,13 +64,13 @@ class FakeMail:
         return [dict(m) for m in (self.sent if folder == "sent" else self.inbox)]
 
 
-def _reply_request(saved_ago=3600):
+def _reply_request(saved_ago=3700):
     rid = policy.store().create(
         "reply_mail",
         {"message_id": "orig", "account_id": 1, "folder": "inbox", "body": "Yes, Monday works."},
         {"replying_to": {"from": "mario.rossi@example.com", "subject": "Offer for Via Roma 10"},
          "body": "Yes, Monday works."})
-    # drafted an hour ago
+    # drafted a little over an hour ago
     with policy.store()._conn() as conn:
         conn.execute("UPDATE approvals SET created_at=? WHERE request_id=?",
                      (time.time() - saved_ago, rid))
@@ -171,6 +171,30 @@ def test_reading_releases_the_approval_until_another_mail_arrives():
     assert thread_drift.holds_back(again, drift["token"]) is True
 
 
+def test_only_a_reply_that_waited_is_worth_a_look():
+    now = time.time()
+    assert thread_drift.worth_checking(_reply_request(saved_ago=3700), now=now) is True
+    fresh = _reply_request(saved_ago=60)
+    assert thread_drift.worth_checking(fresh, now=now) is False
+    # saved for later: looked at however recent
+    policy.store().save_for_later(fresh["request_id"], by="test")
+    assert thread_drift.worth_checking(policy.store().get(fresh["request_id"]), now=now) is True
+    # decided: nothing to look at
+    policy.store().reject(fresh["request_id"], by="test")
+    assert thread_drift.worth_checking(policy.store().get(fresh["request_id"]), now=now) is False
+
+
+def test_without_previews_no_mail_is_opened():
+    now = time.time()
+    mail = FakeMail(
+        inbox=[{"id": "77", "subject": "R: Offer for Via Roma 10", "from": _from("mario.rossi@example.com"),
+                "receivedDateTime": _imap_date(now - 60), "bodyPreview": "", "folder": "INBOX"}],
+        bodies={"77": "Found the papers, no need to send them."})
+    drift = thread_drift.check(_reply_request(), mail=mail, previews=False)
+    assert [e["id"] for e in drift["new"]] == ["77"] and drift["new"][0]["preview"] == ""
+    assert mail.reads == ["orig"]
+
+
 def test_subject_prefixes_do_not_split_a_thread():
     assert thread_drift.normalize_subject("Re: FWD: R: Offer") == "offer"
     assert thread_drift.normalize_subject("AW: Offer  for  you") == "offer for you"
@@ -202,7 +226,7 @@ def client(monkeypatch):
 def moved(monkeypatch):
     mail = _moved_mailbox()
     real = thread_drift.check
-    monkeypatch.setattr(thread_drift, "check", lambda rec, mail_=None: real(rec, mail=mail))
+    monkeypatch.setattr(thread_drift, "check", lambda rec, mail_=None, **kw: real(rec, mail=mail, **kw))
     from gigamail import consent
     monkeypatch.setattr(consent, "require_human", lambda reason: True)
     from gigamail.http_api import approvals
@@ -210,7 +234,7 @@ def moved(monkeypatch):
     return mail
 
 
-def test_approve_is_refused_until_the_new_mails_are_read(client, moved):
+def test_approve_is_refused_until_the_new_mails_are_shown(client, moved):
     rid = _reply_request()["request_id"]
     thread = client.get(f"/approvals/{rid}/thread").json()
     assert [e["id"] for e in thread["new"]] == ["n1"]
@@ -232,6 +256,29 @@ def test_a_stale_token_is_refused(client, moved):
                         "from": _from("mario.rossi@example.com"), "receivedDateTime": _graph_date(time.time() - 5)})
     r = client.post(f"/approvals/{rid}/approve", params={"seen_thread": token})
     assert r.status_code == 409
+
+
+def test_a_reply_approved_soon_after_its_draft_is_not_looked_at(client, moved):
+    rid = _reply_request(saved_ago=60)["request_id"]
+    assert client.get(f"/approvals/{rid}/thread").json() == {"checked": False, "new": [], "own": [], "token": ""}
+    r = client.post(f"/approvals/{rid}/approve")
+    assert r.status_code == 200, r.text
+    assert moved.reads == []
+
+
+def test_approve_opens_no_mail_for_its_preview(client, moved):
+    rid = _reply_request()["request_id"]
+    moved.reads.clear()
+    assert client.post(f"/approvals/{rid}/approve").status_code == 409
+    assert moved.reads == ["orig"]
+
+
+def test_a_lookup_that_breaks_never_holds_the_approval(client, moved, monkeypatch):
+    def broken(rec, **kw):
+        raise RuntimeError("unexpected")
+    monkeypatch.setattr(thread_drift, "check", broken)
+    rid = _reply_request()["request_id"]
+    assert client.post(f"/approvals/{rid}/approve").status_code == 200
 
 
 def test_a_send_is_approved_without_any_lookup(client, moved):
@@ -263,29 +310,44 @@ class _RS:
     def kv_set(self, k, v):
         self.kv[k] = v
 
+    def kv_delete(self, k):
+        return self.kv.pop(k, None) is not None
+
 
 def test_telegram_first_tap_shows_the_new_mails(monkeypatch):
     from gigamail.watcher import telegram
     mail = _moved_mailbox()
     real = thread_drift.check
-    monkeypatch.setattr(thread_drift, "check", lambda rec: real(rec, mail=mail))
+    monkeypatch.setattr(thread_drift, "check", lambda rec, **kw: real(rec, mail=mail, **kw))
     rec = _reply_request()
     tg, rs = _TG(), _RS()
     assert telegram.thread_moved(tg, rec["request_id"], rec, rs) is True
     assert "Tuesday" in tg.sent[-1] and rec["request_id"] in tg.sent[-1]
-    # second tap on the same mails: through
+    # second tap on the same mails: through, and the mark goes
     assert telegram.thread_moved(tg, rec["request_id"], rec, rs) is False
+    assert rs.kv == {}
     # a new mail meanwhile: stopped again
     mail.inbox.append({"id": "n3", "subject": "Re: Offer for Via Roma 10",
                        "from": _from("mario.rossi@example.com"), "receivedDateTime": _graph_date(time.time() - 5)})
     assert telegram.thread_moved(tg, rec["request_id"], rec, rs) is True
 
 
+def test_telegram_approves_a_recent_reply_in_one_tap(monkeypatch):
+    from gigamail.watcher import telegram
+    mail = _moved_mailbox()
+    real = thread_drift.check
+    monkeypatch.setattr(thread_drift, "check", lambda rec, **kw: real(rec, mail=mail, **kw))
+    rec = _reply_request(saved_ago=60)
+    tg, rs = _TG(), _RS()
+    assert telegram.thread_moved(tg, rec["request_id"], rec, rs) is False
+    assert tg.sent == [] and mail.reads == []
+
+
 def test_cli_prints_the_new_mails(monkeypatch, capsys):
     from gigamail import cli
     mail = _moved_mailbox()
     real = thread_drift.check
-    monkeypatch.setattr(thread_drift, "check", lambda rec: real(rec, mail=mail))
+    monkeypatch.setattr(thread_drift, "check", lambda rec, **kw: real(rec, mail=mail, **kw))
     cli._print_thread_drift(_reply_request())
     out = capsys.readouterr().out
     assert "Tuesday" in out

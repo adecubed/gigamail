@@ -1,5 +1,6 @@
 """Approvazioni: il canale fuori banda (Hello / Touch ID) e l'audit."""
 import json
+import logging
 import os
 import time
 
@@ -9,6 +10,8 @@ from pydantic import BaseModel
 from gigamail import policy
 
 from .common import _who
+
+logger = logging.getLogger("gigamail.http_api.approvals")
 
 router = APIRouter()
 
@@ -77,25 +80,35 @@ def get_approval(request_id: str):
 
 @router.get("/approvals/{request_id}/thread")
 def approval_thread(request_id: str):
-    """Mails that arrived in the thread of a reply after it was drafted
-    (core/thread_drift). The approval window shows them and sends back
-    their token when the person approves having read them."""
+    """Mails that arrived in the thread of a reply that waited, after it
+    was drafted (core/thread_drift). The approval window shows them next
+    to the draft and sends back their token when the person approves. A
+    reply that did not wait is not looked at: nothing to show."""
     from gigamail.core import thread_drift
     rec = policy.store().get(request_id)
     if not rec:
         raise HTTPException(404, "Richiesta inesistente")
+    if not thread_drift.worth_checking(rec):
+        return {"checked": False, "new": [], "own": [], "token": ""}
     return thread_drift.check(rec)
 
 
 def _thread_moved(rec, seen_thread: str):
-    """409 when the thread has new mails from others that the person has
-    not read: the Approve button of the approval window works only after
-    they are opened, and sends their token. Any other caller (the agent
-    bar, an old window) is told to open the request."""
+    """409 when a reply that waited has new mails from others in its
+    thread that the person was not shown. The approval window shows them
+    as it opens and sends their token, so from there Approve goes through
+    at once; a caller that showed nothing (the agent bar, the "Waiting for
+    you" list) is told to open the window. A reply that did not wait is not
+    looked at, and a lookup that fails never holds an approval."""
     from gigamail.core import thread_drift
-    if rec.get("status") != policy.PENDING or rec.get("tool") not in thread_drift.TOOLS:
+    if not thread_drift.worth_checking(rec):
         return
-    drift = thread_drift.check(rec)
+    try:
+        # no previews: whether anything is new is all that matters here
+        drift = thread_drift.check(rec, previews=False)
+    except Exception as e:
+        logger.info("thread of %s not checked: %s", rec.get("request_id"), e)
+        return
     if not thread_drift.holds_back(drift, seen_thread):
         return
     n = len(drift["new"])

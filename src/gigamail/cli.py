@@ -344,12 +344,15 @@ def cmd_approvals_list(_args) -> int:
 
 
 def _print_thread_drift(rec) -> None:
-    """Mails that arrived in the thread after the reply was drafted, printed
-    above the OS prompt: at the terminal the person reads them right here,
-    so the approval is not held back (core/thread_drift)."""
+    """Mails that arrived in the thread after a reply that waited was
+    drafted, printed above the OS prompt: at the terminal the person reads
+    them right here, so the approval is not held back (core/thread_drift).
+    A reply approved soon after its draft is not looked at."""
     from gigamail import policy
     from gigamail.core import thread_drift
     try:
+        if not thread_drift.worth_checking(rec):
+            return
         drift = thread_drift.check(rec)
     except Exception:   # never stop an approval over a lookup
         return

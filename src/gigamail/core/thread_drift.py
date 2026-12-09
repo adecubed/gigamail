@@ -10,11 +10,16 @@ and meanwhile the correspondent may have written again ("found it, no need
 to send the file", "the price changed"). The person approving saw the
 draft, not the thread.
 
-So before a reply is approved, GigaMail looks at the mailbox again: mails
-that arrived after the draft from the same correspondent or with the same
-subject are "new in the thread", and the person reads them before the
-Approve button works. The draft is never changed: if the new mails change
-the answer, the person rejects and asks again.
+So before a reply that waited is approved, GigaMail looks at the mailbox
+again: mails that arrived after the draft from the same correspondent or
+with the same subject are "new in the thread", and the approval window
+shows them next to the draft. The draft is never changed: if the new mails
+change the answer, the person rejects and asks again.
+
+Only a request that waited is looked at: one saved for later, or drafted
+more than STALE_AFTER ago. Most replies are approved minutes after the
+draft, when the thread has not moved; looking at the mailbox for them
+would only make every approval slower.
 
 Mails the person sent themselves in that thread (from another device, or
 from webmail) are shown too, but do not hold the approval back: reading
@@ -30,6 +35,7 @@ is worth a look.
 import hashlib
 import logging
 import re
+import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Callable, Dict, List, Optional
@@ -37,6 +43,8 @@ from typing import Any, Callable, Dict, List, Optional
 logger = logging.getLogger("gigamail.thread_drift")
 
 TOOLS = ("reply_mail",)
+# A reply approved within this many seconds of its draft is not looked at.
+STALE_AFTER = 3600
 # How many recent mails per folder are looked at. A thread that moved by
 # more than this while a draft waited is a thread to re-read anyway.
 SCAN = 30
@@ -125,7 +133,22 @@ def _entry(message: Dict[str, Any], own: bool) -> Dict[str, Any]:
     }
 
 
-def check(rec: Dict[str, Any], mail=None) -> Dict[str, Any]:
+def worth_checking(rec: Dict[str, Any], now: Optional[float] = None) -> bool:
+    """True for a pending reply that waited: saved for later, or drafted
+    more than STALE_AFTER seconds ago. Any other request is approved with
+    no lookup at all."""
+    if not rec or rec.get("tool") not in TOOLS:
+        return False
+    from gigamail import policy
+    if rec.get("status") != policy.PENDING:
+        return False
+    if rec.get("saved_at"):
+        return True
+    created = float(rec.get("created_at") or 0)
+    return (time.time() if now is None else now) - created >= STALE_AFTER
+
+
+def check(rec: Dict[str, Any], mail=None, previews: bool = True) -> Dict[str, Any]:
     """New mails in the thread of a pending reply request.
 
     Returns {"checked": bool, "new": [...], "own": [...], "token": str}.
@@ -133,6 +156,8 @@ def check(rec: Dict[str, Any], mail=None) -> Dict[str, Any]:
     "own" are mails the account itself sent (shown, never holding back).
     checked=False means the mailbox could not be read: the approval is not
     held back by a lookup that failed, and the reason is in "error".
+    With previews=False no mail is opened for its first lines: enough to
+    know whether anything is new, which is all the approval itself needs.
     """
     empty = {"checked": False, "new": [], "own": [], "token": ""}
     if not rec or rec.get("tool") not in TOOLS:
@@ -194,7 +219,7 @@ def check(rec: Dict[str, Any], mail=None) -> Dict[str, Any]:
         out = []
         for i, m in enumerate(items):
             e = _entry(m, is_own)
-            e["preview"] = _preview_text(m, read) if i < PREVIEWS else ""
+            e["preview"] = _preview_text(m, read) if previews and i < PREVIEWS else ""
             out.append(e)
         return out
 
