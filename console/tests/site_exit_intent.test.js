@@ -35,10 +35,12 @@ test('leaving through the top edge after a while asks once', async () => {
   assert.equal(install(doc, win, CONFIG, () => t), true);
   leave(win, doc);
   assert.equal(doc.querySelector('.xi'), null, 'not to someone who just arrived');
-  t = 9000;
+  t = 2500;
   leave(win, doc, 300);
   assert.equal(doc.querySelector('.xi'), null, 'not when the pointer stays low');
-  leave(win, doc);
+  leave(win, doc, 11);
+  assert.equal(doc.querySelector('.xi'), null, 'not below the top band');
+  leave(win, doc, 8);   // a fast exit last seen just below the edge
   const box = doc.querySelector('.xi');
   assert.ok(box);
   assert.equal(box.querySelector('h2').textContent, 'Why you leaving?!');
@@ -132,4 +134,12 @@ test('Downloading GigaMail counts the answer and clicks the main download button
   assert.equal(sent[1].text, 'will_try');
   assert.equal(clicked, 1);
   assert.equal(doc.querySelector('.xi'), null);
+});
+
+test('without a main download button, Downloading GigaMail goes to the home downloads', async () => {
+  const { homeDownloads } = await load();
+  assert.equal(homeDownloads('en'), '/#download');
+  assert.equal(homeDownloads('it'), '/it.html#download');
+  assert.equal(homeDownloads('zh-Hans'), '/zh.html#download');
+  assert.equal(homeDownloads(''), '/#download');
 });

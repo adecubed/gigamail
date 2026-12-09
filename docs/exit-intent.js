@@ -9,7 +9,8 @@ import {analyticsConfig} from './business/analytics-config.js';
 import {deviceInfo, track} from './business/analytics.js';
 
 export const SEEN_KEY = 'gm_exit_seen';
-export const MIN_MS = 8000;   // no question to someone who just arrived
+export const MIN_MS = 2000;   // no question to someone who just arrived
+export const TOP_PX = 10;     // a fast exit can be last seen a few pixels below the edge
 export const MAX_TEXT = 200;
 
 const TEXT = {
@@ -26,6 +27,12 @@ const TEXT = {
     not_safe: '把邮箱交给 AI？算了吧。', will_try: '表情包不错，我下载 GigaMail。', other: '其他',
     placeholder: '其他？写在这里……', send: '发送', close: '关闭', thanks: '收到。我们待会儿再哭。'},
 };
+// Pages without a main download button send "Downloading GigaMail" to the
+// download section of the home in the page's language.
+export function homeDownloads(lang) {
+  const l = (lang || 'en').slice(0, 2).toLowerCase();
+  return (l === 'it' ? '/it.html' : l === 'zh' ? '/zh.html' : '/') + '#download';
+}
 export const REASONS = ['complicated', 'no_agents', 'not_safe', 'will_try'];
 
 export function textFor(lang) {
@@ -39,9 +46,10 @@ function markSeen(win) {
   try { win.localStorage.setItem(SEEN_KEY, '1'); } catch { /* storage off: shown at most once per page */ }
 }
 
-// Leaving through the top edge, with the pointer outside the page.
+// Leaving the window (no element to go to) through the top edge, or within
+// TOP_PX of it: a fast pointer is often last seen just below the edge.
 export function isExit(e) {
-  return !e.relatedTarget && e.clientY <= 0;
+  return !e.relatedTarget && e.clientY <= TOP_PX;
 }
 
 export function build(doc, t, answer) {
@@ -109,7 +117,7 @@ export function install(doc = document, win = window, config = analyticsConfig, 
       // this visitor's installer and counts the click like any other.
       close();
       const cta = doc.querySelector('a.cta');
-      if (cta) cta.click(); else win.location.hash = '#download';
+      if (cta) cta.click(); else win.location.href = homeDownloads(doc.documentElement.lang);
       return;
     }
     back.querySelector('.xi-opts').hidden = true;
