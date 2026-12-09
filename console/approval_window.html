@@ -31,6 +31,12 @@
   .edit .note-row textarea{ flex:1; }
   .toolbar{ display:flex; gap:8px; align-items:center; padding:10px 14px; flex-shrink:0; border-top:1px solid var(--gm-line,#e6e6ec); }
   .status{ flex:1; font-size:12px; min-width:0; }
+  .thread{ padding:8px 16px; border-top:1px solid var(--gm-line,#e6e6ec); background:var(--gm-warn-bg,#fff7e6); font-size:13px; max-height:40vh; overflow:auto; }
+  .thread-top{ display:flex; align-items:center; gap:10px; justify-content:space-between; }
+  .thread-head{ font-weight:600; }
+  .thread-item{ margin-top:6px; }
+  .thread-who{ font-weight:500; }
+  .thread-preview{ color:var(--gm-muted,#666); white-space:pre-wrap; word-break:break-word; }
   .btn{ padding:8px 14px; border-radius:10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--gm-line,#e6e6ec); background:transparent; }
   .btn:disabled{ opacity:.5; cursor:default; }
   .send-btn{ padding:8px 16px; border-radius:10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; border:none; }
@@ -64,6 +70,11 @@
   <div class="row" id="rowAtt"><span class="field-label" data-i18n="detail_attachments">Allegati</span><span class="field-value" id="attachments"></span></div>
 </div>
 <div class="body" id="body"></div>
+<div class="thread" id="thread" style="display:none">
+  <div class="thread-top"><span class="thread-head" id="threadHead"></span><button class="btn" id="btnThread" type="button" data-i18n="aw_thread_show">Leggile</button></div>
+  <div class="thread-list" id="threadList"></div>
+  <div class="hint" id="threadHint" data-i18n="aw_thread_read_first">Approva si accende dopo averle lette. Se cambiano la risposta, rifiuta e chiedine un'altra.</div>
+</div>
 <div class="hint hello-hint" id="helloHint" style="display:none; padding:6px 16px 0" data-i18n="agent_rule_needs_hello">Questa approvazione chiede Windows Hello / Touch ID / PIN su Linux.</div>
 <div class="edit" id="editBox">
   <div class="hint" id="editTextHint" data-i18n="aw_edit_text_hint">Correggi il testo qui sotto: Invia modificata manda questa versione.</div>

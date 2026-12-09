@@ -320,6 +320,8 @@ def action(w, tg, act: str, rid: str, rs, message_id: int = 0) -> None:
                 "files: it can be approved only at the PC, where the whole "
                 "path is shown. From here you can reject or ask for changes.")
             return
+        if thread_moved(tg, rid, rec, rs):
+            return
         atteso = rs.kv_get("tg_approve_pin", "")
         if atteso:
             # Con un PIN configurato il tap non decide: apre solo la
@@ -384,6 +386,35 @@ def action(w, tg, act: str, rid: str, rs, message_id: int = 0) -> None:
             "la rifaccio e te la ripropongo.",
             f"✏️ Type the changes you want to draft {rid}: "
             "I will redo it and propose it again.")
+
+
+THREAD_SEEN = "tg_thread_seen:"
+
+
+def thread_moved(tg, rid: str, rec: Dict[str, Any], rs) -> bool:
+    """True when the thread of a reply has new mails the person has not
+    seen here: they are sent to the chat, and the first tap on Approve
+    stops at them. A second tap on the same mails approves (with a PIN,
+    it asks the PIN as usual). A mail that arrives in between changes the
+    token and stops the tap again (core/thread_drift)."""
+    from gigamail.core import thread_drift
+    try:
+        drift = thread_drift.check(rec)
+    except Exception as e:   # never stop an approval over a lookup
+        logger.info("thread of %s not checked: %s", rid, e)
+        return False
+    if not thread_drift.holds_back(drift, rs.kv_get(THREAD_SEEN + rid, "")):
+        return False
+    rs.kv_set(THREAD_SEEN + rid, drift["token"])
+    it = policy.user_lang() == "it"
+    tg.send(thread_drift.text(drift, it) + "\n\n" + (
+        f"Leggile: se la risposta va ancora bene, premi di nuovo Approva su {rid}. "
+        "Se no, rifiuta e chiedine un'altra." if it else
+        f"Read them: if the reply still fits, tap Approve on {rid} again. "
+        "If not, reject it and ask for another."))
+    policy.audit(rec.get("tool") or "", {"request_id": rid}, "thread_moved",
+                 detail=f"telegram, {len(drift['new'])} new")
+    return True
 
 
 def pin_locked(rs) -> int:

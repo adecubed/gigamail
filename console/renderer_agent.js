@@ -267,6 +267,13 @@
         el.querySelector('.agent-appr-wait')?.remove();
         buttons.forEach((b) => { b.disabled = false; });
         btn.disabled = false;
+        // the thread moved since the draft: the approval window shows the
+        // new mails, and approving there is the only way through
+        if (e && e.code === 'thread_moved') {
+          say('note', L('agent_thread_moved', 'Nel thread sono arrivate mail nuove: apro la richiesta per leggerle.'));
+          window.electronAPI.openApprovalWindow?.(a.request_id, 'show');
+          return;
+        }
         say('error', `${L('agent_not_approved', 'Non approvata')}: ${e.message || e}`);
         return;
       }

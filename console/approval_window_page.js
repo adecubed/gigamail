@@ -9,6 +9,12 @@ let action = 'show';
 let editing = false;     // the edit box is open: the text can be corrected in place
 let added = [];          // files the person adds while editing: {name, data_b64, size}
 const MAIL_TOOLS = ['send_mail', 'reply_mail'];
+// Mails that arrived in the thread after the reply was drafted (the
+// backend's /thread). New mails from others keep Approve off until they
+// are opened; Approve then sends their token, so one arriving later asks
+// again. The draft itself never changes.
+let thread = null;
+let threadSeen = false;
 
 function T(key, fallback) {
   const t = window.i18n && window.i18n.t ? window.i18n.t(key) : '';
@@ -102,7 +108,7 @@ function updateButtons() {
   }
   const open = isOpen(current);
   const noteTyped = $('note').value.trim().length > 0;
-  const approveOn = open && (!editing || (hasChanges() && !noteTyped));
+  const approveOn = open && (!editing || (hasChanges() && !noteTyped)) && !threadHolds();
   $('btnApprove').disabled = !approveOn;
   $('btnApprove').textContent = (editing && hasChanges()) ? T('aw_send_edited', 'Invia modificata') : T('aw_approve', 'Approva');
   const fixed = isFixed(current);
@@ -113,6 +119,68 @@ function updateButtons() {
   $('btnNote').disabled = fixed || !noteTyped || $('btnEdit').disabled;
   $('btnSave').style.display = fixed ? 'none' : '';
   $('btnEdit').style.display = fixed ? 'none' : '';
+}
+
+function threadHolds() {
+  return !!(thread && thread.new && thread.new.length && !threadSeen);
+}
+
+function threadLine(e) {
+  const who = e.own ? T('aw_thread_you', 'Tu') : (e.from_name || e.from || '?');
+  return `${who} — «${e.subject || ''}»${e.received ? ` (${e.received})` : ''}`;
+}
+
+function renderThread() {
+  const box = $('thread');
+  if (!box) return;
+  const news = (thread && thread.new) || [];
+  const own = (thread && thread.own) || [];
+  if (!news.length && !own.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const n = news.length;
+  $('threadHead').textContent = n
+    ? T('aw_thread_new', 'Nel thread sono arrivate {n} mail dopo questa bozza.').replace('{n}', String(n))
+    : T('aw_thread_own', 'Nel thread hai scritto tu dopo questa bozza.');
+  $('btnThread').style.display = (n && !threadSeen) ? '' : 'none';
+  $('btnThread').textContent = T('aw_thread_show', 'Leggile');
+  const list = $('threadList');
+  list.textContent = '';
+  list.style.display = (threadSeen || !n) ? '' : 'none';
+  for (const e of [...news, ...own]) {
+    const item = document.createElement('div');
+    item.className = 'thread-item';
+    const head = document.createElement('div');
+    head.className = 'thread-who';
+    head.textContent = threadLine(e);
+    item.appendChild(head);
+    if (e.preview) {
+      const p = document.createElement('div');
+      p.className = 'thread-preview';
+      p.textContent = e.preview;
+      item.appendChild(p);
+    }
+    list.appendChild(item);
+  }
+  $('threadHint').style.display = (n && !threadSeen) ? '' : 'none';
+  $('threadHint').textContent = T('aw_thread_read_first', 'Approva si accende dopo averle lette. Se cambiano la risposta, rifiuta e chiedine un\'altra.');
+}
+
+async function loadThread() {
+  if (!current || current.tool !== 'reply_mail' || !isOpen(current)) return;
+  try {
+    const t = await api(`/approvals/${encodeURIComponent(current.request_id)}/thread`);
+    const changed = !thread || thread.token !== t.token;
+    thread = t;
+    if (changed) threadSeen = false;
+  } catch (_) { thread = null; }   // a failed lookup never holds the approval
+  renderThread();
+  updateButtons();
+}
+
+function showThread() {
+  threadSeen = true;
+  renderThread();
+  updateButtons();
 }
 
 function setEditing(on) {
@@ -300,7 +368,8 @@ async function doApprove() {
   const hint = searching ? null : setTimeout(() => say(T('aw_slow', 'Ancora un attimo: se Windows Hello è richiesto, il prompt può essere dietro le finestre (Alt+Tab).')), 4000);
   let decided = false;
   try {
-    const r = await api(`/approvals/${encodeURIComponent(current.request_id)}/approve`, { method: 'POST' });
+    const seen = (threadSeen && thread && thread.token) ? `?seen_thread=${encodeURIComponent(thread.token)}` : '';
+    const r = await api(`/approvals/${encodeURIComponent(current.request_id)}/approve${seen}`, { method: 'POST' });
     clearTimeout(hint);
     decided = true;
     if (r.status === 'executed') {
@@ -314,6 +383,9 @@ async function doApprove() {
   } catch (e) {
     clearTimeout(hint);
     say(`${T('agent_not_approved', 'Non approvata')}: ${e.message || e}`, 'err');
+    // a mail arrived while the window was open: show it, Approve waits again
+    approving = false;
+    await loadThread();
   }
   approving = false;
   if (decided) setEditing(false);
@@ -395,12 +467,14 @@ async function load(data) {
     ['btnApprove', 'btnSave', 'btnReject', 'btnEdit', 'btnNote'].forEach((id) => { $(id).disabled = true; });
     return;
   }
+  await loadThread();
   if (action === 'reject' && current.status === 'pending') await doReject();
   else if (action === 'edit' && !isFixed(current)) setEditing(true);
   else if (action === 'approve') $('btnApprove').focus();
 }
 
 $('btnApprove').addEventListener('click', doApprove);
+if ($('btnThread')) $('btnThread').addEventListener('click', showThread);
 $('btnReject').addEventListener('click', doReject);
 $('btnSave').addEventListener('click', doSave);
 $('btnEdit').addEventListener('click', doEdit);

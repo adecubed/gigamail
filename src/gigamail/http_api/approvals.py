@@ -75,8 +75,41 @@ def get_approval(request_id: str):
 
 
 
+@router.get("/approvals/{request_id}/thread")
+def approval_thread(request_id: str):
+    """Mails that arrived in the thread of a reply after it was drafted
+    (core/thread_drift). The approval window shows them and sends back
+    their token when the person approves having read them."""
+    from gigamail.core import thread_drift
+    rec = policy.store().get(request_id)
+    if not rec:
+        raise HTTPException(404, "Richiesta inesistente")
+    return thread_drift.check(rec)
+
+
+def _thread_moved(rec, seen_thread: str):
+    """409 when the thread has new mails from others that the person has
+    not read: the Approve button of the approval window works only after
+    they are opened, and sends their token. Any other caller (the agent
+    bar, an old window) is told to open the request."""
+    from gigamail.core import thread_drift
+    if rec.get("status") != policy.PENDING or rec.get("tool") not in thread_drift.TOOLS:
+        return
+    drift = thread_drift.check(rec)
+    if not thread_drift.holds_back(drift, seen_thread):
+        return
+    n = len(drift["new"])
+    msg = (f"Nel thread sono arrivate {n} mail dopo questa bozza: aprila e "
+           "leggile prima di approvare." if policy.user_lang() == "it" else
+           f"{n} new message{'s' if n != 1 else ''} in the thread since this "
+           "draft: open the request and read them before approving.")
+    policy.audit(rec["tool"], {"request_id": rec["request_id"]}, "thread_moved",
+                 detail=f"{n} new")
+    raise HTTPException(409, msg, headers={"X-GigaMail-Error": "thread_moved"})
+
+
 @router.post("/approvals/{request_id}/approve")
-def approve_request(request_id: str, request: Request = None):
+def approve_request(request_id: str, request: Request = None, seen_thread: str = ""):
     """Approva SOLO dopo una verifica dell'utente fisico (Windows Hello /
     Touch ID). Il token di sessione della console sta in un file: un
     processo puo' leggerlo e chiamare questo endpoint. Il prompt OS e'
@@ -94,6 +127,8 @@ def approve_request(request_id: str, request: Request = None):
     rec = policy.store().get(request_id)
     if not rec:
         raise HTTPException(404, "Richiesta inesistente")
+    # before the OS prompt: nobody verifies their face for a 409
+    _thread_moved(rec, seen_thread)
     # A rule request never takes the click: it always asks the OS prompt.
     clic = (request is not None and console_click.is_console_click(request.headers)
             and not console_click.send_requires_hello()

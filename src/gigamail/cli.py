@@ -343,6 +343,21 @@ def cmd_approvals_list(_args) -> int:
     return 0
 
 
+def _print_thread_drift(rec) -> None:
+    """Mails that arrived in the thread after the reply was drafted, printed
+    above the OS prompt: at the terminal the person reads them right here,
+    so the approval is not held back (core/thread_drift)."""
+    from gigamail import policy
+    from gigamail.core import thread_drift
+    try:
+        drift = thread_drift.check(rec)
+    except Exception:   # never stop an approval over a lookup
+        return
+    if drift.get("new") or drift.get("own"):
+        _console_utf8()
+        _print_safe(thread_drift.text(drift, policy.user_lang() == "it") + "\n")
+
+
 def cmd_approvals_approve(args) -> int:
     """Approva una richiesta. L'approvazione richiede una verifica
     dell'utente fisico (Windows Hello / Touch ID): un processo — incluso
@@ -372,6 +387,7 @@ def cmd_approvals_approve(args) -> int:
                         "minutes: wait for it.\n")
     else:
         print(f"Tool: {rec['tool']}\nAnteprima:\n{_fmt_preview(rec['preview'])}\n")
+        _print_thread_drift(rec)
     reason = f"GigaMail: approvare {rec['tool']} ({args.request_id})?"
     try:
         ok = consent.require_human(reason)

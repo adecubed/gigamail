@@ -446,3 +446,46 @@ test('no timeout of the window cuts the approve call short', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'approval_window_page.js'), 'utf-8');
   assert.doesNotMatch(src, /AbortController|AbortSignal|signal\s*:/);
 });
+
+test('a thread that moved since the draft keeps Approve off until the new mails are read', async () => {
+  let rec = REQ;
+  const thread = {
+    checked: true, token: 'tok1',
+    new: [{ id: 'n1', from: 'bruna@example.com', from_name: 'Bruna', subject: 'Re: Richiesta informazioni', received: '2026-12-09T10:00:00Z', preview: 'Non serve più, grazie.', own: false }],
+    own: [{ id: 's1', from: 'me@example.com', subject: 'Re: Richiesta informazioni', received: '2026-12-09T10:05:00Z', preview: '', own: true }],
+  };
+  const { w, calls, load, tick } = open((p) => {
+    if (p === '/approvals/req_1') return { status: 200, body: rec };
+    if (p === '/approvals/req_1/thread') return { status: 200, body: thread };
+    if (p === '/approvals/req_1/approve?seen_thread=tok1') { rec = { ...rec, status: 'executed', execution_outcome: 'ok' }; return { status: 200, body: { status: 'executed', outcome: 'ok' } }; }
+    return { status: 409, body: { detail: 'thread moved' } };
+  });
+  await load({ request_id: 'req_1', action: 'show' });
+  const d = w.document;
+  assert.notEqual(d.getElementById('thread').style.display, 'none');
+  assert.match(d.getElementById('threadHead').textContent, /1 mail/);
+  assert.equal(d.getElementById('threadList').style.display, 'none', 'the mails are behind one click');
+  assert.equal(d.getElementById('btnApprove').disabled, true, 'Approve waits for the reading');
+  d.getElementById('btnThread').click();
+  await tick();
+  assert.match(d.getElementById('threadList').textContent, /Non serve più/);
+  assert.match(d.getElementById('threadList').textContent, /Tu —/, 'what you wrote is shown too');
+  assert.equal(d.getElementById('btnApprove').disabled, false);
+  d.getElementById('btnApprove').click();
+  await tick();
+  assert.ok(calls.includes('POST /approvals/req_1/approve?seen_thread=tok1'), 'the approval names the mails read');
+});
+
+test('only your own mails in the thread: shown, Approve stays on', async () => {
+  const thread = { checked: true, token: '', new: [], own: [{ id: 's1', subject: 'Re: x', received: '', preview: '', own: true }] };
+  const { w, load } = open((p) => {
+    if (p === '/approvals/req_1') return { status: 200, body: REQ };
+    if (p === '/approvals/req_1/thread') return { status: 200, body: thread };
+    return { status: 404, body: { detail: 'no' } };
+  });
+  await load({ request_id: 'req_1', action: 'show' });
+  const d = w.document;
+  assert.match(d.getElementById('threadHead').textContent, /hai scritto tu/);
+  assert.equal(d.getElementById('btnThread').style.display, 'none');
+  assert.equal(d.getElementById('btnApprove').disabled, false);
+});
