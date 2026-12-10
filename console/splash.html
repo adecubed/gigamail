@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+<title>GigaMail</title>
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  body{ font-family:'Segoe UI',-apple-system,sans-serif; width:100vw; height:100vh; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:#EBF2FA; color:#1f2430; -webkit-app-region:drag; user-select:none;
+    border:2px solid rgba(0,0,0,0.85); border-radius:8px; -webkit-font-smoothing:antialiased; }
+  img{ width:64px; height:64px; }
+  .msg{ font-size:15px; font-weight:600; }
+  .sub{ font-size:12px; opacity:.65; min-height:1em; text-align:center; padding:0 24px; }
+  .bar{ width:140px; height:3px; border-radius:2px; background:rgba(0,0,0,.08); overflow:hidden; }
+  .bar::after{ content:''; display:block; width:40%; height:100%; background:#e0457b; border-radius:2px;
+    animation:slide 1.2s ease-in-out infinite; }
+  @keyframes slide{ from{ transform:translateX(-100%); } to{ transform:translateX(250%); } }
+</style>
+</head>
+<body>
+  <img src="gigamail-mark.png" alt=""/>
+  <div class="msg" id="msg">GigaMail is getting ready…</div>
+  <div class="bar"></div>
+  <div class="sub" id="sub"></div>
+  <script src="splash.js"></script>
+</body>
+</html>
