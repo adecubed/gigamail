@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **A request from your agent opens by itself when the notification has no
+  buttons.** On Windows the Approve / Reject buttons of a notification work
+  only after `gigamail://` is registered for the machine, which takes an
+  administrator prompt (Automations → Desktop notifications → Enable
+  buttons). On a PC where that was never done, someone who asked Claude,
+  Codex or ChatGPT to send a mail got a notification with nothing to press,
+  and a click on it only dismissed it. Now GigaMail opens the request's
+  window at once, with Approve, Edit and Reject, whether the console is
+  running or closed. Only for what you asked your agent: requests opened by
+  the rules on incoming mail still wait in the notification and in Waiting
+  for you. Not with desktop notifications switched off.
+
 - **GigaMail shows that it is starting.** The console waited for its
   backend before opening any window, so for a few seconds after a click on
   the icon nothing appeared, not even in the taskbar, and longer on the
