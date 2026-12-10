@@ -2,7 +2,7 @@
 // left running by a previous start, and how it finds the process.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { restartReason, pidFromNetstat, pidFromLsof } = require('../backend_reuse');
+const { restartReason, pidFromNetstat, pidFromLsof, portHeld, isConsoleBackend } = require('../backend_reuse');
 
 const OURS = { status: 'ok', service: 'gigamail-console', version: '0.4.1', pid: 4242, stale: false };
 
@@ -67,4 +67,20 @@ test('pidFromNetstat: the process listening on the port, not its clients', () =>
 test('pidFromLsof: the first pid, or none', () => {
   assert.equal(pidFromLsof('5120\n'), 5120);
   assert.equal(pidFromLsof(''), 0);
+});
+
+test('only a refused connection means the port is free', () => {
+  assert.equal(portHeld({ code: 'ECONNREFUSED' }), false);
+  // a backend that accepted the connection and never answered
+  assert.equal(portHeld(new Error('timeout')), true);
+  assert.equal(portHeld({ code: 'ECONNRESET' }), true);
+});
+
+test('a hung process on the port is stopped only when it is a console backend', () => {
+  const ours = 'C:\\GigaMail\\resources\\python\\python.exe -s -X utf8 -c "from gigamail.http_api import main; main()"';
+  assert.equal(isConsoleBackend(ours), true);
+  assert.equal(isConsoleBackend('python -c "import os; os.closerange(3, 9); from gigamail.http_api import main; main()"'), true);
+  assert.equal(isConsoleBackend('python.exe -m gigamail.server'), false, 'an MCP server is not the console backend');
+  assert.equal(isConsoleBackend('node other-service.js --port 8002'), false);
+  assert.equal(isConsoleBackend(''), false, 'unreadable command line: left alone');
 });

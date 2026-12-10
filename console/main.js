@@ -6,7 +6,7 @@ const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
-const { restartReason, pidFromNetstat, pidFromLsof } = require('./backend_reuse');
+const { restartReason, pidFromNetstat, pidFromLsof, portHeld, isConsoleBackend } = require('./backend_reuse');
 const appPaths = require('./app_paths');
 const { mt, setLang } = require('./main_i18n');
 const { isExecutableName } = require('./attachment_guard');
@@ -476,7 +476,21 @@ function startPythonServer() {
         }
       });
     });
-    req.on('error', start);
+    req.on('error', async (err) => {
+      if (!portHeld(err)) { start(); return; }
+      // A backend left running by an earlier start that holds the port and
+      // no longer answers (one hung after a day open). Starting a new one
+      // next to it failed to bind, and the window stayed on the hung one,
+      // with no mail loading. Stop it if it is ours, then start fresh.
+      const pid = backendPid();
+      if (pid && isConsoleBackend(commandLineOf(pid))) {
+        console.error(`[GIGAMAIL] Backend on port ${API_PORT} (pid ${pid}) does not answer: replacing it`);
+        if (!(await stopBackend(pid))) console.error('[GIGAMAIL] Hung backend not stopped');
+      } else if (pid) {
+        console.error(`[GIGAMAIL] Port ${API_PORT} held by pid ${pid}, not a GigaMail backend: left alone`);
+      }
+      start();
+    });
     req.setTimeout(5000, () => req.destroy(new Error('timeout')));
     req.end();
   });
@@ -508,6 +522,18 @@ function backendPid() {
     return pidFromLsof(execFileSync('lsof', ['-nP', `-iTCP:${API_PORT}`, '-sTCP:LISTEN', '-t'],
       { encoding: 'utf-8' }));
   } catch (_) { return 0; }
+}
+
+/** Command line of a process, '' if it cannot be read. */
+function commandLineOf(pid) {
+  try {
+    if (process.platform === 'win32') {
+      return execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+        `(Get-CimInstance Win32_Process -Filter "ProcessId=${parseInt(pid, 10)}").CommandLine`],
+      { encoding: 'utf-8', windowsHide: true, timeout: 10000 });
+    }
+    return execFileSync('ps', ['-o', 'args=', '-p', String(parseInt(pid, 10))], { encoding: 'utf-8' });
+  } catch (_) { return ''; }
 }
 
 /** Stop the backend that answered /health as ours, and wait for the port

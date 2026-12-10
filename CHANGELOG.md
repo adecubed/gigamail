@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The console no longer hangs on a backend that stopped answering.** The
+  backend stays running when the console closes, so the next start is
+  instant. When that backend hung (after a day open), the next console
+  could not start its own next to it and stayed on the hung one, with no
+  mail loading. Now the console checks it at start: if it holds the port
+  without answering and it is a GigaMail backend, it is stopped and a new
+  one starts. Anything else on the port is left alone.
+
 - **A notification button no longer opens the whole console.** Using
   GigaMail from Claude or Codex with the console closed, Read, Edit,
   Approve or Reject on a notification started the full console, with the
