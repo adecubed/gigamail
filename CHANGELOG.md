@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **GigaMail shows that it is starting.** The console waited for its
+  backend before opening any window, so for a few seconds after a click on
+  the icon nothing appeared, not even in the taskbar, and longer on the
+  first start after an install or an update. Now a small window says
+  "GigaMail is getting ready…" until the console is on screen. When the
+  backend is already running the console opens straight away, without it.
+
 - **The console no longer hangs on a backend that stopped answering.** The
   backend stays running when the console closes, so the next start is
   instant. When that backend hung (after a day open), the next console

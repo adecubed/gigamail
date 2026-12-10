@@ -643,6 +643,7 @@ if (!app.requestSingleInstanceLock()) {
     if (url) handleOpenUrl(url);
     // A plain launch while only a request's window is open opens the console.
     else if (consoleReady) ensureMainWindow(() => { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); });
+    else if (splashWindow && !splashWindow.isDestroyed()) splashWindow.focus();   // still starting
   });
   app.on('open-url', (event, url) => { event.preventDefault(); handleOpenUrl(url); });
   try {
@@ -659,9 +660,48 @@ if (!app.requestSingleInstanceLock()) {
 let consoleReady = false;   // backend reached and bridge up
 const mainAlive = () => !!mainWindow && !mainWindow.isDestroyed();
 
+// A small window shown while the backend starts. The console waits for the
+// backend before opening (up to 20 s, longer than that on a first start
+// after an install), and in the meantime there was nothing on screen: no
+// window, not even a taskbar button. It comes after a short delay, so a
+// backend already running opens the console with no flash of it.
+let splashWindow = null;
+const SPLASH_DELAY_MS = 400;
+
+function splashLang() {
+  const l = String(app.getLocale() || '').slice(0, 2).toLowerCase();
+  return ['it', 'zh'].includes(l) ? l : 'en';
+}
+
+function showSplash() {
+  if (consoleReady || (splashWindow && !splashWindow.isDestroyed())) return;
+  splashWindow = new BrowserWindow({
+    width: 360, height: 220, center: true, frame: false, resizable: false,
+    maximizable: false, fullscreenable: false, backgroundColor: '#EBF2FA',
+    title: 'GigaMail', show: false,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  hardenWindow(splashWindow);
+  splashWindow.once('ready-to-show', () => {
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.show();
+  });
+  splashWindow.loadFile(path.join(__dirname, 'splash.html'), { query: { lang: splashLang() } });
+}
+
+function closeSplash() {
+  const w = splashWindow;
+  splashWindow = null;
+  if (w && !w.isDestroyed()) w.destroy();
+}
+
 function ensureMainWindow(then) {
   if (mainAlive()) { then?.(); return; }
   createWindow();
+  // the console is on screen: the splash goes (the main window first, or
+  // closing the splash would leave no window and quit the app)
+  mainWindow.once('ready-to-show', closeSplash);
+  mainWindow.webContents.once('did-finish-load', closeSplash);
+  mainWindow.webContents.once('did-fail-load', closeSplash);
   startPolling();
   if (then) mainWindow.webContents.once('did-finish-load', () => setTimeout(then, 300));
 }
@@ -774,6 +814,10 @@ app.whenReady().then(async () => {
     try { app.dock.setIcon(path.join(__dirname, '..', 'docs', 'brand', 'gigamail-logo-1024.png')); } catch {}
   }
   const backendChosen = startPythonServer();
+  // Started by a notification's Approve/Read/Edit/Reply, the request's own
+  // window says that GigaMail is starting: no splash there.
+  const opensOnlyARequest = !!pendingUrl && !OpenUrl.needsMainWindow(OpenUrl.parse(pendingUrl));
+  if (!opensOnlyARequest) setTimeout(showSplash, SPLASH_DELAY_MS);
 
   // Whitelist esplicita: solo il microfono serve alle pagine (dettatura in
   // voice_mail.js). Le notifiche desktop partono dal main process e non
@@ -824,7 +868,7 @@ app.whenReady().then(async () => {
   startBridge();
   consoleReady = true;
   const url = pendingUrl; pendingUrl = '';
-  if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) handleOpenUrl(url);
+  if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) { handleOpenUrl(url); closeSplash(); }
   else ensureMainWindow(url ? () => handleOpenUrl(url) : undefined);
 
   app.on('activate', () => {

@@ -45,10 +45,10 @@ test('a console started by a toast button opens only that window', () => {
   const ready = src.slice(src.indexOf('app.whenReady().then(async'));
   // at start-up the main window (and with it the update check) waits for a
   // link that needs it; the mail polling starts with the main window
-  assert.match(ready, /if \(url && !OpenUrl\.needsMainWindow\(OpenUrl\.parse\(url\)\)\) handleOpenUrl\(url\);\s*else ensureMainWindow\(/);
+  assert.match(ready, /if \(url && !OpenUrl\.needsMainWindow\(OpenUrl\.parse\(url\)\)\) \{ handleOpenUrl\(url\);[^}]*\}\s*else ensureMainWindow\(/);
   assert.doesNotMatch(ready.slice(0, ready.indexOf("app.on('activate'")), /\bcreateWindow\(\);|\bstartPolling\(\);/);
   const create = src.slice(src.indexOf('function createWindow()'), src.indexOf('function waitForBackend'));
   assert.match(create, /checkForUpdatesAndNotify/);
   const ensure = src.slice(src.indexOf('function ensureMainWindow'), src.indexOf('function handleOpenUrl'));
-  assert.match(ensure, /createWindow\(\);\s*startPolling\(\);/);
+  assert.match(ensure, /createWindow\(\);[\s\S]*?startPolling\(\);/);
 });
