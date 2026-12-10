@@ -1273,45 +1273,11 @@ def cmd_open_url_reply(key: str) -> int:
 
 def _forward_to_console(url: str) -> bool:
     """A toast button: the console, when it runs, opens the request in
-    one of its own windows instead of this terminal. The console writes
-    where to reach it (console.json under the data folder); when it is
-    not running but installed, it is started with the URL. False when
+    one of its own windows instead of this terminal; when it is not
+    running but installed, it is started with the URL. False when
     neither is possible: the terminal flow below takes over."""
-    import json as _json
-    import os
-    import subprocess as _sp
-    import urllib.request as _ur
-
-    from gigamail.core.data_paths import app_root
-    try:
-        with open(app_root() / "console.json", encoding="utf-8") as f:
-            info = _json.load(f) or {}
-    except Exception:
-        return False
-    port, token = info.get("port"), info.get("token")
-    if port and token:
-        try:
-            req = _ur.Request(f"http://127.0.0.1:{int(port)}/open-url",
-                              data=_json.dumps({"url": url}).encode("utf-8"),
-                              headers={"Content-Type": "application/json",
-                                       "X-GigaMail-Bridge": str(token)},
-                              method="POST")
-            with _ur.urlopen(req, timeout=3) as r:
-                if 200 <= r.status < 300:
-                    return True
-        except Exception:
-            pass
-    exe = info.get("exe")
-    if exe and os.path.exists(exe):
-        try:
-            _sp.Popen([exe, *list(info.get("args") or []), f"--open-url={url}"],
-                      stdin=_sp.DEVNULL, stdout=_sp.DEVNULL, stderr=_sp.DEVNULL,
-                      **({"creationflags": 0x00000008} if os.name == "nt" else
-                         {"start_new_session": True}))
-            return True
-        except Exception:
-            return False
-    return False
+    from gigamail.core import console_link
+    return console_link.forward(url)
 
 
 def cmd_open_url(args) -> int:
