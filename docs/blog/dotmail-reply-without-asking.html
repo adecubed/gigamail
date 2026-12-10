@@ -76,12 +76,12 @@
     <li><strong>Two automatic checks stand in for you.</strong> Auto-review looks at the planned message and at whether its recipients match To and Cc. The page says that if both pass, &ldquo;your dot can send it without asking you first.&rdquo; It adds that a Dot can misunderstand a request or send sooner than expected, and tells you to forward the thread to the Dot alone, asking it not to send, if you want to review the wording.</li>
     <li><strong>Sender checks.</strong> Incoming mail must pass SPF and DMARC or it is rejected, and each Dot has a sending limit.</li>
   </ul>
-  <p>Availability, as the page states it: ChatGPT Pro and Business now, Plus &ldquo;coming soon&rdquo;, and Enterprise off by default during an admin preview. The page does not mention prompt injection, for example instructions hidden in a forwarded message. That is not a criticism: it is simply not covered there, so we say nothing about how the Dot handles it.</p>
+  <p>Availability, as the page states it: ChatGPT Pro and Business now, Plus &ldquo;coming soon&rdquo;, and Enterprise off by default during an admin preview. The page does not mention prompt injection, for example instructions hidden in a forwarded message.</p>
 </div></section>
 
 <section aria-labelledby="s2"><div class="wrap narrow">
   <h2 id="s2">A day later, Google chose differently</h2>
-  <p>On 9 December Google announced the Gemini agent and &ldquo;minis&rdquo; for Workspace. In <a href="https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace" rel="noopener">its post</a>, a team mini gets its own account at an address on your company domain, and starts with no access to your private data. A personal mini cannot send external communications without your explicit approval, and the agent pauses at confirmation gates before external actions, with admins able to set human-in-the-loop rules. The two announcements describe different products and different defaults, so this is a comparison of wording, not a ranking.</p>
+  <p>On 9 December Google announced the Gemini agent and &ldquo;minis&rdquo; for Workspace. In <a href="https://workspace.google.com/blog/product-announcements/introducing-the-gemini-agent-and-minis-in-google-workspace" rel="noopener">its post</a>, a team mini gets its own account at an address on your company domain, and starts with no access to your private data. A personal mini cannot send external communications without your explicit approval, and the agent pauses at confirmation gates before external actions, with admins able to set human-in-the-loop rules.</p>
 </div></section>
 
 <section aria-labelledby="s3"><div class="wrap narrow">
@@ -92,17 +92,11 @@
 <section aria-labelledby="s4"><div class="wrap narrow">
   <h2 id="s4">What GigaMail does</h2>
   <p>As <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> describes it, in GigaMail <code>send_mail</code> and <code>reply_mail</code> only store a request. It runs when a person approves it outside the agent, with Windows Hello or Touch ID by default, and with exactly the recipients and attachments frozen when it was created. The agent cannot approve its own request.</p>
-  <p>GigaMail also has automatic replies, and they are not the same as a Dot&rsquo;s. An <code>auto</code> rule exists only after a person approved it at the machine. It names specific senders or one folder, has a daily cap and a mandatory expiry, and replies by default only to the <code>From</code> that matched, never to <code>Reply-To</code> or to an address written in the draft (a rule can opt in to the address in the mail body, and the approval preview then flags it; v0.2.4). DMARC not passing, mailing lists and no-reply senders mean no automatic reply, and the first message from a new sender waits for a person by default. Those barriers are deterministic: no model decides whether to reply.</p>
+  <p>GigaMail also has automatic replies, and they are not the same as a Dot&rsquo;s. An <code>auto</code> rule exists only after a person approved it at the machine. It names specific senders or one folder, has a daily cap and a mandatory expiry, and replies by default only to the <code>From</code> that matched, never to <code>Reply-To</code> or to an address written in the draft. DMARC not passing, mailing lists and no-reply senders mean no automatic reply, and the first message from a new sender waits for a person by default. Those barriers are deterministic: no model decides whether to reply. Inside them, though, an <code>auto</code> rule sends without a person, so a wrong reply to a matching sender goes out.</p>
 </div></section>
 
-<section aria-labelledby="s5"><div class="wrap narrow">
-  <h2 id="s5">What this does not solve</h2>
-  <ul>
-    <li><strong>An <code>auto</code> rule sends without a person.</strong> Inside its limits it has no step to stop at, so a wrong reply to a matching sender goes out.</li>
-    <li><strong>Approval without reading.</strong> A gate outside the agent only helps if the person reads the preview.</li>
-    <li><strong>Different shape.</strong> A Dot has its own mailbox and accepts mail only from its owner. GigaMail&rsquo;s agent works on your mailbox, so it reads mail from strangers. The two threat models are not the same, and a better gate in one does not make it the better product for the other.</li>
-  </ul>
-  <p class="muted note">GigaMail is open source (AGPL-3.0) and is not mentioned in any of these documents. Sources, opened on 10 December 2026: OpenAI Help Center, &ldquo;Set up and use your Dot&rsquo;s email&rdquo;; Google Workspace blog, &ldquo;Introducing the Gemini agent and minis in Google Workspace&rdquo;, 9 December 2026. The date of the Dotmail launch comes from a secondary report (9to5Mac, 8 December 2026). GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and &ldquo;Reply rules&rdquo;; <code>CHANGELOG.md</code>, v0.2.0 and v0.2.4.</p>
+<section><div class="wrap narrow">
+  <p class="muted note">GigaMail is open source (AGPL-3.0). Sources, opened on 10 December 2026: OpenAI Help Center, &ldquo;Set up and use your Dot&rsquo;s email&rdquo;; Google Workspace blog, &ldquo;Introducing the Gemini agent and minis in Google Workspace&rdquo;, 9 December 2026. The date of the Dotmail launch comes from a secondary report (9to5Mac, 8 December 2026). GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and &ldquo;Reply rules&rdquo;; <code>CHANGELOG.md</code>, v0.2.0 and v0.2.4.</p>
 </div></section>
 </main>
 
