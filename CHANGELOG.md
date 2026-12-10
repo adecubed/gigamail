@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **A notification button no longer opens the whole console.** Using
+  GigaMail from Claude or Codex with the console closed, Read, Edit,
+  Approve or Reject on a notification started the full console, with the
+  request's window on top. Now only the request's window opens (or the
+  reply window, for Reply on a client-reply alert), and the app closes with
+  it. Opening GigaMail while that window is up brings the console as usual;
+  "Waiting for you" and a mail link still open it.
+- **A request opened from a notification is no longer called old while
+  GigaMail is still starting.** On the first start after an install or an
+  update the console takes over 20 seconds to be ready: the request's
+  window asked once, got no answer and said "Request not found: this
+  notification is old", with every button off. It now says that GigaMail
+  is starting and shows the request as soon as it can; after a minute with
+  no answer it says to close GigaMail and open it again.
+
 ## v0.6.9 — 2026-12-04
 
 - **To do (beta): a board of the day for your to-dos and the mails to answer.**

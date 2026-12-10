@@ -16,11 +16,12 @@ const REQ = {
     body: 'Gentile Bruna,\nla consegna è prevista nel 2028.', attachments: [{ name: 'A.1.pdf' }] },
 };
 
-function open(responses) {
+function open(responses, timing = {}) {
   const html = fs.readFileSync(path.join(__dirname, '..', 'approval_window.html'), 'utf-8')
     .replace(/<script src="[^"]+"><\/script>/g, '').replace(/<link[^>]+>/g, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://localhost/' });
   const w = dom.window;
+  Object.assign(w, timing);
   const calls = [];
   let loaded = null;
   w.fetch = async (url, opts = {}) => {
@@ -440,6 +441,44 @@ test('a search that fails says why and leaves the reason on screen', async () =>
   await tick();
   assert.match(d.getElementById('status').textContent, /ricerca fallita.*Claude Code gave no answer\./);
   assert.match(d.getElementById('state').textContent, /ricerca fallita/);
+});
+
+test('a backend still starting: the window says so and loads the request once it answers', async () => {
+  // the console's first start after an install: the backend answers ~25s in
+  let up = false;
+  const { w, calls, load, tick } = open((p) => {
+    if (!up) throw new TypeError('Failed to fetch');   // nothing listening yet
+    if (p === '/approvals/req_1') return { status: 200, body: REQ };
+    return { status: 404, body: { detail: 'no' } };
+  }, { GM_LOAD_RETRY_DELAY: 10 });
+  const loading = load({ request_id: 'req_1', action: 'show' });
+  await tick();
+  const d = w.document;
+  assert.match(d.getElementById('state').textContent, /GigaMail sta partendo/);
+  assert.doesNotMatch(d.getElementById('state').textContent, /non trovata/);
+  assert.equal(d.getElementById('btnApprove').disabled, true);
+  up = true;
+  await loading;
+  await tick();
+  assert.equal(d.getElementById('to').textContent, 'bruna@example.com');
+  assert.equal(d.getElementById('btnApprove').disabled, false);
+  assert.ok(calls.filter((c) => c === 'GET /approvals/req_1').length >= 2);
+});
+
+test('a backend that never answers: the window does not stay blank, it says what to do', async () => {
+  const { w, load } = open(() => new Promise(() => {}),   // accepts, never answers
+    { GM_LOAD_TIMEOUT: 10, GM_LOAD_RETRY_DELAY: 5, GM_LOAD_GIVE_UP: 60 });
+  await load({ request_id: 'req_1', action: 'show' });
+  const d = w.document;
+  assert.match(d.getElementById('state').textContent, /GigaMail non risponde/);
+  assert.equal(d.getElementById('btnApprove').disabled, true);
+});
+
+test('a request the backend does not know is still reported as old, without retrying', async () => {
+  const { w, calls, load } = open(() => ({ status: 404, body: { detail: 'no' } }), { GM_LOAD_RETRY_DELAY: 5 });
+  await load({ request_id: 'req_1', action: 'show' });
+  assert.match(w.document.getElementById('state').textContent, /non trovata/);
+  assert.equal(calls.filter((c) => c === 'GET /approvals/req_1').length, 1);
 });
 
 test('no timeout of the window cuts the approve call short', () => {

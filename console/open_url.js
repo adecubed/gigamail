@@ -27,7 +27,14 @@
     return '';
   }
 
-  const OpenUrl = { parse, fromArgv };
+  /** Whether a parsed link is shown in the main window. An approval or a
+   *  reply alert has a window of its own: a console started by one of those
+   *  buttons opens only that window. */
+  function needsMainWindow(req) {
+    return !req || (req.kind !== 'approval' && req.kind !== 'reply');
+  }
+
+  const OpenUrl = { parse, fromArgv, needsMainWindow };
   if (typeof module !== 'undefined' && module.exports) module.exports = OpenUrl;
   if (typeof window !== 'undefined') window.GMOpenUrl = OpenUrl;
 })();

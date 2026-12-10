@@ -615,7 +615,8 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', (_event, argv) => {
     const url = OpenUrl.fromArgv(argv);
     if (url) handleOpenUrl(url);
-    else if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+    // A plain launch while only a request's window is open opens the console.
+    else if (consoleReady) ensureMainWindow(() => { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); });
   });
   app.on('open-url', (event, url) => { event.preventDefault(); handleOpenUrl(url); });
   try {
@@ -624,10 +625,26 @@ if (!app.requestSingleInstanceLock()) {
   } catch (_) { /* best effort: HKLM, written by desktop-setup, is what the toasts read */ }
 }
 
+// A console started by an Approve, Read, Edit or Reply button opens only
+// that window: no main window, no update check, no mail polling, and it
+// quits when the window is closed. Someone using GigaMail from Claude or
+// Codex with the console closed pressed a toast button and got the whole
+// console each time.
+let consoleReady = false;   // backend reached and bridge up
+const mainAlive = () => !!mainWindow && !mainWindow.isDestroyed();
+
+function ensureMainWindow(then) {
+  if (mainAlive()) { then?.(); return; }
+  createWindow();
+  startPolling();
+  if (then) mainWindow.webContents.once('did-finish-load', () => setTimeout(then, 300));
+}
+
 function handleOpenUrl(url) {
   const req = OpenUrl.parse(url);
   if (!req) return;
-  if (!mainWindow) { pendingUrl = url; return; }   // handled once the window exists
+  if (!consoleReady) { pendingUrl = url; return; }   // handled once the backend answers
+  if (!mainAlive() && OpenUrl.needsMainWindow(req)) { ensureMainWindow(() => handleOpenUrl(url)); return; }
   if (req.kind === 'approval') openApprovalWindow(req.id, req.action);
   else if (req.kind === 'pending') showPendingInMain();
   else if (req.kind === 'reply') openReplyAlertWindow(req.key);
@@ -666,10 +683,13 @@ function startBridge() {
 }
 
 function popupWindow(width, height, preload, file, title) {
-  const main = mainWindow?.getBounds() || { x: 100, y: 100, width: 1280, height: 820 };
+  // Centred on the main window; on the screen when there is none.
+  const main = mainAlive() ? mainWindow.getBounds() : null;
   const win = new BrowserWindow({
-    x: main.x + Math.floor((main.width - width) / 2),
-    y: main.y + Math.floor((main.height - height) / 2),
+    ...(main ? {
+      x: main.x + Math.floor((main.width - width) / 2),
+      y: main.y + Math.floor((main.height - height) / 2),
+    } : { center: true }),
     width, height, minWidth: 420, minHeight: 360,
     frame: false, transparent: false, backgroundColor: '#EBF2FA', resizable: true,
     title, parent: childParent(), show: false,
@@ -707,7 +727,7 @@ function openReplyAlertWindow(key) {
 ipcMain.on('approval-window-close', (event) => { BrowserWindow.fromWebContents(event.sender)?.close(); });
 ipcMain.on('approval-window-minimize', (event) => { BrowserWindow.fromWebContents(event.sender)?.minimize(); });
 function showPendingInMain() {
-  if (!mainWindow) return;
+  if (!mainAlive()) { ensureMainWindow(showPendingInMain); return; }
   mainWindow.webContents.send('show-pending-view');
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
@@ -775,16 +795,14 @@ app.whenReady().then(async () => {
   await backendChosen;
   const backendReady = await waitForBackend();
   if (!backendReady) console.error('[GIGAMAIL] Backend non raggiungibile entro 20s — apro comunque la finestra');
-  createWindow();
-  startPolling();
   startBridge();
-  if (pendingUrl) {
-    const url = pendingUrl; pendingUrl = '';
-    mainWindow.webContents.once('did-finish-load', () => setTimeout(() => handleOpenUrl(url), 300));
-  }
+  consoleReady = true;
+  const url = pendingUrl; pendingUrl = '';
+  if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) handleOpenUrl(url);
+  else ensureMainWindow(url ? () => handleOpenUrl(url) : undefined);
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (BrowserWindow.getAllWindows().length === 0) ensureMainWindow();
   });
 });
 
