@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>OpenAI&apos;s Dotmail lets an agent send a reply without asking you first</title>
+    <link>https://gigamail.ai/blog/dotmail-reply-without-asking.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/dotmail-reply-without-asking.html</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <description>OpenAI's help page for Dotmail says a ChatGPT Dot can send a reply without asking when two automatic checks pass. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.</description>
+  </item>
+  <item>
     <title>The agent reads your mail without seeing the IBAN</title>
     <link>https://gigamail.ai/blog/masked-before-the-agent-reads.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/masked-before-the-agent-reads.html</guid>
