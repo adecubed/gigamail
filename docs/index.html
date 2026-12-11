@@ -52,11 +52,11 @@ details>summary{list-style:none} details>summary::-webkit-details-marker{display
 details[open]>summary{opacity:.85}
 .pmenu{position:relative}
 #download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
-.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
 .bottle-lens.on{opacity:1}
-.bottle-glass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--p-bg);filter:url(#bottle) saturate(1.15)}
+.bottle-glass{position:absolute;inset:0;overflow:hidden;filter:url(#bottle) saturate(1.15);-webkit-mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%);mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%)}
 .bottle-glass>*{margin:0 !important;text-align:center}
-.bottle-rim{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 14px,rgba(255,255,255,.10) 15px,transparent 17px),radial-gradient(circle at 50% 50%,rgba(140,200,170,.06) 40%,rgba(140,200,170,.16) 85%,rgba(255,255,255,.35) 100%),radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 22%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),inset 0 -8px 20px rgba(0,0,0,.10),0 10px 26px rgba(0,0,0,.16)}
+.bottle-glass [hidden]{visibility:visible}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
 .hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
@@ -93,7 +93,7 @@ details[open]>summary{opacity:.85}
 .console-tilt>div{transform:rotateY(-22deg) rotateX(8deg) rotateZ(1.5deg);box-shadow:-30px 50px 80px rgba(120,20,70,.25)}
 @media (max-width:700px){.console-tilt{padding:16px 0 8px;perspective:1400px}.console-tilt>div{transform:rotateY(-12deg) rotateX(5deg) scale(.94)}}
 </style>
-<link rel="stylesheet" href="./comic.css?v=1">
+<link rel="stylesheet" href="./comic.css?v=4">
 </head>
 <body>
 <div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
@@ -109,13 +109,15 @@ details[open]>summary{opacity:.85}
   <section style="max-width: 1100px; margin: 0 auto; padding: clamp(16px,5vw,56px) 20px 0; text-align: center">
     <p style="margin: 0; font-size: 15px; color: var(--p-muted)">Free forever · Windows, macOS, Linux · no account</p>
     <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">The inbox with GIGA&nbsp;<span style="white-space:nowrap">powers<svg class="hbolt" viewBox="0 0 40 60" aria-hidden="true" style="height:.95em;width:auto;vertical-align:-.1em;margin-left:.2em;transform:rotate(12deg);overflow:visible"><path d="M25 2.5 C19 12 12 23 6.5 33.5 L18.5 32.8 C16.6 40.5 14.7 48.5 12.8 57.5 C20 46 27 35 34.2 22.6 L21.4 23.6 C23.3 16.5 25.4 9.5 27.6 3.2 Z" fill="#C12679" stroke="var(--ink,#16121A)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 6 L33 2M35 11 L39 9" stroke="var(--ink,#16121A)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span></h1>
-    <p style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">Mail, calendar, identities, files and privacy, working together with Claude, Codex or any agent. It handles the inbox. You approve what goes out.</p>
+    <div class="hero-row"><p class="hero-sub" style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">Connect the email you already use to Claude, Codex, Hermes, OpenClaw or any agent you built in your garage. It finds information and drafts replies; before sending them, it asks for your OK.</p><a class="how-thumb" href="/shots/how-it-works.webp" data-how><img src="/shots/how-it-works.webp" width="1600" height="900" alt=""><span>Click to enlarge</span></a></div>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="spray" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.4"/></filter></svg>
     <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-graf" aria-hidden="true"></span><span class="dl-drip" aria-hidden="true" style="right: 12px; top: 26px; height: 22px"></span><span class="dl-drip" aria-hidden="true" style="right: 2px; top: 22px; height: 14px"></span><span class="dl-label" aria-label="Downloads so far"><span class="dl-ch">D</span><span class="dl-ch">O</span><span class="dl-ch dl-w">W</span><span class="dl-ch">N</span><span class="dl-ch">L</span><span class="dl-ch">O</span><span class="dl-ch">A</span><span class="dl-ch">D</span><span class="dl-ch">S</span><span class="dl-gap"></span><span class="dl-ch">S</span><span class="dl-ch">O</span><span class="dl-gap"></span><span class="dl-ch">F</span><span class="dl-ch">A</span><span class="dl-ch">R</span></span><span class="dl-row"><span id="dl-tiles" class="dl-digits" aria-label="downloads"></span></span></div>
     <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">DOWNLOAD GIGAMAIL FREE</span></a>
   </section>
 
-  <section style="max-width: 1180px; margin: 64px auto 0; padding: 0 20px">
+
+  <section style="max-width: 1180px; margin: 56px auto 0; padding: 0 20px">
+    <div class="console-row">
     <div class="console-tilt"><div style="background: var(--p-frame); border-radius: 28px; padding: clamp(10px,2vw,22px)">
       <picture>
         <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./shots/console-dark-phone.webp">
@@ -124,17 +126,20 @@ details[open]>summary{opacity:.85}
         <img src="./shots/console-light.webp" width="2000" height="1162" loading="lazy" alt="The GigaMail console: inbox, an open mail with its actions, and the bar to ask the agent" style="display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 20px 50px rgba(120,20,70,0.16)">
       </picture>
     </div></div>
+    <div class="console-bubbles"><p class="console-bubble">This is the console. White or black, with pink or blue buttons. From the next release, any colour you like, the background too.</p><p class="console-bubble pink">We like it pink.</p></div>
+    </div>
   <p style="text-align: center; margin: 18px 0 0; font-size: 15px"><a href="./console.html" style="color: var(--p-accentText); font-weight: 600">What every button does →</a></p>
   </section>
 
-  <section style="max-width: 1100px; margin: 0 auto; padding: 72px 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-family: 'Space Grotesk', sans-serif">
+  <section style="max-width: 1100px; margin: 0 auto; padding: 48px 20px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-family: 'Space Grotesk', sans-serif">
     <span style="font-size: 15px; color: var(--p-muted); align-self: center; margin-right: 8px">Works with</span>
     <span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Claude Code</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Codex</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Antigravity</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">OpenClaw</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Hermes</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Gmail</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Outlook</span><span style="border: 1px solid var(--p-line); border-radius: 999px; padding: 8px 16px">Any IMAP</span>
   </section>
 
   <section style="max-width: 1100px; margin: 0 auto; padding: 120px 20px 0; display: flex; flex-direction: column; gap: 28px">
+    <p class="giga-tag">The <span>GIGA</span> powers</p>
     <h2 class="h" style="font-size: clamp(34px,4.6vw,60px); text-align: center; font-family: 'Space Grotesk', sans-serif">The agent does the job. You decide.</h2>
-    <nav style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">New</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approval</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Your agent</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Rules</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendar</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archive and search</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Writing and sending</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Security and privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifications</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">Desktop app</a></nav>
+    <nav class="sections" style="display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: clamp(16px,1.6vw,20px); border-bottom: 1px solid var(--p-line); margin: 16px 0 12px"><a href="#new" style="color: var(--p-accent); padding-bottom: 14px; font-weight: 600">New</a><a href="#approval" style="color: var(--p-muted); padding-bottom: 14px">Approval</a><a href="#agents" style="color: var(--p-muted); padding-bottom: 14px">Your agent</a><a href="#rules" style="color: var(--p-muted); padding-bottom: 14px">Rules</a><a href="#calendar" style="color: var(--p-muted); padding-bottom: 14px">Calendar</a><a href="#archive" style="color: var(--p-muted); padding-bottom: 14px">Archive and search</a><a href="#writing" style="color: var(--p-muted); padding-bottom: 14px">Writing and sending</a><a href="#security" style="color: var(--p-muted); padding-bottom: 14px">Security and privacy</a><a href="#notify" style="color: var(--p-muted); padding-bottom: 14px">Notifications</a><a href="#desktop" style="color: var(--p-muted); padding-bottom: 14px">Desktop app</a></nav>
     
     <div id="new" style="border-radius: 24px; overflow: hidden">
       <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="right: -26px; top: -36px; width: 150px; height: 150px"><span class="graf-card on-band" style="transform: rotate(16deg)"></span></span>
@@ -411,20 +416,26 @@ if (device === 'desktop' && pick) {
 }
 </script>
 <script>
-// "Bottle bottom" lens on the hero title and the line under it: under the
-// mouse a round, thick glass magnifies and bends the words, like looking
-// through the bottom of a bottle. Only with a real mouse; touch screens keep
-// the plain text.
+// "Bottle bottom" lens on the hero: under the mouse the words swell as if
+// seen through thick glass lying under the page. There is no visible glass:
+// inside a circle the text is replaced by a copy bulged by a displacement
+// map that magnifies about 1.7x at the centre and fades to no change at the
+// edge, so the swap is seamless and the flowers behind stay visible. It covers
+// the "Free forever" line, the title, the line under it and the download
+// counter. Only with a real mouse; touch screens keep the plain text.
 (function () {
   var h1 = document.querySelector('h1');
   if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  var S = 190, ZOOM = 1.6;
+  var S = 190, R = S / 2, BULGE = 0.4, SCALE = 40;
   var c = document.createElement('canvas'); c.width = c.height = 256;
   var g = c.getContext('2d'), img = g.createImageData(256, 256);
   for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
-    var dx = (x - 128) / 128, dy = (y - 128) / 128, r = Math.min(1, Math.hypot(dx, dy)), k = Math.pow(r, 2.2);
+    // Sample nearer the centre: offset = -d * BULGE * (1 - r^2)^2, zero at the rim.
+    var dx = (x - 127.5) / 127.5, dy = (y - 127.5) / 127.5, r = Math.hypot(dx, dy);
+    var m = r < 1 ? BULGE * Math.pow(1 - r * r, 2) : 0;
     var i = (y * 256 + x) * 4;
-    img.data[i] = 128 + dx * k * 127; img.data[i + 1] = 128 + dy * k * 127; img.data[i + 2] = 128; img.data[i + 3] = 255;
+    img.data[i] = 128 - dx * R * m / SCALE * 255; img.data[i + 1] = 128 - dy * R * m / SCALE * 255;
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
   }
   g.putImageData(img, 0, 0);
   var ns = 'http://www.w3.org/2000/svg';
@@ -432,46 +443,77 @@ if (device === 'desktop' && pick) {
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
   svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
     + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
-    + '<feGaussianBlur in="raw" stdDeviation="3" result="map"/>'
-    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    + '<feGaussianBlur in="raw" stdDeviation="1" result="map"/>'
+    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
   document.body.appendChild(svg);
   var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-  // The texts under the glass: the title and the paragraph right after it.
-  var targets = [h1];
-  var next = h1.nextElementSibling;
-  if (next && next.tagName === 'P') targets.push(next);
+  // The line above the title, the title, the line under it, the counter.
+  var targets = [h1.previousElementSibling, h1, document.querySelector('.hero-sub') || h1.nextElementSibling, document.getElementById('dl-board')]
+    .filter(function (t) { return t && (t === h1 || t.tagName === 'P' || t.id === 'dl-board'); });
   var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
   var glass = document.createElement('div'); glass.className = 'bottle-glass';
-  var copies = targets.map(function (t) {
-    var cp = t.cloneNode(true); cp.removeAttribute('id'); cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0';
-    glass.appendChild(cp); return cp;
-  });
-  lens.appendChild(glass);
-  var rim = document.createElement('div'); rim.className = 'bottle-rim'; lens.appendChild(rim);
-  host.appendChild(lens);
+  lens.appendChild(glass); host.appendChild(lens);
+  var copies = [];
+  // Fresh copies on every entry: the counter changes while the page is open.
+  function copy() {
+    glass.textContent = '';
+    copies = targets.map(function (t) {
+      var cp = t.cloneNode(true);
+      [cp].concat([].slice.call(cp.querySelectorAll('[id]'))).forEach(function (el) { el.removeAttribute('id'); });
+      cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0'; cp.style.maxWidth = 'none';
+      glass.appendChild(cp); return cp;
+    });
+  }
+  // A mask clips whatever overflows the element (the counter's graffiti
+  // flower, the bolt's sparks), so it goes only on the elements the circle
+  // touches, and it is drawn PAD pixels larger than the element on every side.
+  var PAD = 60, unclip = window.CSS && CSS.supports('mask-clip', 'no-clip');
+  function clear(t) { t.style.webkitMaskImage = ''; t.style.maskImage = ''; }
+  function hole(t, x, y) {
+    var w = t.offsetWidth, h = t.offsetHeight;
+    if (x < -R || y < -R || x > w + R || y > h + R) { clear(t); return; }
+    var m = 'radial-gradient(circle at ' + (x + PAD) + 'px ' + (y + PAD) + 'px,transparent ' + (R - 7) + 'px,#000 ' + (R - 4) + 'px)';
+    t.style.webkitMaskImage = m; t.style.maskImage = m;
+    t.style.maskSize = t.style.webkitMaskSize = (w + 2 * PAD) + 'px ' + (h + 2 * PAD) + 'px';
+    t.style.maskPosition = t.style.webkitMaskPosition = -PAD + 'px ' + -PAD + 'px';
+    t.style.maskRepeat = t.style.webkitMaskRepeat = 'no-repeat';
+    if (unclip) t.style.maskClip = 'no-clip';
+  }
   function place(e) {
     var hb = host.getBoundingClientRect();
-    lens.style.transform = 'translate(' + (e.clientX - hb.left - S / 2) + 'px,' + (e.clientY - hb.top - S / 2) + 'px)';
+    lens.style.transform = 'translate(' + (e.clientX - hb.left - R) + 'px,' + (e.clientY - hb.top - R) + 'px)';
     targets.forEach(function (t, n) {
       var tb = t.getBoundingClientRect(), cp = copies[n];
       cp.style.width = tb.width + 'px';
       var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
-      cp.style.transformOrigin = ox + 'px ' + oy + 'px';
-      cp.style.transform = 'translate(' + (S / 2 - ox) + 'px,' + (S / 2 - oy) + 'px) scale(' + ZOOM + ')';
+      cp.style.transform = 'translate(' + (R - ox) + 'px,' + (R - oy) + 'px)';
+      hole(t, ox, oy);
     });
   }
+  function off() {
+    lens.classList.remove('on');
+    targets.forEach(clear);
+  }
   targets.forEach(function (t) {
-    t.addEventListener('mouseenter', function (e) { place(e); lens.classList.add('on'); });
+    t.addEventListener('mouseenter', function (e) {
+      if (!lens.classList.contains('on')) copy();
+      place(e); lens.classList.add('on');
+    });
     t.addEventListener('mousemove', place);
     t.addEventListener('mouseleave', function (e) {
-      if (targets.indexOf(e.relatedTarget) < 0) lens.classList.remove('on');
+      var to = e.relatedTarget;
+      if (!targets.some(function (x) { return to && (x === to || x.contains(to)); })) off();
     });
   });
 })();
 </script>
 <script type="module">
 import {install} from './exit-intent.js';
+import {install as navBubbles} from './nav-bubbles.js';
+import {install as howItWorks} from './how-it-works.js';
 install();
+navBubbles();
+howItWorks();
 </script>
 </body>
 </html>

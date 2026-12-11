@@ -1280,6 +1280,42 @@ def _deny_store_unavailable(tool: str, err: Exception) -> Dict[str, Any]:
     }
 
 
+def _show_in_console_without_buttons(request_id: str, tool: str) -> bool:
+    """A request the agent just opened, on a PC whose toast has no buttons
+    (gigamail:// is not registered for the machine, which takes a UAC
+    prompt): the console opens the request's window by itself. Someone who
+    installed GigaMail and asked Claude or Codex to send a mail got a toast
+    with nothing to press, and a click on it only dismissed it.
+
+    Only here, for a request the person at the PC asked their agent for:
+    not inside the watcher's tick, where nobody asked and a window would
+    come up over whatever they are doing. Not when desktop notifications
+    are off. True when the console is being asked; never raises, never
+    blocks."""
+    if _NOTIFY_BATCH is not None:
+        return False
+    try:
+        from gigamail.core import console_link, desktop_notify
+        if not desktop_notify.enabled():
+            return False
+        if desktop_notify.buttons_off_reason() not in ("missing", "legacy"):
+            return False
+    except Exception:
+        return False
+
+    def _open():
+        try:
+            if console_link.forward(f"gigamail://show/{request_id}"):
+                audit(tool, {"request_id": request_id}, "approval_notified",
+                      detail="console window, toast buttons off")
+        except Exception:
+            pass  # best effort, like every other channel
+
+    import threading
+    threading.Thread(target=_open, daemon=False).start()
+    return True
+
+
 def request_approval(tool: str, args: Dict[str, Any],
                      preview: Dict[str, Any]) -> Dict[str, Any]:
     """Fase 1: registra la richiesta e restituisce all'agente un riferimento
@@ -1333,6 +1369,7 @@ def request_approval(tool: str, args: Dict[str, Any],
     notify_approval_requested(request_id, tool, preview,
                               actions=toast_actions(request_id),
                               buttons=telegram_buttons(request_id))
+    _show_in_console_without_buttons(request_id, tool)
     return {
         "status": "approval_required",
         "request_id": request_id,

@@ -30,8 +30,46 @@ async function api(path, opts = {}) {
   const r = await fetch(`${API}${path}`, { headers: { 'Content-Type': 'application/json' }, ...opts });
   let data = null;
   try { data = await r.json(); } catch (_) { data = null; }
-  if (!r.ok) throw new Error((data && (data.detail || data.error)) || `HTTP ${r.status}`);
+  if (!r.ok) {
+    const err = new Error((data && (data.detail || data.error)) || `HTTP ${r.status}`);
+    err.status = r.status;   // the backend answered: not a backend still starting
+    throw err;
+  }
   return data;
+}
+
+// The first read of the request, when the console was started by the toast
+// button: the backend may still be starting (over 20 seconds on the first
+// start after an install or an update). A read with no answer is tried
+// again instead of calling the request old. No abort: a slow read is left
+// to end by itself.
+const tuned = (key, fallback) => ((typeof window !== 'undefined' && window[key] != null) ? window[key] : fallback);
+const LOAD_TIMEOUT = tuned('GM_LOAD_TIMEOUT', 4000);
+const LOAD_RETRY_DELAY = tuned('GM_LOAD_RETRY_DELAY', 1000);
+const LOAD_GIVE_UP = tuned('GM_LOAD_GIVE_UP', 60000);
+const DECISION_BUTTONS = ['btnApprove', 'btnSave', 'btnReject', 'btnEdit', 'btnNote'];
+
+function loadState(text, cls) {
+  $('state').textContent = text;
+  $('state').className = `field-value state ${cls}`;
+  DECISION_BUTTONS.forEach((id) => { $(id).disabled = true; });
+}
+
+async function firstRead(requestId) {
+  const started = Date.now();
+  for (;;) {
+    try {
+      return await Promise.race([
+        api(`/approvals/${encodeURIComponent(requestId)}`),
+        new Promise((_, reject) => { setTimeout(() => reject(new Error('no answer')), LOAD_TIMEOUT); }),
+      ]);
+    } catch (e) {
+      if (e && e.status) throw e;
+      if (Date.now() - started >= LOAD_GIVE_UP) { e.unreachable = true; throw e; }
+      loadState(T('aw_starting', 'GigaMail sta partendo: un attimo…'), 'warn');
+      await new Promise((resolve) => { setTimeout(resolve, LOAD_RETRY_DELAY); });
+    }
+  }
 }
 
 function stateOf(rec) {
@@ -360,8 +398,15 @@ async function doApprove() {
     if (r.status === 'executed') {
       const failedText = searching ? T('st_search_failed', 'ricerca fallita') : T('st_send_failed', 'invio fallito');
       const doneText = searching ? T('aw_done_search', 'Fatto: ricerca eseguita.') : T('aw_done', 'Fatto: eseguita.');
-      say(r.outcome === 'failed' ? `${failedText}: ${r.error || ''}` : doneText, r.outcome === 'failed' ? 'err' : 'ok');
-      if (r.outcome === 'failed') decided = false;   // leave the reason on screen
+      const refused = (r.outcome !== 'failed' && Array.isArray(r.refused)) ? r.refused : [];
+      if (refused.length) {
+        // sent, but the mail server turned some recipients down
+        say(`${T('aw_partly_sent', 'Sent, but the mail server refused')}: ${refused.join(', ')}`, 'warn');
+        decided = false;   // leave it on screen
+      } else {
+        say(r.outcome === 'failed' ? `${failedText}: ${r.error || ''}` : doneText, r.outcome === 'failed' ? 'err' : 'ok');
+        if (r.outcome === 'failed') decided = false;   // leave the reason on screen
+      }
     } else {
       say(`${T('aw_approved_watcher', 'Approvata: la invio ora.')}${r.error ? ' ' + r.error : ''}`, 'ok');
     }
@@ -444,12 +489,12 @@ async function doNote() {
 async function load(data) {
   action = (data && data.action) || 'show';
   try {
-    render(await api(`/approvals/${encodeURIComponent(data.request_id)}`));
+    render(await firstRead(data.request_id));
   } catch (e) {
-    $('state').textContent = T('aw_missing', 'Richiesta non trovata: questa notifica è vecchia.');
-    $('state').className = 'field-value state err';
+    loadState(e && e.unreachable
+      ? T('aw_unreachable', 'GigaMail non risponde: chiudilo e riaprilo, la richiesta resta in “Richieste in attesa”.')
+      : T('aw_missing', 'Richiesta non trovata: questa notifica è vecchia.'), 'err');
     $('body').textContent = '';
-    ['btnApprove', 'btnSave', 'btnReject', 'btnEdit', 'btnNote'].forEach((id) => { $(id).disabled = true; });
     return;
   }
   await loadThread();

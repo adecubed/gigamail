@@ -1,6 +1,113 @@
 # Changelog
 
-## Unreleased
+## v0.6.10 — 2026-12-11
+
+- **The agent bar's agent has its mail tools at every run.** Claude Code
+  and Codex asked the model while the GigaMail server was still starting
+  (five to eight seconds, over twenty on a slow disk): the run had no
+  tool, and the agent answered that it could not read the mail or the
+  account's documents, or wrote a stray line in place of the answer. With
+  Claude Code it happened at every run, with Codex about three in five.
+  Both now wait for the server, up to two minutes.
+- **Approve on a notification asks only for Windows Hello.** Since 0.6.5
+  every notification button opened the console, Approve and Reject too:
+  approving meant a window and a second click. Now Approve shows only the
+  Windows Hello prompt and sends, and Reject closes the request; a
+  notification says how it went. Read and Edit still open the request's
+  window. A request to read whole before approving (a rule, the identity,
+  a file from outside the account) opens the window on Approve as well.
+- **Windows Hello is no longer cancelled by another window.** Asked by the
+  command line, the backend or the watcher, which have no window, the
+  prompt hung on the window in front (the console, a terminal) and Windows
+  cancelled it as soon as that window lost the focus: "Canceled" without
+  the user touching it. The prompt now belongs to an invisible window of
+  GigaMail's own.
+- **A mail that reached only some recipients says so.** When the mail
+  server accepted some recipients and refused others, the mail went out
+  but the notification, Telegram, the command line and the console all
+  said "Done". They now say it was sent only in part and name the
+  recipients the server refused.
+- **Attachments with a long name open again.** Some mail programs split
+  a long file name over two lines of the mail's header. GigaMail kept the
+  line break inside the name, and opening or saving that attachment from
+  the console answered "HTTP 404". The name is now read on one line, as
+  the sender wrote it.
+- **To do: a word that only ends like "on" or "di" stays whole.** "chiamare
+  Simon domani" became the card "chiamare Sim": the "on" at the end of the
+  name was taken for "on" before a day. A lead word before a day is now
+  taken out only as a word of its own.
+- **"Sent via gigamail.ai" is a link, with the GigaMail flower.** A mail
+  that ends with the line now also carries an HTML version, where the
+  line links to gigamail.ai, and the outline of the GigaMail flower sits
+  faint in the bottom-right corner, cut by the edges like a mark in the
+  paper (a picture on gigamail.ai, not an attachment: a mail app that
+  blocks pictures still shows the link). The text above it is your approved
+  text, unchanged, with its web addresses clickable; the plain-text
+  version is still sent as it is. A reply from an Outlook/Microsoft 365 keeps
+  plain text, so its quoted thread is not lost. Mail with the line
+  switched off is sent as plain text only, as before.
+  The flower can be switched off on its own, under the signature in the
+  account's identity: the link then goes alone.
+- **Key backups work after `pip install -U gigamail`.** The backup of
+  your encryption keys (`gigamail pgp backup`) needs pysequoia 0.1.36,
+  but GigaMail asked only for 0.1.35, so an update could keep the older
+  one and every backup failed its own check ("the file cannot be
+  read"). GigaMail now asks for 0.1.36.
+
+- **An anonymous daily ping, which you can switch off.** Downloads can be
+  counted, use cannot: until now nothing told us how many people use
+  GigaMail, least of all those who use it only from Claude or Codex. Once
+  a day GigaMail now sends three things and nothing else: a random install
+  id (made on the first run, it says nothing about you or your PC), the
+  GigaMail version and the system (Windows, macOS or Linux). No address,
+  name, count or content. It is on by default; switch it off in
+  Automations → Privacy, or with `GIGAMAIL_TELEMETRY=0`: then nothing is
+  sent at all. GigaMail may answer the ping with a message or a short
+  survey: you see it once, you can close it without answering, and answers
+  go only if you press Send. It is plain text that cannot run anything or
+  change a setting, and your agent never sees it.
+
+- **A request from your agent opens by itself when the notification has no
+  buttons.** On Windows the Approve / Reject buttons of a notification work
+  only after `gigamail://` is registered for the machine, which takes an
+  administrator prompt (Automations → Desktop notifications → Enable
+  buttons). On a PC where that was never done, someone who asked Claude,
+  Codex or ChatGPT to send a mail got a notification with nothing to press,
+  and a click on it only dismissed it. Now GigaMail opens the request's
+  window at once, with Approve, Edit and Reject, whether the console is
+  running or closed. Only for what you asked your agent: requests opened by
+  the rules on incoming mail still wait in the notification and in Waiting
+  for you. Not with desktop notifications switched off.
+
+- **GigaMail shows that it is starting.** The console waited for its
+  backend before opening any window, so for a few seconds after a click on
+  the icon nothing appeared, not even in the taskbar, and longer on the
+  first start after an install or an update. Now a small window says
+  "GigaMail is getting ready…" until the console is on screen. When the
+  backend is already running the console opens straight away, without it.
+
+- **The console no longer hangs on a backend that stopped answering.** The
+  backend stays running when the console closes, so the next start is
+  instant. When that backend hung (after a day open), the next console
+  could not start its own next to it and stayed on the hung one, with no
+  mail loading. Now the console checks it at start: if it holds the port
+  without answering and it is a GigaMail backend, it is stopped and a new
+  one starts. Anything else on the port is left alone.
+
+- **A notification button no longer opens the whole console.** Using
+  GigaMail from Claude or Codex with the console closed, Read, Edit,
+  Approve or Reject on a notification started the full console, with the
+  request's window on top. Now only the request's window opens (or the
+  reply window, for Reply on a client-reply alert), and the app closes with
+  it. Opening GigaMail while that window is up brings the console as usual;
+  "Waiting for you" and a mail link still open it.
+- **A request opened from a notification is no longer called old while
+  GigaMail is still starting.** On the first start after an install or an
+  update the console takes over 20 seconds to be ready: the request's
+  window asked once, got no answer and said "Request not found: this
+  notification is old", with every button off. It now says that GigaMail
+  is starting and shows the request as soon as it can; after a minute with
+  no answer it says to close GigaMail and open it again.
 
 - **A reply that waited shows what arrived in its thread since it was
   drafted.** A reply is approved exactly as it was drafted, and a request

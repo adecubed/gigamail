@@ -435,6 +435,10 @@ class Watcher:
                                       "approve": tg.approve_enabled},
                          "telegram_trusted_chat")
             self.check_telegram_trust(tg)
+        if not once:
+            # The anonymous daily ping, in a thread of its own (core/telemetry).
+            from gigamail.core import telemetry
+            telemetry.start()
         while True:
             reason = process_state.should_yield(self.interval)
             if reason:

@@ -613,6 +613,8 @@ def test_mail_run_codex_command_is_unchanged(monkeypatch, tmp_ade_root):
         'mcp_servers.gigamail.args=["-m", "gigamail.server"]',
         'mcp_servers.gigamail.default_tools_approval_mode="approve"',
         'mcp_servers.gigamail.env={"GIGAMAIL_ROOT" = "R"}',
+        "mcp_servers.gigamail.required=true",
+        "mcp_servers.gigamail.startup_timeout_sec=120",
         'web_search="disabled"',
     ] + [f"features.{n}=false" for n in agent_bridge.CODEX_FEATURES_OFF]
     pairs = []
@@ -1204,3 +1206,52 @@ def test_web_runner_is_none_for_a_custom_command(web_agent, monkeypatch):
 def test_web_capable_never_for_unverified_agents(agent_id):
     assert agent_bridge.web_capable(agent_id) is False
     assert set(agent_bridge.WEB_AGENTS) <= {"claude", "codex"}
+
+
+def test_claude_waits_for_the_gigamail_server(monkeypatch):
+    """In -p mode Claude Code asked the model while the GigaMail server was
+    still starting: the run had no tool and said it could not read the
+    account's documents. The run's environment tells the CLI to wait."""
+    monkeypatch.delenv("MCP_CONNECTION_NONBLOCKING", raising=False)
+    monkeypatch.delenv("MCP_TIMEOUT", raising=False)
+    monkeypatch.delenv("MCP_CONNECT_TIMEOUT_MS", raising=False)
+    env = agent_bridge._env_for_child({"agent": "claude", "command": ["claude"]})
+    # "false": the CLI ignores "0"
+    assert env["MCP_CONNECTION_NONBLOCKING"] == "false"
+    # both waits: with the first alone a slow server was still given up on
+    assert env["MCP_TIMEOUT"] == "120000"
+    assert env["MCP_CONNECT_TIMEOUT_MS"] == "120000"
+
+
+def test_a_longer_wait_of_the_users_is_kept_a_shorter_one_is_not(monkeypatch):
+    cfg = {"agent": "claude", "command": ["claude"]}
+    monkeypatch.setenv("MCP_TIMEOUT", "300000")
+    assert agent_bridge._env_for_child(cfg)["MCP_TIMEOUT"] == "300000"
+    monkeypatch.setenv("MCP_TIMEOUT", "5000")
+    assert agent_bridge._env_for_child(cfg)["MCP_TIMEOUT"] == "120000"
+    monkeypatch.setenv("MCP_TIMEOUT", "not a number")
+    assert agent_bridge._env_for_child(cfg)["MCP_TIMEOUT"] == "120000"
+
+
+def test_an_inherited_do_not_wait_is_overridden(monkeypatch):
+    """A backend started from inside a Claude app inherits
+    MCP_CONNECTION_NONBLOCKING=true: kept, the run has no tools."""
+    monkeypatch.setenv("MCP_CONNECTION_NONBLOCKING", "true")
+    env = agent_bridge._env_for_child({"agent": "claude", "command": ["claude"]})
+    assert env["MCP_CONNECTION_NONBLOCKING"] == "false"
+
+
+def test_other_agents_get_no_claude_settings(monkeypatch):
+    monkeypatch.delenv("MCP_CONNECTION_NONBLOCKING", raising=False)
+    env = agent_bridge._env_for_child({"agent": "codex", "command": ["codex"]})
+    assert env is None or "MCP_CONNECTION_NONBLOCKING" not in env
+
+
+def test_codex_waits_for_the_gigamail_server(monkeypatch, tmp_ade_root):
+    """Codex started its turn while the server was starting and answered
+    that the GigaMail tools were unavailable: the server is required, so
+    Codex waits for it, and the wait covers a slow start."""
+    pairs = agent_bridge._codex_mcp_overrides()
+    values = [pairs[i + 1] for i in range(0, len(pairs), 2)]
+    assert "mcp_servers.gigamail.required=true" in values
+    assert "mcp_servers.gigamail.startup_timeout_sec=120" in values

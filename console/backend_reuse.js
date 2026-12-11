@@ -59,4 +59,18 @@ function pidFromLsof(output) {
   return pid > 0 ? pid : 0;
 }
 
-module.exports = { restartReason, samePath, pidFromNetstat, pidFromLsof };
+/** Whether a failed /health means something is still holding the port.
+ *  Only a refused connection says the port is free; a timeout or a reset is
+ *  a process that accepted the connection and never answered. */
+function portHeld(err) {
+  return !(err && err.code === 'ECONNREFUSED');
+}
+
+/** Whether a command line is a console backend this app started: the
+ *  entry point passed to python by main.js. A process that holds the port
+ *  without answering is stopped only when this says it is ours. */
+function isConsoleBackend(commandLine) {
+  return /gigamail\.http_api/.test(String(commandLine || ''));
+}
+
+module.exports = { restartReason, samePath, pidFromNetstat, pidFromLsof, portHeld, isConsoleBackend };

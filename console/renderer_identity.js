@@ -102,11 +102,13 @@ async function openIdentityModal(accountId, accountName) {
   try { identity = await api.getIdentity(accountId); } catch(e) {}
   let signature = '';
   let sentVia = true;
+  let flower = true;
   let sentViaText = '';
   try {
     const sigInfo = await api.getSignature(accountId);
     signature = sigInfo.signature || '';
     sentVia = sigInfo.sent_via !== false;
+    flower = sigInfo.flower !== false;
     sentViaText = sigInfo.sent_via_text || '';
   } catch(e) {}
   // Unknown (the request failed) is not "off": saving then leaves the
@@ -178,6 +180,10 @@ async function openIdentityModal(accountId, accountName) {
           <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;cursor:pointer;">
             <input type="checkbox" id="idSentVia" ${sentVia ? 'checked' : ''}/>
             <span>${T('sent_via_toggle','Aggiungi in fondo')} «${esc(sentViaText)}»</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-left:22px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="idSentViaFlower" ${flower ? 'checked' : ''} ${sentVia ? '' : 'disabled'}/>
+            <span>${T('sent_via_flower_toggle','Con il fiore di GigaMail nell’angolo')}</span>
           </label>
         </div>
         ${attachmentMask === null ? '' : `
@@ -522,6 +528,11 @@ async function openIdentityModal(accountId, accountName) {
   const close = () => overlay.remove();
   overlay.addEventListener('mousedown', e => { if (e.target === overlay) close(); });
   document.getElementById('btnCloseIdentity')?.addEventListener('click', close);
+  // the flower goes only with the line: off with it
+  document.getElementById('idSentVia')?.addEventListener('change', (e) => {
+    const box = document.getElementById('idSentViaFlower');
+    if (box) box.disabled = !e.target.checked;
+  });
   document.getElementById('btnCancelIdentity')?.addEventListener('click', close);
 
   // ── Estrai da URL ──────────────────────────────────────────────
@@ -574,7 +585,8 @@ async function openIdentityModal(accountId, accountName) {
         file_paths: filePaths,
       });
       await api.setSignature(accountId, document.getElementById('idSignature')?.value || '',
-                             !!document.getElementById('idSentVia')?.checked);
+                             !!document.getElementById('idSentVia')?.checked,
+                             !!document.getElementById('idSentViaFlower')?.checked);
       const maskBox = document.getElementById('idAttachmentMask');
       if (maskBox) {
         // A row left without a label is a row the user did not fill in.
