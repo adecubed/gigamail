@@ -1338,6 +1338,143 @@ def _forward_to_console(url: str) -> bool:
     return console_link.forward(url)
 
 
+_SHELLS = ("cmd.exe", "powershell.exe", "pwsh.exe", "bash.exe", "wsl.exe",
+           "windowsterminal.exe", "openconsole.exe", "conhost.exe")
+
+
+def _console_is_ours(image_names) -> bool:
+    """Whether the console window belongs to this command alone: every
+    process attached to it is python (the venv launcher starts a second
+    one). A shell among them is a terminal the user typed in: never hide it."""
+    import ntpath  # Windows image paths, also when the tests run elsewhere
+    names = [ntpath.basename(str(n or "")).lower() for n in image_names]
+    return bool(names) and all(n.startswith("python") and n not in _SHELLS for n in names)
+
+
+_hidden_console = 0
+
+
+def _attached_image_names() -> list:
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.windll.kernel32
+    pids = (ctypes.c_uint32 * 32)()
+    n = k32.GetConsoleProcessList(pids, 32)
+    names = []
+    for pid in list(pids)[:min(n, 32)]:
+        h = k32.OpenProcess(0x1000, False, pid)    # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            names.append("?")
+            continue
+        try:
+            buf = ctypes.create_unicode_buffer(1024)
+            size = wintypes.DWORD(1024)
+            ok = k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size))
+            names.append(buf.value if ok else "?")
+        finally:
+            k32.CloseHandle(h)
+    return names
+
+
+def _hide_own_console() -> None:
+    """The black window python.exe gets when a notification button starts
+    it: hidden, so Approve shows nothing but the Windows Hello prompt."""
+    global _hidden_console
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd and _console_is_ours(_attached_image_names()):
+            ctypes.windll.user32.ShowWindow(hwnd, 0)       # SW_HIDE
+            _hidden_console = hwnd
+    except Exception:
+        pass
+
+
+def _show_own_console() -> None:
+    """Back on screen, when the flow falls back to the terminal."""
+    global _hidden_console
+    if _hidden_console:
+        try:
+            import ctypes
+            ctypes.windll.user32.ShowWindow(_hidden_console, 5)   # SW_SHOW
+        except Exception:
+            pass
+        _hidden_console = 0
+
+
+def _notify_outcome(text: str) -> None:
+    """How a decision taken from a notification went, as a notification:
+    there is no window to print it in. Waited for, or the process would
+    exit before Windows shows it."""
+    try:
+        from gigamail.core import desktop_notify
+        desktop_notify.notify("GigaMail", text, background=False)
+    except Exception:
+        pass
+
+
+def _decide_from_notification(action: str, rid: str):
+    """Approve or Reject pressed on a notification, decided without a
+    window. Returns the exit code, or None to let the request's window (or
+    the terminal) take over: request unknown, already decided or expired,
+    a request that is approved only after reading it whole (rule,
+    identity, a file from outside the account), no Windows Hello here."""
+    from gigamail import consent, policy
+    rec = policy.store().get(rid)
+    if not rec or rec.get("expired"):
+        return None
+    status = rec["status"]
+    if action == "approve" and (status != policy.PENDING
+                                or rec["tool"] in policy.PC_ONLY_TOOLS
+                                or policy.pc_only(rec)):
+        return None
+    if action == "reject" and status not in (policy.PENDING, policy.APPROVED):
+        return None
+    preview = rec.get("preview") or {}
+    what = (preview.get("subject") or rec["tool"])[:80]
+    _hide_own_console()
+    if action == "reject":
+        # On a request already approved Reject means revoke, as in the terminal.
+        store = policy.store()
+        ok = (store.revoke(rid, by=_cli_who()) if status == policy.APPROVED
+              else store.reject(rid, by=_cli_who()))
+        _notify_outcome(_tr(f"Rifiutata: {what}. Non è partito nulla.",
+                            f"Rejected: {what}. Nothing was sent.") if ok else
+                        _tr(f"Non rifiutabile, già decisa: {what}.",
+                            f"Not rejectable, already decided: {what}."))
+        return 0 if ok else 1
+    reason = _tr(f"GigaMail: approvare «{what}»?", f"GigaMail: approve “{what}”?")
+    try:
+        ok = consent.require_human(reason)
+    except consent.ConsentUnavailable:
+        _show_own_console()
+        return None
+    if not ok:
+        motivo = consent.last_reason()
+        _notify_outcome(_tr(f"Non inviata: verifica non superata ({motivo or 'annullata'}). "
+                            "La richiesta resta in attesa.",
+                            f"Not sent: check not passed ({motivo or 'cancelled'}). "
+                            "The request is still waiting."))
+        return 1
+    if not policy.store().approve(rid, by=_cli_who(), verified=True):
+        _notify_outcome(_tr(f"Non approvabile, già decisa o scaduta: {what}.",
+                            f"Not approvable, already decided or expired: {what}."))
+        return 1
+    from gigamail import completion
+    esito = completion.complete(rid)
+    if esito.get("status") != policy.EXECUTED:
+        _notify_outcome(_tr(f"Approvata ma non eseguita: {esito.get('error') or esito.get('status')}.",
+                            f"Approved but not carried out: {esito.get('error') or esito.get('status')}."))
+        return 1
+    done = esito.get("outcome") in ("ok", "dryrun")
+    _notify_outcome(_tr(f"Fatto: {what}.", f"Done: {what}.") if done else
+                    _tr(f"Approvata, ma l'esecuzione è fallita: {esito.get('error') or esito.get('outcome')}.",
+                        f"Approved, but it failed: {esito.get('error') or esito.get('outcome')}."))
+    return 0 if done else 1
+
+
 def cmd_open_url(args) -> int:
     """Handler dello schema gigamail:// (click su una toast). Se la
     console e' installata, apre la richiesta in una sua finestra;
@@ -1345,8 +1482,20 @@ def cmd_open_url(args) -> int:
     finestra resta aperta finche' l'utente non preme INVIO, cosi' vede
     l'esito."""
     import re as _re
+    # Approve and Reject decide here, without a window: Approve asks only
+    # for Windows Hello, Reject closes the request, and a notification says
+    # how it went. Read and Edit (and what the console handles below) open
+    # the request's window. A request that is gone, decided, or that must
+    # be read whole before approving goes on to the window as before.
+    quick = _re.match(r"^gigamail://(approve|reject|show|edit)/(req_[0-9A-Za-z]+)/?$",
+                      (args.url or "").strip(), _re.I)
+    if quick and quick.group(1).lower() in ("approve", "reject"):
+        rc = _decide_from_notification(quick.group(1).lower(), quick.group(2))
+        if rc is not None:
+            return rc
     if _forward_to_console((args.url or "").strip()):
         return 0
+    _show_own_console()
     _console_utf8()
     # Largo come il tag della toast: un id che non combacia con la
     # regex fa rispondere "URL non riconosciuto" a un bottone che
