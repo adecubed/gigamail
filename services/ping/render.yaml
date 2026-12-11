@@ -1,0 +1,28 @@
+# Render blueprint for the ping server (https://ping.gigamail.ai).
+# In Render: New > Blueprint, this repository, blueprint path
+# services/ping/render.yaml. Then add the custom domain ping.gigamail.ai to
+# the web service and point a CNAME for "ping" at the onrender.com name.
+services:
+  - type: web
+    name: gigamail-ping
+    runtime: python
+    rootDir: services/ping
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gigamail-ping-db
+          property: connectionString
+
+databases:
+  - name: gigamail-ping-db
+    plan: basic-256mb
+    databaseName: ping
+    user: ping

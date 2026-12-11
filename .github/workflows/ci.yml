@@ -17,7 +17,7 @@ jobs:
       - name: Ruff
         run: |
           pip install ruff
-          ruff check src tests extras
+          ruff check src tests extras services
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "22"
@@ -68,6 +68,13 @@ jobs:
           pytest -q extras/real_estate/tests
       - name: Tool map allineata al server
         run: python -m gigamail.gen_toolmap --check
+      - name: Ping server (services/ping)
+        # The server behind ping.gigamail.ai, on SQLite: what it stores, what
+        # it answers, and that its notices pass GigaMail's own check.
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          pip install -r services/ping/requirements.txt
+          pytest -q -p no:cacheprovider services/ping/tests
 
   # Onboarding end to end su un server IMAP/SMTP vero (GreenMail): account,
   # ricerca, bozza che non parte da sola, approvazione, invio che arriva.
