@@ -329,6 +329,11 @@ CODEX_FEATURES_OFF = (
 )
 
 
+# How long the agent waits for the GigaMail server to start. Its imports
+# take five to eight seconds on a warm disk and over twenty on a cold one.
+MCP_STARTUP_SECONDS = 120
+
+
 def _toml_str(value: str) -> str:
     # A JSON string is a valid TOML basic string.
     return json.dumps(value, ensure_ascii=False)
@@ -348,6 +353,13 @@ def _codex_mcp_overrides() -> list:
         "mcp_servers.gigamail.default_tools_approval_mode="
         + _toml_str(str(want["default_tools_approval_mode"])),
         f"mcp_servers.gigamail.env={{{env}}}",
+        # required: Codex waits for the server before the first turn and
+        # fails the run if it does not start. Without it the model was asked
+        # while the server was still starting (five to eight seconds) and
+        # answered that the GigaMail tools were unavailable, three runs in
+        # five on the PC where it was measured.
+        "mcp_servers.gigamail.required=true",
+        f"mcp_servers.gigamail.startup_timeout_sec={MCP_STARTUP_SECONDS}",
         'web_search="disabled"',
     ]
     values += [f"features.{name}=false" for name in CODEX_FEATURES_OFF]
@@ -810,6 +822,26 @@ def _env_for_child(cfg: dict, quiet_desktop: bool = False) -> dict | None:
             and not os.environ.get("ANTHROPIC_BASE_URL") and _claude_login_present()):
         env = dict(os.environ)
         del env["ANTHROPIC_API_KEY"]
+    if _agent_of(cfg) == "claude":
+        # In -p mode Claude Code asks the model while its MCP servers are
+        # still connecting: the GigaMail server was "pending", the run had
+        # no tool, and the agent answered that it could not read the mail or
+        # the account's documents (every run, measured). With this the CLI
+        # waits for the server, up to MCP_TIMEOUT. "false", not "0": the
+        # CLI ignores "0". Set whatever the environment says: a backend
+        # started from inside a Claude app inherits "true", the very value
+        # that leaves the run without tools. A longer wait of the user's
+        # own is kept.
+        env = env if env is not None else dict(os.environ)
+        env["MCP_CONNECTION_NONBLOCKING"] = "false"
+        # Both waits: with MCP_TIMEOUT alone the CLI still gave up on a
+        # server that took twenty seconds (one run in four had its tools).
+        for name in ("MCP_TIMEOUT", "MCP_CONNECT_TIMEOUT_MS"):
+            try:
+                theirs = int(env.get(name) or 0)
+            except ValueError:
+                theirs = 0
+            env[name] = str(max(theirs, MCP_STARTUP_SECONDS * 1000))
     server = _our_server()
     if server and not os.environ.get("GIGAMAIL_SERVER"):
         env = env if env is not None else dict(os.environ)

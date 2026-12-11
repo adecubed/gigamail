@@ -217,8 +217,16 @@ def _win_ask(reason: str) -> bool:
         UserConsentVerifier,
     )
     _bring_hello_to_front()
-    # Il messaggio e' mostrato dentro il dialogo di Windows Hello.
-    r = _run_winrt(UserConsentVerifier.request_verification_async(reason))
+    from gigamail import hello_window
+    try:
+        # The prompt on an invisible window of ours: asked the usual way it
+        # hung on whatever window was in front (the console, a terminal)
+        # and Windows cancelled it as soon as that window lost the focus.
+        r = hello_window.ask(reason)
+    except hello_window.HelloWindowError:
+        # Nothing was shown: ask the usual way.
+        # Il messaggio e' mostrato dentro il dialogo di Windows Hello.
+        r = _run_winrt(UserConsentVerifier.request_verification_async(reason))
     ok = int(r) == int(R.VERIFIED)
     _ultimo_motivo = "" if ok else _MOTIVI_WIN.get(
         int(r), f"esito {int(r)} non riconosciuto")

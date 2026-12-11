@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- **The agent bar's agent has its mail tools at every run.** Claude Code
+  and Codex asked the model while the GigaMail server was still starting
+  (five to eight seconds, over twenty on a slow disk): the run had no
+  tool, and the agent answered that it could not read the mail or the
+  account's documents, or wrote a stray line in place of the answer. With
+  Claude Code it happened at every run, with Codex about three in five.
+  Both now wait for the server, up to two minutes.
+- **Approve on a notification asks only for Windows Hello.** Since 0.6.5
+  every notification button opened the console, Approve and Reject too:
+  approving meant a window and a second click. Now Approve shows only the
+  Windows Hello prompt and sends, and Reject closes the request; a
+  notification says how it went. Read and Edit still open the request's
+  window. A request to read whole before approving (a rule, the identity,
+  a file from outside the account) opens the window on Approve as well.
+- **Windows Hello is no longer cancelled by another window.** Asked by the
+  command line, the backend or the watcher, which have no window, the
+  prompt hung on the window in front (the console, a terminal) and Windows
+  cancelled it as soon as that window lost the focus: "Canceled" without
+  the user touching it. The prompt now belongs to an invisible window of
+  GigaMail's own.
 - **A request from your agent opens by itself when the notification has no
   buttons.** On Windows the Approve / Reject buttons of a notification work
   only after `gigamail://` is registered for the machine, which takes an
