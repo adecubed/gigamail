@@ -395,6 +395,8 @@ def cmd_approvals_approve(args) -> int:
     ok = esito.get("outcome") in ("ok", "dryrun")
     print("Approvata ed eseguita." if ok
           else f"Approvata, ma l'esecuzione e' fallita ({esito.get('error') or esito.get('outcome')}).")
+    if ok and completion.partly_sent(esito):
+        print(completion.partly_sent(esito))
     return 0 if ok else 1
 
 
@@ -1469,6 +1471,11 @@ def _decide_from_notification(action: str, rid: str):
                             f"Approved but not carried out: {esito.get('error') or esito.get('status')}."))
         return 1
     done = esito.get("outcome") in ("ok", "dryrun")
+    if done and completion.partly_sent(esito):
+        # Sent, but the server turned some recipients down: not "Done".
+        _notify_outcome(_tr(f"Inviata solo in parte: {what}. ", f"Sent only in part: {what}. ")
+                        + completion.partly_sent(esito))
+        return 0
     _notify_outcome(_tr(f"Fatto: {what}.", f"Done: {what}.") if done else
                     _tr(f"Approvata, ma l'esecuzione è fallita: {esito.get('error') or esito.get('outcome')}.",
                         f"Approved, but it failed: {esito.get('error') or esito.get('outcome')}."))

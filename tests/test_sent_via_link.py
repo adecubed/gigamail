@@ -134,3 +134,71 @@ def test_graph_mail_without_the_line_stays_text(monkeypatch):
     assert mail.send_message("mario.rossi@example.com", "Subject", "Hello")["success"]
     assert sent["payload"]["message"]["body"] == {
         "contentType": "Text", "content": "Hello"}
+
+
+# ── the flower can be switched off, the link stays ───────────────────
+
+def _settings(monkeypatch):
+    from gigamail.core import accounts
+    store = {}
+    monkeypatch.setattr(accounts, "get_setting", lambda key, default=None: store.get(key, default))
+    monkeypatch.setattr(accounts, "set_setting", lambda key, value: store.__setitem__(key, value))
+    return store
+
+
+def test_without_the_flower_the_link_goes_alone():
+    html = signature.html_body(BODY, flower=False)
+    assert f'href="{signature.SITE_URL}"' in html and signature.SENT_VIA in html
+    assert signature.FLOWER_URL not in html and "<img" not in html
+
+
+def test_the_flower_is_on_until_switched_off_per_account(monkeypatch):
+    _settings(monkeypatch)
+    assert signature.flower_enabled(1) and signature.flower_enabled(None)
+    signature.set_flower(1, False)
+    assert not signature.flower_enabled(1)
+    assert signature.flower_enabled(2), "another account keeps it"
+
+
+def test_the_send_takes_the_accounts_choice(monkeypatch):
+    from gigamail.core import mail_router
+    _settings(monkeypatch)
+    signature.set_flower(1, False)
+    monkeypatch.setattr(mail_router, "_account", lambda account_id=None: {
+        "id": 1, "type": "imap", "email": "me@example.com"})
+    seen = {}
+    monkeypatch.setattr(imap_client, "send_message",
+                        lambda *a, **k: seen.update(k) or {"success": True})
+    mail_router._send_backend(account_id=1, to="mario.rossi@example.com",
+                              subject="Subject", body=BODY)
+    assert seen["flower"] is False
+
+
+def test_smtp_without_the_flower(monkeypatch):
+    sent = _smtp(monkeypatch)
+    imap_client.send_message("smtp.test", 465, "me@example.com", "password",
+                             "mario.rossi@example.com", "Subject", BODY, flower=False)
+    html = [p for p in email.message_from_string(sent["payload"]).walk()
+            if p.get_content_type() == "text/html"][0].get_payload(decode=True).decode("utf-8")
+    assert signature.SITE_URL in html and signature.FLOWER_URL not in html
+
+
+def test_graph_without_the_flower(monkeypatch):
+    sent = _graph(monkeypatch)
+    assert mail.send_message("mario.rossi@example.com", "Subject", BODY, flower=False)["success"]
+    content = sent["payload"]["message"]["body"]["content"]
+    assert signature.SITE_URL in content and signature.FLOWER_URL not in content
+
+
+def test_the_console_reads_and_saves_the_switch(monkeypatch):
+    from gigamail.core import accounts
+    from gigamail.http_api import accounts as accounts_api
+    _settings(monkeypatch)
+    monkeypatch.setattr(accounts_api.core_accounts, "get_account_by_id", lambda aid: {"id": aid})
+    assert accounts_api.get_signature(1)["flower"] is True
+    out = accounts_api.set_signature(1, accounts_api.SignatureRequest(signature="", flower=False))
+    assert out["flower"] is False
+    assert accounts_api.get_signature(1)["flower"] is False
+    # a save that does not name the flower leaves it as it is
+    accounts_api.set_signature(1, accounts_api.SignatureRequest(signature="Mario"))
+    assert accounts.get_setting("sent_via_flower_account_1") == "0"

@@ -1787,6 +1787,7 @@ def send_message(
     insecure_tls: bool = False,
     extra_headers: Optional[Dict[str, str]] = None,
     encrypt: bool = False,
+    flower: bool = True,
 ) -> Dict[str, object]:
     """Invia via SMTP. Ritorna il risultato normalizzato piu' `provider_result`:
     cio' che il server ha DETTO di aver accettato, per destinatario — non
@@ -1819,7 +1820,7 @@ def send_message(
     # BCC belongs only in the SMTP envelope. sendmail() sends MIME headers
     # unchanged, so a Bcc header would disclose hidden recipients to everyone.
     from .signature import html_body
-    html = html_body(body)
+    html = html_body(body, flower=flower)
     if html:
         # The text the human approved stays the plain part; the HTML part
         # only makes the "Sent via gigamail.ai" line a link.

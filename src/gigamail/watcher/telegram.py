@@ -52,6 +52,11 @@ def _complete_agent_request(tg, rid: str) -> None:
         return
     ok = rep.get("outcome") in ("ok", "dryrun")
     err = f": {rep['error']}" if rep.get("error") else ""
+    partly = completion.partly_sent(rep) if ok else ""
+    if partly:
+        say(tg, f"⚠ Inviata solo in parte ({rid}). {partly}",
+            f"⚠ Sent only in part ({rid}). {partly}")
+        return
     say(tg,
         f"✅ Eseguita ({rid})." if ok else f"⚠ Approvata ma esecuzione fallita ({rid}){err}",
         f"✅ Done ({rid})." if ok else f"⚠ Approved but execution failed ({rid}){err}")

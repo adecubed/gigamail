@@ -485,3 +485,23 @@ test('no timeout of the window cuts the approve call short', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'approval_window_page.js'), 'utf-8');
   assert.doesNotMatch(src, /AbortController|AbortSignal|signal\s*:/);
 });
+
+test('a mail the server refused for some recipients says so and stays on screen', async () => {
+  let rec = REQ;
+  const { w, calls, load, tick } = open((p) => {
+    if (p === '/approvals/req_1') return { status: 200, body: rec };
+    if (p === '/approvals/req_1/approve') {
+      rec = { ...rec, status: 'executed', execution_outcome: 'ok' };
+      return { status: 200, body: { status: 'executed', outcome: 'ok', refused: ['anna.bianchi@example.com'] } };
+    }
+    return { status: 404, body: { detail: 'no' } };
+  });
+  await load({ request_id: 'req_1', action: 'show' });
+  w.document.getElementById('btnApprove').click();
+  await tick(); await tick();
+  const status = w.document.getElementById('status');
+  assert.match(status.textContent, /anna\.bianchi@example\.com/);
+  assert.match(status.className, /warn/);
+  assert.doesNotMatch(status.textContent, /eseguita|executed/);
+  assert.ok(!calls.includes('close'), 'the window stays open to be read');
+});

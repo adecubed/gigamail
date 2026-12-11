@@ -344,8 +344,15 @@ async function doApprove() {
     if (r.status === 'executed') {
       const failedText = searching ? T('st_search_failed', 'ricerca fallita') : T('st_send_failed', 'invio fallito');
       const doneText = searching ? T('aw_done_search', 'Fatto: ricerca eseguita.') : T('aw_done', 'Fatto: eseguita.');
-      say(r.outcome === 'failed' ? `${failedText}: ${r.error || ''}` : doneText, r.outcome === 'failed' ? 'err' : 'ok');
-      if (r.outcome === 'failed') decided = false;   // leave the reason on screen
+      const refused = (r.outcome !== 'failed' && Array.isArray(r.refused)) ? r.refused : [];
+      if (refused.length) {
+        // sent, but the mail server turned some recipients down
+        say(`${T('aw_partly_sent', 'Sent, but the mail server refused')}: ${refused.join(', ')}`, 'warn');
+        decided = false;   // leave it on screen
+      } else {
+        say(r.outcome === 'failed' ? `${failedText}: ${r.error || ''}` : doneText, r.outcome === 'failed' ? 'err' : 'ok');
+        if (r.outcome === 'failed') decided = false;   // leave the reason on screen
+      }
     } else {
       say(`${T('aw_approved_watcher', 'Approvata: la invio ora.')}${r.error ? ' ' + r.error : ''}`, 'ok');
     }

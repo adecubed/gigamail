@@ -385,6 +385,8 @@ def _send_backend(
             a, to, subject, body, reply_to_id=reply_to_id,
             attachments=attachments, cc=cc, bcc=bcc,
         ))
+    from .signature import flower_enabled
+    flower = flower_enabled(a.get('id'))
     if a.get('type', 'microsoft') == 'microsoft':
         return _normalize_send_result(ms_mail.send_message(
             to,
@@ -394,6 +396,7 @@ def _send_backend(
             cc=cc,
             bcc=bcc,
             attachments=attachments,
+            flower=flower,
         ))
     imap_host, imap_port, _, imap_password = _imap_credentials(a)
     smtp_host, smtp_port, email_addr, password = _smtp_credentials(a)
@@ -421,6 +424,7 @@ def _send_backend(
         imap_password=imap_password,
         extra_headers=extra,
         encrypt=encrypt,
+        flower=flower,
     ))
     if result.get('blocked') == 'key_changed':
         # Tell the user once; whatever happens to the notice, the result is

@@ -187,12 +187,15 @@ class SignatureRequest(BaseModel):
     signature: str = ""
     # The "Sent via gigamail.ai" line; None leaves it as it is.
     sent_via: Optional[bool] = None
+    # The flower next to that line; None leaves it as it is.
+    flower: Optional[bool] = None
 
 
 @router.get("/accounts/{account_id}/signature")
 def get_signature(account_id: int):
     return {"signature": signature.get(account_id),
             "sent_via": signature.sent_via_enabled(account_id),
+            "flower": signature.flower_enabled(account_id),
             "sent_via_text": signature.sent_via_line()}
 
 
@@ -206,7 +209,10 @@ def set_signature(account_id: int, req: SignatureRequest):
         raise HTTPException(400, str(e)) from e
     if req.sent_via is not None:
         signature.set_sent_via(account_id, req.sent_via)
-    return {"signature": saved, "sent_via": signature.sent_via_enabled(account_id)}
+    if req.flower is not None:
+        signature.set_flower(account_id, req.flower)
+    return {"signature": saved, "sent_via": signature.sent_via_enabled(account_id),
+            "flower": signature.flower_enabled(account_id)}
 
 
 class AttachmentMaskRequest(BaseModel):

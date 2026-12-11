@@ -423,11 +423,15 @@ contextBridge.exposeInMainWorld('ademail', {
   getSignature: (accountId) =>
     apiJson(`${API}/accounts/${accountId}/signature`),
 
-  setSignature: (accountId, signature, sentVia) =>
+  setSignature: (accountId, signature, sentVia, flower) =>
     apiJson(`${API}/accounts/${accountId}/signature`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(sentVia === undefined ? { signature } : { signature, sent_via: !!sentVia }),
+      body: JSON.stringify({
+        signature,
+        ...(sentVia === undefined ? {} : { sent_via: !!sentVia }),
+        ...(flower === undefined ? {} : { flower: !!flower }),
+      }),
     }),
 
   getAttachmentMask: (accountId) =>

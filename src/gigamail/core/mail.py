@@ -104,7 +104,7 @@ def get_message_headers(message_id: str):
 def send_message(to: str, subject: str, body: str,
                  reply_to_id: str = None,
                  cc: list = None, bcc: list = None,
-                 attachments: list = None) -> Dict:
+                 attachments: list = None, flower: bool = True) -> Dict:
     """Invia una mail. Supporta CC, BCC, reply e allegati (fileAttachment)."""
     def _recipients(addrs: list) -> list:
         return [{'emailAddress': {'address': a}} for a in (addrs or [])]
@@ -145,7 +145,7 @@ def send_message(to: str, subject: str, body: str,
         # that line is a link; the reply above keeps Graph's own plain
         # comment, which carries the quoted thread.
         from .signature import html_body
-        html = html_body(body)
+        html = html_body(body, flower=flower)
         msg = {
             'subject': subject,
             'body': ({'contentType': 'HTML', 'content': html} if html

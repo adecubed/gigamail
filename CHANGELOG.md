@@ -22,6 +22,11 @@
   cancelled it as soon as that window lost the focus: "Canceled" without
   the user touching it. The prompt now belongs to an invisible window of
   GigaMail's own.
+- **A mail that reached only some recipients says so.** When the mail
+  server accepted some recipients and refused others, the mail went out
+  but the notification, Telegram, the command line and the console all
+  said "Done". They now say it was sent only in part and name the
+  recipients the server refused.
 - **Attachments with a long name open again.** Some mail programs split
   a long file name over two lines of the mail's header. GigaMail kept the
   line break inside the name, and opening or saving that attachment from
@@ -41,6 +46,8 @@
   version is still sent as it is. A reply from an Outlook/Microsoft 365 keeps
   plain text, so its quoted thread is not lost. Mail with the line
   switched off is sent as plain text only, as before.
+  The flower can be switched off on its own, under the signature in the
+  account's identity: the link then goes alone.
 - **Key backups work after `pip install -U gigamail`.** The backup of
   your encryption keys (`gigamail pgp backup`) needs pysequoia 0.1.36,
   but GigaMail asked only for 0.1.35, so an update could keep the older

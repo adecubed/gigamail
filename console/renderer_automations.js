@@ -691,6 +691,9 @@
         const r = await api(`/approvals/${encodeURIComponent(id)}/approve`, { method: 'POST' });
         if (r.status === 'executed' && r.outcome === 'failed') {
           toast(`${searching ? L('st_search_failed', 'ricerca fallita') : L('st_send_failed', 'invio fallito')}: ${r.error || ''}`, 'error');
+        } else if (r.status === 'executed' && Array.isArray(r.refused) && r.refused.length) {
+          // sent, but the mail server turned some recipients down
+          toast(`${L('aw_partly_sent', 'Sent, but the mail server refused')}: ${r.refused.join(', ')}`, 'error');
         } else if (searching && r.status === 'executed') {
           toast(L('aw_done_search', 'Fatto: ricerca eseguita.'), 'ok');
         } else if (r.status === 'executed') {

@@ -20,8 +20,9 @@ switched off per account.
 
 A mail that ends with the line also goes out with an HTML part
 (`html_body`), where the line is a real link to the site, and the
-outline of the GigaMail flower sits faint in the bottom-right corner. The plain-text part stays exactly what
-the human approved; the HTML part is that same text, escaped, and adds
+outline of the GigaMail flower sits faint in the bottom-right corner
+(unless switched off for the account: then the link goes alone). The
+plain-text part stays exactly what the human approved; the HTML part is that same text, escaped, and adds
 nothing but the link and the picture. A mail without the line is sent as
 plain text only, as before.
 """
@@ -35,6 +36,7 @@ from gigamail.core import accounts
 _LEGACY_KEY = "firma_account_{}"
 _KEY = "signature_account_{}"
 _SENT_VIA_KEY = "sent_via_account_{}"
+_FLOWER_KEY = "sent_via_flower_account_{}"
 SENT_VIA = "Sent via gigamail.ai"
 # Every wording the line ever had: a body that already ends with one of
 # them (a redraft, a draft signed by an earlier version) is not tagged
@@ -95,6 +97,24 @@ def set_sent_via(account_id: int, enabled: bool) -> bool:
     return bool(enabled)
 
 
+def flower_enabled(account_id) -> bool:
+    """Whether the flower goes next to the "Sent via" link in mail from
+    this account. On unless the user switched it off; it never goes
+    without the line."""
+    if account_id is None:
+        return True
+    try:
+        value = accounts.get_setting(_FLOWER_KEY.format(int(account_id)), "1")
+    except Exception:
+        return True
+    return str(value).strip() != "0"
+
+
+def set_flower(account_id: int, enabled: bool) -> bool:
+    accounts.set_setting(_FLOWER_KEY.format(int(account_id)), "1" if enabled else "0")
+    return bool(enabled)
+
+
 def sent_via_line() -> str:
     """The line, the same for every user."""
     return SENT_VIA
@@ -145,22 +165,27 @@ def _line_html(line: str) -> str:
     return indent + _linkify(stripped)
 
 
-def footer_html() -> str:
+def footer_html(flower: bool = True) -> str:
     """The "Sent via gigamail.ai" line as HTML: a link to the site, bottom
     left, and in the bottom-right corner the outline of the GigaMail
-    flower, faint and cut by the edges, like a mark in the paper.
+    flower, faint and cut by the edges, like a mark in the paper. With
+    `flower` False, the link alone.
 
     The picture itself is cut and made faint (docs/brand/mail-flower.png):
     mail apps ignore background images, positioning and CSS opacity, a
     table cell aligned to the bottom right is what they all keep."""
+    link = (f'<a href="{SITE_URL}" style="color:#8a8a8a;text-decoration:none">'
+            f'{_html.escape(SENT_VIA)}</a>')
+    if not flower:
+        return ('<div style="margin-top:18px;font-size:12px;'
+                f'font-family:Arial,Helvetica,sans-serif">{link}</div>')
     return (
         '<table role="presentation" width="100%" cellpadding="0" '
         'cellspacing="0" border="0" style="margin-top:18px;'
         'border-collapse:collapse"><tr>'
         '<td style="vertical-align:bottom;font-size:12px;'
         'font-family:Arial,Helvetica,sans-serif;padding:0 0 4px 0">'
-        f'<a href="{SITE_URL}" style="color:#8a8a8a;text-decoration:none">'
-        f'{_html.escape(SENT_VIA)}</a></td>'
+        f'{link}</td>'
         '<td align="right" style="vertical-align:bottom;padding:0;'
         'width:120px;line-height:0;font-size:0">'
         f'<a href="{SITE_URL}"><img src="{FLOWER_URL}" width="120" '
@@ -169,7 +194,7 @@ def footer_html() -> str:
     )
 
 
-def html_body(body: str):
+def html_body(body: str, flower: bool = True):
     """The HTML part of a mail whose text ends with the "Sent via
     gigamail.ai" line, None for any other mail (sent as plain text only).
 
@@ -185,5 +210,5 @@ def html_body(body: str):
         '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
         '<body><div style="font-family:Arial,Helvetica,sans-serif;'
         'font-size:14px;line-height:1.45">'
-        f"{content}{footer_html()}</div></body></html>"
+        f"{content}{footer_html(flower)}</div></body></html>"
     )
