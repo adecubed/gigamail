@@ -389,6 +389,10 @@ to you once, you can close it without answering, and answers go only if you
 press Send. It is plain text: it cannot run anything, change a setting or
 open a link by itself, and your agent never sees it.
 
+The server that receives it is in this repository,
+[services/ping](services/ping): it keeps the id, the version, the system
+and the days it pinged, and no IP address.
+
 ## License
 
 **AGPL-3.0-or-later.** Free to use, study, modify and share. If you
@@ -766,6 +770,10 @@ GigaMail può rispondere al ping con un messaggio o un breve sondaggio. Lo
 vedi una volta sola, puoi chiuderlo senza rispondere, e le risposte partono
 solo se premi Invia. È testo semplice: non può eseguire niente, cambiare
 un'impostazione o aprire un link da solo, e il tuo agente non lo vede mai.
+
+Il server che lo riceve è in questo repository,
+[services/ping](services/ping): tiene il codice, la versione, il sistema e
+i giorni del ping, e nessun indirizzo IP.
 
 ## Licenza
 
