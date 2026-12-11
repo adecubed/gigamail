@@ -1288,7 +1288,8 @@ def _console_is_ours(image_names) -> bool:
     """Whether the console window belongs to this command alone: every
     process attached to it is python (the venv launcher starts a second
     one). A shell among them is a terminal the user typed in: never hide it."""
-    names = [os.path.basename(str(n or "")).lower() for n in image_names]
+    import ntpath  # Windows image paths, also when the tests run elsewhere
+    names = [ntpath.basename(str(n or "")).lower() for n in image_names]
     return bool(names) and all(n.startswith("python") and n not in _SHELLS for n in names)
 
 
