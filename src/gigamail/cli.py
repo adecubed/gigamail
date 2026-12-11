@@ -1271,6 +1271,64 @@ def cmd_open_url_reply(key: str) -> int:
     return 0
 
 
+def cmd_open_url_notice(notice_id: str) -> int:
+    """gigamail://notice — the button of "GigaMail has a question for you",
+    with no console to show it in. Prints the message, or asks the survey's
+    questions here; the answers go only if the person confirms. Shown once
+    either way. For the person only: the agent never reads it."""
+    from gigamail import policy
+    from gigamail.core import telemetry
+    notice = telemetry.pending_notice(policy.user_lang())
+    if not notice or notice["id"] != notice_id:
+        print(_tr("Questo messaggio non c'e' piu'.", "This message is no longer there."))
+        _attendi_invio()
+        return 1
+    print(notice["title"])
+    print()
+    if notice["kind"] == "message":
+        print(notice["text"])
+        if notice.get("link"):
+            print()
+            print(notice["link"])
+        telemetry.mark_seen(notice_id)
+        _attendi_invio()
+        return 0
+    if notice.get("intro"):
+        print(notice["intro"])
+    print(_tr("(INVIO a vuoto salta la domanda)", "(empty ENTER skips the question)"))
+    answers: dict = {}
+    try:
+        for q in notice["questions"]:
+            print()
+            print(q["label"])
+            options = q.get("options") or []
+            for i, opt in enumerate(options, 1):
+                print(f"  {i}. {opt['label']}")
+            if q["type"] == "text":
+                given = input("> ").strip()
+                if given:
+                    answers[q["id"]] = given
+                continue
+            hint = _tr("numeri separati da virgola", "numbers separated by commas") \
+                if q["type"] == "multi" else _tr("un numero", "one number")
+            picked = [options[int(n) - 1]["id"] for n in input(f"({hint}) > ").replace(" ", "").split(",")
+                      if n.isdigit() and 1 <= int(n) <= len(options)]
+            if picked:
+                answers[q["id"]] = picked if q["type"] == "multi" else picked[0]
+        send = bool(answers) and input(_tr("\nInvio le risposte, senza il tuo nome ne' il tuo indirizzo? [s/N] ",
+                                           "\nSend the answers, without your name or your address? [y/N] ")
+                                       ).strip().lower() in ("s", "si", "y", "yes")
+    except (EOFError, KeyboardInterrupt):
+        send = False
+    if send and telemetry.send_answers(notice_id, answers):
+        print(_tr("Grazie: risposte inviate.", "Thank you: answers sent."))
+    else:
+        telemetry.mark_seen(notice_id)
+        print(_tr("Niente inviato.", "Nothing sent."))
+    _attendi_invio()
+    return 0
+
+
 def _forward_to_console(url: str) -> bool:
     """A toast button: the console, when it runs, opens the request in
     one of its own windows instead of this terminal; when it is not
@@ -1456,6 +1514,11 @@ def cmd_open_url(args) -> int:
                           (args.url or "").strip(), _re.I)
         if reply:
             return cmd_open_url_reply(reply.group(1).lower())
+        # A message or a survey from GigaMail (core/telemetry).
+        notice = _re.match(r"^gigamail://notice/([0-9A-Za-z_-]{1,64})/?$",
+                           (args.url or "").strip(), _re.I)
+        if notice:
+            return cmd_open_url_notice(notice.group(1))
         # Open on the summary toast, with no console to show the list in.
         if _re.match(r"^gigamail://pending/?$", (args.url or "").strip(), _re.I):
             rc = cmd_approvals_list(args)

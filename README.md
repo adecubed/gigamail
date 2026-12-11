@@ -367,6 +367,28 @@ gigamail extensions enable real_estate
 An enabled extension that fails to load stops automatic drafts and tells
 the human; it is never skipped silently.
 
+## Anonymous daily ping
+
+Downloads can be counted, use cannot. So once a day GigaMail sends three
+things, and nothing else:
+
+```json
+{"id": "<random install id>", "version": "0.6.10", "os": "windows"}
+```
+
+The id is a random code made on the first run and kept in the data folder
+(`telemetry.json`). It says nothing about you, your PC or your mail: no
+address, name, count or content is ever sent.
+
+It is on by default. To switch it off: **Automations → Privacy** in the
+console, or `GIGAMAIL_TELEMETRY=0` in the environment (which wins over the
+switch). Off means nothing is sent at all.
+
+GigaMail may answer the ping with a message or a short survey. It is shown
+to you once, you can close it without answering, and answers go only if you
+press Send. It is plain text: it cannot run anything, change a setting or
+open a link by itself, and your agent never sees it.
+
 ## License
 
 **AGPL-3.0-or-later.** Free to use, study, modify and share. If you
@@ -723,6 +745,28 @@ gigamail extensions enable real_estate
 Un'estensione accesa che non si carica ferma le bozze automatiche e
 avvisa l'umano: non viene mai saltata in silenzio.
 
+## Ping anonimo giornaliero
+
+I download si contano, l'uso no. Per questo una volta al giorno GigaMail
+invia tre cose, e nient'altro:
+
+```json
+{"id": "<codice casuale dell'installazione>", "version": "0.6.10", "os": "windows"}
+```
+
+Il codice è casuale, creato al primo avvio e tenuto nella cartella dati
+(`telemetry.json`). Non dice niente di te, del tuo PC o della tua posta:
+non parte mai un indirizzo, un nome, un conteggio o un contenuto.
+
+È attivo di default. Per spegnerlo: **Automazioni → Privacy** nella
+console, oppure `GIGAMAIL_TELEMETRY=0` nell'ambiente (che vince
+sull'interruttore). Spento vuol dire che non parte niente.
+
+GigaMail può rispondere al ping con un messaggio o un breve sondaggio. Lo
+vedi una volta sola, puoi chiuderlo senza rispondere, e le risposte partono
+solo se premi Invia. È testo semplice: non può eseguire niente, cambiare
+un'impostazione o aprire un link da solo, e il tuo agente non lo vede mai.
+
 ## Licenza
 
 **AGPL-3.0-or-later.** Libero di usarlo, studiarlo, modificarlo e
@@ -988,6 +1032,24 @@ gigamail extensions enable real_estate
 ```
 
 已开启但无法加载的扩展会停止自动草稿并通知人类，绝不会被悄悄跳过。
+
+## 每日匿名信号
+
+下载量可以统计，使用情况却不能。因此 GigaMail 每天发送一次以下三项，仅此而已：
+
+```json
+{"id": "<随机安装编号>", "version": "0.6.10", "os": "windows"}
+```
+
+编号是首次运行时生成的随机码，保存在数据文件夹中（`telemetry.json`）。
+它不包含关于你、你的电脑或你的邮件的任何信息：不会发送地址、姓名、数量或内容。
+
+默认开启。关闭方法：控制台的 **自动化 → 隐私**，或在环境中设置
+`GIGAMAIL_TELEMETRY=0`（优先于开关）。关闭后不再发送任何内容。
+
+GigaMail 可能用一条消息或简短问卷回应信号。它只显示一次，你可以不作答直接关闭，
+只有按下“发送”才会发出回答。它是纯文本：不能运行任何东西、不能更改设置、
+不能自行打开链接，你的代理也永远看不到它。
 
 ## 许可证
 

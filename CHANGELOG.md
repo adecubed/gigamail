@@ -22,6 +22,19 @@
   cancelled it as soon as that window lost the focus: "Canceled" without
   the user touching it. The prompt now belongs to an invisible window of
   GigaMail's own.
+- **An anonymous daily ping, which you can switch off.** Downloads can be
+  counted, use cannot: until now nothing told us how many people use
+  GigaMail, least of all those who use it only from Claude or Codex. Once
+  a day GigaMail now sends three things and nothing else: a random install
+  id (made on the first run, it says nothing about you or your PC), the
+  GigaMail version and the system (Windows, macOS or Linux). No address,
+  name, count or content. It is on by default; switch it off in
+  Automations → Privacy, or with `GIGAMAIL_TELEMETRY=0`: then nothing is
+  sent at all. GigaMail may answer the ping with a message or a short
+  survey: you see it once, you can close it without answering, and answers
+  go only if you press Send. It is plain text that cannot run anything or
+  change a setting, and your agent never sees it.
+
 - **A request from your agent opens by itself when the notification has no
   buttons.** On Windows the Approve / Reject buttons of a notification work
   only after `gigamail://` is registered for the machine, which takes an
