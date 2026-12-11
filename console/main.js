@@ -324,10 +324,12 @@ function startPolling() {
     await checkNewMail();
     await checkFollowups();
     await checkTasks();
+    await checkNotice();
     notifPoller = setInterval(async () => {
       await checkNewMail();
       await checkFollowups();
       await checkTasks();
+      await checkNotice();
     }, 60 * 1000);
   }, 15000);
 }
@@ -714,6 +716,7 @@ function handleOpenUrl(url) {
   if (req.kind === 'approval') openApprovalWindow(req.id, req.action);
   else if (req.kind === 'pending') showPendingInMain();
   else if (req.kind === 'reply') openReplyAlertWindow(req.key);
+  else if (req.kind === 'notice') openNoticeWindow(req.id);
   else if (req.kind === 'mail') {
     mainWindow.webContents.send('open-mail', { id: req.id, folder: req.folder || null, account_id: req.account_id || null });
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -788,6 +791,30 @@ function openApprovalWindow(requestId, action) {
 function openReplyAlertWindow(key) {
   const win = popupWindow(560, 520, 'preload_reply_alert.js', 'reply_alert_window.html', mt('title_reply'));
   win.webContents.once('did-finish-load', () => win.webContents.send('load-reply-alert', { key }));
+}
+
+// A message or a survey from GigaMail, which may answer the anonymous daily
+// ping (core/telemetry.py): shown once, in a window the person can close
+// without answering. One at a time, and once per run of the console.
+let noticeWindow = null;
+const noticesShown = new Set();
+function openNoticeWindow(id) {
+  if (noticeWindow && !noticeWindow.isDestroyed()) { noticeWindow.focus(); return; }
+  noticesShown.add(id);
+  const win = popupWindow(520, 560, 'preload_notice.js', 'notice_window.html', mt('title_notice'));
+  noticeWindow = win;
+  win.on('closed', () => { if (noticeWindow === win) noticeWindow = null; });
+  win.webContents.once('did-finish-load', () => win.webContents.send('load-notice', { id }));
+}
+
+// With the console open no desktop notification is sent: the console looks
+// for a waiting notice itself, with the other polls.
+async function checkNotice() {
+  try {
+    const r = await apiGet('/notice');
+    const id = r && r.notice && r.notice.id;
+    if (id && OpenUrl.parse(`gigamail://notice/${id}`) && !noticesShown.has(id)) openNoticeWindow(id);
+  } catch (_) { /* backend busy: next time */ }
 }
 
 ipcMain.on('approval-window-close', (event) => { BrowserWindow.fromWebContents(event.sender)?.close(); });
