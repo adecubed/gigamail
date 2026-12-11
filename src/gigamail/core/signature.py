@@ -17,7 +17,17 @@ gigamail.ai", in English for every user, with the site's domain as plain
 text so whoever reads it can find GigaMail (most mail apps turn the
 domain into a link on their own). It is on by default and can be
 switched off per account.
+
+A mail that ends with the line also goes out with an HTML part
+(`html_body`), where the line is a real link to the site, and the
+outline of the GigaMail flower sits faint in the bottom-right corner. The plain-text part stays exactly what
+the human approved; the HTML part is that same text, escaped, and adds
+nothing but the link and the picture. A mail without the line is sent as
+plain text only, as before.
 """
+import html as _html
+import re
+
 from gigamail.core import accounts
 
 # The video-call confirmation read an Italian key that nothing ever wrote;
@@ -35,6 +45,14 @@ _EVERY_LINE = (
     "Inviato da GigaMail Desktop",
 )
 MAX_CHARS = 1000
+SITE_URL = "https://gigamail.ai"
+# Hosted on the site (docs/brand/mail-flower.png), not attached: the
+# mail stays light and shows no extra attachment. A client that blocks
+# remote pictures still shows the link.
+FLOWER_URL = "https://gigamail.ai/brand/mail-flower.png"
+# Runs on escaped text: a quote, now an entity, ends the address.
+_URL_RE = re.compile(r"https?://(?:(?!&quot;|&#x27;)[^\s<>\"'])+")
+_URL_TRAILING = ".,;:!?)]}'\""
 
 
 def get(account_id) -> str:
@@ -102,3 +120,70 @@ def apply(account_id, body: str) -> str:
         text += "\n\n" + sent_via_line()
         added = True
     return text + "\n" if added else body
+
+
+def _linkify(escaped_line: str) -> str:
+    """Turn the http(s) addresses of an already escaped line into links,
+    leaving closing punctuation outside the link."""
+    def repl(m):
+        url = m.group(0)
+        tail = ""
+        while url and url[-1] in _URL_TRAILING:
+            tail = url[-1] + tail
+            url = url[:-1]
+        if not url:
+            return m.group(0)
+        return f'<a href="{url}">{url}</a>{tail}'
+    return _URL_RE.sub(repl, escaped_line)
+
+
+def _line_html(line: str) -> str:
+    escaped = _html.escape(line, quote=True)
+    # Leading spaces (indented quotes, lists) would collapse in HTML.
+    stripped = escaped.lstrip(" ")
+    indent = "&nbsp;" * (len(escaped) - len(stripped))
+    return indent + _linkify(stripped)
+
+
+def footer_html() -> str:
+    """The "Sent via gigamail.ai" line as HTML: a link to the site, bottom
+    left, and in the bottom-right corner the outline of the GigaMail
+    flower, faint and cut by the edges, like a mark in the paper.
+
+    The picture itself is cut and made faint (docs/brand/mail-flower.png):
+    mail apps ignore background images, positioning and CSS opacity, a
+    table cell aligned to the bottom right is what they all keep."""
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" '
+        'cellspacing="0" border="0" style="margin-top:18px;'
+        'border-collapse:collapse"><tr>'
+        '<td style="vertical-align:bottom;font-size:12px;'
+        'font-family:Arial,Helvetica,sans-serif;padding:0 0 4px 0">'
+        f'<a href="{SITE_URL}" style="color:#8a8a8a;text-decoration:none">'
+        f'{_html.escape(SENT_VIA)}</a></td>'
+        '<td align="right" style="vertical-align:bottom;padding:0;'
+        'width:120px;line-height:0;font-size:0">'
+        f'<a href="{SITE_URL}"><img src="{FLOWER_URL}" width="120" '
+        'height="120" alt="" style="display:block;border:0"></a>'
+        '</td></tr></table>'
+    )
+
+
+def html_body(body: str):
+    """The HTML part of a mail whose text ends with the "Sent via
+    gigamail.ai" line, None for any other mail (sent as plain text only).
+
+    The text above the line is the approved text, escaped line by line,
+    with its web addresses made clickable: nothing is added or removed."""
+    text = (body or "").rstrip()
+    if not text.endswith(SENT_VIA):
+        return None
+    head = text[: -len(SENT_VIA)].rstrip()
+    lines = head.replace("\r\n", "\n").split("\n") if head else []
+    content = "<br>\n".join(_line_html(line) for line in lines)
+    return (
+        '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
+        '<body><div style="font-family:Arial,Helvetica,sans-serif;'
+        'font-size:14px;line-height:1.45">'
+        f"{content}{footer_html()}</div></body></html>"
+    )

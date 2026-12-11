@@ -159,6 +159,19 @@ def _decode_header(value) -> str:
     return " ".join(decoded)
 
 
+def _attachment_name(value) -> str:
+    """An attachment's file name, decoded and on one line.
+
+    A long name can be folded over two lines of the header ("Report CR LF
+    2026.pdf"), and the compat32 parser keeps the line break inside the
+    value. The console asks for an attachment by its name in the URL, and
+    a route does not match a path with a line break in it: the open
+    answered 404. Unfolding (dropping the CR LF, keeping the space after
+    it) gives the name the mail's author wrote, the one the archive's
+    parser already returns."""
+    return re.sub(r"[\r\n]+", "", _decode_header(value))
+
+
 def _parse_addr_list(header_val: str) -> list:
     result = []
     for part in (header_val or "").split(","):
@@ -1608,7 +1621,7 @@ def get_message(
                     if ct in ("text/plain", "text/html") and not fname and "attachment" not in cd:
                         is_attachment = False
                     if is_attachment:
-                        filename = _decode_header(fname or "allegato")
+                        filename = _attachment_name(fname or "allegato")
                         payload = part.get_payload(decode=True) or b""
                         # salta immagini inline minuscole (loghi/tracker < 3KB) senza nome
                         if not fname and ct.startswith("image/") and len(payload) < 3000:
@@ -1805,7 +1818,17 @@ def send_message(
         msg["Cc"] = ", ".join(cc)
     # BCC belongs only in the SMTP envelope. sendmail() sends MIME headers
     # unchanged, so a Bcc header would disclose hidden recipients to everyone.
-    msg.attach(MIMEText(body, "plain", "utf-8"))
+    from .signature import html_body
+    html = html_body(body)
+    if html:
+        # The text the human approved stays the plain part; the HTML part
+        # only makes the "Sent via gigamail.ai" line a link.
+        alternative = MIMEMultipart("alternative")
+        alternative.attach(MIMEText(body, "plain", "utf-8"))
+        alternative.attach(MIMEText(html, "html", "utf-8"))
+        msg.attach(alternative)
+    else:
+        msg.attach(MIMEText(body, "plain", "utf-8"))
     # La busta vuole indirizzi, uno per RCPT: "a@x.it, b@y.it" passata
     # intera diventa UN destinatario malformato e meta' della gente non
     # riceve niente, con l'invio che torna success.
@@ -2025,7 +2048,7 @@ def get_attachment(
         msg = email.message_from_bytes(raw)
         for part in msg.walk():
             fn = part.get_filename()
-            if fn and _decode_header(fn) == filename:
+            if fn and _attachment_name(fn) == _attachment_name(filename):
                 data = part.get_payload(decode=True) or b""
                 return data, part.get_content_type()
         raise ValueError(f'Allegato "{filename}" non trovato nella mail {message_id}')

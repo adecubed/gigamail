@@ -141,9 +141,15 @@ def send_message(to: str, subject: str, body: str,
     else:
         # sendMail: invio nuovo o forward; supporta allegati inline (<~3MB totali)
         url = f'{GRAPH_URL}/me/sendMail'
+        # A mail ending with "Sent via gigamail.ai" goes out as HTML, where
+        # that line is a link; the reply above keeps Graph's own plain
+        # comment, which carries the quoted thread.
+        from .signature import html_body
+        html = html_body(body)
         msg = {
             'subject': subject,
-            'body': {'contentType': 'Text', 'content': body},
+            'body': ({'contentType': 'HTML', 'content': html} if html
+                     else {'contentType': 'Text', 'content': body}),
             'toRecipients': _recipients(split_addresses(to)),
         }
         if cc:

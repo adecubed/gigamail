@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.10 — 2026-12-11
 
 - **The agent bar's agent has its mail tools at every run.** Claude Code
   and Codex asked the model while the GigaMail server was still starting
@@ -22,6 +22,31 @@
   cancelled it as soon as that window lost the focus: "Canceled" without
   the user touching it. The prompt now belongs to an invisible window of
   GigaMail's own.
+- **Attachments with a long name open again.** Some mail programs split
+  a long file name over two lines of the mail's header. GigaMail kept the
+  line break inside the name, and opening or saving that attachment from
+  the console answered "HTTP 404". The name is now read on one line, as
+  the sender wrote it.
+- **To do: a word that only ends like "on" or "di" stays whole.** "chiamare
+  Simon domani" became the card "chiamare Sim": the "on" at the end of the
+  name was taken for "on" before a day. A lead word before a day is now
+  taken out only as a word of its own.
+- **"Sent via gigamail.ai" is a link, with the GigaMail flower.** A mail
+  that ends with the line now also carries an HTML version, where the
+  line links to gigamail.ai, and the outline of the GigaMail flower sits
+  faint in the bottom-right corner, cut by the edges like a mark in the
+  paper (a picture on gigamail.ai, not an attachment: a mail app that
+  blocks pictures still shows the link). The text above it is your approved
+  text, unchanged, with its web addresses clickable; the plain-text
+  version is still sent as it is. A reply from an Outlook/Microsoft 365 keeps
+  plain text, so its quoted thread is not lost. Mail with the line
+  switched off is sent as plain text only, as before.
+- **Key backups work after `pip install -U gigamail`.** The backup of
+  your encryption keys (`gigamail pgp backup`) needs pysequoia 0.1.36,
+  but GigaMail asked only for 0.1.35, so an update could keep the older
+  one and every backup failed its own check ("the file cannot be
+  read"). GigaMail now asks for 0.1.36.
+
 - **An anonymous daily ping, which you can switch off.** Downloads can be
   counted, use cannot: until now nothing told us how many people use
   GigaMail, least of all those who use it only from Claude or Codex. Once
