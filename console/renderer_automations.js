@@ -24,7 +24,11 @@
     try { data = await r.json(); } catch (_) { /* no body */ }
     if (!r.ok) {
       const msg = (data && data.detail) || `HTTP ${r.status}`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      // what kind of failure, when the backend names it (thread_moved)
+      const kind = r.headers && r.headers.get ? r.headers.get('X-GigaMail-Error') : null;
+      if (kind) err.code = kind;
+      throw err;
     }
     return data;
   }
@@ -713,6 +717,8 @@
       }
     } catch (err) {
       toast(err.message, 'error');
+      // the thread moved since the draft: its window shows the new mails
+      if (err.code === 'thread_moved') window.electronAPI?.openApprovalWindow?.(id, 'show');
       cardButtons.forEach((b) => { b.disabled = false; });
       btn.disabled = false;
     }
