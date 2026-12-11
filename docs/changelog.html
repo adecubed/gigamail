@@ -72,7 +72,7 @@
   <div class="wrap narrow">
     <p class="kicker">What's new</p>
     <h1 id="t">Every release, <em>in plain words</em>.</h1>
-    <p class="lede">GigaMail went public on 15 August 2026. Since then, 29 releases. Here is what each one brought, grouped by version: the highlights first, then every release with its date.</p>
+    <p class="lede">GigaMail went public on 15 August 2026. Since then, 30 releases. Here is what each one brought, grouped by version: the highlights first, then every release with its date.</p>
     <nav class="jump" aria-label="Versions">
       <a href="#v0-6">0.6</a><a href="#v0-5">0.5</a><a href="#v0-4">0.4</a><a href="#v0-3">0.3</a><a href="#v0-2">0.2</a><a href="#v0-1">0.1</a>
     </nav>
@@ -81,7 +81,7 @@
 
 <section class="rel latest" id="v0-6" aria-labelledby="h06"><div class="wrap narrow">
   <h2 id="h06"><span class="chip-c c-safe">0.6</span>Your agent moves into the app</h2>
-  <p class="muted when-line">20 October – 4 December 2026 · 10 releases · latest: 0.6.9</p>
+  <p class="muted when-line">20 October – 11 December 2026 · 11 releases · latest: 0.6.10</p>
   <div class="card pad hl"><ul>
     <li><strong>Ask the agent from the console.</strong> The agent bar runs Claude Code, Codex or Google Antigravity inside GigaMail, shows what you are about to approve, remembers the conversation and can be stopped.</li>
     <li><strong>ChatGPT and Codex in one click</strong>, and Codex works without installing its CLI.</li>
@@ -95,10 +95,13 @@
     <li><strong>A board of the day</strong> (To do, in beta) for your to-dos and the mails to answer: a card is written in your own words, and reminders follow it.</li>
     <li><strong>Mail and attachments masked before the agent reads them.</strong> Tax codes, IBANs, addresses and names become placeholders; if the agent uses one in a mail, you see the real value before it leaves.</li>
     <li><strong>The agent asks, you decide.</strong> It can ask to search the internet or the files on your PC, to prepare a reply rule or to change your identity: nothing happens before you approve.</li>
+    <li><strong>Before you approve a reply that waited</strong>, you see what arrived in its thread since it was drafted.</li>
+    <li><strong>Approve from the notification</strong> with Windows Hello only, no window to open.</li>
   </ul></div>
   <div class="card tbl"><table>
     <thead><tr><th>Release</th><th>Date</th><th>What changed</th></tr></thead>
     <tbody>
+      <tr><td>0.6.10</td><td>11 Dec</td><td>A reply that waited shows the mails that arrived in its thread before you approve it. Approve on a notification asks only for Windows Hello. The agent bar’s agent always has its mail tools. A mail that reached only some recipients says who was refused. “Sent via gigamail.ai” is a link, with the GigaMail flower in the corner (both can be switched off). Attachments with a long name open again. An anonymous daily ping, which you can switch off.</td></tr>
       <tr><td>0.6.9</td><td>4 Dec</td><td>To do (beta): a board of the day for your to-dos and the mails to answer. Mail and attachments can be masked before the agent reads them. With your approval the agent searches the internet and the files on your PC, prepares reply rules and asks to change your identity. Encrypted mail: a correspondent’s changed key waits for your decision, and your own key can be backed up and restored. Proton Bridge and other STARTTLS servers connect. The accounts key is protected on macOS and Linux too. Windows downloads go through the Microsoft Store. GigaMail on a server, a first step for developers.</td></tr>
       <tr><td>0.6.8</td><td>17 Nov</td><td>Encrypted mail end to end (OpenPGP, beta). Edit corrects the draft in place, Save decides later. The agent can save a draft and attach a file by its path. Mails can be printed. Mails laid out in columns are no longer hidden from the agent. Installs used only from Codex or Claude hear about new versions.</td></tr>
       <tr><td>0.6.7</td><td>4 Nov</td><td>Desktop app for Linux. The agent reads visible text only. Executable attachments blocked. Knowledge files searched by what they say, old <code>.xls</code> files read. A refused send says who and why.</td></tr>

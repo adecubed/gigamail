@@ -42,6 +42,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [Six bugs fixed in GigaMail 0.6.10, and how each one showed up](https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html): six bugs fixed in GigaMail 0.6.10 (agent bar without tools while the MCP server starts, "Done" when SMTP refused a recipient, Windows Hello cancelled by focus, folded attachment names, a to-do parser cutting words, key backups needing pysequoia 0.1.36)
 - [OpenAI's Dotmail lets an agent send a reply without asking you first](https://gigamail.ai/blog/dotmail-reply-without-asking.html): what OpenAI's Dotmail help page says about a Dot replying without approval, how Google's Gemini agent differs, and what an approval outside the agent changes
 - [The agent reads your mail without seeing the IBAN](https://gigamail.ai/blog/masked-before-the-agent-reads.html): how GigaMail 0.6.9 can mask IBANs, tax codes and addresses before an agent reads a mail, restores them only in the approval you read, and what it leaves in clear
 - [“Nothing arrived”, said with full confidence](https://gigamail.ai/blog/archive-stopped-syncing.html): how an agent over a stale mail archive answers "nothing", and how GigaMail 0.6.8 flags an account that stopped syncing

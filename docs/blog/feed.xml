@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>Six bugs fixed in GigaMail 0.6.10, and how each one showed up</title>
+    <link>https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html</guid>
+    <pubDate>Fri, 11 Dec 2026 18:00:00 +0000</pubDate>
+    <description>An agent that said it could not read the mail, a "Done" when one recipient was refused, Windows Hello cancelling itself, an attachment that answered 404, a to-do that cut a name, key backups that failed: what the user saw and what changed in 0.6.10.</description>
+  </item>
+  <item>
     <title>OpenAI&apos;s Dotmail lets an agent send a reply without asking you first</title>
     <link>https://gigamail.ai/blog/dotmail-reply-without-asking.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/dotmail-reply-without-asking.html</guid>
