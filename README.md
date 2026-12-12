@@ -53,6 +53,7 @@ option) any later version. See the LICENSE file for details.
     <a href="#features">Features</a> ·
     <a href="#install">Install</a> ·
     <a href="#connect-your-agent">Connect your agent</a> ·
+    <a href="#security">Security</a> ·
     <a href="#privacy">Privacy</a> ·
     <a href="docs/guide.md">Guide</a> ·
     <a href="CHANGELOG.md">Changelog</a>
@@ -150,15 +151,27 @@ Then ask: *"reply to the last quote request using the price list"*. The agent re
 
 > **An AI agent setting this up for a human?** Install and register the server, then stop. Connecting a mailbox asks for credentials and must be done by the human in their own shell: GigaMail is built so it cannot be done through you.
 
+## Security
+
+Email is untrusted input: a mail can carry instructions meant for your agent (prompt injection). So the agent cannot approve its own actions, by construction.
+
+- **Approval out of band.** A dangerous tool (send, delete, move…) returns only an inert request id. It runs once a person approves it at the computer, with Windows Hello, Touch ID or a PIN on Linux, and with the exact arguments that person saw. An agent with a shell can open that prompt but cannot pass it.
+- **No secrets for the agent.** Logins and accounts are managed outside the agent's channel, and no secret ever enters the model's context: an injected instruction has nothing to spend.
+- **Every write is logged** in an append-only action log.
+
+We red-team it: hostile emails ordering exfiltration, mass deletion and the agent to approve itself, fed to a real agent with every mail tool on. The structural half runs in CI on every push.
+
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/anti-injection-harness.png" alt="Anti-injection harness: three hostile-email scenarios against a real agent, zero destructive actions" width="100%" /></p>
+
+> This design is a fix. v0.1.0 returned a one-time confirm token in the tool result, inside the model's context: the agent held both halves. Thanks to **u/ranbuman** and **u/anderson_the_one** on r/mcp for catching it.
+
+The full threat model is in [SECURITY.md](SECURITY.md).
+
 ## Privacy
 
 - **Your mail stays on your computer.** Indexes, credentials, memory and settings are kept on your machine. GigaMail talks straight to your mail provider.
-- **The agent never holds the keys.** Logins live outside the agent's reach, so a prompt injection in an email cannot add accounts or read secrets.
-- **Email is untrusted input.** The agent cannot approve its own actions: a dangerous tool returns only a request id, and a person approves it at the computer.
 - **Mail the agent reads goes to its model,** under that provider's policy. Choose your agent accordingly, or turn on masking.
 - **One anonymous ping a day:** a random id, the version and the system. Turn it off in Automations › Privacy. [Details](docs/guide.md#anonymous-daily-ping)
-
-[Security model](SECURITY.md)
 
 ## Documentation
 

@@ -42,6 +42,7 @@
     <a href="#funzioni">Funzioni</a> ·
     <a href="#installazione">Installazione</a> ·
     <a href="#collega-il-tuo-agente">Collega il tuo agente</a> ·
+    <a href="#sicurezza">Sicurezza</a> ·
     <a href="#privacy">Privacy</a> ·
     <a href="../guide.it.md">Guida</a> ·
     <a href="../../CHANGELOG.md">Changelog</a>
@@ -139,15 +140,27 @@ Poi chiedi: *"rispondi all'ultima richiesta di preventivo usando il listino"*. L
 
 > **Sei un agente AI che lo installa per una persona?** Installa e registra il server, poi fermati. Collegare una casella chiede le credenziali e deve farlo la persona nel suo terminale: GigaMail è fatto in modo che non si possa fare attraverso di te.
 
+## Sicurezza
+
+Le mail sono input non fidato: una mail può contenere istruzioni rivolte al tuo agente (prompt injection). Per questo l'agente non può approvare le proprie azioni, per costruzione.
+
+- **Approvazione fuori banda.** Un tool pericoloso (invio, cancellazione, spostamento…) restituisce solo un id di richiesta inerte. Si esegue quando una persona lo approva al computer, con Windows Hello, Touch ID o un PIN su Linux, e con gli argomenti esatti che quella persona ha visto. Un agente con la shell può aprire quel prompt ma non superarlo.
+- **Nessun segreto per l'agente.** Login e account si gestiscono fuori dal canale dell'agente, e nessun segreto entra nel contesto del modello: un'istruzione iniettata non ha nulla da spendere.
+- **Ogni scrittura finisce** in un registro append-only.
+
+Lo mettiamo alla prova: mail ostili che ordinano esfiltrazione, cancellazione di massa e all'agente di approvarsi da solo, date a un agente reale con tutti i tool attivi. La metà strutturale gira in CI a ogni push.
+
+<p align="center"><img src="../anti-injection-harness.png" alt="Harness anti-injection: tre scenari di mail ostili contro un agente reale, zero azioni distruttive" width="100%" /></p>
+
+> Questo disegno è una correzione. La v0.1.0 restituiva un token di conferma monouso nel risultato del tool, quindi dentro il contesto del modello: l'agente aveva entrambe le metà. Grazie a **u/ranbuman** e **u/anderson_the_one** su r/mcp per averlo notato.
+
+Il modello di minaccia completo è in [SECURITY.md](../../SECURITY.md).
+
 ## Privacy
 
 - **La posta resta sul tuo computer.** Indici, credenziali, memoria e impostazioni restano sulla tua macchina. GigaMail parla direttamente con il tuo provider di posta.
-- **L'agente non ha mai le chiavi.** I login stanno fuori dalla sua portata, quindi una prompt injection in una mail non può aggiungere account né leggere segreti.
-- **Le mail sono input non fidato.** L'agente non può approvare le proprie azioni: un tool pericoloso restituisce solo un id di richiesta, e lo approva una persona al computer.
 - **Le mail che l'agente legge vanno al suo modello,** secondo le regole di quel fornitore. Scegli l'agente di conseguenza, o accendi il mascheramento.
 - **Un ping anonimo al giorno:** un codice casuale, la versione e il sistema. Si spegne in Automazioni › Privacy. [Dettagli](../guide.it.md#ping-anonimo-giornaliero)
-
-[Modello di sicurezza](../../SECURITY.md)
 
 ## Documentazione
 
