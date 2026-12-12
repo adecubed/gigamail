@@ -96,6 +96,18 @@
 <p align="center"><strong>Tema notte</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="La console con il tema notte: la casella, una mail aperta e la barra dell'agente." width="100%" /></p>
 
+## Account
+
+| Account | Come si collega GigaMail |
+| --- | --- |
+| Microsoft 365, Outlook | Microsoft Graph, con l'accesso Microsoft; oppure IMAP e SMTP con una password per le app |
+| Gmail, Google Workspace | IMAP e SMTP con una password per le app |
+| Aruba, Libero | IMAP e SMTP con la password, server già compilati |
+| Proton Mail | Proton Bridge, IMAP e SMTP con STARTTLS |
+| Qualunque altro | IMAP e SMTP, con i server che scrivi tu |
+
+Calendari: Microsoft (Graph) o Google Calendar. Anche Google Drive, dove GigaMail vede solo i file che ha creato lui. Per collegare Google: [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md).
+
 ## Installazione
 
 
@@ -111,6 +123,15 @@ Un solo installer, nessun prerequisito, e si aggiorna da solo. Al primo avvio Wi
 Vuoi solo la parte per l'agente, senza l'app? `pip install "gigamail[all]"` installa il server MCP e la CLI. I passi sono nella [guida](../guide.it.md#setup-rapido).
 
 ## Collega il tuo agente
+
+| Agente | Come funziona con GigaMail |
+| --- | --- |
+| Claude Code, Claude Desktop | Server MCP, oppure il plugin Claude Code con una skill per il gate di approvazione. Fa girare anche la barra dell'agente nell'app. Uso quotidiano |
+| Codex | Server MCP, oppure il plugin Codex con la stessa skill. Fa girare anche la barra dell'agente. Verificato |
+| OpenClaw | Server MCP, più la skill su ClawHub. Verificato (scoperta dei tool) |
+| Hermes Agent | Server MCP, oppure il [plugin Hermes](https://github.com/adecubed/hermes-plugin-gigamail). Verificato (scoperta dei tool) |
+| Google Antigravity | Server MCP, e la barra dell'agente (senza ricerca su internet). Fatto dalla documentazione, non ancora verificato |
+| Qualunque client MCP | `gigamail-server` via stdio, oppure via HTTP da un server sempre acceso |
 
 <p align="center"><img src="../shots/how-it-works.webp" alt="Come funziona: scarichi GigaMail, scegli il tuo agente, aggiungi gli account, poi chiedi in GigaMail o nella console del tuo agente. Niente parte senza il tuo OK." width="100%" /></p>
 

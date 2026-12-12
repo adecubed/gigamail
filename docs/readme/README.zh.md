@@ -96,6 +96,18 @@
 <p align="center"><strong>夜间主题</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="夜间主题的控制台：收件箱、一封打开的邮件和代理栏。" width="100%" /></p>
 
+## 账户
+
+| 账户 | GigaMail 的连接方式 |
+| --- | --- |
+| Microsoft 365、Outlook | Microsoft Graph，用 Microsoft 登录；或 IMAP 和 SMTP 加应用专用密码 |
+| Gmail、Google Workspace | IMAP 和 SMTP 加应用专用密码 |
+| Aruba、Libero | IMAP 和 SMTP 加密码，服务器已预先填好 |
+| Proton Mail | Proton Bridge，IMAP 和 SMTP 使用 STARTTLS |
+| 其他任何邮箱 | IMAP 和 SMTP，填入你的服务器地址 |
+
+日历：Microsoft（Graph）或 Google 日历。还支持 Google 云端硬盘，GigaMail 只能看到它自己创建的文件。连接 Google：[GOOGLE_SETUP.md](../../GOOGLE_SETUP.md)。
+
 ## 安装
 
 
@@ -111,6 +123,15 @@
 只需要代理部分、不要应用？`pip install "gigamail[all]"` 会安装 MCP 服务器和 CLI。具体步骤见[指南](../guide.zh.md#快速开始)。
 
 ## 连接你的代理
+
+| 代理 | 与 GigaMail 的配合方式 |
+| --- | --- |
+| Claude Code、Claude Desktop | MCP 服务器，或 Claude Code 插件（附带讲解批准机制的 skill）。也可驱动应用内的代理栏。日常在用 |
+| Codex | MCP 服务器，或 Codex 插件（同样的 skill）。也可驱动代理栏。已验证 |
+| OpenClaw | MCP 服务器，外加 ClawHub 上的 skill。已验证（工具发现） |
+| Hermes Agent | MCP 服务器，或 [Hermes 插件](https://github.com/adecubed/hermes-plugin-gigamail)。已验证（工具发现） |
+| Google Antigravity | MCP 服务器，以及代理栏（不含联网搜索）。依据文档实现，尚未验证 |
+| 任何 MCP 客户端 | 通过 stdio 运行 `gigamail-server`，或从常开的服务器通过 HTTP 使用 |
 
 <p align="center"><img src="../shots/how-it-works.webp" alt="工作方式：下载 GigaMail，选择你的代理，添加账户，然后在 GigaMail 或代理自己的控制台中提问。未经你确认，什么都不会发出。" width="100%" /></p>
 

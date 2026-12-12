@@ -107,6 +107,18 @@ option) any later version. See the LICENSE file for details.
 <p align="center"><strong>Night theme</strong></p>
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="The console in the night theme: the inbox, an open email and the agent bar." width="100%" /></p>
 
+## Accounts
+
+| Account | How GigaMail connects |
+| --- | --- |
+| Microsoft 365, Outlook | Microsoft Graph, signed in with Microsoft; or IMAP and SMTP with an app password |
+| Gmail, Google Workspace | IMAP and SMTP with an app password |
+| Aruba, Libero | IMAP and SMTP with the password, servers already filled in |
+| Proton Mail | Proton Bridge, IMAP and SMTP with STARTTLS |
+| Any other | IMAP and SMTP, with the servers you type in |
+
+Calendars: Microsoft (Graph) or Google Calendar. Google Drive too, where GigaMail only ever sees the files it created. Connecting Google: [GOOGLE_SETUP.md](GOOGLE_SETUP.md).
+
 ## Install
 
 
@@ -122,6 +134,15 @@ One installer, no prerequisites, and it updates itself. Windows may still say "u
 Only want the agent side, without the app? `pip install "gigamail[all]"` installs the MCP server and the CLI. [The guide](docs/guide.md#quick-start) has the steps.
 
 ## Connect your agent
+
+| Agent | How it works with GigaMail |
+| --- | --- |
+| Claude Code, Claude Desktop | MCP server, or the Claude Code plugin with a skill for the approval gate. Also runs the agent bar in the app. Used daily |
+| Codex | MCP server, or the Codex plugin with the same skill. Also runs the agent bar. Verified |
+| OpenClaw | MCP server, plus the ClawHub skill. Verified (tool discovery) |
+| Hermes Agent | MCP server, or the [Hermes plugin](https://github.com/adecubed/hermes-plugin-gigamail). Verified (tool discovery) |
+| Google Antigravity | MCP server, and the agent bar (without internet search). Built from the docs, not yet verified |
+| Any MCP client | `gigamail-server` over stdio, or over HTTP from a server that is always on |
 
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="How it works: download GigaMail, pick your agent, add your accounts, then ask in GigaMail or in your agent's own console. Nothing goes out without your OK." width="100%" /></p>
 
