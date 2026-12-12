@@ -93,6 +93,31 @@
   </tr>
 </table>
 
+### Layout
+
+La finestra intera si apre su una dashboard: una card per ogni account, con le mail non lette e l'ultimo messaggio, e il tuo calendario. La modalità compatta tiene solo i pulsanti e la lista, in una finestra stretta che resta in primo piano.
+
+<table>
+  <tr>
+    <th>Dashboard</th>
+    <th>Compatta</th>
+  </tr>
+  <tr>
+    <td width="78%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-dashboard-dark-it.webp" />
+        <img src="../shots/layout-dashboard-light-it.webp" alt="La dashboard: una card per account con le non lette, le mail inviate oggi e l'ultimo messaggio, e i prossimi eventi." width="100%" />
+      </picture>
+    </td>
+    <td width="22%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-compact-dark-it.webp" />
+        <img src="../shots/layout-compact-light-it.webp" alt="Modalità compatta: i pulsanti e la lista delle mail in una finestra stretta." width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 <p align="center"><strong>Tema notte</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="La console con il tema notte: la casella, una mail aperta e la barra dell'agente." width="100%" /></p>
 

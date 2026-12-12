@@ -93,6 +93,31 @@
   </tr>
 </table>
 
+### 布局
+
+完整窗口打开时是仪表盘：每个账户一张卡片，显示未读邮件和最新一封邮件，还有你的日历。紧凑模式只保留按钮和邮件列表，放在一个始终置顶的窄窗口里。
+
+<table>
+  <tr>
+    <th>仪表盘</th>
+    <th>紧凑</th>
+  </tr>
+  <tr>
+    <td width="78%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-dashboard-dark-zh.webp" />
+        <img src="../shots/layout-dashboard-light-zh.webp" alt="仪表盘：每个账户一张卡片，显示未读数、今日已发送和最新邮件，以及即将到来的日程。" width="100%" />
+      </picture>
+    </td>
+    <td width="22%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-compact-dark-zh.webp" />
+        <img src="../shots/layout-compact-light-zh.webp" alt="紧凑模式：窄窗口中的按钮和邮件列表。" width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 <p align="center"><strong>夜间主题</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="夜间主题的控制台：收件箱、一封打开的邮件和代理栏。" width="100%" /></p>
 

@@ -104,6 +104,31 @@ option) any later version. See the LICENSE file for details.
   </tr>
 </table>
 
+### Layouts
+
+The full window opens on a dashboard: a card for every account, with its unread mail and the latest message, and your calendar. Compact mode keeps only the buttons and the list, in a narrow window that stays on top.
+
+<table>
+  <tr>
+    <th>Dashboard</th>
+    <th>Compact</th>
+  </tr>
+  <tr>
+    <td width="78%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-dark.webp" />
+        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-light.webp" alt="The dashboard: a card per account with unread count, mail sent today and the latest message, and the upcoming events." width="100%" />
+      </picture>
+    </td>
+    <td width="22%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-dark.webp" />
+        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-light.webp" alt="Compact mode: the buttons and the mail list in a narrow window." width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 <p align="center"><strong>Night theme</strong></p>
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="The console in the night theme: the inbox, an open email and the agent bar." width="100%" /></p>
 
