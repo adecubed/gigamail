@@ -28,17 +28,28 @@ option) any later version. See the LICENSE file for details.
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Windows-10%20%C2%B7%2011-0078d4?style=flat" alt="Windows 10 and 11" />
-    <img src="https://img.shields.io/badge/macOS-Apple%20silicon%20%C2%B7%20Intel-black?style=flat&logo=apple" alt="macOS, Apple silicon and Intel" />
-    <img src="https://img.shields.io/badge/Linux-beta-e95420?style=flat&logo=linux&logoColor=white" alt="Linux (beta)" />
-    <img src="https://img.shields.io/badge/MCP-server-8b7cff?style=flat" alt="MCP server" />
-    <a href="https://pypi.org/project/gigamail/"><img src="https://img.shields.io/pypi/v/gigamail?label=pip%20install%20gigamail&color=5b6bff" alt="PyPI" /></a>
-    <a href="https://pepy.tech/projects/gigamail"><img src="https://static.pepy.tech/personalized-badge/gigamail?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=downloads" alt="PyPI downloads" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-3da639?style=flat" alt="AGPL-3.0 license" /></a>
+    <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-windows-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-windows-light.svg" alt="Download for Windows"></picture></a>
+    <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-macos-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-macos-light.svg" alt="Download for macOS"></picture></a>
+    <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-linux-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-linux-light.svg" alt="Download for Linux (beta)"></picture></a>
   </p>
 
   <p>
-    <a href="https://gigamail.ai"><strong>gigamail.ai</strong></a> ·
+    <a href="https://gigamail.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-site-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-site-light.svg" alt="gigamail.ai"></picture></a>
+    <a href="https://modelcontextprotocol.io"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-mcp-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-mcp-light.svg" alt="MCP server"></picture></a>
+    <a href="plugins/gigamail/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-claude-code-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-claude-code-light.svg" alt="Claude Code plugin"></picture></a>
+    <a href="https://chatgpt.com/plugins/plugins_6aa41ff2b150819181fcdf4c944933a3"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-codex-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-codex-light.svg" alt="Codex plugin"></picture></a>
+    <a href="https://clawhub.ai/adecubed/skills/gigamail"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-openclaw-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-openclaw-light.svg" alt="OpenClaw plugin"></picture></a>
+    <a href="https://github.com/adecubed/hermes-plugin-gigamail"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-hermes-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-hermes-light.svg" alt="Hermes Agent plugin"></picture></a>
+    <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-license-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/link-license-light.svg" alt="License AGPL-3.0"></picture></a>
+  </p>
+
+  <p>
+    <a href="https://pypi.org/project/gigamail/"><img src="https://img.shields.io/pypi/v/gigamail?label=pip%20install%20gigamail&color=5b6bff" alt="PyPI" /></a>
+    <a href="https://pepy.tech/projects/gigamail"><img src="https://static.pepy.tech/personalized-badge/gigamail?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=downloads" alt="PyPI downloads" /></a>
+    <a href="https://github.com/adecubed/gigamail"><img src="https://img.shields.io/github/stars/adecubed/gigamail?style=flat&color=ffb000" alt="GitHub stars" /></a>
+  </p>
+
+  <p>
     <a href="#features">Features</a> ·
     <a href="#install">Install</a> ·
     <a href="#connect-your-agent">Connect your agent</a> ·
@@ -97,11 +108,6 @@ option) any later version. See the LICENSE file for details.
 
 ## Install
 
-<p>
-  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-windows-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-windows-light.svg" alt="Download for Windows"></picture></a>
-  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-macos-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-macos-light.svg" alt="Download for macOS"></picture></a>
-  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-linux-dark.svg"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/readme/download-linux-light.svg" alt="Download for Linux (beta)"></picture></a>
-</p>
 
 | System | Download |
 | --- | --- |

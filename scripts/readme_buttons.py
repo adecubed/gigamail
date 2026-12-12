@@ -60,13 +60,18 @@ def _attr(tag: str, name: str, default: str | None = None) -> str | None:
     return m.group(1) if m else default
 
 
-def redraw(svg: str) -> str:
+INK_LIGHT = "#16121A"
+INK_DARK = "#F1E9F0"
+
+
+def redraw(svg: str, theme: str) -> str:
     texts = re.findall(r"<text\b([^>]*)>([^<]*)</text>", svg)
     if not texts:
         return svg
     height = float(_attr(svg, "height"))
     paths = []
-    if _attr(texts[0][0], "text-anchor") == "middle":
+    pill = _attr(texts[0][0], "text-anchor") == "middle"
+    if pill:
         # A pill: the words in the middle, 14 px either side.
         attrs, words = texts[0]
         size = float(_attr(attrs, "font-size")) * SIZE
@@ -84,18 +89,25 @@ def redraw(svg: str) -> str:
             x += text_width(words, size, spacing)
         width = round(x + 26)
 
-    head = re.sub(
-        r'width="[^"]*" height="[^"]*" viewBox="[^"]*"',
-        f'width="{width}" height="{height:g}" viewBox="0 0 {width} {height:g}"',
-        svg,
-        count=1,
+    # The site's comic look (comic.css): a thick ink border and a hard shadow
+    # down and to the right. Ink is dark on the light buttons, light on the dark.
+    big = not pill
+    border, shadow, radius = (3, 4, 14) if big else (2, 3, 9)
+    ink = INK_DARK if theme == "dark" else INK_LIGHT
+    fill = _attr(re.search(r"<rect\b[^>]*>", svg).group(0), "fill")
+    w, h = width, height
+    half = border / 2
+    head = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + shadow:g}" height="{h + shadow:g}" '
+        f'viewBox="0 0 {w + shadow:g} {h + shadow:g}" role="img" aria-label="{_attr(svg, "aria-label")}">'
+        f"<title>{re.search(r'<title>(.*?)</title>', svg).group(1)}</title>"
+        f'<rect x="{half + shadow:g}" y="{half + shadow:g}" width="{w - border:g}" height="{h - border:g}" rx="{radius}" fill="{ink}"/>'
+        f'<rect x="{half:g}" y="{half:g}" width="{w - border:g}" height="{h - border:g}" rx="{radius}" fill="{fill}" stroke="{ink}" stroke-width="{border}"/>'
     )
-    head = re.sub(
-        r'(<rect x="0.5" y="0.5" )width="[^"]*"',
-        rf'\g<1>width="{width - 1}"',
-        head,
-        count=1,
-    )
+    icon = re.search(r"<g\b.*?</g>", svg)
+    if icon:
+        head += icon.group(0)
+    head += "<text"
     body = head[: head.index("<text")]
     for attrs, d in paths:
         opacity = _attr(attrs, "fill-opacity")
@@ -107,7 +119,7 @@ def redraw(svg: str) -> str:
 def main() -> None:
     for source in sorted(SOURCES.glob("*.svg")):
         out = BUTTONS / source.name
-        out.write_text(redraw(source.read_text(encoding="utf-8")), encoding="utf-8")
+        out.write_text(redraw(source.read_text(encoding="utf-8"), "dark" if source.stem.endswith("-dark") else "light"), encoding="utf-8")
         print(out.relative_to(ROOT))
 
 
