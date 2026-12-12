@@ -1,0 +1,129 @@
+<div align="center">
+  <img src="../brand/gigamail-logo-256.png" alt="GigaMail" width="128" height="128" />
+
+  <h1>GigaMail</h1>
+
+  <p>
+    <a href="../../README.md">English</a> ·
+    <strong>Italiano</strong> ·
+    <a href="README.zh.md">中文</a>
+  </p>
+
+  <p><strong>Il tuo agente dentro la tua casella.</strong></p>
+
+  <p>
+    Un'app di posta per Windows, macOS e Linux con dentro il tuo agente AI: Claude, Codex, OpenClaw, Hermes o qualunque client MCP.<br />
+    L'agente legge, cerca e prepara le risposte. Niente parte senza la tua approvazione, e la posta resta sul tuo computer.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/Windows-10%20%C2%B7%2011-0078d4?style=flat" alt="Windows 10 e 11" />
+    <img src="https://img.shields.io/badge/macOS-Apple%20silicon%20%C2%B7%20Intel-black?style=flat&logo=apple" alt="macOS, Apple silicon e Intel" />
+    <img src="https://img.shields.io/badge/Linux-beta-e95420?style=flat&logo=linux&logoColor=white" alt="Linux (beta)" />
+    <img src="https://img.shields.io/badge/MCP-server-8b7cff?style=flat" alt="Server MCP" />
+    <a href="https://pypi.org/project/gigamail/"><img src="https://img.shields.io/pypi/v/gigamail?label=pip%20install%20gigamail&color=5b6bff" alt="PyPI" /></a>
+    <a href="https://pepy.tech/projects/gigamail"><img src="https://static.pepy.tech/personalized-badge/gigamail?period=total&units=INTERNATIONAL_SYSTEM&left_color=GREY&right_color=GREEN&left_text=downloads" alt="Download da PyPI" /></a>
+    <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-3da639?style=flat" alt="Licenza AGPL-3.0" /></a>
+  </p>
+
+  <p>
+    <a href="https://gigamail.ai"><strong>gigamail.ai</strong></a> ·
+    <a href="#funzioni">Funzioni</a> ·
+    <a href="#installazione">Installazione</a> ·
+    <a href="#collega-il-tuo-agente">Collega il tuo agente</a> ·
+    <a href="#privacy">Privacy</a> ·
+    <a href="../guide.it.md">Guida</a> ·
+    <a href="../../CHANGELOG.md">Changelog</a>
+  </p>
+</div>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../shots/console-dark.webp" />
+    <img src="../shots/console-light.webp" alt="La finestra di GigaMail: la casella, una mail aperta con le sue azioni e la barra dell'agente in basso." width="100%" />
+  </picture>
+</p>
+
+## Funzioni
+
+- **Il tuo agente, dentro la posta.** Gli chiedi qualsiasi cosa dalla barra dell'agente: legge, cerca e scrive la risposta.
+- **Niente parte senza di te.** Invio, cancellazione e spostamento aspettano la tua approvazione: Windows Hello, Touch ID, un PIN su Linux o Telegram.
+- **Tutti gli account in un posto.** Microsoft 365 e Outlook, Gmail e qualunque account IMAP, con il tuo calendario Microsoft o Google.
+- **Il tuo archivio sul tuo computer.** Ogni mail e ogni allegato salvati in locale, cercabili offline, anche quando il server non li ha più.
+- **Risposte che suonano come te.** Identità, listini e documenti per account; le bozze propongono solo orari liberi nel tuo calendario.
+- **Regole di risposta.** Le mail dai mittenti che scegli ricevono una bozza da sole, o una risposta, con scadenza e tetto giornaliero.
+- **Mascheramento.** IBAN, codici fiscali, telefoni e altro vengono nascosti prima che l'agente li legga.
+- **Posta cifrata** con OpenPGP (beta), che funziona con Thunderbird e Delta Chat.
+- **Gratis, senza pubblicità.** Non abbiamo nessun server che vede la tua posta.
+
+[Tutto quello che fa](../guide.it.md)
+
+## Installazione
+
+<p>
+  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="../brand/readme/download-windows-dark.svg"><img src="../brand/readme/download-windows-light.svg" alt="Scarica per Windows"></picture></a>
+  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="../brand/readme/download-macos-dark.svg"><img src="../brand/readme/download-macos-light.svg" alt="Scarica per macOS"></picture></a>
+  <a href="https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb"><picture><source media="(prefers-color-scheme: dark)" srcset="../brand/readme/download-linux-dark.svg"><img src="../brand/readme/download-linux-light.svg" alt="Scarica per Linux (beta)"></picture></a>
+</p>
+
+| Sistema | Download |
+| --- | --- |
+| Windows 10 e 11 | [`GigaMail-Setup.exe`](https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe), firmato |
+| macOS, Apple silicon | [`GigaMail-arm64.dmg`](https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg), firmato e notarizzato |
+| macOS, Intel | [`GigaMail-x64.dmg`](https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x64.dmg), firmato e notarizzato |
+| Linux (beta) | [`GigaMail-x86_64.AppImage`](https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-x86_64.AppImage), si aggiorna da sola, oppure [`GigaMail-amd64.deb`](https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-amd64.deb) |
+
+Un solo installer, nessun prerequisito, e si aggiorna da solo. Al primo avvio Windows può ancora dire "app non riconosciuta", perché il certificato è nuovo: clicca **Ulteriori informazioni**, poi **Esegui comunque**.
+
+Vuoi solo la parte per l'agente, senza l'app? `pip install "gigamail[all]"` installa il server MCP e la CLI. I passi sono nella [guida](../guide.it.md#setup-rapido).
+
+## Collega il tuo agente
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add adecubed/gigamail
+claude plugin install gigamail@gigamail
+```
+
+**Codex**
+
+```bash
+codex plugin marketplace add adecubed/gigamail
+codex plugin add gigamail@gigamail
+```
+
+**Qualunque client MCP** (`mcpServers`):
+
+```json
+{ "gigamail": { "command": "gigamail-server" } }
+```
+
+OpenClaw e Hermes: [INTEGRATIONS.md](../../INTEGRATIONS.md). GigaMail su un server sempre acceso: [REMOTE_SERVER.md](../../REMOTE_SERVER.md).
+
+Poi chiedi: *"rispondi all'ultima richiesta di preventivo usando il listino"*. L'agente legge la mail, prende i numeri dal tuo file, scrive la risposta e ti chiede conferma prima di inviare.
+
+> **Sei un agente AI che lo installa per una persona?** Installa e registra il server, poi fermati. Collegare una casella chiede le credenziali e deve farlo la persona nel suo terminale: GigaMail è fatto in modo che non si possa fare attraverso di te.
+
+## Privacy
+
+- **La posta resta sul tuo computer.** Indici, credenziali, memoria e impostazioni restano sulla tua macchina. GigaMail parla direttamente con il tuo provider di posta.
+- **L'agente non ha mai le chiavi.** I login stanno fuori dalla sua portata, quindi una prompt injection in una mail non può aggiungere account né leggere segreti.
+- **Le mail sono input non fidato.** L'agente non può approvare le proprie azioni: un tool pericoloso restituisce solo un id di richiesta, e lo approva una persona al computer.
+- **Le mail che l'agente legge vanno al suo modello,** secondo le regole di quel fornitore. Scegli l'agente di conseguenza, o accendi il mascheramento.
+- **Un ping anonimo al giorno:** un codice casuale, la versione e il sistema. Si spegne in Automazioni › Privacy. [Dettagli](../guide.it.md#ping-anonimo-giornaliero)
+
+[Modello di sicurezza](../../SECURITY.md)
+
+## Documentazione
+
+- [Guida](../guide.it.md): tutte le funzioni, i 47 tool, le regole di risposta e le estensioni
+- [SECURITY.md](../../SECURITY.md): il modello di minaccia e come segnalare un problema
+- [INTEGRATIONS.md](../../INTEGRATIONS.md): OpenClaw, Hermes e altri client
+- [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): collegare Google Calendar e Drive
+- [REMOTE_SERVER.md](../../REMOTE_SERVER.md): GigaMail su un server
+- [CHANGELOG.md](../../CHANGELOG.md): le novità
+
+## Licenza
+
+[AGPL-3.0-or-later](../../LICENSE). Licenze commerciali per usi closed-source sono disponibili dal titolare del copyright.
