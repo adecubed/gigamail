@@ -824,3 +824,17 @@ body {
 .dash-ev-row { background: rgba(0,0,0,0.04); }
 .dash-ev-row:hover { background: rgba(0,0,0,0.08); }
 #view-pending { min-height:0; max-height:100vh; overflow:hidden; }
+
+/* ══ COMPACT MODE ═══════════════════════════════════════════
+   btnCompact narrows the window to 350px (main.js, COMPACT_WIDTH) and keeps
+   it on top. The sidebar (66px) and the list (288px) alone are wider than
+   that, so the list ran off the right edge with the reading pane squeezed
+   behind it. A window this narrow shows the buttons and the list only, the
+   list filling what is left; mail opens in its own window as usual. The
+   same holds when a window is dragged this narrow by hand. */
+@media (max-width: 440px) {
+  #view-mail .detail-col { display:none; }
+  #view-mail .mail-list-panel { width:auto; flex:1; min-width:0; border-right:0; }
+  #view-mail .panel-header { padding-right:10px; }
+  #view-mail .search-bar input { min-width:0; }
+}
