@@ -6,6 +6,8 @@
   <p>
     <a href="../../README.md">English</a> ·
     <a href="README.it.md">Italiano</a> ·
+    <a href="README.es.md">Español</a> ·
+    <a href="README.de.md">Deutsch</a> ·
     <strong>中文</strong>
   </p>
 
@@ -71,6 +73,17 @@
 [全部功能](../guide.zh.md)
 
 ## 界面
+
+<p align="center"><strong>向你的代理提问</strong></p>
+
+打开一封邮件，在底部的输入栏里提问：这封邮件已经附在问题上。代理会结合你的文档和日历来阅读它，它写的内容不经你确认不会发出。
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../shots/console-agentbar-dark-zh.webp" />
+    <img src="../shots/console-agentbar-light-zh.webp" alt="控制台中打开了一封报价请求邮件，底部代理栏里附着这封邮件和问题：附上价目表回复，并提议周二或周三下午。" width="100%" />
+  </picture>
+</p>
 
 <table>
   <tr>
