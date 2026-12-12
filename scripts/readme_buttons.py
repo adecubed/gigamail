@@ -60,8 +60,14 @@ def _attr(tag: str, name: str, default: str | None = None) -> str | None:
     return m.group(1) if m else default
 
 
-INK_LIGHT = "#16121A"
-INK_DARK = "#F1E9F0"
+# The site's two button styles: pink with a white border on the dark theme,
+# white with a pink border on the light one. Every button is the same.
+PINK = "#C12679"
+WHITE = "#FFFFFF"
+STYLE = {  # theme: (fill, border and shadow, words)
+    "dark": (PINK, WHITE, WHITE),
+    "light": (WHITE, PINK, PINK),
+}
 
 
 def redraw(svg: str, theme: str) -> str:
@@ -89,12 +95,11 @@ def redraw(svg: str, theme: str) -> str:
             x += text_width(words, size, spacing)
         width = round(x + 26)
 
-    # The site's comic look (comic.css): a thick ink border and a hard shadow
-    # down and to the right. Ink is dark on the light buttons, light on the dark.
+    # The site's comic look (comic.css): a thick border and a hard shadow
+    # down and to the right, in the theme's colors.
     big = not pill
     border, shadow, radius = (3, 4, 14) if big else (2, 3, 9)
-    ink = INK_DARK if theme == "dark" else INK_LIGHT
-    fill = _attr(re.search(r"<rect\b[^>]*>", svg).group(0), "fill")
+    fill, ink, words_color = STYLE[theme]
     w, h = width, height
     half = border / 2
     head = (
@@ -106,13 +111,13 @@ def redraw(svg: str, theme: str) -> str:
     )
     icon = re.search(r"<g\b.*?</g>", svg)
     if icon:
-        head += icon.group(0)
+        head += re.sub(r'stroke="#[0-9a-fA-F]+"', f'stroke="{words_color}"', icon.group(0), count=1)
     head += "<text"
     body = head[: head.index("<text")]
     for attrs, d in paths:
         opacity = _attr(attrs, "fill-opacity")
         extra = f' fill-opacity="{opacity}"' if opacity else ""
-        body += f'<path fill="{_attr(attrs, "fill")}"{extra} d="{d}"/>'
+        body += f'<path fill="{words_color}"{extra} d="{d}"/>'
     return body + "</svg>\n"
 
 
