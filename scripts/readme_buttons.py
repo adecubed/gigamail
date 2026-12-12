@@ -1,9 +1,9 @@
-"""Draw the README's buttons in the site's font.
+"""Draw the README's buttons in the site's font, Patrick Hand.
 
 GitHub shows an SVG in a README as an image, and an image cannot load a
-font: text written in Space Grotesk falls back to the viewer's system font.
+font: text written in Patrick Hand falls back to the viewer's system font.
 So this script writes every word as outlines, taken from the site's own
-Space Grotesk files (docs/fonts), and sizes each button to its words.
+font file (docs/fonts/patrick-hand.woff2, the 'Hand' of comic.css), and sizes each button to its words.
 
 The sources, with the words as text, are in docs/brand/readme/src; the
 README uses the drawn copies in docs/brand/readme. Change a label or a color
@@ -23,7 +23,9 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
-FONT = ROOT / "docs" / "fonts" / "space-grotesk-latin-600-normal.woff2"
+FONT = ROOT / "docs" / "fonts" / "patrick-hand.woff2"
+# Patrick Hand reads smaller than the sources' sizes, which were set for Poppins.
+SIZE = 1.2
 BUTTONS = ROOT / "docs" / "brand" / "readme"
 SOURCES = BUTTONS / "src"
 
@@ -67,14 +69,14 @@ def redraw(svg: str) -> str:
     if _attr(texts[0][0], "text-anchor") == "middle":
         # A pill: the words in the middle, 14 px either side.
         attrs, words = texts[0]
-        size = float(_attr(attrs, "font-size"))
+        size = float(_attr(attrs, "font-size")) * SIZE
         width = round(text_width(words, size) + 28)
         paths.append((attrs, text_path(words, 14, float(_attr(attrs, "y")), size)))
     else:
         # A download button: the arrow, then the words from x=50, then 26 px.
         x = 50.0
         for i, (attrs, words) in enumerate(texts):
-            size = float(_attr(attrs, "font-size"))
+            size = float(_attr(attrs, "font-size")) * SIZE
             spacing = float(_attr(attrs, "letter-spacing", "0"))
             if i:
                 x += 7
