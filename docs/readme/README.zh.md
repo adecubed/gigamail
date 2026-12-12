@@ -14,7 +14,7 @@
   <p><strong>你的代理，就在你的邮箱里。</strong></p>
 
   <p>
-    一款适用于 Windows、macOS 和 Linux 的邮件应用，内置你的 AI 代理：Claude、Codex、OpenClaw、Hermes 或任何 MCP 客户端。<br />
+    一款适用于 Windows、macOS 和 Linux 的邮件应用，把你自己的 AI 代理带进你的邮箱：Claude、Codex、OpenClaw、Hermes 或任何 MCP 客户端。<br />
     代理负责阅读、搜索和起草回复。未经你批准，任何邮件都不会发出；你的邮件始终留在你的电脑上。
   </p>
 
