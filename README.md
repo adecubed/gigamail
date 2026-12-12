@@ -17,6 +17,8 @@ option) any later version. See the LICENSE file for details.
   <p>
     <strong>English</strong> ·
     <a href="docs/readme/README.it.md">Italiano</a> ·
+    <a href="docs/readme/README.es.md">Español</a> ·
+    <a href="docs/readme/README.de.md">Deutsch</a> ·
     <a href="docs/readme/README.zh.md">中文</a>
   </p>
 
@@ -82,6 +84,17 @@ option) any later version. See the LICENSE file for details.
 [Everything it does](docs/guide.md)
 
 ## How it looks
+
+<p align="center"><strong>Ask your agent</strong></p>
+
+Open a mail and ask in the bar at the bottom: the mail is already attached to the question. The agent reads it with your documents and calendar, and nothing it writes goes out without your OK.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-agentbar-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-agentbar-light.webp" alt="The console with a quote request open and, in the agent bar at the bottom, the mail attached and the question: reply with the price list and propose Tuesday or Wednesday afternoon." width="100%" />
+  </picture>
+</p>
 
 <table>
   <tr>

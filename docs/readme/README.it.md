@@ -6,6 +6,8 @@
   <p>
     <a href="../../README.md">English</a> ·
     <strong>Italiano</strong> ·
+    <a href="README.es.md">Español</a> ·
+    <a href="README.de.md">Deutsch</a> ·
     <a href="README.zh.md">中文</a>
   </p>
 
@@ -71,6 +73,17 @@
 [Tutto quello che fa](../guide.it.md)
 
 ## Com'è
+
+<p align="center"><strong>Chiedi al tuo agente</strong></p>
+
+Apri una mail e chiedi nella barra in basso: la mail è già allegata alla domanda. L'agente la legge con i tuoi documenti e il calendario, e niente di quello che scrive parte senza il tuo OK.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../shots/console-agentbar-dark-it.webp" />
+    <img src="../shots/console-agentbar-light-it.webp" alt="La console con una richiesta di preventivo aperta e, nella barra dell'agente in basso, la mail allegata e la domanda: rispondi con il listino e proponi martedì o mercoledì pomeriggio." width="100%" />
+  </picture>
+</p>
 
 <table>
   <tr>
