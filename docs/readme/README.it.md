@@ -14,7 +14,7 @@
   <p><strong>Il tuo agente dentro la tua casella.</strong></p>
 
   <p>
-    Un'app di posta per Windows, macOS e Linux con dentro il tuo agente AI: Claude, Codex, OpenClaw, Hermes o qualunque client MCP.<br />
+    Un'app di posta per Windows, macOS e Linux che porta il tuo agente AI dentro la tua posta: Claude, Codex, OpenClaw, Hermes o qualunque client MCP.<br />
     L'agente legge, cerca e prepara le risposte. Niente parte senza la tua approvazione, e la posta resta sul tuo computer.
   </p>
 

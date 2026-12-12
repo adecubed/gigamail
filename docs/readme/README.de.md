@@ -14,7 +14,7 @@
   <p><strong>Dein Agent in deinem Postfach.</strong></p>
 
   <p>
-    Eine E-Mail-App für Windows, macOS und Linux mit deinem KI-Agenten an Bord: Claude, Codex, OpenClaw, Hermes oder jeder MCP-Client.<br />
+    Eine E-Mail-App für Windows, macOS und Linux, die deinen eigenen KI-Agenten in dein Postfach holt: Claude, Codex, OpenClaw, Hermes oder jeder MCP-Client.<br />
     Der Agent liest, sucht und schreibt Entwürfe. Nichts wird ohne deine Freigabe gesendet, und deine Mails bleiben auf deinem Computer.
   </p>
 

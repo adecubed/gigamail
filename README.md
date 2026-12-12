@@ -25,7 +25,7 @@ option) any later version. See the LICENSE file for details.
   <p><strong>Your agent inside your mailbox.</strong></p>
 
   <p>
-    An email app for Windows, macOS and Linux with your AI agent built in: Claude, Codex, OpenClaw, Hermes or any MCP client.<br />
+    An email app for Windows, macOS and Linux that puts your AI agent inside your mail: Claude, Codex, OpenClaw, Hermes or any MCP client.<br />
     The agent reads, searches and drafts. Nothing is sent without your approval, and your mail stays on your computer.
   </p>
 

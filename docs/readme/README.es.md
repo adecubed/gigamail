@@ -14,7 +14,7 @@
   <p><strong>Tu agente dentro de tu buzón.</strong></p>
 
   <p>
-    Una app de correo para Windows, macOS y Linux con tu agente de IA dentro: Claude, Codex, OpenClaw, Hermes o cualquier cliente MCP.<br />
+    Una app de correo para Windows, macOS y Linux que lleva tu agente de IA a tu correo: Claude, Codex, OpenClaw, Hermes o cualquier cliente MCP.<br />
     El agente lee, busca y redacta. Nada se envía sin tu aprobación, y tu correo se queda en tu ordenador.
   </p>
 
