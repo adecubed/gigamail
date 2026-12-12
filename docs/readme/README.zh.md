@@ -58,6 +58,29 @@
 
 [全部功能](../guide.zh.md)
 
+## 界面
+
+<table>
+  <tr>
+    <th>一封回复，等你确认</th>
+    <th>一行字写成新邮件</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/console-reply-dark.webp" />
+        <img src="../shots/console-reply-light.webp" alt="代理对报价请求的回复，附上日历中的空闲时间，并建议附上价目表。" width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/console-newmail-dark.webp" />
+        <img src="../shots/console-newmail-light.webp" alt="根据一行指令写成的新邮件，附带附件。" width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 ## 安装
 
 <p>
@@ -78,6 +101,8 @@
 只需要代理部分、不要应用？`pip install "gigamail[all]"` 会安装 MCP 服务器和 CLI。具体步骤见[指南](../guide.zh.md#快速开始)。
 
 ## 连接你的代理
+
+<p align="center"><img src="../shots/how-it-works.webp" alt="工作方式：下载 GigaMail，选择你的代理，添加账户，然后在 GigaMail 或代理自己的控制台中提问。未经你确认，什么都不会发出。" width="100%" /></p>
 
 **Claude Code**
 

@@ -69,6 +69,29 @@ option) any later version. See the LICENSE file for details.
 
 [Everything it does](docs/guide.md)
 
+## How it looks
+
+<table>
+  <tr>
+    <th>A reply, ready for your OK</th>
+    <th>A new mail from one line</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-reply-dark.webp" />
+        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-reply-light.webp" alt="The agent's reply to a quote request, with the times free in the calendar and the price list suggested as an attachment." width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-newmail-dark.webp" />
+        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-newmail-light.webp" alt="A new mail written from one line of instructions, with its attachment." width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 ## Install
 
 <p>
@@ -89,6 +112,8 @@ One installer, no prerequisites, and it updates itself. Windows may still say "u
 Only want the agent side, without the app? `pip install "gigamail[all]"` installs the MCP server and the CLI. [The guide](docs/guide.md#quick-start) has the steps.
 
 ## Connect your agent
+
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="How it works: download GigaMail, pick your agent, add your accounts, then ask in GigaMail or in your agent's own console. Nothing goes out without your OK." width="100%" /></p>
 
 **Claude Code**
 

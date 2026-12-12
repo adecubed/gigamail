@@ -58,6 +58,29 @@
 
 [Tutto quello che fa](../guide.it.md)
 
+## Com'è
+
+<table>
+  <tr>
+    <th>Una risposta, pronta per il tuo OK</th>
+    <th>Una mail nuova da una riga</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/console-reply-dark-it.webp" />
+        <img src="../shots/console-reply-light-it.webp" alt="La risposta dell'agente a una richiesta di preventivo, con gli orari liberi in agenda e il listino suggerito come allegato." width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="../shots/console-newmail-dark-it.webp" />
+        <img src="../shots/console-newmail-light-it.webp" alt="Una mail nuova scritta da una riga di istruzioni, con il suo allegato." width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
 ## Installazione
 
 <p>
@@ -78,6 +101,8 @@ Un solo installer, nessun prerequisito, e si aggiorna da solo. Al primo avvio Wi
 Vuoi solo la parte per l'agente, senza l'app? `pip install "gigamail[all]"` installa il server MCP e la CLI. I passi sono nella [guida](../guide.it.md#setup-rapido).
 
 ## Collega il tuo agente
+
+<p align="center"><img src="../shots/how-it-works.webp" alt="Come funziona: scarichi GigaMail, scegli il tuo agente, aggiungi gli account, poi chiedi in GigaMail o nella console del tuo agente. Niente parte senza il tuo OK." width="100%" /></p>
 
 **Claude Code**
 
