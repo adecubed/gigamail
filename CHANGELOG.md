@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Compact mode shows the whole list.** The compact button narrows the
+  window to 350 pixels, but the buttons and the mail list alone are wider:
+  the list ran off the right edge, dates and previews cut, with the
+  window's buttons over it. A window that narrow now shows the buttons and
+  the list only, the list filling the width, and a click on a mail opens
+  it in its own window. The same when the window is dragged that narrow by
+  hand.
+
 ## v0.6.10 — 2026-12-11
 
 - **The agent bar's agent has its mail tools at every run.** Claude Code
