@@ -81,6 +81,9 @@
   </tr>
 </table>
 
+<p align="center"><strong>夜间主题</strong></p>
+<p align="center"><img src="../shots/console-dark.webp" alt="夜间主题的控制台：收件箱、一封打开的邮件和代理栏。" width="100%" /></p>
+
 ## 安装
 
 <p>

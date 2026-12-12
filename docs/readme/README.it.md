@@ -81,6 +81,9 @@
   </tr>
 </table>
 
+<p align="center"><strong>Tema notte</strong></p>
+<p align="center"><img src="../shots/console-dark.webp" alt="La console con il tema notte: la casella, una mail aperta e la barra dell'agente." width="100%" /></p>
+
 ## Installazione
 
 <p>

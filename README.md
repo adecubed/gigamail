@@ -92,6 +92,9 @@ option) any later version. See the LICENSE file for details.
   </tr>
 </table>
 
+<p align="center"><strong>Night theme</strong></p>
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="The console in the night theme: the inbox, an open email and the agent bar." width="100%" /></p>
+
 ## Install
 
 <p>
