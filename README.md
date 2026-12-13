@@ -10,7 +10,7 @@ option) any later version. See the LICENSE file for details.
 <!-- mcp-name: io.github.adecubed/gigamail -->
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/gigamail-logo-256.png" alt="GigaMail" width="128" height="128" />
+  <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/brand/gigamail-banner.gif" alt="GigaMail" width="720" />
 
   <h1>GigaMail</h1>
 

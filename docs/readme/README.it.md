@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../brand/gigamail-logo-256.png" alt="GigaMail" width="128" height="128" />
+  <img src="../brand/gigamail-banner.gif" alt="GigaMail" width="720" />
 
   <h1>GigaMail</h1>
 
