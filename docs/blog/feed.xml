@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>GitLab pages carry hidden instructions addressed to AI agents</title>
+    <link>https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html</guid>
+    <pubDate>Sun, 13 Dec 2026 09:00:00 +0000</pubDate>
+    <description>A GitLab 19.2+ page contains a hidden block that tells coding agents which files to read and which tool to use. What a researcher and GitLab&apos;s own merge requests show, and how GigaMail treats hidden text in mail.</description>
+  </item>
+  <item>
     <title>Six bugs fixed in GigaMail 0.6.10, and how each one showed up</title>
     <link>https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html</guid>
