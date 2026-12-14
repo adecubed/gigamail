@@ -171,7 +171,7 @@ Nur die Agentenseite, ohne App? `pip install "gigamail[all]"` installiert den MC
 | Google Antigravity | MCP-Server und die Agentenleiste (ohne Internetsuche). Nach der Dokumentation gebaut, noch nicht geprüft |
 | Jeder MCP-Client | `gigamail-server` über stdio oder über HTTP von einem Server, der immer läuft |
 
-<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="So funktioniert es: GigaMail herunterladen, Agent wählen, Konten hinzufügen, dann in GigaMail oder in der Konsole deines Agenten fragen. Nichts geht ohne dein OK raus." width="100%" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="So funktioniert es: GigaMail herunterladen, Konten hinzufügen, Agent wählen, dann in GigaMail oder in der Konsole deines Agenten fragen. Nichts geht ohne dein OK raus." width="100%" /></p>
 
 **Claude Code**
 

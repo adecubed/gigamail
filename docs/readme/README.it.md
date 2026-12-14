@@ -171,7 +171,7 @@ Vuoi solo la parte per l'agente, senza l'app? `pip install "gigamail[all]"` inst
 | Google Antigravity | Server MCP, e la barra dell'agente (senza ricerca su internet). Fatto dalla documentazione, non ancora verificato |
 | Qualunque client MCP | `gigamail-server` via stdio, oppure via HTTP da un server sempre acceso |
 
-<p align="center"><img src="../shots/how-it-works.webp" alt="Come funziona: scarichi GigaMail, scegli il tuo agente, aggiungi gli account, poi chiedi in GigaMail o nella console del tuo agente. Niente parte senza il tuo OK." width="100%" /></p>
+<p align="center"><img src="../shots/how-it-works.webp" alt="Come funziona: scarichi GigaMail, aggiungi gli account, scegli il tuo agente, poi chiedi in GigaMail o nella console del tuo agente. Niente parte senza il tuo OK." width="100%" /></p>
 
 **Claude Code**
 

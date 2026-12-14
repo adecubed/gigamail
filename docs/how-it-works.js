@@ -7,7 +7,7 @@ export const WIDE = '/shots/how-it-works.webp';
 
 const CLOSE = {en: 'Close', it: 'Chiudi', zh: '关闭'};
 const ALT = 'How to give your agent GIGA powers on your mail, and keep it safe: '
-  + '1 download GigaMail, 2 pick your agent, 3 open the console and add your own accounts, '
+  + '1 download GigaMail, 2 connect your own inbox (credentials stay on your computer), 3 bring your agent, '
   + '4 ask in the GigaMail desktop text area (safer) or in your agent\'s own console (faster); '
   + 'it finds, drafts, books, hides sensitive data, runs automations and encrypts, '
   + 'and waits for your OK before anything goes out.';
