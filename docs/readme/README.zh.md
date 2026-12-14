@@ -171,7 +171,7 @@
 | Google Antigravity | MCP 服务器，以及代理栏（不含联网搜索）。依据文档实现，尚未验证 |
 | 任何 MCP 客户端 | 通过 stdio 运行 `gigamail-server`，或从常开的服务器通过 HTTP 使用 |
 
-<p align="center"><img src="../shots/how-it-works.webp" alt="工作方式：下载 GigaMail，选择你的代理，添加账户，然后在 GigaMail 或代理自己的控制台中提问。未经你确认，什么都不会发出。" width="100%" /></p>
+<p align="center"><img src="../shots/how-it-works.webp" alt="工作方式：下载 GigaMail，添加账户，选择你的代理，然后在 GigaMail 或代理自己的控制台中提问。未经你确认，什么都不会发出。" width="100%" /></p>
 
 **Claude Code**
 

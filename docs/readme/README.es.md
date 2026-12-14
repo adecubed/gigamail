@@ -171,7 +171,7 @@ Un solo instalador, sin requisitos previos, y se actualiza solo. Al primer arran
 | Google Antigravity | Servidor MCP y la barra del agente (sin búsqueda en internet). Hecho a partir de la documentación, aún sin verificar |
 | Cualquier cliente MCP | `gigamail-server` por stdio, o por HTTP desde un servidor siempre encendido |
 
-<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="Cómo funciona: descarga GigaMail, elige tu agente, añade tus cuentas y pregunta en GigaMail o en la consola de tu agente. Nada sale sin tu OK." width="100%" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="Cómo funciona: descarga GigaMail, añade tus cuentas, elige tu agente y pregunta en GigaMail o en la consola de tu agente. Nada sale sin tu OK." width="100%" /></p>
 
 **Claude Code**
 

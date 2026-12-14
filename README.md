@@ -184,7 +184,7 @@ Only want the agent side, without the app? `pip install "gigamail[all]"` install
 | Google Antigravity | MCP server, and the agent bar (without internet search). Built from the docs, not yet verified |
 | Any MCP client | `gigamail-server` over stdio, or over HTTP from a server that is always on |
 
-<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="How it works: download GigaMail, pick your agent, add your accounts, then ask in GigaMail or in your agent's own console. Nothing goes out without your OK." width="100%" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/how-it-works.webp" alt="How it works: download GigaMail, add your accounts, bring your agent, then ask in GigaMail or in your agent's own console. Nothing goes out without your OK." width="100%" /></p>
 
 **Claude Code**
 
