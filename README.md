@@ -51,6 +51,8 @@ option) any later version. See the LICENSE file for details.
     <a href="https://github.com/adecubed/gigamail"><img src="https://img.shields.io/github/stars/adecubed/gigamail?style=flat&color=ffb000" alt="GitHub stars" /></a>
   </p>
 
+  <p>Like GigaMail? <a href="https://github.com/adecubed/gigamail">A ⭐ on GitHub</a> helps other people find it.</p>
+
   <p>
     <a href="#features">Features</a> ·
     <a href="#install">Install</a> ·
