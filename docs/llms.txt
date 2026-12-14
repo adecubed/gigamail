@@ -1,6 +1,6 @@
 # GigaMail
 
-> GigaMail is a free desktop app and MCP server that brings ChatGPT, Claude, Codex or any AI agent into the mailbox you already have (Microsoft 365/Outlook, Gmail and any IMAP account). The agent searches mail, reads attachments, drafts replies and books meetings; nothing is sent, deleted or moved without the user's approval, given outside the agent's reach. Mail, indexes and credentials stay on the user's computer: GigaMail runs no cloud service.
+> GigaMail is a free desktop app and MCP server that brings ChatGPT, Claude, Codex or any AI agent into the mailbox you already have (Microsoft 365/Outlook, Gmail and any IMAP account). The agent searches mail, reads attachments, drafts replies and books meetings; each send, delete or move waits for the user's approval, given outside the agent's reach, except routine replies covered by a rule the user approved, with limits and an expiry. Mail, indexes and credentials stay on the user's computer: GigaMail runs no cloud service.
 
 Key facts:
 
@@ -8,7 +8,7 @@ Key facts:
 - Core without the app: `pip install gigamail` (MCP server, CLI, watcher). MCP command: `gigamail-server`, stdio only, no network port.
 - Works with: Claude Code, Claude Desktop, Codex, OpenClaw, Hermes Agent, Google Antigravity and any MCP client.
 - Price: free forever, for personal and business use.
-- Approval model: reads are free; sending, deleting and other actions with effects outside the computer wait for a human approval from the console, the CLI, a desktop notification or Telegram. The agent only gets an inert request id and cannot approve itself through the MCP channel.
+- Approval model: reads are free; sending, deleting and other actions with effects outside the computer wait for a human approval from the console, the CLI, a desktop notification or Telegram. The agent only gets an inert request id and cannot approve itself through the MCP channel. Routine replies can go out without a per-message approval only under an automation rule the user approved, which has limits and an expiry.
 - Privacy: no GigaMail server receives mail or credentials. Mail the agent reads is handled by that agent's model provider. A masker can hide tax codes, IBANs, emails and phone numbers when the desktop app asks an agent for a draft; the same masking for agents connected over MCP (off by default, switched on per account) comes with the next release.
 - Features: hybrid search (provider + local index), a local archive of every account with attachments, sender memory and contact notes, calendar-aware drafts that only propose free times, knowledge files per account (price lists, terms), signed automation rules.
 - MCP tools: 31 (18 reads, 3 audited writes, 10 actions behind human approval).
@@ -34,6 +34,13 @@ Key facts:
 - [GigaMail vs AgentMail](https://gigamail.ai/gigamail-vs-agentmail.html): your own mailbox, or new inboxes for agents
 - [GigaMail vs Composio](https://gigamail.ai/gigamail-vs-composio.html): your mail on your computer, or a thousand apps through a cloud
 - [GigaMail vs Copilot in Outlook](https://gigamail.ai/gigamail-vs-copilot.html): the agent you choose, or the one Microsoft builds in
+
+## Questions
+
+- [Is there an email client with Claude or ChatGPT inside?](https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html): GigaMail is a free desktop email app for Windows, macOS and Linux that puts Claude, Codex (ChatGPT) or another AI agent inside the mailbox you already have
+- [Is there an MCP server for Outlook and Gmail?](https://gigamail.ai/mcp-email-server-outlook-gmail.html): GigaMail is a free, local MCP server that connects Claude Code, Claude Desktop, Codex or any MCP client to Microsoft 365, Outlook.com, Gmail and IMAP mailboxes
+- [How can I let Claude read my email safely?](https://gigamail.ai/let-claude-read-your-email-safely.html): Letting an AI agent like Claude or Codex read your email is useful and risky: a mail can carry instructions meant for the agent
+- [Is there an AI email assistant that asks before sending?](https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html): GigaMail lets Claude, Codex or another AI agent draft your email replies, then holds each send until you approve it, unless a rule you approved covers it: in the app, from a notification, from Telegram, or with Windows Hello, Touch ID or a PIN
 
 ## Free tools
 
