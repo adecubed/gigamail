@@ -84,14 +84,14 @@
   </url>
   <url>
     <loc>https://gigamail.ai/changelog.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/changelog-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/changelog.html"/>
   </url>
   <url>
     <loc>https://gigamail.ai/changelog-it.html</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-11</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/changelog-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/changelog.html"/>
@@ -206,7 +206,15 @@
   </url>
   <url>
     <loc>https://gigamail.ai/blog/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://gigamail.ai/blog/dotmail-reply-without-asking.html</loc>
@@ -251,5 +259,61 @@
   <url>
     <loc>https://gigamail.ai/blog/masked-before-the-agent-reads.html</loc>
     <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/ai-email-client-with-claude-or-chatgpt-it.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/ai-email-client-with-claude-or-chatgpt.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/mcp-email-server-outlook-gmail.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/mcp-email-server-outlook-gmail.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/mcp-email-server-outlook-gmail-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/mcp-email-server-outlook-gmail.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/mcp-email-server-outlook-gmail-it.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/mcp-email-server-outlook-gmail.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/mcp-email-server-outlook-gmail-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/mcp-email-server-outlook-gmail.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/let-claude-read-your-email-safely.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/let-claude-read-your-email-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/let-claude-read-your-email-safely-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/let-claude-read-your-email-safely.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/let-claude-read-your-email-safely-it.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/let-claude-read-your-email-safely.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/let-claude-read-your-email-safely-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/let-claude-read-your-email-safely.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html"/>
+  </url>
+  <url>
+    <loc>https://gigamail.ai/ai-email-assistant-that-asks-before-sending-it.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending-it.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/ai-email-assistant-that-asks-before-sending.html"/>
   </url>
 </urlset>

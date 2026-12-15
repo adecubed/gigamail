@@ -52,11 +52,6 @@ details>summary{list-style:none} details>summary::-webkit-details-marker{display
 details[open]>summary{opacity:.85}
 .pmenu{position:relative}
 #download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
-.bottle-lens{position:absolute;left:0;top:0;width:190px;height:190px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
-.bottle-lens.on{opacity:1}
-.bottle-glass{position:absolute;inset:0;overflow:hidden;filter:url(#bottle) saturate(1.15);-webkit-mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%);mask-image:radial-gradient(circle closest-side,#000 calc(100% - 2px),transparent 100%)}
-.bottle-glass>*{margin:0 !important;text-align:center}
-.bottle-glass [hidden]{visibility:visible}
 .send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
 .send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
 .hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
@@ -93,7 +88,15 @@ details[open]>summary{opacity:.85}
 .console-tilt>div{transform:rotateY(-22deg) rotateX(8deg) rotateZ(1.5deg);box-shadow:-30px 50px 80px rgba(120,20,70,.25)}
 @media (max-width:700px){.console-tilt{padding:16px 0 8px;perspective:1400px}.console-tilt>div{transform:rotateY(-12deg) rotateX(5deg) scale(.94)}}
 </style>
-<link rel="stylesheet" href="./comic.css?v=4">
+<link rel="stylesheet" href="./comic.css?v=6">
+<style>
+.comic{flex:0 1 300px;transform:rotate(var(--tilt,-2deg));margin:0 auto;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:18px;overflow:hidden;position:relative;background:#fbf6ef;border:1px solid var(--p-line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.comic video{width:100%;height:100%;object-fit:cover;display:block}
+.comic-sound{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:17px;cursor:pointer}
+@media (max-width:640px){.comic{max-width:280px}.has-graf:not(.band)>.graf-wrap{display:none}}
+.feat-list ul{font-size:18px!important;line-height:1.55!important}
+@media (prefers-reduced-motion: no-preference){.comic{transition:transform .3s}.comic:hover{transform:rotate(0)}}
+</style>
 </head>
 <body>
 <div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
@@ -109,7 +112,7 @@ details[open]>summary{opacity:.85}
   <section style="max-width: 1100px; margin: 0 auto; padding: clamp(16px,5vw,56px) 20px 0; text-align: center">
     <p style="margin: 0; font-size: 15px; color: var(--p-muted)">Free forever · Windows, macOS, Linux · no account</p>
     <h1 class="h" style="font-size: clamp(40px,6vw,80px); margin-top: 20px; color: var(--p-ink); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-style: normal; text-decoration-line: none">The inbox with GIGA&nbsp;<span style="white-space:nowrap">powers<svg class="hbolt" viewBox="0 0 40 60" aria-hidden="true" style="height:.95em;width:auto;vertical-align:-.1em;margin-left:.2em;transform:rotate(12deg);overflow:visible"><path d="M25 2.5 C19 12 12 23 6.5 33.5 L18.5 32.8 C16.6 40.5 14.7 48.5 12.8 57.5 C20 46 27 35 34.2 22.6 L21.4 23.6 C23.3 16.5 25.4 9.5 27.6 3.2 Z" fill="#C12679" stroke="var(--ink,#16121A)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 6 L33 2M35 11 L39 9" stroke="var(--ink,#16121A)" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span></h1>
-    <div class="hero-row"><p class="hero-sub" style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">Connect the email you already use to Claude, Codex, Hermes, OpenClaw or any agent you built in your garage. It finds information and drafts replies; before sending them, it asks for your OK.</p><a class="how-thumb" href="/shots/how-it-works.webp" data-how><img src="/shots/how-it-works.webp" width="1600" height="900" alt=""><span>Click to enlarge</span></a></div>
+    <div class="hero-row"><p class="hero-sub" style="font-size: clamp(18px,2vw,23px); line-height: 1.5; color: var(--p-muted); margin: 24px auto 0; max-width: 700px; font-family: 'Space Grotesk', sans-serif">A free email app for Windows, macOS and Linux: Gmail, Outlook and any IMAP account in one inbox, on your computer. Your AI agent (Claude, ChatGPT or any MCP client) reads, searches and drafts for you. Nothing is sent without your OK.</p><a class="how-thumb" href="/shots/how-it-works.mp4?v=2" data-how data-how-video="/shots/how-it-works.mp4?v=2"><video src="/shots/how-it-works.mp4?v=2" poster="/shots/how-it-works-poster.jpg?v=2" width="1600" height="900" muted loop playsinline preload="metadata" aria-label="How Jo gives her agent GIGA powers on her mail"></video><span>Click to watch with sound</span></a></div>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="spray" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="0.4"/></filter></svg>
     <div id="dl-board" class="dl-board" hidden aria-live="polite"><span class="dl-graf" aria-hidden="true"></span><span class="dl-drip" aria-hidden="true" style="right: 12px; top: 26px; height: 22px"></span><span class="dl-drip" aria-hidden="true" style="right: 2px; top: 22px; height: 14px"></span><span class="dl-label" aria-label="Downloads so far"><span class="dl-ch">D</span><span class="dl-ch">O</span><span class="dl-ch dl-w">W</span><span class="dl-ch">N</span><span class="dl-ch">L</span><span class="dl-ch">O</span><span class="dl-ch">A</span><span class="dl-ch">D</span><span class="dl-ch">S</span><span class="dl-gap"></span><span class="dl-ch">S</span><span class="dl-ch">O</span><span class="dl-gap"></span><span class="dl-ch">F</span><span class="dl-ch">A</span><span class="dl-ch">R</span></span><span class="dl-row"><span id="dl-tiles" class="dl-digits" aria-label="downloads"></span></span></div>
     <a href="#download" class="cta hero-cta" style="background: var(--p-accent); margin-top: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg><span style="font-family: 'Space Grotesk', sans-serif">DOWNLOAD GIGAMAIL FREE</span></a>
@@ -144,17 +147,13 @@ details[open]>summary{opacity:.85}
     <div id="new" style="border-radius: 24px; overflow: hidden">
       <div class="band has-graf" style="position: relative; overflow: hidden; background: var(--p-deep); color: #fff; padding: clamp(28px,4.5vw,56px); display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif"><span class="graf-wrap" aria-hidden="true" style="right: -26px; top: -36px; width: 150px; height: 150px"><span class="graf-card on-band" style="transform: rotate(16deg)"></span></span>
         <svg viewBox="0 0 100 100" aria-hidden="true" style="flex: 0 0 auto; width: clamp(72px,10vw,128px); height: auto"><defs><mask id="gm-outline-new"><g fill="#fff"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="#000"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g></mask></defs><rect width="100" height="100" fill="#fff" mask="url(#gm-outline-new)"></rect><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#fff" transform="translate(50 50) scale(1.25) translate(-50 -50)" style="stroke: #ffffff; border-color: #ffffff"></path></svg>
-        <div><p class="lbl sq" style="--r:-2deg"><svg class="mark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-3.0,1.8 L103.0,1.2 M99.4,-3.0 L98.9,43.0 M102.0,38.0 L-2.0,39.3 M1.0,42.0 L1.0,-2.0"/></svg>New in this release</p>
+        <div><p class="lbl sq" style="--r:-2deg"><svg class="mark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-3.0,1.8 L103.0,1.2 M99.4,-3.0 L98.9,43.0 M102.0,38.0 L-2.0,39.3 M1.0,42.0 L1.0,-2.0"/></svg>New in the last release</p>
         <p class="h" style="font-size: clamp(24px,3vw,38px); font-weight: 700; margin-top: 16px; max-width: 760px; color: #FFFFFF; font-family: 'Space Grotesk', sans-serif">A to-do board, masking, web and PC search, a remote server.&nbsp;</p></div>
         
       </div>
       <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
-        <details open="" style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>To-do board (beta): Today, In progress, To answer, Done, with reminders</li><li>Masking of names, IBANs, card and phone numbers before the agent reads</li><li>Scanned forms: field labels covered on a copy</li><li>Web search and PC file search, only after approval</li><li>The agent asks to update the identity; you approve</li><li>Rule tools for the agent, approval-gated</li><li>Remote server over HTTP</li><li>Encryption keys: changed keys wait for you, key backup</li><li>Proton Bridge and STARTTLS servers</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">To-do board · beta</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Today</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Call the client</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Send the contract</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">In progress</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Done</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>To-do board (beta): Today, In progress, To answer, Done, with reminders</li><li>Masking of names, IBANs, card and phone numbers before the agent reads</li><li>Scanned forms: field labels covered on a copy</li><li>Web search and PC file search, only after approval</li><li>The agent asks to update the identity; you approve</li><li>Rule tools for the agent, approval-gated</li><li>Remote server over HTTP</li><li>Encryption keys: changed keys wait for you, key backup</li><li>Proton Bridge and STARTTLS servers</li></ul></div>
+        <figure class="comic" style="--tilt:2.5deg"><video src="comics/new.mp4" poster="comics/new.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: what's new"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="approval" style="border-radius: 24px; overflow: hidden">
@@ -165,12 +164,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 34%; top: 10px; width: 104px; height: 104px"><span class="graf-card" aria-hidden="true" style="width: 104px; height: 104px; transform: rotate(-12deg)"></span><span class="graf-drip" style="left: 43px; height: 26px"></span><span class="graf-drip" style="left: 62px; height: 40px"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows Hello and Touch ID</li><li>PIN on Linux</li><li>Approve, edit or reject from Telegram, with optional PIN</li><li>Edit the text and send it edited</li><li>Save a request for 7 days</li><li>Single-use approval, out of band: the agent only gets a request ID</li><li>One approval can never run twice</li><li>Preview shows real addresses and the subject</li><li>Waiting for you: pending, decided history, what was sent</li><li>Approved requests resume on their own</li><li>Audit log of every action</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Telegram · expires in 15 min</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Re: Quote for installation</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Approve</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Edit</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Reject</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Save 7 days</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows Hello and Touch ID</li><li>PIN on Linux</li><li>Approve, edit or reject from Telegram, with optional PIN</li><li>Edit the text and send it edited</li><li>Save a request for 7 days</li><li>Single-use approval, out of band: the agent only gets a request ID</li><li>One approval can never run twice</li><li>Preview shows real addresses and the subject</li><li>Waiting for you: pending, decided history, what was sent</li><li>Approved requests resume on their own</li><li>Audit log of every action</li></ul></div>
+        <figure class="comic" style="--tilt:-2.5deg"><video src="comics/approval.mp4" poster="comics/approval.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Approval"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="agents" style="border-radius: 24px; overflow: hidden">
@@ -181,12 +176,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 38%; bottom: -30px; width: 110px; height: 110px"><span class="graf-card" style="transform: rotate(14deg)"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Claude Code, Claude Desktop, Codex, ChatGPT, Antigravity, OpenClaw, Hermes or any MCP client</li><li>One-click Connect for Codex</li><li>Plugins for Claude Code and Codex</li><li>Identity from your website: who you are, what you do, your tone, key information</li><li>Drafts in your learned style and in the sender's language</li><li>Agent bar in the console: remembers the conversation, Stop button, clickable mails</li><li>Mail credentials managed from the console, never given to the agent</li><li>Over 30 MCP tools</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Identity · Studio account</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">https://yourcompany.com</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Build</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Who you are</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Tone</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Claude Code, Claude Desktop, Codex, ChatGPT, Antigravity, OpenClaw, Hermes or any MCP client</li><li>One-click Connect for Codex</li><li>Plugins for Claude Code and Codex</li><li>Identity from your website: who you are, what you do, your tone, key information</li><li>Drafts in your learned style and in the sender's language</li><li>Agent bar in the console: remembers the conversation, Stop button, clickable mails</li><li>Mail credentials managed from the console, never given to the agent</li><li>Over 30 MCP tools</li></ul></div>
+        <figure class="comic" style="--tilt:2.5deg"><video src="comics/agents.mp4" poster="comics/agents.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Your agent"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="rules" style="border-radius: 24px; overflow: hidden">
@@ -197,12 +188,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 18px; bottom: -22px; width: 92px; height: 92px"><span class="graf-card" aria-hidden="true" style="width: 92px; height: 92px; transform: rotate(22deg)"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Semi-auto and auto reply rules</li><li>Expiry, daily caps and cooldowns</li><li>Replies to the address in the body, for portal relays</li><li>CC and attachments in rules</li><li>Edit and renew rules in place, warning 3 days before expiry</li><li>Anti-spam barriers before any rule replies</li><li>Watcher keeps archiving, survives logout and restarts after updates</li><li>Every outgoing mail puts its thread on watch</li><li>Block similar: a spam mail becomes a filter</li><li>Portal mail sorted into its folder</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Automations</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">When a portal request arrives</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Draft</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Attach price list</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Ask me</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Semi-auto and auto reply rules</li><li>Expiry, daily caps and cooldowns</li><li>Replies to the address in the body, for portal relays</li><li>CC and attachments in rules</li><li>Edit and renew rules in place, warning 3 days before expiry</li><li>Anti-spam barriers before any rule replies</li><li>Watcher keeps archiving, survives logout and restarts after updates</li><li>Every outgoing mail puts its thread on watch</li><li>Block similar: a spam mail becomes a filter</li><li>Portal mail sorted into its folder</li></ul></div>
+        <figure class="comic" style="--tilt:-2.5deg"><video src="comics/rules.mp4" poster="comics/rules.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Rules"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="calendar" style="border-radius: 24px; overflow: hidden">
@@ -213,12 +200,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 42%; bottom: -14px; width: 76px; height: 76px"><span class="graf-card" aria-hidden="true" style="width: 76px; height: 76px; transform: rotate(-30deg)"></span><span class="graf-drip" style="left: 31px; height: 26px"></span><span class="graf-drip" style="left: 45px; height: 40px"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (8)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Two-way mail and calendar sync</li><li>Google Calendar and Microsoft calendar</li><li>Free slots checked before proposing times</li><li>The client's pick goes in the calendar</li><li>Zoom meetings created for video calls, with your personal link</li><li>One confirmation per appointment, no duplicates</li><li>Notes after the meeting and a follow-up 7 days later</li><li>All-day events, month view, invitations with attendees</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Thursday</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">10:00 Laura Bianchi · Zoom</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Confirmed</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Follow-up in 7 days</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Two-way mail and calendar sync</li><li>Google Calendar and Microsoft calendar</li><li>Free slots checked before proposing times</li><li>The client's pick goes in the calendar</li><li>Zoom meetings created for video calls, with your personal link</li><li>One confirmation per appointment, no duplicates</li><li>Notes after the meeting and a follow-up 7 days later</li><li>All-day events, month view, invitations with attendees</li></ul></div>
+        <figure class="comic" style="--tilt:2.5deg"><video src="comics/calendar.mp4" poster="comics/calendar.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Calendar"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="archive" style="border-radius: 24px; overflow: hidden">
@@ -229,12 +212,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 28%; top: 6px; width: 120px; height: 120px"><span class="graf-card" aria-hidden="true" style="width: 120px; height: 120px; transform: rotate(8deg)"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Built-in archive with continuous sync</li><li>Outlook history import</li><li>Full-text search across accounts</li><li>Mail deleted from the server stays findable</li><li>Several accounts merged in one view</li><li>Knowledge files: price lists, terms, product sheets</li><li>Finds the right passage in your files</li><li>Documents up to 30,000 characters read whole</li><li>Spreadsheets and old .xls files</li><li>Google Drive tools</li><li>Stalled accounts flagged to you and the agent</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Search</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">contract Rossi</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Archive</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Files</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Drive</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Built-in archive with continuous sync</li><li>Outlook history import</li><li>Full-text search across accounts</li><li>Mail deleted from the server stays findable</li><li>Several accounts merged in one view</li><li>Knowledge files: price lists, terms, product sheets</li><li>Finds the right passage in your files</li><li>Documents up to 30,000 characters read whole</li><li>Spreadsheets and old .xls files</li><li>Google Drive tools</li><li>Stalled accounts flagged to you and the agent</li></ul></div>
+        <figure class="comic" style="--tilt:-2.5deg"><video src="comics/archive.mp4" poster="comics/archive.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Archive and search"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="writing" style="border-radius: 24px; overflow: hidden">
@@ -245,12 +224,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (10)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Gmail, Microsoft 365, Outlook.com, iCloud, Aruba, Libero, Yahoo, Fastmail, GMX and any IMAP</li><li>Attachments checked byte for byte before sending</li><li>The agent attaches a named file, after your approval</li><li>Drag attachments from one mail to another</li><li>Save drafts to your mailbox's Drafts folder</li><li>Several CC and BCC, with address suggestions</li><li>Forward with Generate</li><li>Signature per account</li><li>Sent via gigamail.ai footer, switchable</li><li>Print with a header</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">New mail</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">To: Laura Bianchi</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Attach</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">CC</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Generate</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Gmail, Microsoft 365, Outlook.com, iCloud, Aruba, Libero, Yahoo, Fastmail, GMX and any IMAP</li><li>Attachments checked byte for byte before sending</li><li>The agent attaches a named file, after your approval</li><li>Drag attachments from one mail to another</li><li>Save drafts to your mailbox's Drafts folder</li><li>Several CC and BCC, with address suggestions</li><li>Forward with Generate</li><li>Signature per account</li><li>Sent via gigamail.ai footer, switchable</li><li>Print with a header</li></ul></div>
+        <figure class="comic" style="--tilt:2.5deg"><video src="comics/writing.mp4" poster="comics/writing.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Writing and sending"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="security" style="border-radius: 24px; overflow: hidden">
@@ -261,12 +236,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div style="background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (11)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Guard against mails that try to give orders</li><li>The agent reads only visible text</li><li>Executable attachments never opened</li><li>Hostile HTML neutralised</li><li>Encrypted PGP mail with one button (beta)</li><li>Replies to encrypted mail stay encrypted</li><li>IMAP and SMTP certificates verified</li><li>Replies go only to the authenticated sender</li><li>Mail, indexes and credentials stay on your machine</li><li>Masking of sensitive data from the console</li><li>No link previews in Telegram</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px; font-family: 'Space Grotesk', sans-serif">Security</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Instruction inside a mail</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Blocked</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">invoice.exe not opened</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Guard against mails that try to give orders</li><li>The agent reads only visible text</li><li>Executable attachments never opened</li><li>Hostile HTML neutralised</li><li>Encrypted PGP mail with one button (beta)</li><li>Replies to encrypted mail stay encrypted</li><li>IMAP and SMTP certificates verified</li><li>Replies go only to the authenticated sender</li><li>Mail, indexes and credentials stay on your machine</li><li>Masking of sensitive data from the console</li><li>No link previews in Telegram</li></ul></div>
+        <figure class="comic" style="--tilt:-2.5deg"><video src="comics/security.mp4" poster="comics/security.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Security and privacy"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="notify" style="border-radius: 24px; overflow: hidden">
@@ -277,12 +248,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 46%; top: 18px; width: 84px; height: 84px"><span class="graf-card" aria-hidden="true" style="width: 84px; height: 84px; transform: rotate(-20deg)"></span><span class="graf-drip" style="left: 35px; height: 26px"></span><span class="graf-drip" style="left: 50px; height: 40px"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (5)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Desktop notifications with Approve, Edit, Read and Reply</li><li>Client replies as notifications</li><li>Full mail and draft in Telegram</li><li>Write replies from Telegram</li><li>Summaries instead of a flood of toasts</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px">Notification</span>
-          <p style="margin: 6px 0 0; font-weight: 600; font-family: 'Space Grotesk', sans-serif">Laura Bianchi replied</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Open</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Reply</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Desktop notifications with Approve, Edit, Read and Reply</li><li>Client replies as notifications</li><li>Full mail and draft in Telegram</li><li>Write replies from Telegram</li><li>Summaries instead of a flood of toasts</li></ul></div>
+        <figure class="comic" style="--tilt:2.5deg"><video src="comics/notify.mp4" poster="comics/notify.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Notifications"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
     <div id="desktop" style="border-radius: 24px; overflow: hidden">
@@ -293,12 +260,8 @@ details[open]>summary{opacity:.85}
         
       </div>
       <div class="has-graf" style="position: relative; overflow: hidden; background: var(--p-deep2); color: var(--p-ink); padding: 28px clamp(20px,4.5vw,56px) 36px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start"><span class="graf-wrap" aria-hidden="true" style="left: 30%; top: 8px; width: 96px; height: 96px"><span class="graf-card" style="transform: rotate(-24deg)"></span><span class="graf-drip" style="left: 40px; height: 28px"></span><span class="graf-drip" style="left: 57px; height: 44px"></span></span>
-        <details style="flex: 1 1 min(100%, 420px)"><summary style="cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px; color: var(--p-accentText); padding: 6px 0">Read more (9)</summary><ul style="margin: 14px 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows, also on the Microsoft Store, no admin rights needed</li><li>macOS for Apple Silicon and Intel, signed and notarized</li><li>Linux .deb and AppImage</li><li>Updates install themselves</li><li>English, Italian and Chinese</li><li>Light and dark themes, pink or blue accent</li><li>Guided first launch</li><li>gigamail check: end-to-end test on a real account</li><li>Update notices for MCP-only installs</li></ul></details>
-        <div style="flex: 0 1 380px; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 16px 0 0 16px; padding: 18px 22px; margin-right: calc(-1 * clamp(20px,4.5vw,56px)); box-shadow: 0 10px 30px rgba(0,0,0,0.12)">
-          <span style="color: var(--p-muted); font-size: 14px">GigaMail</span>
-          <p style="margin: 6px 0 0; font-weight: 600">Up to date</p>
-          <span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 14px"><span style="background: var(--p-tint); color: var(--p-accentText); border-radius: 8px; padding: 6px 12px; font-weight: 600">Windows</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">macOS</span><span style="border: 1px solid var(--p-line); border-radius: 8px; padding: 6px 12px">Linux</span></span>
-        </div>
+        <div class="feat-list" style="flex: 1 1 min(100%, 420px); align-self: center"><ul style="margin: 0 0 0; padding-left: 20px; columns: 2 240px; column-gap: 32px; font-size: 16px; line-height: 1.5"><li>Windows, also on the Microsoft Store, no admin rights needed</li><li>macOS for Apple Silicon and Intel, signed and notarized</li><li>Linux .deb and AppImage</li><li>Updates install themselves</li><li>English, Italian and Chinese</li><li>Light and dark themes, pink or blue accent</li><li>Guided first launch</li><li>gigamail check: end-to-end test on a real account</li><li>Update notices for MCP-only installs</li></ul></div>
+        <figure class="comic" style="--tilt:-2.5deg"><video src="comics/desktop.mp4" poster="comics/desktop.jpg" muted loop playsinline preload="none" aria-label="Jo and Giga: Desktop app"></video><button type="button" class="comic-sound" aria-label="Sound on">&#128263;</button></figure>
       </div>
     </div>
   </section>
@@ -415,98 +378,6 @@ if (device === 'desktop' && pick) {
   });
 }
 </script>
-<script>
-// "Bottle bottom" lens on the hero: under the mouse the words swell as if
-// seen through thick glass lying under the page. There is no visible glass:
-// inside a circle the text is replaced by a copy bulged by a displacement
-// map that magnifies about 1.7x at the centre and fades to no change at the
-// edge, so the swap is seamless and the flowers behind stay visible. It covers
-// the "Free forever" line, the title, the line under it and the download
-// counter. Only with a real mouse; touch screens keep the plain text.
-(function () {
-  var h1 = document.querySelector('h1');
-  if (!h1 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  var S = 190, R = S / 2, BULGE = 0.4, SCALE = 40;
-  var c = document.createElement('canvas'); c.width = c.height = 256;
-  var g = c.getContext('2d'), img = g.createImageData(256, 256);
-  for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
-    // Sample nearer the centre: offset = -d * BULGE * (1 - r^2)^2, zero at the rim.
-    var dx = (x - 127.5) / 127.5, dy = (y - 127.5) / 127.5, r = Math.hypot(dx, dy);
-    var m = r < 1 ? BULGE * Math.pow(1 - r * r, 2) : 0;
-    var i = (y * 256 + x) * 4;
-    img.data[i] = 128 - dx * R * m / SCALE * 255; img.data[i + 1] = 128 - dy * R * m / SCALE * 255;
-    img.data[i + 2] = 128; img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  var ns = 'http://www.w3.org/2000/svg';
-  var svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.style.position = 'absolute';
-  svg.innerHTML = '<filter id="bottle" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-    + '<feImage result="raw" preserveAspectRatio="none" width="' + S + '" height="' + S + '" href="' + c.toDataURL() + '"/>'
-    + '<feGaussianBlur in="raw" stdDeviation="1" result="map"/>'
-    + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
-  document.body.appendChild(svg);
-  var host = h1.parentElement; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-  // The line above the title, the title, the line under it, the counter.
-  var targets = [h1.previousElementSibling, h1, document.querySelector('.hero-sub') || h1.nextElementSibling, document.getElementById('dl-board')]
-    .filter(function (t) { return t && (t === h1 || t.tagName === 'P' || t.id === 'dl-board'); });
-  var lens = document.createElement('div'); lens.className = 'bottle-lens'; lens.setAttribute('aria-hidden', 'true');
-  var glass = document.createElement('div'); glass.className = 'bottle-glass';
-  lens.appendChild(glass); host.appendChild(lens);
-  var copies = [];
-  // Fresh copies on every entry: the counter changes while the page is open.
-  function copy() {
-    glass.textContent = '';
-    copies = targets.map(function (t) {
-      var cp = t.cloneNode(true);
-      [cp].concat([].slice.call(cp.querySelectorAll('[id]'))).forEach(function (el) { el.removeAttribute('id'); });
-      cp.style.position = 'absolute'; cp.style.left = '0'; cp.style.top = '0'; cp.style.margin = '0'; cp.style.maxWidth = 'none';
-      glass.appendChild(cp); return cp;
-    });
-  }
-  // A mask clips whatever overflows the element (the counter's graffiti
-  // flower, the bolt's sparks), so it goes only on the elements the circle
-  // touches, and it is drawn PAD pixels larger than the element on every side.
-  var PAD = 60, unclip = window.CSS && CSS.supports('mask-clip', 'no-clip');
-  function clear(t) { t.style.webkitMaskImage = ''; t.style.maskImage = ''; }
-  function hole(t, x, y) {
-    var w = t.offsetWidth, h = t.offsetHeight;
-    if (x < -R || y < -R || x > w + R || y > h + R) { clear(t); return; }
-    var m = 'radial-gradient(circle at ' + (x + PAD) + 'px ' + (y + PAD) + 'px,transparent ' + (R - 7) + 'px,#000 ' + (R - 4) + 'px)';
-    t.style.webkitMaskImage = m; t.style.maskImage = m;
-    t.style.maskSize = t.style.webkitMaskSize = (w + 2 * PAD) + 'px ' + (h + 2 * PAD) + 'px';
-    t.style.maskPosition = t.style.webkitMaskPosition = -PAD + 'px ' + -PAD + 'px';
-    t.style.maskRepeat = t.style.webkitMaskRepeat = 'no-repeat';
-    if (unclip) t.style.maskClip = 'no-clip';
-  }
-  function place(e) {
-    var hb = host.getBoundingClientRect();
-    lens.style.transform = 'translate(' + (e.clientX - hb.left - R) + 'px,' + (e.clientY - hb.top - R) + 'px)';
-    targets.forEach(function (t, n) {
-      var tb = t.getBoundingClientRect(), cp = copies[n];
-      cp.style.width = tb.width + 'px';
-      var ox = e.clientX - tb.left, oy = e.clientY - tb.top;
-      cp.style.transform = 'translate(' + (R - ox) + 'px,' + (R - oy) + 'px)';
-      hole(t, ox, oy);
-    });
-  }
-  function off() {
-    lens.classList.remove('on');
-    targets.forEach(clear);
-  }
-  targets.forEach(function (t) {
-    t.addEventListener('mouseenter', function (e) {
-      if (!lens.classList.contains('on')) copy();
-      place(e); lens.classList.add('on');
-    });
-    t.addEventListener('mousemove', place);
-    t.addEventListener('mouseleave', function (e) {
-      var to = e.relatedTarget;
-      if (!targets.some(function (x) { return to && (x === to || x.contains(to)); })) off();
-    });
-  });
-})();
-</script>
 <script type="module">
 import {install} from './exit-intent.js';
 import {install as navBubbles} from './nav-bubbles.js';
@@ -514,6 +385,18 @@ import {install as howItWorks} from './how-it-works.js';
 install();
 navBubbles();
 howItWorks();
+</script>
+<script>
+(function(){
+  var vids=document.querySelectorAll('.comic video, .how-thumb video');
+  document.querySelectorAll('.comic-sound').forEach(function(b){
+    b.addEventListener('click',function(){var v=b.previousElementSibling;v.muted=!v.muted;b.innerHTML=v.muted?'&#128263;':'&#128266;';b.setAttribute('aria-label',v.muted?'Sound on':'Sound off');if(v.paused)v.play();});
+  });
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){vids.forEach(function(v){v.controls=true;});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+    if(e.isIntersecting){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}});},{threshold:0.35});
+  vids.forEach(function(v){io.observe(v);});
+})();
 </script>
 </body>
 </html>

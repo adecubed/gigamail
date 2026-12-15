@@ -1815,6 +1815,16 @@ def _announce_update() -> None:
         low.instructions = (low.instructions or "") + notice
 
 
+def _start_telemetry() -> None:
+    """The anonymous daily ping (core/telemetry), for someone who uses
+    GigaMail only from here and never opens the console. In a thread: it
+    never delays the server. Whatever the telemetry server answers stays
+    with the person: none of it is read by a tool or put in the
+    instructions."""
+    from gigamail.core import telemetry
+    telemetry.start()
+
+
 def _parse_args(argv):
     import argparse
 
@@ -1857,6 +1867,10 @@ def main(argv=None) -> None:
         _announce_update()
     except Exception:
         pass  # a failed check must never keep the server from starting
+    try:
+        _start_telemetry()
+    except Exception:
+        pass
     if args.http:
         remote_http.serve(mcp, args.host, args.port, args.behind_proxy, args.allowed_host)
         return

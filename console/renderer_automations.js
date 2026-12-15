@@ -24,7 +24,11 @@
     try { data = await r.json(); } catch (_) { /* no body */ }
     if (!r.ok) {
       const msg = (data && data.detail) || `HTTP ${r.status}`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      // what kind of failure, when the backend names it (thread_moved)
+      const kind = r.headers && r.headers.get ? r.headers.get('X-GigaMail-Error') : null;
+      if (kind) err.code = kind;
+      throw err;
     }
     return data;
   }
@@ -486,6 +490,7 @@
         st.consent_backend || (
           T('nessun backend, approvazioni bloccate', 'no backend, approvals fail closed', '无后端，审批被阻止')
           + (st.consent_reason ? `: ${st.consent_reason}` : '')));
+      refreshTelemetry();
       const sendHello = $('consoleSendHello');
       if (sendHello) sendHello.checked = !!st.console_send_hello;
       const d = st.desktop || {};
@@ -534,6 +539,37 @@
       toast(e.message, 'error');
     }
     refreshNotify();
+  }
+
+  // Privacy: the anonymous daily ping (install id, version, system). The
+  // switch shows off and locked when GIGAMAIL_TELEMETRY=0 holds it off.
+  let telemetryPrivacyUrl = '';
+  async function refreshTelemetry() {
+    const sw = $('telemetrySwitch');
+    if (!sw) return;
+    try {
+      const st = await api('/telemetry');
+      sw.checked = !!st.enabled;
+      sw.disabled = !!st.forced_off;
+      sw.title = st.forced_off ? T('Spento da GIGAMAIL_TELEMETRY=0', 'Switched off by GIGAMAIL_TELEMETRY=0', '已由 GIGAMAIL_TELEMETRY=0 关闭') : '';
+      telemetryPrivacyUrl = st.privacy_url || '';
+    } catch (_) { /* backend busy: the switch keeps what it shows */ }
+  }
+  async function onTelemetrySwitch(ev) {
+    const want = ev.target.checked;
+    try {
+      const r = await api('/telemetry', { method: 'POST', body: JSON.stringify({ enabled: want }) });
+      ev.target.checked = !!r.enabled;
+      toast(r.enabled ? T('Ping anonimo attivo.', 'Anonymous ping on.', '匿名信号已开启。')
+                      : T('Ping anonimo spento: non viene inviato più nulla.', 'Anonymous ping off: nothing is sent any more.', '匿名信号已关闭：不再发送任何内容。'), 'ok');
+    } catch (e) {
+      ev.target.checked = !want;
+      toast(e.message, 'error');
+    }
+  }
+  function onTelemetryPrivacy(ev) {
+    ev.preventDefault();
+    if (telemetryPrivacyUrl) window.electronAPI?.openExternal?.(telemetryPrivacyUrl);
   }
 
   // The user's choice: sends clicked in the console go straight away, or
@@ -659,6 +695,9 @@
         const r = await api(`/approvals/${encodeURIComponent(id)}/approve`, { method: 'POST' });
         if (r.status === 'executed' && r.outcome === 'failed') {
           toast(`${searching ? L('st_search_failed', 'ricerca fallita') : L('st_send_failed', 'invio fallito')}: ${r.error || ''}`, 'error');
+        } else if (r.status === 'executed' && Array.isArray(r.refused) && r.refused.length) {
+          // sent, but the mail server turned some recipients down
+          toast(`${L('aw_partly_sent', 'Sent, but the mail server refused')}: ${r.refused.join(', ')}`, 'error');
         } else if (searching && r.status === 'executed') {
           toast(L('aw_done_search', 'Fatto: ricerca eseguita.'), 'ok');
         } else if (r.status === 'executed') {
@@ -678,6 +717,8 @@
       }
     } catch (err) {
       toast(err.message, 'error');
+      // the thread moved since the draft: its window shows the new mails
+      if (err.code === 'thread_moved') window.electronAPI?.openApprovalWindow?.(id, 'show');
       cardButtons.forEach((b) => { b.disabled = false; });
       btn.disabled = false;
     }
@@ -736,6 +777,8 @@
     $('btnWatchRefresh')?.addEventListener('click', refreshWatch);
     $('btnDesktopSetup')?.addEventListener('click', onDesktopSetup);
     $('consoleSendHello')?.addEventListener('change', onConsoleSendHello);
+    $('telemetrySwitch')?.addEventListener('change', onTelemetrySwitch);
+    $('telemetryPrivacy')?.addEventListener('click', onTelemetryPrivacy);
     $('btnNotifyRefresh')?.addEventListener('click', refreshNotify);
     // Rotella: scorre .auto-body ovunque sia il puntatore nella vista
     // (non solo sopra la barra), anche quando il target e' un campo.

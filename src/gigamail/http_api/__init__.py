@@ -108,11 +108,12 @@ from . import (  # noqa: E402 — dopo app, per l'ordine di lettura
     rules,
     spam,
     tasks,
+    telemetry,
     zoom,
 )
 
 for _r in (accounts, addresses, mail, calendar, google, mask, agent, approvals, rules, notify, zoom, spam,
-           files, tasks):
+           files, tasks, telemetry):
     app.include_router(_r.router)
 
 # A failed request says why, and is written to the log (errors.py).
@@ -152,6 +153,11 @@ def main() -> None:
     print(f"[console] log file: {errors.log_path()}", flush=True)
     from gigamail import completion
     completion.warm_up()
+    # The anonymous daily ping, in a thread of its own (core/telemetry).
+    from gigamail.core import telemetry as _telemetry
+    # The console that started this backend shows a waiting notice itself:
+    # no desktop notification until it had the time to open.
+    _telemetry.start(notify_delay=120)
     from .rules import start_watch_guard
     start_watch_guard()
     # A user with Codex or the ChatGPT desktop app gets the server entry that

@@ -12,6 +12,9 @@
     if (/^gigamail:\/\/pending\/?$/i.test(u)) return { kind: 'pending' };
     m = u.match(/^gigamail:\/\/reply\/([0-9a-f]{8})\/?$/i);
     if (m) return { kind: 'reply', key: m[1].toLowerCase() };
+    // a message or a survey from GigaMail (the answer to the daily ping)
+    m = u.match(/^gigamail:\/\/notice\/([0-9A-Za-z_-]{1,64})\/?$/i);
+    if (m) return { kind: 'notice', id: m[1] };
     m = u.match(/^gigamail:\/\/mail\/(\d+)\/([^/?#]+)(?:\?folder=([^&#]*))?/i);
     if (m) return { kind: 'mail', account_id: Number(m[1]), id: decodeURIComponent(m[2]), folder: m[3] ? decodeURIComponent(m[3]) : '' };
     return null;
@@ -28,10 +31,10 @@
   }
 
   /** Whether a parsed link is shown in the main window. An approval or a
-   *  reply alert has a window of its own: a console started by one of those
+   *  reply alert or a notice has a window of its own: a console started by one of those
    *  buttons opens only that window. */
   function needsMainWindow(req) {
-    return !req || (req.kind !== 'approval' && req.kind !== 'reply');
+    return !req || !['approval', 'reply', 'notice'].includes(req.kind);
   }
 
   const OpenUrl = { parse, fromArgv, needsMainWindow };
