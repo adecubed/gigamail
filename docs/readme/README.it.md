@@ -11,11 +11,11 @@
     <a href="README.zh.md">中文</a>
   </p>
 
-  <p><strong>Il tuo agente dentro la tua casella.</strong></p>
+  <p><strong>Tutte le tue caselle in un'app, con il tuo agente AI dentro.</strong></p>
 
   <p>
-    Un'app di posta per Windows, macOS e Linux che porta il tuo agente AI dentro la tua posta: Claude, Codex, OpenClaw, Hermes o qualunque client MCP.<br />
-    L'agente legge, cerca e prepara le risposte. Niente parte senza la tua approvazione, e la posta resta sul tuo computer.
+    GigaMail è un'app di posta gratuita per Windows, macOS e Linux. Riunisce Gmail, Outlook e qualsiasi account IMAP in un'unica casella, sul tuo computer.<br />
+    Il tuo agente AI (Claude, ChatGPT o qualunque client MCP) legge, cerca e prepara le risposte per te. Niente parte senza il tuo OK.
   </p>
 
   <p>
