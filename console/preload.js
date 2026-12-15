@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 // Base URL del backend, decisa dal main (ADE_CONSOLE_PORT) e passata qui
 // via additionalArguments: la pagina la legge da window.GIGAMAIL_API.
 const GIGAMAIL_API = ((process.argv || []).find((a) => a.startsWith('--gigamail-api=')) || '').slice('--gigamail-api='.length) || 'http://127.0.0.1:8002';
@@ -83,7 +83,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openReplyWindow:    (data) => ipcRenderer.send('open-reply-window', data),
   openApprovalWindow: (requestId, action) => ipcRenderer.send('open-approval-window', { request_id: requestId, action }),
   toggleCompact: () => ipcRenderer.invoke('toggle-compact'),
-  pickFiles: () => ipcRenderer.invoke('pick-files'),
+  // { any: true }: every kind of file first (the agent bar), not documents
+  pickFiles: (opts) => ipcRenderer.invoke('pick-files', opts),
+  // the full path of a file dropped on the page ('' for one with no file
+  // behind it, such as a pasted image)
+  pathForFile: (file) => { try { return webUtils.getPathForFile(file) || ''; } catch { return ''; } },
   openAttachment:   (name, bytes) => ipcRenderer.invoke('mail-attachment-open',    { name, bytes }),
   saveAttachmentAs: (name, bytes) => ipcRenderer.invoke('mail-attachment-save-as', { name, bytes }),
   printMail:        (html) => ipcRenderer.invoke('print-mail', { html }),

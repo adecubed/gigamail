@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Files can be attached to a request in the agent bar.** Asking the
+  agent "send this mail with the plans attached" had no way to say which
+  files: the bar took text only. It now has a paperclip, and files can be
+  dropped on the box. They show as chips under the question and go to the
+  agent as full paths; the agent attaches them to the mail it prepares,
+  and the approval shows each path before anything leaves. The agent does
+  not read the files, and such a mail is approved only at the PC.
+
 - **The console no longer hangs on a backend that stopped answering.** The
   backend stays running when the console closes, so the next start is
   instant. When that backend hung (after a day open), the next console

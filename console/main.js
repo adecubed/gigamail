@@ -921,11 +921,15 @@ const COMPACT_WIDTH = 350;
 
 // Documenti per le regole di risposta (0.2.1): file picker nativo, il
 // renderer riceve solo i percorsi assoluti scelti dall'utente.
-ipcMain.handle('pick-files', async () => {
+// `opts.any` (the agent bar: files to attach to a mail, plans and pictures
+// included) lists every kind of file first.
+ipcMain.handle('pick-files', async (_event, opts) => {
+  const filters = [{ name: mt('files_documents'), extensions: ['pdf', 'docx', 'xlsx', 'txt', 'md', 'csv'] },
+                   { name: mt('files_all'), extensions: ['*'] }];
+  if (opts && opts.any) filters.reverse();
   const r = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile', 'multiSelections'],
-    filters: [{ name: mt('files_documents'), extensions: ['pdf', 'docx', 'xlsx', 'txt', 'md', 'csv'] },
-              { name: mt('files_all'), extensions: ['*'] }],
+    filters,
   });
   return r.canceled ? [] : r.filePaths;
 });
