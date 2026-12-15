@@ -11,11 +11,11 @@
     <a href="README.zh.md">中文</a>
   </p>
 
-  <p><strong>Dein Agent in deinem Postfach.</strong></p>
+  <p><strong>Alle deine Postfächer in einer App, mit deinem KI-Agenten darin.</strong></p>
 
   <p>
-    Eine E-Mail-App für Windows, macOS und Linux, die deinen eigenen KI-Agenten in dein Postfach holt: Claude, Codex, OpenClaw, Hermes oder jeder MCP-Client.<br />
-    Der Agent liest, sucht und schreibt Entwürfe. Nichts wird ohne deine Freigabe gesendet, und deine Mails bleiben auf deinem Computer.
+    GigaMail ist eine kostenlose E-Mail-App für Windows, macOS und Linux. Sie holt Gmail, Outlook und jedes IMAP-Konto in einen Posteingang, auf deinem Computer.<br />
+    Dein KI-Agent (Claude, ChatGPT oder jeder MCP-Client) liest, sucht und schreibt Entwürfe für dich. Nichts wird ohne dein OK gesendet.
   </p>
 
   <p>

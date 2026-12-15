@@ -1,6 +1,6 @@
-// "Why you leaving?" on the website (docs/exit-intent.js): on a computer,
+// Jo’s optional question on the website (docs/exit-intent.js): on a computer,
 // leaving through the top edge asks once why; an answer counts one
-// exit_reason event, closing counts nothing, phones never see it.
+// exit_reason event, dismissing unanswered counts one exit_closed, phones never see it.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -43,9 +43,11 @@ test('leaving through the top edge after a while asks once', async () => {
   leave(win, doc, 8);   // a fast exit last seen just below the edge
   const box = doc.querySelector('.xi');
   assert.ok(box);
-  assert.equal(box.querySelector('h2').textContent, 'Why you leaving?!');
-  assert.deepEqual([...box.querySelectorAll('.xi-opts .xi-o')].map(b => b.textContent),
-    ["Too complicated. I'm out.", 'AI agents? In this economy?', 'Give an AI my inbox? lol no.', 'Cool meme. Downloading GigaMail.']);
+  assert.equal(box.querySelector('h2').textContent, 'What stopped you from trying GigaMail?');
+  assert.deepEqual([...box.querySelectorAll('.xi-opts .xi-o')].map(b => b.dataset.reason),
+    ['understand_product', 'install', 'connect_inbox', 'connect_agent', 'no_agents', 'not_safe', 'just_browsing', 'other']);
+  assert.ok(box.querySelector('img[src="/shots/jo-exit.webp"]'));
+  assert.equal(doc.activeElement, box.querySelector('.xi-x'));
   box.querySelector('.xi-x').click();
   assert.equal(doc.querySelector('.xi'), null);
   leave(win, doc);
@@ -81,26 +83,60 @@ test('an answer counts one event; closing counts none', async () => {
   assert.deepEqual(sent.map(e => e.type), ['exit_shown', 'exit_reason'], 'closing after an answer counts no exit_closed');
 });
 
-test('Other is a box to write in: it sends the words, trimmed and capped', async () => {
-  const { install, MAX_TEXT } = await load();
-  const { win, doc, sent } = page(WINDOWS, 'it');
+test('friction stages retain the legacy reason with a closed choice as detail', async () => {
+  const { install } = await load();
+  for (const reason of ['understand_product', 'install', 'connect_inbox', 'connect_agent']) {
+    const { win, doc, sent } = page(WINDOWS, 'it');
+    let t = 0;
+    install(doc, win, CONFIG, () => t);
+    t = 9000;
+    leave(win, doc);
+    assert.equal(doc.querySelector('h2').textContent, 'Cosa ti ha frenato dal provare GigaMail?');
+    assert.equal(doc.querySelector('.xi input'), null, 'no open text input');
+    const btn = doc.querySelector(`[data-reason="${reason}"]`);
+    btn.click();
+    btn.click();
+    assert.deepEqual(sent, [{ type: 'exit_shown', site: 'gigamail' },
+      { type: 'exit_reason', site: 'gigamail', text: 'complicated', detail: reason }]);
+    win.close();
+  }
+});
+
+test('Just browsing and Other are separate in Chinese and send no visitor text', async () => {
+  const { install } = await load();
+  for (const reason of ['just_browsing', 'other']) {
+    const { win, doc, sent } = page(WINDOWS, 'zh-Hans');
+    let t = 0;
+    install(doc, win, CONFIG, () => t);
+    t = 9000;
+    leave(win, doc);
+    assert.equal(doc.querySelector('h2').textContent, '是什么让你没有试用 GigaMail？');
+    doc.querySelector(`[data-reason="${reason}"]`).click();
+    assert.deepEqual(sent[1], { type: 'exit_reason', site: 'gigamail', text: 'other',
+      ...(reason === 'just_browsing' ? { detail: 'just_browsing' } : {}) });
+    win.close();
+  }
+});
+
+test('keyboard focus stays in the popup and returns to the previous control', async () => {
+  const { install } = await load();
+  const { win, doc, sent } = page();
+  const previous = doc.createElement('button');
+  doc.body.append(previous);
+  previous.focus();
   let t = 0;
   install(doc, win, CONFIG, () => t);
   t = 9000;
   leave(win, doc);
-  assert.equal(doc.querySelector('h2').textContent, 'Perché te ne vai?!');
-  const form = doc.querySelector('.xi-other');
-  assert.equal(form.hidden, false);
-  assert.equal(form.querySelector('input').placeholder, 'Altro? Scrivilo qui...');
-  const input = form.querySelector('input');
-  input.value = '   ';
-  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-  assert.equal(sent.length, 1, 'an empty answer sends nothing');
-  input.value = '  ' + 'x'.repeat(MAX_TEXT + 50);
-  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
-  assert.equal(sent.length, 2);
-  assert.equal(sent[1].text, 'other');
-  assert.equal(sent[1].detail.length, MAX_TEXT);
+  assert.equal(doc.activeElement, doc.querySelector('.xi-x'));
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }));
+  assert.equal(doc.activeElement, doc.querySelector('.xi-skip'));
+  doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Tab' }));
+  assert.equal(doc.activeElement, doc.querySelector('.xi-x'));
+  doc.querySelector('.xi-skip').click();
+  assert.equal(doc.activeElement, previous);
+  assert.deepEqual(sent.map(e => e.type), ['exit_shown', 'exit_closed']);
+  win.close();
 });
 
 test('×, Escape and a click outside close it and count one exit_closed', async () => {

@@ -22,11 +22,11 @@ option) any later version. See the LICENSE file for details.
     <a href="docs/readme/README.zh.md">中文</a>
   </p>
 
-  <p><strong>Your agent inside your mailbox.</strong></p>
+  <p><strong>All your mailboxes in one app, with your AI agent inside.</strong></p>
 
   <p>
-    An email app for Windows, macOS and Linux that puts your AI agent inside your mail: Claude, Codex, OpenClaw, Hermes or any MCP client.<br />
-    The agent reads, searches and drafts. Nothing is sent without your approval, and your mail stays on your computer.
+    GigaMail is a free email app for Windows, macOS and Linux. It brings Gmail, Outlook and any IMAP account into one inbox, on your computer.<br />
+    Your AI agent (Claude, ChatGPT or any MCP client) reads, searches and drafts for you. Nothing is sent without your OK.
   </p>
 
   <p>
