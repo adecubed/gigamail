@@ -103,6 +103,7 @@ async function main() {
     env.APPDATA = fresh;
     env.ADE_ROOT = path.join(fresh, 'ADE');
     env.GIGAMAIL_NOTIFY_DESKTOP = '0';
+    env.GIGAMAIL_TELEMETRY = '0';   // a throwaway data folder: no ping with a new install id
   }
   const logPath = path.join(CONSOLE_DIR, 'e2e-electron.log');
   const log = fs.openSync(logPath, 'w');
