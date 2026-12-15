@@ -554,11 +554,13 @@
       mail_id: mail ? mail.id : null, folder: mail ? (mail.folder || null) : null,
       files: attached,
     };
-    // the paths stay in the turn: "now send it" in the next request still
-    // knows which files were meant
+    // The history keeps the names only, never the paths: the history goes
+    // into the prompt of every later request and is saved on disk, and a
+    // path belongs to the one request it was attached to. To use a file
+    // again the user attaches it again.
     if (!retry) {
       history.push({ role: 'user',
-        text: attached.length ? `${question}\n[Files attached: ${attached.join('; ')}]` : question });
+        text: attached.length ? `${question}\n[Files attached to that request: ${attached.map(baseName).join(', ')}]` : question });
     }
     save();
     try {

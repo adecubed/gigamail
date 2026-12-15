@@ -190,7 +190,9 @@ def test_the_prompt_has_no_files_section_without_files():
     text = agent._prompt_comando(agent.AgentCommandRequest(question="x"), 1)
     assert "Files the user attached to this request" not in text
     # the rule still says where a path may come from
-    assert "one of the files they attached to it in the console" in text
+    assert "one of the files they attached to this request in the console" in text
+    # an earlier request's files are names, not paths: attached again to reuse
+    assert "ask the user to attach it again" in text
 
 
 def test_only_clean_absolute_paths_reach_the_prompt(tmp_path):

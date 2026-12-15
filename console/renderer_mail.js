@@ -850,6 +850,9 @@ function openForwardComposer(msg) {
 // The search box asks the mail server unless the user switched it to the
 // archive on this PC (the button in the box).
 const SEARCH_ARCHIVE_KEY = 'gm-search-archive';
+let searchSeq = 0;   // the search whose answer may draw the list
+// A folder opened while a search is still out: its answer is dropped.
+function dropPendingSearch() { searchSeq += 1; }
 function searchSource() {
   try { return localStorage.getItem(SEARCH_ARCHIVE_KEY) === '1' ? 'archive' : 'server'; } catch (e) { return 'server'; }
 }
@@ -872,6 +875,11 @@ function bindMailEvents() {
 
   on('btnSearchMail', 'click', async () => {
     const q = byId('mailSearch')?.value.trim() || '';
+    // Only the latest search draws the list: a slow answer of the mail
+    // server arriving after the box was switched to the archive, after
+    // another search or after the box was emptied would put its results
+    // under the wrong title.
+    const mine = ++searchSeq;
     if (!q) { setFolderTitle(currentFolder, currentFolderLabel); await refreshCurrentFolder(); return; }
     // The list now holds search results, possibly from several folders:
     // the title said "Inbox" and the results looked like an unfiltered inbox.
@@ -887,10 +895,12 @@ function bindMailEvents() {
     if (list) list.innerHTML = '<div class="list-empty">' + T('searching', 'Sto cercando…') + '</div>';
     try {
       const results = await api.searchMail(q, activeAccountId, searchSource());
+      if (mine !== searchSeq) return;
       renderMailList(results);
       setText('statMail', Array.isArray(results) ? results.length : 0);
     } catch (e) {
       console.error('searchMail:', e);
+      if (mine !== searchSeq) return;
       if (list) {
         const box = document.createElement('div');
         box.className = 'list-empty';

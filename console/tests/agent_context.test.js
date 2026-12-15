@@ -198,8 +198,10 @@ test('files picked with the paperclip go out with the question, once', async () 
   h.type('and now?');
   await h.send();
   assert.deepEqual([...h.api.sent[1].files], []);
-  // the next request still carries the paths, in the turn they came with
-  assert.match(h.api.sent[1].history[0].text, /\[Files attached: C:\\Docs\\plan-a\.pdf; C:\\Docs\\plan-b\.pdf\]/);
+  // the history of the next request has the names, never the paths
+  assert.match(h.api.sent[1].history[0].text, /\[Files attached to that request: plan-a\.pdf, plan-b\.pdf\]/);
+  assert.doesNotMatch(JSON.stringify(h.api.sent[1]), /Docs/);
+  assert.doesNotMatch(h.w.localStorage.getItem('gm-agent-thread-v1'), /Docs/);
 });
 
 test('a chip\'s × takes that file off the question', async () => {

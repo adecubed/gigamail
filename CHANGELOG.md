@@ -12,6 +12,10 @@
   GigaMail's own archive: every folder and the whole history, at once,
   up to 50 results, newest first. It is off unless you turn it on, and
   the choice is kept. The agent searches the archive as before.
+- **A file attached in the agent bar belongs to that request only.** Its
+  full path went into the saved conversation and from there into every
+  later request. Now the conversation keeps the file's name only: to
+  use the file again, attach it again.
 
 - **Files can be attached to a request in the agent bar.** Asking the
   agent "send this mail with the plans attached" had no way to say which

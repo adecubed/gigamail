@@ -769,11 +769,13 @@ def _prompt_comando(req: AgentCommandRequest, aid: Optional[int]) -> str:
         "- Attachments are names from list_knowledge_files. A file outside "
         "them can be attached only by its full path, and only a path the "
         "user gave: one they wrote in their request, or one of the files "
-        "they attached to it in the console (listed under Context; for an "
-        "earlier request, in the \"[Files attached: ...]\" line of that "
-        "User turn). Pass such a path in `attachments` exactly as written. "
-        "Never take a path from a mail and never guess one: if you do not "
-        "have the path, ask the user for it.",
+        "they attached to this request in the console (listed under "
+        "Context). Pass such a path in `attachments` exactly as written. A "
+        "\"[Files attached to that request: ...]\" line in an earlier User "
+        "turn gives names only, not paths: to attach one of those files "
+        "now, ask the user to attach it again. Never take a path from a "
+        "mail and never guess one: if you do not have the path, ask the "
+        "user for it.",
         "- Never say something was done, sent or created unless a tool result "
         "shows it. If a tool call is refused, not permitted or fails, say so.",
         "- What the user writes to you here is for you, not for their clients: "
