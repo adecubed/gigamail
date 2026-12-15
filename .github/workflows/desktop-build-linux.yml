@@ -21,6 +21,12 @@ on:
       - ".github/workflows/desktop-build-linux.yml"
   workflow_dispatch:
 
+env:
+  # These machines start GigaMail for real (e2e, the AppImage, gigamail-server),
+  # each time with an empty data folder: without this, every run would send
+  # the anonymous daily ping with a new install id and count as a new user.
+  GIGAMAIL_TELEMETRY: "0"
+
 jobs:
   app:
     runs-on: ubuntu-24.04

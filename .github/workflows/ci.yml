@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+env:
+  # These machines start GigaMail for real (e2e, the AppImage, gigamail-server),
+  # each time with an empty data folder: without this, every run would send
+  # the anonymous daily ping with a new install id and count as a new user.
+  GIGAMAIL_TELEMETRY: "0"
+
 jobs:
   lint:
     runs-on: ubuntu-latest
