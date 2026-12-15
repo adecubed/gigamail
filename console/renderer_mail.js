@@ -847,6 +847,13 @@ function openForwardComposer(msg) {
   }
 }
 
+// The search box asks the mail server unless the user switched it to the
+// archive on this PC (the button in the box).
+const SEARCH_ARCHIVE_KEY = 'gm-search-archive';
+function searchSource() {
+  try { return localStorage.getItem(SEARCH_ARCHIVE_KEY) === '1' ? 'archive' : 'server'; } catch (e) { return 'server'; }
+}
+
 // ── Binding dei bottoni della lista, delle cartelle e della ricerca ─────────
 function bindMailEvents() {
   on('btnRefreshMail', 'click', async () => {
@@ -879,7 +886,7 @@ function bindMailEvents() {
     const list = byId('mailList');
     if (list) list.innerHTML = '<div class="list-empty">' + T('searching', 'Sto cercando…') + '</div>';
     try {
-      const results = await api.searchMail(q, activeAccountId);
+      const results = await api.searchMail(q, activeAccountId, searchSource());
       renderMailList(results);
       setText('statMail', Array.isArray(results) ? results.length : 0);
     } catch (e) {
@@ -893,6 +900,21 @@ function bindMailEvents() {
     }
   });
   on('mailSearch', 'keydown', (e) => { if (e.key === 'Enter') byId('btnSearchMail')?.click(); });
+  // Where the box searches: the mail server (as always) or, with this on,
+  // GigaMail's archive on this PC. The choice is kept.
+  const showSearchSource = () => {
+    const btn = byId('btnSearchArchive');
+    const on_ = searchSource() === 'archive';
+    btn?.classList.toggle('active', on_);
+    btn?.setAttribute('aria-pressed', on_ ? 'true' : 'false');
+  };
+  on('btnSearchArchive', 'click', () => {
+    try { localStorage.setItem(SEARCH_ARCHIVE_KEY, searchSource() === 'archive' ? '0' : '1'); } catch (e) { /* not kept */ }
+    showSearchSource();
+    // a search on screen is run again where the user now wants it
+    if (byId('mailSearch')?.value.trim()) byId('btnSearchMail')?.click();
+  });
+  showSearchSource();
 
   // Folder menu
   on('btnMore', 'click', (e) => { e.stopPropagation(); byId('moreDropdown')?.classList.toggle('hidden'); });

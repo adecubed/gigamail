@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Searching the archive with two or more words no longer takes
+  seconds.** One word came back at once, two or more took 7-9 seconds on
+  a mailbox of 30,000 mails, every time the agent searched. The same
+  search now takes a few milliseconds.
+- **The search box can search the archive on this PC.** The box asks the
+  mail server, which stops at ten results and at 25 seconds: a name with
+  a hundred mails showed four. The new button in the box switches it to
+  GigaMail's own archive: every folder and the whole history, at once,
+  up to 50 results, newest first. It is off unless you turn it on, and
+  the choice is kept. The agent searches the archive as before.
+
 - **Files can be attached to a request in the agent bar.** Asking the
   agent "send this mail with the plans attached" had no way to say which
   files: the bar took text only. It now has a paperclip, and files can be

@@ -53,6 +53,10 @@ body { background: var(--gm-bg); color: var(--gm-ink); }
 .chip-btn:hover { border-color: var(--gm-tint-line); color: var(--gm-pink); background: var(--gm-tint); }
 .search-bar { background: var(--gm-card); border: 1.5px solid transparent; border-radius: 12px; box-shadow: none; }
 .search-bar:focus-within { border-color: var(--gm-tint-line); background: var(--gm-card); }
+.search-src { background: none; border: none; cursor: pointer; color: var(--gm-muted); width: 26px; height: 26px;
+  border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 26px; }
+.search-src:hover { background: rgba(var(--gm-accent-rgb),0.12); }
+.search-src.active { background: var(--gm-tint); color: var(--gm-pink); }
 .tabs { border-bottom: none; padding: 10px 14px 4px; }
 .tab { border-radius: 999px; background: var(--gm-card); color: var(--gm-muted); }
 .tab.active { background: var(--gm-tint); color: var(--gm-pink); box-shadow: inset 0 0 0 1.5px var(--gm-tint-line); }

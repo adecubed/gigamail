@@ -764,8 +764,12 @@ class ArchiveStore:
         espr = _espressione_fts(query)
         if not espr:
             return []
-        q = ("SELECT m.* FROM messages_fts f JOIN messages m ON m.id=f.rowid"
-             " WHERE messages_fts MATCH ?")
+        # The matches come from the text index first, as a subquery. Written
+        # as a join, SQLite walked the account's mails by date and asked the
+        # index about each one: two words took 7-9 seconds on a mailbox of
+        # 30,000 mails, against a few milliseconds this way.
+        q = ("SELECT m.* FROM messages m WHERE m.id IN"
+             " (SELECT rowid FROM messages_fts WHERE messages_fts MATCH ?)")
         args: list = [espr]
         if account_id is not None:
             q += " AND m.account_id=?"

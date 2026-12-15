@@ -234,9 +234,13 @@ contextBridge.exposeInMainWorld('ademail', {
     });
   },
 
-  searchMail: (q, accountId = null) => {
+  // source 'archive': GigaMail's archive on this PC instead of the mail server
+  searchMail: (q, accountId = null, source = null) => {
     let url = `${API}/mail/search/${encodeURIComponent(q)}`;
-    if (accountId) url += `?account_id=${accountId}`;
+    const params = [];
+    if (accountId) params.push(`account_id=${accountId}`);
+    if (source === 'archive') params.push('source=archive', 'top=50');
+    if (params.length) url += `?${params.join('&')}`;
     return apiJson(url);
   },
 
