@@ -65,7 +65,10 @@ option) any later version. See the LICENSE file for details.
 </div>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="One console, two layouts: the dashboard with every account on one page, one card each or merged into one, and compact mode in a narrow window that stays on top." width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="One console, two layouts: the dashboard with every account on one page, one card each or merged into one, and compact mode in a narrow window that stays on top." width="100%" />
+  </picture>
 </p>
 
 ## Features
