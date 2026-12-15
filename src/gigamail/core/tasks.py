@@ -122,7 +122,7 @@ def _row(r: sqlite3.Row) -> Dict[str, Any]:
 
 _IT_DAYS = ["lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica"]
 _EN_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-_LEAD = r"(?:(?:entro|per|di|il|on|by|this|next|questo|questa|prossimo|prossima)\s+)?"
+_LEAD = r"(?:\b(?:entro|per|di|il|on|by|this|next|questo|questa|prossimo|prossima)\s+)?"
 # "12.50 euro" is a price and "1/2 kg" a quantity: a number followed by a
 # currency or a unit is neither a time nor a date, and stays in the title.
 _NOT_A_QUANTITY = r"(?!\s*(?:[€$%]|(?:euro|eur|usd|kg|hg|km|cm|mm|ml|gb|mb)\b))"

@@ -58,7 +58,29 @@ def _report(request_id: str, origin: str, error: str = "") -> Dict[str, Any]:
     return {"status": rec.get("status", "approved"),
             "outcome": rec.get("execution_outcome") or ("failed" if error else ""),
             "error": error or (pr.get("error", "") if isinstance(pr, dict) else ""),
-            "completed_by": origin}
+            "completed_by": origin,
+            "refused": refused_recipients(pr)}
+
+
+def refused_recipients(provider_result) -> List[str]:
+    """The recipients the mail server turned down while it accepted the
+    others: the mail went out, but not to them. Empty when every
+    recipient was accepted or the provider does not say (Microsoft 365
+    accepts or refuses the whole mail)."""
+    refused = provider_result.get("refused") if isinstance(provider_result, dict) else None
+    return sorted(str(r) for r in refused) if isinstance(refused, dict) else []
+
+
+def partly_sent(report: Dict[str, Any]) -> str:
+    """The line that says a sent mail missed some recipients, in the
+    user's language; "" when nobody was refused."""
+    refused = report.get("refused") or []
+    if not refused:
+        return ""
+    names = ", ".join(refused)
+    if policy.user_lang() == "it":
+        return f"Il server di posta ha rifiutato {names}: a loro non è arrivata."
+    return f"The mail server refused {names}: it did not reach them."
 
 
 def complete(request_id: str) -> Dict[str, Any]:

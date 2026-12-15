@@ -26,6 +26,9 @@ def store(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("text, title, day, at, prio", [
     ("chiamare Mario domani alle 10", "chiamare Mario", TODAY + timedelta(days=1), "10:00", 0),
+    # a lead word is taken out only as a word of its own: "on" in "Simon" stays
+    ("chiamare Simon domani", "chiamare Simon", TODAY + timedelta(days=1), None, 0),
+    ("call Gordon tomorrow", "call Gordon", TODAY + timedelta(days=1), None, 0),
     ("call the plumber tomorrow at 3pm", "call the plumber", TODAY + timedelta(days=1), "15:00", 0),
     ("pagare l'affitto venerdì urgente", "pagare l'affitto", TODAY + timedelta(days=4), None, 1),
     ("! send the invoice", "send the invoice", TODAY, None, 1),

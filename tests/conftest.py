@@ -39,6 +39,9 @@ os.environ["GIGAMAIL_EXTENSIONS"] = ""
 # No lookup of the latest version on PyPI/GitHub from the suite: the tests
 # of update_check switch it back on and never touch the network.
 os.environ["GIGAMAIL_NO_UPDATE_CHECK"] = "1"
+# No daily ping from the suite, nor from the servers it starts: the tests
+# of telemetry switch it back on against a server of their own.
+os.environ["GIGAMAIL_TELEMETRY"] = "0"
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -109,3 +112,15 @@ def _no_sent_via_line(request, monkeypatch):
     from gigamail.core import signature
     monkeypatch.setattr(signature, "sent_via_enabled", lambda account_id: False)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _no_real_hello_prompt(monkeypatch):
+    """No test may open the real Windows Hello prompt on the machine that
+    runs it: the prompt on GigaMail's own window reports "not started", and
+    the tests that fake the usual prompt (consent._run_winrt) keep working."""
+    from gigamail import hello_window
+
+    def not_started(reason):
+        raise hello_window.HelloWindowError("no real prompt in tests")
+    monkeypatch.setattr(hello_window, "ask", not_started)

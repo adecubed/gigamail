@@ -102,3 +102,76 @@ def test_the_console_status_tells_a_legacy_registration(monkeypatch):
     monkeypatch.setattr(d, "actions_supported", lambda: False)
     out = notify_api.notify_status()
     assert out["desktop"]["buttons"] is False and out["desktop"]["buttons_off"] == "legacy"
+
+
+def _approval_with_buttons_off(monkeypatch, reason="missing", forwarded=True):
+    """request_approval on a PC where the toast has no buttons; returns the
+    URLs handed to the console and the audit details."""
+    from gigamail.core import console_link
+    monkeypatch.setenv("GIGAMAIL_NOTIFY_DESKTOP", "1")
+    monkeypatch.setattr(d, "notify", lambda *a, **k: True)
+    monkeypatch.setattr(d, "buttons_off_reason", lambda: reason)
+    opened, details = [], []
+    monkeypatch.setattr(console_link, "forward", lambda url: opened.append(url) or forwarded)
+    monkeypatch.setattr(policy, "audit",
+                        lambda tool, args, outcome, **kw: details.append(kw.get("detail")))
+
+    class Now:
+        """The window opens off the caller's thread; here, at once."""
+        def __init__(self, target, daemon=None):
+            self.target = target
+
+        def start(self):
+            self.target()
+
+    import threading
+    monkeypatch.setattr(threading, "Thread", Now)
+    return opened, details
+
+
+def test_a_request_from_the_agent_opens_in_the_console_when_the_toast_has_no_buttons(monkeypatch):
+    opened, details = _approval_with_buttons_off(monkeypatch)
+    out = policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert out["status"] == "approval_required"
+    assert opened == [f"gigamail://show/{out['request_id']}"]
+    assert "console window, toast buttons off" in details
+    # the same request asked again is not a second window
+    again = policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert again.get("deduplicated") and len(opened) == 1
+
+
+def test_a_legacy_registration_opens_the_console_too(monkeypatch):
+    opened, _ = _approval_with_buttons_off(monkeypatch, reason="legacy")
+    out = policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert opened == [f"gigamail://show/{out['request_id']}"]
+
+
+@pytest.mark.parametrize("reason", ["", "platform"])
+def test_no_window_when_the_toast_keeps_its_buttons_or_never_had_them(monkeypatch, reason):
+    opened, _ = _approval_with_buttons_off(monkeypatch, reason=reason)
+    policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert opened == []
+
+
+def test_no_window_with_desktop_notifications_off(monkeypatch):
+    opened, _ = _approval_with_buttons_off(monkeypatch)
+    monkeypatch.setenv("GIGAMAIL_NOTIFY_DESKTOP", "0")
+    policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert opened == []
+
+
+def test_no_window_inside_the_watchers_tick(monkeypatch):
+    opened, _ = _approval_with_buttons_off(monkeypatch)
+    policy.begin_notify_batch()
+    try:
+        policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    finally:
+        policy.end_notify_batch()
+    assert opened == []
+
+
+def test_a_console_that_cannot_be_reached_leaves_no_audit_line(monkeypatch):
+    opened, details = _approval_with_buttons_off(monkeypatch, forwarded=False)
+    out = policy.request_approval("send_mail", {"to": "mario.rossi@example.com"}, {"subject": "s"})
+    assert out["status"] == "approval_required" and len(opened) == 1
+    assert "console window, toast buttons off" not in details

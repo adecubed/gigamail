@@ -170,7 +170,9 @@ function renderMailList(mails) {
 
   currentMailList = mails;
   list.querySelectorAll('.mail-item').forEach((item, idx) => {
-    item.addEventListener('click', () => { if (item.dataset.id) { currentMailIndex = idx; useAccountOfItem(item.dataset.accountId); openMail(item.dataset.id, item.dataset.folder || null); } });
+    // In compact mode the reading pane is hidden (style_v2.css): a click
+    // opens the mail in its own window, as a double click always does.
+    item.addEventListener('click', () => { if (item.dataset.id) { currentMailIndex = idx; useAccountOfItem(item.dataset.accountId); if (COMPACT_MQ?.matches) openMailWindow(item.dataset.id, item.dataset.folder || null); else openMail(item.dataset.id, item.dataset.folder || null); } });
     item.addEventListener('dblclick', () => { if (item.dataset.id) { useAccountOfItem(item.dataset.accountId); openMailWindow(item.dataset.id, item.dataset.folder || null); } });
   });
   list.querySelectorAll('.mail-delete-btn').forEach(btn => {
@@ -770,6 +772,9 @@ async function openMail(id, overrideFolder = null) {
     detail.innerHTML = `<div style="padding:20px;color:var(--red);font-family:var(--mono);font-size:11px">${T('error','Errore')}: ${esc(String(e))}</div>`;
   }
 }
+
+// The same width as the compact rule in style_v2.css.
+const COMPACT_MQ = window.matchMedia ? window.matchMedia('(max-width: 440px)') : null;
 
 function openMailWindow(id, overrideFolder = null) {
   // La finestra mail e' una BrowserWindow con il suo preload (mail_window.html),

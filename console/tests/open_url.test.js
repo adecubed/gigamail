@@ -45,10 +45,22 @@ test('a console started by a toast button opens only that window', () => {
   const ready = src.slice(src.indexOf('app.whenReady().then(async'));
   // at start-up the main window (and with it the update check) waits for a
   // link that needs it; the mail polling starts with the main window
-  assert.match(ready, /if \(url && !OpenUrl\.needsMainWindow\(OpenUrl\.parse\(url\)\)\) handleOpenUrl\(url\);\s*else ensureMainWindow\(/);
+  assert.match(ready, /if \(url && !OpenUrl\.needsMainWindow\(OpenUrl\.parse\(url\)\)\) \{ handleOpenUrl\(url\);[^}]*\}\s*else ensureMainWindow\(/);
   assert.doesNotMatch(ready.slice(0, ready.indexOf("app.on('activate'")), /\bcreateWindow\(\);|\bstartPolling\(\);/);
   const create = src.slice(src.indexOf('function createWindow()'), src.indexOf('function waitForBackend'));
   assert.match(create, /checkForUpdatesAndNotify/);
   const ensure = src.slice(src.indexOf('function ensureMainWindow'), src.indexOf('function handleOpenUrl'));
-  assert.match(ensure, /createWindow\(\);\s*startPolling\(\);/);
+  assert.match(ensure, /createWindow\(\);[\s\S]*?startPolling\(\);/);
+});
+
+test('a notice link opens its own window, with no main window', () => {
+  assert.deepEqual(OpenUrl.parse('gigamail://notice/srv-2026_12'), { kind: 'notice', id: 'srv-2026_12' });
+  assert.equal(OpenUrl.parse('gigamail://notice/'), null);
+  assert.equal(OpenUrl.parse('gigamail://notice/a/b'), null);
+  assert.equal(OpenUrl.parse('gigamail://notice/..%2Fx'), null);
+  assert.equal(OpenUrl.needsMainWindow(OpenUrl.parse('gigamail://notice/srv-1')), false);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'main.js'), 'utf8');
+  assert.match(src, /req\.kind === 'notice'\) openNoticeWindow\(req\.id\);/);
+  // the console looks for a waiting notice with its other polls
+  assert.match(src, /await checkTasks\(\);\s*await checkNotice\(\);/);
 });
