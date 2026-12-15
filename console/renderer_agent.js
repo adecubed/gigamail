@@ -91,6 +91,65 @@
     $('agentChipText').textContent = mail.subject || L('agent_this_mail', 'Questa mail');
   }
 
+  // ── files attached to the question ──────────────────────────────────────
+  // Full paths, picked with the paperclip or dropped on the box. They go
+  // out with the question: the agent can attach them to the mail it is
+  // asked to send, and the approval shows each path whole. The agent does
+  // not open them.
+  const MAX_FILES = 20;   // the backend keeps the same number
+  let files = [];
+  const baseName = (p) => String(p).split(/[\\/]/).pop() || String(p);
+
+  /** `current` plus the new paths: no blanks, no duplicates, MAX_FILES at
+   *  most. Pure. `dropped` says whether some did not fit. */
+  function mergeFiles(current, added) {
+    const out = current.slice();
+    let dropped = false;
+    (added || []).forEach((p) => {
+      const path = String(p || '').trim();
+      if (!path || out.includes(path)) return;
+      if (out.length >= MAX_FILES) { dropped = true; return; }
+      out.push(path);
+    });
+    return { files: out, dropped };
+  }
+
+  function renderFiles() {
+    const box = $('agentFiles');
+    if (!box) return;
+    box.hidden = !files.length;
+    box.innerHTML = files.map((p, i) => `<span class="agent-file" title="${escHtml(p)}">
+      <span class="agent-file-name">${escHtml(baseName(p))}</span>
+      <button class="agent-chip-x" data-file="${i}" aria-label="×">×</button></span>`).join('');
+  }
+
+  function addFiles(paths) {
+    const merged = mergeFiles(files, paths);
+    files = merged.files;
+    renderFiles();
+    if (merged.dropped) say('note', L('agent_files_max', 'Massimo 20 file per richiesta.'));
+  }
+
+  async function pickFiles() {
+    if (!window.electronAPI.pickFiles) return;
+    let paths = [];
+    try { paths = await window.electronAPI.pickFiles({ any: true }); } catch (e) { say('error', e.message || String(e)); }
+    addFiles(paths);
+    $('agentInput').focus();
+  }
+
+  const hasFiles = (ev) => !!(ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files'));
+
+  function dropFiles(ev) {
+    const paths = Array.from(ev.dataTransfer.files || [])
+      .map((f) => (window.electronAPI.pathForFile ? window.electronAPI.pathForFile(f) : ''));
+    addFiles(paths);
+    // something with no file behind it (a picture dragged out of a page)
+    if (paths.some((p) => !p)) {
+      say('note', L('agent_file_no_path', 'Non riesco ad allegare questo elemento: scegli il file con la graffetta.'));
+    }
+  }
+
   function scrollThread() {
     const th = $('agentThread');
     if (th) th.scrollTop = th.scrollHeight;
@@ -477,12 +536,21 @@
     const context = (retry && againContext) ? againContext : mailContext(pinned, useMail, openMail(),
       (typeof activeAccountId !== 'undefined' && activeAccountId) || null);
     const mail = context.mail;
+    // the files belong to the question they were attached to: a retry
+    // keeps its own, whatever is in the box now
+    if (!context.files) context.files = retry ? [] : files.slice();
+    const attached = context.files;
     // a retry: the question is on screen and in the history already
     if (!retry) {
       pinned = null;
       refreshChip();
       ta.value = '';
-      say('user', question, mail ? (mail.subject || L('agent_this_mail', 'Questa mail')) : '');
+      files = [];
+      renderFiles();
+      const under = [];
+      if (mail) under.push(mail.subject || L('agent_this_mail', 'Questa mail'));
+      if (attached.length) under.push(`${L('agent_files_note', 'Allegati')}: ${attached.map(baseName).join(', ')}`);
+      say('user', question, under.join(' · '));
     }
     const wait = addThinking();
     currentRun = newRunId();
@@ -491,8 +559,16 @@
       question, lang: lang(), history: history.slice(-6), run_id: currentRun,
       account_id: context.account_id,
       mail_id: mail ? mail.id : null, folder: mail ? (mail.folder || null) : null,
+      files: attached,
     };
-    if (!retry) history.push({ role: 'user', text: question });
+    // The history keeps the names only, never the paths: the history goes
+    // into the prompt of every later request and is saved on disk, and a
+    // path belongs to the one request it was attached to. To use a file
+    // again the user attaches it again.
+    if (!retry) {
+      history.push({ role: 'user',
+        text: attached.length ? `${question}\n[Files attached to that request: ${attached.map(baseName).join(', ')}]` : question });
+    }
     save();
     try {
       const r = await window.electronAPI.agentCommand(body);
@@ -559,6 +635,30 @@
     $('agentSend').addEventListener('click', () => (busy ? stop() : send()));
     $('agentSend').setAttribute('aria-label', L('send', 'Invia'));
     $('agentClear').addEventListener('click', clearThread);
+    $('agentAttach')?.addEventListener('click', pickFiles);
+    $('agentFiles')?.addEventListener('click', (ev) => {
+      const x = ev.target.closest && ev.target.closest('[data-file]');
+      if (!x) return;
+      files.splice(parseInt(x.dataset.file, 10), 1);
+      renderFiles();
+    });
+    // files dropped on the box (from Explorer, the desktop): attached
+    const box = ta.closest('.agent-input') || ta;
+    box.addEventListener('dragover', (ev) => {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'copy';
+      box.classList.add('drag-over');
+    });
+    box.addEventListener('dragleave', (ev) => {
+      if (!box.contains(ev.relatedTarget)) box.classList.remove('drag-over');
+    });
+    box.addEventListener('drop', (ev) => {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault();
+      box.classList.remove('drag-over');
+      dropFiles(ev);
+    });
     $('agentThread').addEventListener('click', (ev) => {
       const link = ev.target.closest && ev.target.closest('.agent-mail-link');
       if (!link) return;
@@ -581,7 +681,7 @@
     autoGrow();
   }
 
-  window.AgentView = { formatAnswer, mailLinkTarget, mailContext, LOGIN_POLL_MS: 2000 };
+  window.AgentView = { formatAnswer, mailLinkTarget, mailContext, mergeFiles, LOGIN_POLL_MS: 2000 };
   window.AgentBar = { ask, refresh: refreshChip };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

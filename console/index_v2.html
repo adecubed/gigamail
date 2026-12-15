@@ -61,6 +61,7 @@
           <div class="search-bar">
             <span><span data-icon="search" data-icon-size="14"></span></span>
             <input type="text" id="mailSearch" data-i18n-ph="search_mail_ph" placeholder="Cerca mail…"/>
+            <button id="btnSearchArchive" class="search-src" aria-pressed="false" data-i18n-title="search_archive_title" title="Cerca nell'archivio su questo PC: tutte le cartelle e tutto lo storico, subito"><span data-icon="save" data-icon-size="14"></span></button>
             <button id="btnSearchMail" class="search-go">→</button>
           </div>
         </div>
@@ -83,7 +84,9 @@
               <span class="agent-chip-icon"><span data-icon="mail" data-icon-size="13"></span></span><span id="agentChipText"></span>
               <button class="agent-chip-x" id="agentChipX" aria-label="×">×</button>
             </div>
+            <div class="agent-files" id="agentFiles" hidden></div>
             <div class="agent-row">
+              <button class="agent-attach" id="agentAttach" data-i18n-title="agent_attach" title="Allega file"><span data-icon="paperclip" data-icon-size="16"></span></button>
               <textarea id="agentInput" rows="1" data-i18n-ph="agent_ph" placeholder="Chiedi qualsiasi cosa all'agente…"></textarea>
               <button class="agent-send" id="agentSend" aria-label="Invia">↑</button>
             </div>

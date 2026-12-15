@@ -1003,6 +1003,7 @@ async function refreshCurrentFolder() {
 }
 
 async function openFolder(folder, btnId) {
+  if (typeof dropPendingSearch === 'function') dropPendingSearch();
   currentFolder = folder;
   selectedMailFolder = null;
   currentFolderLabel = folder;
@@ -1023,6 +1024,7 @@ async function openFolder(folder, btnId) {
 
 async function openCustomFolder(folderId, label) {
   if (!folderId) return;
+  if (typeof dropPendingSearch === 'function') dropPendingSearch();
   currentFolder = `custom:${folderId}`;
   currentFolderLabel = label || folderId;
   setFolderActive('');

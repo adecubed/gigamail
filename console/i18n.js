@@ -13,7 +13,7 @@
   const DICT = {
     it: {
       agentbar_title: "Agente", agent_rule_needs_hello: "Questa approvazione chiede Windows Hello / Touch ID / PIN su Linux.", agent_hello_wait: "In attesa della verifica di Windows Hello: se non la vedi, è dietro le finestre (Alt+Tab).", agent_stop: "Ferma", agent_stopped: "Fermato: l'agente non ha finito il lavoro.", agent_clear: "Pulisci", agent_ph: "Chiedi qualsiasi cosa all'agente…",
-      agent_this_mail: "Questa mail", agent_thinking: "L'agente sta lavorando…",
+      agent_this_mail: "Questa mail", agent_attach: "Allega file", agent_files_note: "Allegati", agent_file_no_path: "Non riesco ad allegare questo elemento: scegli il file con la graffetta.", agent_files_max: "Massimo 20 file per richiesta.", agent_thinking: "L'agente sta lavorando…",
       agent_waiting: "In attesa della tua approvazione", agent_approve: "Approva", agent_reject: "Rifiuta",
       agent_approved: "Approvata", agent_executed: "Approvata ed eseguita", agent_not_run: "Approvata, ma non eseguita: GigaMail non ha registrato l'esecuzione", agent_run_failed: "Approvata, ma l'esecuzione è fallita: vedi Automazioni > Decise di recente", agent_rejected: "Rifiutata: non verrà eseguita",
       agent_old_backend: "Il backend in uso non conosce ancora questa funzione: chiudi GigaMail (anche dall'icona vicino all'orologio) e riaprila.",
@@ -51,7 +51,7 @@
       history_summary_error: "Errore nel riassunto.",
       refresh_folders: "Aggiorna cartelle", voice_command: "Comando vocale",
       spam: "Spam", trash: "Cestino", compact_mode: "Modalità compatta",
-      search_mail_ph: "Cerca mail…", snoozed: "Snoozed",
+      search_mail_ph: "Cerca mail…", search_archive_title: "Cerca nell'archivio su questo PC: tutte le cartelle e tutto lo storico, subito", snoozed: "Snoozed",
       refresh_mail_title: "Aggiorna mail + Refresh identity",
       // marketing
       marketing_mail: "Marketing Mail", subject_ph: "Oggetto…",
@@ -668,7 +668,7 @@
     },
     en: {
       agentbar_title: "Agent", agent_rule_needs_hello: "This approval asks for Windows Hello / Touch ID / Linux PIN.", agent_hello_wait: "Waiting for the Windows Hello check: if you do not see it, it is behind the windows (Alt+Tab).", agent_stop: "Stop", agent_stopped: "Stopped: the agent did not finish.", agent_clear: "Clear", agent_ph: "Ask the agent anything…",
-      agent_this_mail: "This mail", agent_thinking: "The agent is working…",
+      agent_this_mail: "This mail", agent_attach: "Attach files", agent_files_note: "Attached", agent_file_no_path: "This item cannot be attached: pick the file with the paperclip.", agent_files_max: "20 files at most per request.", agent_thinking: "The agent is working…",
       agent_waiting: "Waiting for your approval", agent_approve: "Approve", agent_reject: "Reject",
       agent_approved: "Approved", agent_executed: "Approved and run", agent_not_run: "Approved, but not run: GigaMail recorded no execution", agent_run_failed: "Approved, but it failed: see Automations > Recently decided", agent_rejected: "Rejected: it will not run",
       agent_old_backend: "The running backend does not know this feature yet: quit GigaMail (also from the tray icon) and open it again.",
@@ -715,7 +715,7 @@
       history_summary_error: "Summary error.",
       refresh_folders: "Refresh folders", voice_command: "Voice command",
       spam: "Spam", trash: "Trash", compact_mode: "Compact mode",
-      search_mail_ph: "Search mail…", snoozed: "Snoozed",
+      search_mail_ph: "Search mail…", search_archive_title: "Search the archive on this PC: every folder and the whole history, at once", snoozed: "Snoozed",
       refresh_mail_title: "Refresh mail + identity",
       marketing_mail: "Marketing Mail", subject_ph: "Subject…",
       pause_sec: "PAUSE (sec)", vars_hint: "Variables: {nome}, {email}",
@@ -1307,7 +1307,7 @@
     },
     zh: {
       agentbar_title: "智能体", agent_rule_needs_hello: "此批准需要通过 Windows Hello / Touch ID / Linux PIN 验证。", agent_hello_wait: "正在等待 Windows Hello 验证：如果看不到，它在其他窗口后面（Alt+Tab）。", agent_stop: "停止", agent_stopped: "已停止：智能体未完成任务。", agent_clear: "清空", agent_ph: "向智能体提问任何问题…",
-      agent_this_mail: "这封邮件", agent_thinking: "智能体正在处理…",
+      agent_this_mail: "这封邮件", agent_attach: "添加附件", agent_files_note: "附件", agent_file_no_path: "无法添加此项：请用回形针按钮选择文件。", agent_files_max: "每个请求最多 20 个文件。", agent_thinking: "智能体正在处理…",
       agent_waiting: "等待你的批准", agent_approve: "批准", agent_reject: "拒绝",
       agent_approved: "已批准", agent_executed: "已批准并执行", agent_not_run: "已批准，但未执行：GigaMail 没有执行记录", agent_run_failed: "已批准，但执行失败：见 自动化 > 最近处理", agent_rejected: "已拒绝：不会执行",
       agent_old_backend: "当前运行的后端还不支持此功能：请退出 GigaMail（包括托盘图标）后重新打开。",
@@ -1342,7 +1342,7 @@
       history_summary_error: "摘要出错。",
       refresh_folders: "刷新文件夹", voice_command: "语音指令",
       spam: "垃圾邮件", trash: "回收站", compact_mode: "紧凑模式",
-      search_mail_ph: "搜索邮件…", snoozed: "已延后",
+      search_mail_ph: "搜索邮件…", search_archive_title: "在本机的存档中搜索：所有文件夹和全部历史，即时返回", snoozed: "已延后",
       refresh_mail_title: "刷新邮件与身份",
       marketing_mail: "营销邮件", subject_ph: "主题…",
       pause_sec: "间隔（秒）", vars_hint: "变量：{nome}、{email}",

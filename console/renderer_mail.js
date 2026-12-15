@@ -852,6 +852,16 @@ function openForwardComposer(msg) {
   }
 }
 
+// The search box asks the mail server unless the user switched it to the
+// archive on this PC (the button in the box).
+const SEARCH_ARCHIVE_KEY = 'gm-search-archive';
+let searchSeq = 0;   // the search whose answer may draw the list
+// A folder opened while a search is still out: its answer is dropped.
+function dropPendingSearch() { searchSeq += 1; }
+function searchSource() {
+  try { return localStorage.getItem(SEARCH_ARCHIVE_KEY) === '1' ? 'archive' : 'server'; } catch (e) { return 'server'; }
+}
+
 // ── Binding dei bottoni della lista, delle cartelle e della ricerca ─────────
 function bindMailEvents() {
   on('btnRefreshMail', 'click', async () => {
@@ -870,6 +880,11 @@ function bindMailEvents() {
 
   on('btnSearchMail', 'click', async () => {
     const q = byId('mailSearch')?.value.trim() || '';
+    // Only the latest search draws the list: a slow answer of the mail
+    // server arriving after the box was switched to the archive, after
+    // another search or after the box was emptied would put its results
+    // under the wrong title.
+    const mine = ++searchSeq;
     if (!q) { setFolderTitle(currentFolder, currentFolderLabel); await refreshCurrentFolder(); return; }
     // The list now holds search results, possibly from several folders:
     // the title said "Inbox" and the results looked like an unfiltered inbox.
@@ -884,11 +899,13 @@ function bindMailEvents() {
     const list = byId('mailList');
     if (list) list.innerHTML = '<div class="list-empty">' + T('searching', 'Sto cercando…') + '</div>';
     try {
-      const results = await api.searchMail(q, activeAccountId);
+      const results = await api.searchMail(q, activeAccountId, searchSource());
+      if (mine !== searchSeq) return;
       renderMailList(results);
       setText('statMail', Array.isArray(results) ? results.length : 0);
     } catch (e) {
       console.error('searchMail:', e);
+      if (mine !== searchSeq) return;
       if (list) {
         const box = document.createElement('div');
         box.className = 'list-empty';
@@ -898,6 +915,21 @@ function bindMailEvents() {
     }
   });
   on('mailSearch', 'keydown', (e) => { if (e.key === 'Enter') byId('btnSearchMail')?.click(); });
+  // Where the box searches: the mail server (as always) or, with this on,
+  // GigaMail's archive on this PC. The choice is kept.
+  const showSearchSource = () => {
+    const btn = byId('btnSearchArchive');
+    const on_ = searchSource() === 'archive';
+    btn?.classList.toggle('active', on_);
+    btn?.setAttribute('aria-pressed', on_ ? 'true' : 'false');
+  };
+  on('btnSearchArchive', 'click', () => {
+    try { localStorage.setItem(SEARCH_ARCHIVE_KEY, searchSource() === 'archive' ? '0' : '1'); } catch (e) { /* not kept */ }
+    showSearchSource();
+    // a search on screen is run again where the user now wants it
+    if (byId('mailSearch')?.value.trim()) byId('btnSearchMail')?.click();
+  });
+  showSearchSource();
 
   // Folder menu
   on('btnMore', 'click', (e) => { e.stopPropagation(); byId('moreDropdown')?.classList.toggle('hidden'); });

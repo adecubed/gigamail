@@ -172,8 +172,17 @@ def delete_folder(folder_id: str, account_id: Optional[int] = None):
 
 
 @router.get("/mail/search/{query}")
-def search(query: str, top: int = 10, account_id: Optional[int] = None):
-    return mail_router.search_messages(account_id or _active_id(), query=query, top=top)
+def search(query: str, top: int = 10, account_id: Optional[int] = None,
+           source: str = "server"):
+    """The console's search box. `source=archive` (an option of the box)
+    searches GigaMail's own archive on this PC instead of the mail server:
+    every folder and the whole history at once, words as prefixes, all
+    required. Its ids start with "arch-" and open like any other mail."""
+    aid = account_id or _active_id()
+    if source == "archive":
+        from gigamail.core import archivio
+        return archivio.cerca(aid, query, top=top)
+    return mail_router.search_messages(aid, query=query, top=top)
 
 
 @router.get("/mail/sender_history")

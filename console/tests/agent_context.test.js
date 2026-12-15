@@ -14,15 +14,21 @@ async function load() {
   const dom = new JSDOM(`<!DOCTYPE html><body>
     <div id="mailDetail"></div>
     <div id="agentBar"><div id="agentThread"></div>
+      <div class="agent-input">
       <div id="agentChip" hidden><span id="agentChipText"></span><button id="agentChipX"></button></div>
+      <div id="agentFiles" hidden></div>
+      <button id="agentAttach"></button>
       <textarea id="agentInput"></textarea>
-      <button id="agentSend"></button><button id="agentClear"></button></div>
+      <button id="agentSend"></button><button id="agentClear"></button></div></div>
   </body>`, { runScripts: 'outside-only', url: 'http://localhost/' });
   const w = dom.window;
   const sent = [];
   const api = {
     signedOut: false,
     sent,
+    picked: [],
+    pickFiles: async () => api.picked,
+    pathForFile: (f) => f.path || '',
     agentCommand: async (body) => {
       sent.push(body);
       if (api.signedOut) throw Object.assign(new Error('sign in'), { code: 'agent_login' });
@@ -166,4 +172,87 @@ test('the bar follows the board: it moves under it, and a question typed there h
   await ask('and this mail?');
   assert.equal(sent[1].mail_id, 'm-a');
   w.close();
+});
+
+// ── files attached to a question ───────────────────────────────────────────
+
+async function attach(h, paths) {
+  h.api.picked = paths;
+  h.$('agentAttach').click();
+  await tick();
+}
+
+test('files picked with the paperclip go out with the question, once', async () => {
+  const h = await load();
+  await attach(h, ['C:\\Docs\\plan-a.pdf', 'C:\\Docs\\plan-b.pdf']);
+  await attach(h, ['C:\\Docs\\plan-b.pdf']);   // picked twice: one chip
+  const names = [...h.$('agentFiles').querySelectorAll('.agent-file-name')].map((n) => n.textContent);
+  assert.deepEqual(names, ['plan-a.pdf', 'plan-b.pdf']);
+  assert.equal(h.$('agentFiles').hidden, false);
+  h.type('send the two plans to mario.rossi@example.com');
+  await h.send();
+  assert.deepEqual([...h.api.sent[0].files], ['C:\\Docs\\plan-a.pdf', 'C:\\Docs\\plan-b.pdf']);
+  // the question shows what went with it, and the box is empty again
+  assert.match(h.$('agentThread').querySelector('.agent-msg.user').textContent, /plan-a\.pdf, plan-b\.pdf/);
+  assert.equal(h.$('agentFiles').hidden, true);
+  h.type('and now?');
+  await h.send();
+  assert.deepEqual([...h.api.sent[1].files], []);
+  // the history of the next request has the names, never the paths
+  assert.match(h.api.sent[1].history[0].text, /\[Files attached to that request: plan-a\.pdf, plan-b\.pdf\]/);
+  assert.doesNotMatch(JSON.stringify(h.api.sent[1]), /Docs/);
+  assert.doesNotMatch(h.w.localStorage.getItem('gm-agent-thread-v1'), /Docs/);
+});
+
+test('a chip\'s × takes that file off the question', async () => {
+  const h = await load();
+  await attach(h, ['C:\\Docs\\plan-a.pdf', 'C:\\Docs\\plan-b.pdf']);
+  h.$('agentFiles').querySelector('[data-file="0"]').click();
+  h.type('send it');
+  await h.send();
+  assert.deepEqual([...h.api.sent[0].files], ['C:\\Docs\\plan-b.pdf']);
+});
+
+test('a file dropped on the box is attached by its path; one with no path is not', async () => {
+  const h = await load();
+  const box = h.$('agentInput').closest('.agent-input');
+  const drop = (types, list) => {
+    const ev = new h.w.Event('drop', { bubbles: true, cancelable: true });
+    ev.dataTransfer = { types, files: list };
+    box.dispatchEvent(ev);
+    return ev;
+  };
+  assert.equal(drop(['Files'], [{ path: 'C:\\Docs\\plan-a.pdf' }, { path: '' }]).defaultPrevented, true);
+  // text dragged in is not a file: the box takes it as text, as before
+  assert.equal(drop(['text/plain'], []).defaultPrevented, false);
+  h.type('send it');
+  await h.send();
+  assert.deepEqual([...h.api.sent[0].files], ['C:\\Docs\\plan-a.pdf']);
+  assert.ok(h.$('agentThread').querySelector('.agent-msg.note'));
+});
+
+test('a request sent again after the sign-in keeps its own files', async () => {
+  const h = await load();
+  h.api.signedOut = true;
+  await attach(h, ['C:\\Docs\\plan-a.pdf']);
+  h.type('send the plan');
+  await h.send();
+  await attach(h, ['C:\\Docs\\other.pdf']);   // for the next question, not this one
+  h.api.signedOut = false;
+  h.$('agentThread').querySelector('[data-act="claude-login"]').click();
+  await tick();
+  await tick();
+  const again = h.api.sent[h.api.sent.length - 1];
+  assert.equal(again.question, 'send the plan');
+  assert.deepEqual([...again.files], ['C:\\Docs\\plan-a.pdf']);
+  assert.equal(h.$('agentFiles').querySelectorAll('.agent-file').length, 1);
+});
+
+test('mergeFiles stops at twenty files and says so', async () => {
+  const h = await load();
+  const many = Array.from({ length: 25 }, (_v, i) => `C:\\Docs\\f${i}.pdf`);
+  const r = h.w.AgentView.mergeFiles([], many);
+  assert.equal(r.files.length, 20);
+  assert.equal(r.dropped, true);
+  assert.equal(h.w.AgentView.mergeFiles(['a'], ['a', '', null]).dropped, false);
 });

@@ -443,3 +443,25 @@ def test_una_mail_che_non_si_salva_non_ferma_la_cartella(st, imap, monkeypatch):
     esito = archivio_sync.sincronizza_imap(1, imap)
     assert esito["errori"] == 1 and esito["nuovi"] == 2
     assert st.stato(1, "INBOX")["cursor"] == "2"      # il cursore e' andato avanti
+
+
+# ── search with several words ────────────────────────────────────────
+
+def test_a_search_with_several_words_needs_them_all_newest_first(st):
+    """Two words took seconds on a large mailbox (the query walked the
+    account's mails by date); the results must stay the same: every word
+    required, newest first, the limit kept, one account only."""
+    for i in range(1, 6):
+        st.salva(1, _mime(mid=f"<p{i}@example.com>", oggetto=f"Private agreement {i}",
+                          corpo="the works in the shop", allegato=None,
+                          data=f"Mon, 0{i} Feb 2026 10:00:00 +0100"))
+    st.salva(1, _mime(mid="<other@example.com>", oggetto="Private agreement, rent",
+                      corpo="nothing about it", allegato=None))
+    st.salva(2, _mime(mid="<acc2@example.com>", oggetto="Private agreement 9",
+                      corpo="the works in the shop", allegato=None))
+    found = st.cerca(1, "agreement works shop", top=3)
+    assert [m["subject"] for m in found] == [
+        "Private agreement 5", "Private agreement 4", "Private agreement 3"]
+    assert len(st.cerca(1, "agreement works shop")) == 5
+    assert len(st.cerca(None, "agreement works shop")) == 6
+    assert not st.cerca(1, "agreement works garage")
