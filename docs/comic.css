@@ -69,25 +69,29 @@ body,body *:not(code):not(pre):not(pre *):not(kbd):not(samp):not(.material-icons
 /* The GigaMail wordmark keeps its own typeface. */
 html body [style*="Poppins"]:not(#_),html body [style*="Poppins"] *:not(#_){font-family:Poppins,sans-serif!important}
 
-/* "Why you leaving?" (exit-intent.js): white card in ink, whatever the theme. */
-.xi-back{position:fixed;inset:0;background:rgba(22,18,26,.45);display:flex;align-items:center;justify-content:center;z-index:1000}
-.xi{position:relative;background:#fff;color:#16121A;border:3px solid #16121A;border-radius:22px;box-shadow:8px 8px 0 #16121A;width:min(440px,92vw);padding:22px 26px 26px;text-align:center;transform:rotate(-1deg)}
-.xi img{width:100%;max-width:250px;height:auto;display:block;margin:0 auto}
-.xi h2{font-size:40px!important;margin:4px 0 8px;color:#16121A!important}
-.xi .xi-o{display:block;width:100%;margin-top:11px;background:#fff;border:2.5px solid #16121A;border-radius:12px;box-shadow:4px 4px 0 #16121A;padding:10px;font-size:23px;color:#16121A;cursor:pointer}
-.xi .xi-o:hover,.xi .xi-o:focus-visible{background:#FCE8F2}
-.xi-other{display:flex;gap:10px;margin-top:11px}
-.xi-other[hidden]{display:none}
-.xi-other input{flex:1;min-width:0;border:2.5px solid #16121A;border-radius:12px;padding:8px 12px;font-size:21px;color:#16121A;background:#fff}
-.xi-other .xi-o{width:auto;margin:0;padding:8px 16px;background:#C12679;color:#fff}
-.xi-x{position:absolute;top:8px;right:14px;background:none;border:0;font-size:32px;line-height:1;color:#16121A;cursor:pointer}
-.xi-thanks{font-size:26px;margin-top:6px}
+/* Jo’s optional exit question (exit-intent.js). */
+.xi-back{position:fixed;inset:0;background:#21162480;display:grid;place-items:center;z-index:1000;padding:16px;box-sizing:border-box}
+.xi,.xi *{box-sizing:border-box}
+.xi{position:relative;background:#fff8ee;color:#201720;border:3px solid #201720;border-radius:22px;box-shadow:7px 7px 0 #201720;width:min(560px,100%);max-height:calc(100vh - 38px);max-height:calc(100dvh - 38px);overflow:auto;padding:21px 21px 14px;text-align:left}
+.xi-header{display:grid;grid-template-columns:79px minmax(0,1fr);align-items:end;gap:12px;margin:0 12px 15px 0;background:none!important;border:0!important;position:static!important;padding:0!important;box-shadow:none!important}
+.xi-jo{align-self:end;height:106px;display:grid;place-items:end center}
+.xi-jo img{width:77px;height:106px;object-fit:contain;object-position:center bottom;display:block}
+.xi-bubble{position:relative;background:#fce1ed;border:2px solid #201720;border-radius:16px;padding:10px 24px 12px 13px}
+.xi-bubble::before{content:"";position:absolute;left:-9px;bottom:15px;width:13px;height:13px;background:#fce1ed;border-left:2px solid #201720;border-bottom:2px solid #201720;transform:skewX(-11deg) rotate(45deg)}
+.xi-intro{font-size:17px;color:#8e2657;margin:0;line-height:1.15}
+.xi h2{font-size:clamp(23px,3vw,34px)!important;margin:3px 0 0!important;line-height:1.02!important;color:#201720!important}
+.xi-note{font-size:16px;line-height:1.15;margin:6px 0 0;color:#624757}
+.xi-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.xi button{font-family:inherit}
+.xi .xi-o{min-height:44px;background:#fff;border:1.5px solid #201720;border-radius:9px;box-shadow:2px 2px 0 #201720;padding:6px 9px;font-size:19px;line-height:1.13;color:#201720;text-align:left;cursor:pointer}
+.xi .xi-o:hover{background:#fce1ed}
+.xi button:focus-visible{outline:2px solid #8e2657;outline-offset:3px}
+.xi-x{position:absolute;top:3px;right:5px;width:39px;height:39px;background:#fff8ee;border:0;border-radius:100%;font-size:28px;line-height:1;color:#201720;cursor:pointer;z-index:1}
+.xi-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:9px 0 0;background:none!important;border:0!important;padding:0!important;min-height:0!important}
+.xi-footer button{font-size:17px;color:#662343;background:none;border:0;border-radius:6px;min-height:44px;padding:5px 8px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.xi-thanks{font-size:25px;margin:5px 0;color:#662343;text-align:center}
 .xi [hidden]{display:none!important}
-.xi-sub{font-size:20px;line-height:1.2;margin:0 0 8px;color:#4a4350}
-.xi .xi-o{padding:8px;font-size:22px;margin-top:9px}
-.xi-note{font-size:18px;line-height:1.2;margin:14px 0 0;color:#6b6470}
-.xi-other input{border-style:dashed!important;background:#FFF8FB!important}
-.xi-other input::placeholder{color:#6b6470;opacity:1}
+@media (max-width:380px){.xi{padding:18px 12px 9px}.xi-header{grid-template-columns:53px minmax(0,1fr)}.xi-jo,.xi-jo img{height:82px;width:53px}.xi .xi-o{font-size:17px}}
 
 /* Section menu speech bubbles (nav-bubbles.js). */
 .nav-bubble{position:absolute;z-index:50;max-width:300px;background:#fff;color:#16121A;border:2.5px solid #16121A;border-radius:16px;box-shadow:4px 4px 0 #16121A;padding:10px 14px;font-size:19px;line-height:1.2;text-align:center;transform:rotate(var(--tilt,0deg));pointer-events:none;animation:nb-pop .14s ease-out}
