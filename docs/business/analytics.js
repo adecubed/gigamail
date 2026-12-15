@@ -89,7 +89,7 @@ export function installAnalytics(config, win=window, doc=document){
 const RELEASES = /^https:\/\/github\.com\/adecubed\/gigamail\/releases\b/;
 const STORE = /^https:\/\/apps\.microsoft\.com\/detail\/XPDN41V0QGGZ9R\b/i;
 export function downloadKind(href){
- if(STORE.test(href||''))return 'win';
+ if(STORE.test(href||''))return 'win-store';
  if(!RELEASES.test(href||''))return '';
  const file=(href.split('?')[0].split('/').pop()||'');
  if(/\.exe$/i.test(file))return 'win';

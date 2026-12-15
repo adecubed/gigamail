@@ -41,18 +41,18 @@ export function addMenu(doc) {
 }
 
 // The bar's Download button starts the download for the visitor's system:
-// Windows opens the Microsoft Store listing, macOS gets the Apple Silicon
+// Windows gets the .exe (the install page offers the Microsoft Store too,
+// for when Windows blocks it), macOS gets the Apple Silicon
 // .dmg (Intel cannot be told apart in a browser; the install page lists it)
 // and Linux the .deb. Phones, tablets and anything unknown keep the link to
 // the page's download section, as do visitors without scripts.
-const STORE = 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R';
 const RELEASE = 'https://github.com/adecubed/gigamail/releases/latest/download/';
 
 export function installerFor(nav) {
   const ua = (nav && nav.userAgent) || '';
   const touch = ((nav && nav.maxTouchPoints) || 0) > 1;
   if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return '';
-  if (/Windows/i.test(ua)) return STORE;
+  if (/Windows/i.test(ua)) return RELEASE + 'GigaMail-Setup.exe';
   if (/Macintosh|Mac OS X/i.test(ua)) return touch ? '' : RELEASE + 'GigaMail-arm64.dmg';
   if (/Linux/i.test(ua)) return RELEASE + 'GigaMail-amd64.deb';
   return '';

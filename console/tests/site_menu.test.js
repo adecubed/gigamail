@@ -69,7 +69,7 @@ const UA = {
 
 test('Download picks the installer for the visitor\'s computer', async () => {
   const { installerFor } = await load();
-  assert.equal(installerFor({ userAgent: UA.win }), 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R');
+  assert.equal(installerFor({ userAgent: UA.win }), 'https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe');
   assert.equal(installerFor({ userAgent: UA.mac, maxTouchPoints: 0 }),
     'https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-arm64.dmg');
   assert.equal(installerFor({ userAgent: UA.linux }),
@@ -85,7 +85,7 @@ test('the bar\'s Download link is rewritten on a computer and left alone on a ph
   const { pointDownload } = await load();
   const desk = page();
   pointDownload(desk, { userAgent: UA.win });
-  assert.equal(desk.querySelector('.topbar .btn-primary').getAttribute('href'), 'https://apps.microsoft.com/detail/XPDN41V0QGGZ9R');
+  assert.equal(desk.querySelector('.topbar .btn-primary').getAttribute('href'), 'https://github.com/adecubed/gigamail/releases/latest/download/GigaMail-Setup.exe');
   const phone = page();
   assert.equal(pointDownload(phone, { userAgent: UA.android }), null);
   assert.equal(phone.querySelector('.topbar .btn-primary').getAttribute('href'), '#install');
