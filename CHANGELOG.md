@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **One fixed command starts GigaMail's MCP server on every computer.**
+  The desktop app now writes `~/.gigamail/bin/gigamail-server`
+  (`gigamail-server.cmd` on Windows) at every start. It starts the server
+  of the installed app with the app's data folder, so an MCP client that
+  can only be given a single command, the same for every user, can start
+  GigaMail wherever the app is installed. Claude, Codex, the console and
+  the CLI start the server as before.
 - **Searching the archive with two or more words no longer takes
   seconds.** One word came back at once, two or more took 7-9 seconds on
   a mailbox of 30,000 mails, every time the agent searched. The same

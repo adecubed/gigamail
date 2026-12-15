@@ -1,0 +1,86 @@
+"""~/.gigamail/bin/gigamail-server: the fixed-path launcher the desktop
+backend writes at every start (core/home_launcher)."""
+
+import os
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from gigamail.core import home_launcher
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setenv("GIGAMAIL_ROOT", str(tmp_path / "root"))
+    return tmp_path
+
+
+def test_paths_are_fixed_under_home(home):
+    assert home_launcher.launcher_path(windows=False) == home / ".gigamail" / "bin" / "gigamail-server"
+    assert home_launcher.launcher_path(windows=True) == home / ".gigamail" / "bin" / "gigamail-server.cmd"
+
+
+def test_pip_install_writes_nothing(home, monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_INSTALL_KIND", "pip")
+    assert "not written" in home_launcher.write_at_start()
+    assert not (home / ".gigamail").exists()
+
+
+def test_desktop_install_writes_then_leaves_it_alone(home, monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_INSTALL_KIND", "desktop")
+    first = home_launcher.write_at_start()
+    path = home_launcher.launcher_path()
+    assert "(written)" in first and path.exists()
+    assert sys.executable in path.read_text(encoding="utf-8")
+    assert "(unchanged)" in home_launcher.write_at_start()
+
+
+def test_a_moved_app_rewrites_the_launcher(home, monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_INSTALL_KIND", "desktop")
+    path = home_launcher.launcher_path()
+    path.parent.mkdir(parents=True)
+    path.write_text("#!/bin/sh\nexec /old/place/python3 -m gigamail.server\n", encoding="utf-8")
+    assert "(written)" in home_launcher.write_at_start()
+    assert "/old/place" not in path.read_text(encoding="utf-8")
+
+
+def test_windows_script_keeps_a_root_the_caller_set():
+    text = home_launcher.windows_script(r"C:\Program Files\GigaMail\resources\python\python.exe",
+                                        r"C:\Users\mario\AppData\Roaming\ADE")
+    assert 'if not defined GIGAMAIL_ROOT set "GIGAMAIL_ROOT=C:\\Users\\mario\\AppData\\Roaming\\ADE"' in text
+    assert '"C:\\Program Files\\GigaMail\\resources\\python\\python.exe" -m gigamail.server %*' in text
+    assert text.endswith("\r\n")
+
+
+def test_windows_script_escapes_percent():
+    text = home_launcher.windows_script(r"C:\100%\python.exe", r"C:\root")
+    assert r'"C:\100%%\python.exe"' in text
+
+
+@pytest.mark.skipif(os.name == "nt", reason="runs the /bin/sh script")
+def test_posix_script_runs_the_server_with_root_and_args(home, tmp_path):
+    fake = tmp_path / "fake python's"
+    fake.write_text('#!/bin/sh\necho "ROOT=$GIGAMAIL_ROOT"\necho "ARGS=$*"\n', encoding="utf-8")
+    fake.chmod(0o755)
+    script = tmp_path / "launcher"
+    script.write_text(home_launcher.posix_script(str(fake), "/data/with space"), encoding="utf-8")
+    script.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "GIGAMAIL_ROOT"}
+    out = subprocess.run([str(script), "--x"], capture_output=True, text=True, env=env, check=True).stdout
+    assert "ROOT=/data/with space" in out
+    assert "ARGS=-m gigamail.server --x" in out
+    env["GIGAMAIL_ROOT"] = "/chosen"
+    out = subprocess.run([str(script)], capture_output=True, text=True, env=env, check=True).stdout
+    assert "ROOT=/chosen" in out
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file mode")
+def test_written_launcher_is_executable(home, monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_INSTALL_KIND", "desktop")
+    home_launcher.write_at_start()
+    mode = home_launcher.launcher_path().stat().st_mode
+    assert mode & stat.S_IXUSR
