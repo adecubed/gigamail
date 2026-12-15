@@ -98,11 +98,26 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -e ".[all,dev]"
+      # Maven Central answers 429 (too many requests) to the runners' shared
+      # addresses now and then, and the job failed before running a test.
+      # The jar is kept in the cache, so most runs do not download it at
+      # all; when one does, curl tries again, waiting as the server asks.
+      - name: GreenMail jar (cache)
+        id: greenmail-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: greenmail.jar
+          key: greenmail-${{ env.GREENMAIL_VERSION }}-${{ env.GREENMAIL_SHA256 }}
+      - name: GreenMail jar (download)
+        if: steps.greenmail-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL --retry 6 --retry-delay 15 --retry-all-errors -o greenmail.jar \
+            "https://repo1.maven.org/maven2/com/icegreen/greenmail-standalone/${GREENMAIL_VERSION}/greenmail-standalone-${GREENMAIL_VERSION}.jar"
       - name: Server di posta di prova (GreenMail)
         # 465 e 993: GigaMail usa SMTP_SSL solo sulla 465, come i provider
-        # veri. Porte sotto 1024, quindi sudo. Il jar e' verificato per hash.
+        # veri. Porte sotto 1024, quindi sudo. Il jar e' verificato per hash,
+        # anche quando viene dalla cache.
         run: |
-          curl -sSfL -o greenmail.jar "https://repo1.maven.org/maven2/com/icegreen/greenmail-standalone/${GREENMAIL_VERSION}/greenmail-standalone-${GREENMAIL_VERSION}.jar"
           echo "${GREENMAIL_SHA256}  greenmail.jar" | sha256sum -c -
           sudo nohup java -Dgreenmail.smtps.hostname=127.0.0.1 -Dgreenmail.smtps.port=465 \
             -Dgreenmail.imaps.hostname=127.0.0.1 -Dgreenmail.imaps.port=993 \
