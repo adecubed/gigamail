@@ -21,7 +21,7 @@ def home(tmp_path, monkeypatch):
 
 def test_paths_are_fixed_under_home(home):
     assert home_launcher.launcher_path(windows=False) == home / ".gigamail" / "bin" / "gigamail-server"
-    assert home_launcher.launcher_path(windows=True) == home / ".gigamail" / "bin" / "gigamail-server.cmd"
+    assert home_launcher.launcher_path(windows=True) == home / ".gigamail" / "bin" / "gigamail-server.exe"
 
 
 def test_pip_install_writes_nothing(home, monkeypatch):
@@ -48,17 +48,28 @@ def test_a_moved_app_rewrites_the_launcher(home, monkeypatch):
     assert "/old/place" not in path.read_text(encoding="utf-8")
 
 
-def test_windows_script_keeps_a_root_the_caller_set():
-    text = home_launcher.windows_script(r"C:\Program Files\GigaMail\resources\python\python.exe",
-                                        r"C:\Users\mario\AppData\Roaming\ADE")
-    assert 'if not defined GIGAMAIL_ROOT set "GIGAMAIL_ROOT=C:\\Users\\mario\\AppData\\Roaming\\ADE"' in text
-    assert '"C:\\Program Files\\GigaMail\\resources\\python\\python.exe" -m gigamail.server %*' in text
-    assert text.endswith("\r\n")
+STUB = b"MZ launcher stub\x00\x01"
+ZIPPED = b"\nPK\x03\x04zipped __main__.py"
 
 
-def test_windows_script_escapes_percent():
-    text = home_launcher.windows_script(r"C:\100%\python.exe", r"C:\root")
-    assert r'"C:\100%%\python.exe"' in text
+def test_windows_exe_points_the_launcher_at_the_full_python_path():
+    launcher = STUB + b"#!<launcher_dir>\\..\\python.exe" + ZIPPED
+    out = home_launcher.windows_exe(launcher, r"C:\Program Files\GigaMail\resources\python\python.exe")
+    assert out == STUB + b'#!"C:\\Program Files\\GigaMail\\resources\\python\\python.exe"' + ZIPPED
+
+
+def test_windows_exe_refuses_a_file_that_is_not_a_launcher():
+    with pytest.raises(ValueError):
+        home_launcher.windows_exe(b"MZ no zip here", r"C:\python.exe")
+
+
+def test_windows_desired_reads_the_scripts_launcher(home, tmp_path):
+    python = tmp_path / "python" / "python.exe"
+    (python.parent / "Scripts").mkdir(parents=True)
+    (python.parent / "Scripts" / "gigamail-server.exe").write_bytes(STUB + b"#!<launcher_dir>\\..\\python.exe" + ZIPPED)
+    path, content = home_launcher.desired(python=str(python), windows=True)
+    assert path.name == "gigamail-server.exe"
+    assert content == STUB + b'#!"' + str(python).encode() + b'"' + ZIPPED
 
 
 @pytest.mark.skipif(os.name == "nt", reason="runs the /bin/sh script")

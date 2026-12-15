@@ -4,7 +4,7 @@
 
 - **One fixed command starts GigaMail's MCP server on every computer.**
   The desktop app now writes `~/.gigamail/bin/gigamail-server`
-  (`gigamail-server.cmd` on Windows) at every start. It starts the server
+  (`gigamail-server.exe` on Windows) at every start. It starts the server
   of the installed app with the app's data folder, so an MCP client that
   can only be given a single command, the same for every user, can start
   GigaMail wherever the app is installed. Claude, Codex, the console and
