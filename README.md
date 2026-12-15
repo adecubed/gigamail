@@ -89,10 +89,7 @@ option) any later version. See the LICENSE file for details.
 Open a mail and ask in the bar at the bottom: the mail is already attached to the question. The agent reads it with your documents and calendar, and nothing it writes goes out without your OK.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-agentbar-dark.webp" />
-    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-agentbar-light.webp" alt="The console with a quote request open and, in the agent bar at the bottom, the mail attached and the question: reply with the price list and propose Tuesday or Wednesday afternoon." width="100%" />
-  </picture>
+  <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/agentbar-annotated.webp" alt="A quote request open in the console. Highlighted: the action buttons (reply, forward, move, block similar, spam, delete) and the agent bar at the bottom, with the mail attached and the question: reply with the price list and propose Tuesday or Wednesday afternoon." width="100%" />
 </p>
 
 <table>
