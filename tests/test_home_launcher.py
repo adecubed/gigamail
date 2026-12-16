@@ -11,11 +11,21 @@ import pytest
 
 from gigamail.core import home_launcher
 
+STUB = b"MZ launcher stub\x00\x01"
+ZIPPED = b"\nPK\x03\x04zipped __main__.py"
+
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
     monkeypatch.setenv("GIGAMAIL_ROOT", str(tmp_path / "root"))
+    # On Windows the launcher is made from the Scripts\gigamail-server.exe
+    # next to the running Python: a venv has none there (its Python is
+    # already inside Scripts), so the tests bring their own.
+    source = tmp_path / "source" / "gigamail-server.exe"
+    source.parent.mkdir()
+    source.write_bytes(STUB + b"#!<launcher_dir>\\..\\python.exe" + ZIPPED)
+    monkeypatch.setattr(home_launcher, "_windows_source", lambda python: source)
     return tmp_path
 
 
@@ -35,7 +45,7 @@ def test_desktop_install_writes_then_leaves_it_alone(home, monkeypatch):
     first = home_launcher.write_at_start()
     path = home_launcher.launcher_path()
     assert "(written)" in first and path.exists()
-    assert sys.executable in path.read_text(encoding="utf-8")
+    assert sys.executable.encode("utf-8") in path.read_bytes()
     assert "(unchanged)" in home_launcher.write_at_start()
 
 
@@ -45,11 +55,7 @@ def test_a_moved_app_rewrites_the_launcher(home, monkeypatch):
     path.parent.mkdir(parents=True)
     path.write_text("#!/bin/sh\nexec /old/place/python3 -m gigamail.server\n", encoding="utf-8")
     assert "(written)" in home_launcher.write_at_start()
-    assert "/old/place" not in path.read_text(encoding="utf-8")
-
-
-STUB = b"MZ launcher stub\x00\x01"
-ZIPPED = b"\nPK\x03\x04zipped __main__.py"
+    assert b"/old/place" not in path.read_bytes()
 
 
 def test_windows_exe_points_the_launcher_at_the_full_python_path():
@@ -63,7 +69,7 @@ def test_windows_exe_refuses_a_file_that_is_not_a_launcher():
         home_launcher.windows_exe(b"MZ no zip here", r"C:\python.exe")
 
 
-def test_windows_desired_reads_the_scripts_launcher(home, tmp_path):
+def test_windows_desired_reads_the_scripts_launcher(tmp_path):
     python = tmp_path / "python" / "python.exe"
     (python.parent / "Scripts").mkdir(parents=True)
     (python.parent / "Scripts" / "gigamail-server.exe").write_bytes(STUB + b"#!<launcher_dir>\\..\\python.exe" + ZIPPED)
