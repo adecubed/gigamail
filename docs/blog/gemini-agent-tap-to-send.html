@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google&rsquo;s Gemini agent flags urgent mail on its own and asks for a tap to send</title>
+<meta name="description" content="Google's new Gemini agent, announced 14 December 2026, flags urgent email by itself and asks for a quick approval before sending. What the post says and does not say, and where an approval kept outside the agent differs.">
+<meta name="theme-color" content="#fcf6fa">
+<link rel="canonical" href="https://gigamail.ai/blog/gemini-agent-tap-to-send.html">
+<link rel="icon" href="../brand/gigamail.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="../brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="../brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:url" content="https://gigamail.ai/blog/gemini-agent-tap-to-send.html">
+<meta property="og:title" content="Google&rsquo;s Gemini agent flags urgent mail on its own and asks for a tap to send">
+<meta property="og:description" content="Gemini's new agent surfaces urgent email unprompted and confirms sends with a 1-tap approval. What Google's post says, and what a gate outside the agent does differently.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Google&rsquo;s Gemini agent flags urgent mail on its own and asks for a tap to send">
+<meta name="twitter:description" content="Gemini's new agent surfaces urgent email unprompted and confirms sends with a 1-tap approval. What Google's post says, and what a gate outside the agent does differently.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/gemini-agent-tap-to-send.html#article", "url": "https://gigamail.ai/blog/gemini-agent-tap-to-send.html", "headline": "Google's Gemini agent flags urgent mail on its own and asks for a tap to send", "description": "Google's new Gemini agent, announced 14 December 2026, flags urgent email by itself and asks for a quick approval before sending. What the post says and does not say, and where an approval kept outside the agent differs.", "inLanguage": "en", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<link rel="stylesheet" href="../fonts/space-grotesk.css?v=1">
+<link rel="stylesheet" href="../home.css?v=40">
+<link rel="stylesheet" href="../pages.css?v=1">
+<style>
+.post .wrap.narrow { max-width: 760px; }
+.post .hero.sub h1 { max-width: 24ch; }
+.post p, .post li { font-size: 1.02rem; line-height: 1.7; }
+.post section p { margin: 0 0 14px; }
+.post ul { padding-left: 22px; margin: 0 0 14px; }
+.post li { margin-bottom: 6px; }
+.post pre { background: var(--gm-fill); color: var(--gm-ink); border-radius: 12px; padding: 14px 16px; margin: 0 0 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+.post .cap { font-size: 0.88rem; margin: 0 0 18px; }
+.post .fig { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+.post .fig .card { padding: 18px 20px; }
+.post .fig .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.post .fig .after .num { color: var(--gm-pink); }
+.post .fig p { font-size: 0.9rem; margin: 4px 0 0; }
+@media (max-width: 560px) { .post .fig { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/business/analytics.js"></script>
+<script type="module" src="/download-count.js"></script>
+<link rel="stylesheet" href="../shell.css?v=1">
+<link rel="stylesheet" href="../comic.css?v=4">
+</head>
+<body>
+
+<header class="site-head" style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="../" aria-label="GigaMail home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Star GigaMail on GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="../">Home</a><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../install.html">Install</a><a href="../security.html">Security</a><a href="../faq.html">FAQ</a><a href="../email-check.html">Email check</a><a href="../blog/">Blog</a><a href="../changelog.html">What's new</a></nav></details></span>
+    </div>
+  </header>
+
+<main class="subpage post">
+<section class="hero sub" aria-labelledby="t">
+  <div class="wrap narrow">
+    <p class="kicker"><a href="./">Blog</a> · 16 December 2026</p>
+    <h1 id="t">Google&rsquo;s Gemini agent flags urgent mail on its own and <em>asks for a tap to send.</em></h1>
+    <p class="lede">On 14 December 2026 Google launched a new Gemini agent that watches your inbox and works in the background. One sentence of the announcement says who approves what leaves.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s1"><div class="wrap narrow">
+  <h2 id="s1">What Google&rsquo;s post says</h2>
+  <p>In <a href="https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/" rel="noopener">&ldquo;Meet the new Gemini agent, built to stay steps ahead&rdquo;</a>, Google describes an &ldquo;Agent&rdquo; tab in the Gemini app, free, starting in the U.S., Canada, Australia and South Korea, with more countries early next year. The points that concern mail:</p>
+  <ul>
+    <li><strong>It reads your inbox without being asked.</strong> Each morning it posts a rundown that draws on your inbox and calendar. During the day it stays quiet unless something is worth a nudge, and the post lists &ldquo;surfacing an urgent email that needs a reply&rdquo; among the examples.</li>
+    <li><strong>It prepares replies.</strong> Among the things it does across your apps, the post lists staging draft replies in Gmail and pulling deadlines or household emails onto Google Calendar.</li>
+    <li><strong>You keep some controls.</strong> You can check live progress in an Activity view, take over the screen yourself, and &ldquo;confirm important actions like sending messages or completing purchases with a quick voice or 1-tap approval.&rdquo;</li>
+    <li><strong>Web work is isolated.</strong> Background web work runs in dedicated, hardware-isolated virtual machines on Google Cloud.</li>
+  </ul>
+  <p>The post does not mention prompt injection. It does not say what the approval screen shows (the recipients, the full text, the attachments), nor whether you can require approval for every message rather than only for &ldquo;important actions&rdquo;. We are not saying those things are missing from the product, only that this page does not state them.</p>
+</div></section>
+
+<section aria-labelledby="s2"><div class="wrap narrow">
+  <h2 id="s2">Two separate questions</h2>
+  <p>An agent that reads your mail all day and an agent that sends it raise different risks, and the post answers only the second.</p>
+  <p>The first is input. A proactive agent reads every message that arrives, including ones written by strangers, so each one is text that may try to give it instructions. Whether the agent can be steered by a message is a question about the agent, and an approval at the end does not remove it.</p>
+  <p>The second is output. A confirmation helps only if the thing you tap is the thing that goes out, and if the agent cannot tap for you. On 10 December we looked at <a href="./dotmail-reply-without-asking.html">OpenAI&rsquo;s Dotmail</a>, whose help page, updated on 15 December, shows you a draft first unless you already told the Dot to send that email. An automatic review then decides whether your instructions cover the message and its recipients, and if they do, the Dot sends without asking again. Google&rsquo;s post describes a person in the loop for important actions instead. A tap is a better design than a model judging whether its own message fits what you said earlier. It does not by itself tell you where the tap is processed or what it covers, and the post is silent on both.</p>
+</div></section>
+
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">What GigaMail does</h2>
+  <p>As <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> describes it, in GigaMail <code>send_mail</code> and <code>reply_mail</code> only store a request. The request runs when a person approves it outside the agent, and it runs with exactly the account, recipients and attachments frozen when it was created. Approving from the command line, or from any process through the console&rsquo;s API, asks for Windows Hello or Touch ID every time (a PIN on Linux). A process can open that prompt; only the person at the machine can satisfy it. An Approve clicked in a GigaMail console window does not open the prompt by default: the click carries a secret that only the console&rsquo;s own windows hold, so it counts as the person at the machine, and a setting makes the console ask for the prompt too. A new reply rule always asks for the prompt. If the machine has no such prompt and no PIN is set, approval is refused rather than replaced by an &ldquo;are you sure?&rdquo;.</p>
+  <p>This is separate from the input question. GigaMail does not make the agent immune to a hostile message. It makes sure that what such a message can lead to, a send, waits for a person.</p>
+  <p>GigaMail also offers a one-tap approval, and SECURITY.md is plain about its limits. Approving from Telegram is opt-in, and it is a tap in any client signed into your Telegram account: the phone, but also Telegram Desktop or Web, often open for weeks on the same PC the agent runs on. SECURITY.md calls it weaker than Windows Hello for that reason. A person who taps without reading approves whatever was drafted. An <code>auto</code> reply rule, approved once by a person, sends later without one. And GigaMail covers the mailbox it is connected to: it has no view of what Gemini does in Gmail, and no say in it.</p>
+  <p>If you try Google&rsquo;s agent, the useful test is the one above: before the first send, look at what the approval shows and ask whether it is the full message and its recipients.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <p class="muted note">GigaMail is open source (AGPL-3.0). Sources, opened on 16 December 2026: Google, &ldquo;Meet the new Gemini agent, built to stay steps ahead&rdquo;, 14 December 2026. GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and the Telegram approval notes; <code>CHANGELOG.md</code>, v0.1.4 and v0.2.0.</p>
+</div></section>
+</main>
+
+
+<footer class="site-foot" style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">The inbox that has it all. Even your AI agent.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Product</b><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../#download">Download</a><a href="../security.html">Security</a><a href="../email-check.html">Email check</a><a href="../mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Resources</b><a href="../changelog.html">What's new</a><a href="../blog/">Blog</a><a href="../install.html">Install</a><a href="../#setup-mcp">Developers (MCP)</a><a href="../mcp-map.html">MCP map</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Compare</b><a href="../gigamail-vs-agentmail.html">vs AgentMail</a><a href="../gigamail-vs-composio.html">vs Composio</a><a href="../gigamail-vs-copilot.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Legal</b><a href="../terms.html">Terms of Service</a><a href="../privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">License</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contact</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Report a bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span>EN · <a href="../it.html" hreflang="it" lang="it">IT</a> · <a href="../zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
+</body>
+</html>
