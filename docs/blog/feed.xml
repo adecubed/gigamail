@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>Google&apos;s Gemini agent flags urgent mail on its own and asks for a tap to send</title>
+    <link>https://gigamail.ai/blog/gemini-agent-tap-to-send.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/gemini-agent-tap-to-send.html</guid>
+    <pubDate>Wed, 16 Dec 2026 09:00:00 +0000</pubDate>
+    <description>Google&apos;s new Gemini agent, announced 14 December 2026, flags urgent email by itself and asks for a quick approval before sending. What the post says and does not say, and where an approval kept outside the agent differs.</description>
+  </item>
+  <item>
     <title>GitLab pages carry hidden instructions addressed to AI agents</title>
     <link>https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html</guid>
@@ -26,7 +33,7 @@
     <link>https://gigamail.ai/blog/dotmail-reply-without-asking.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/dotmail-reply-without-asking.html</guid>
     <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
-    <description>OpenAI's help page for Dotmail says a ChatGPT Dot can send a reply without asking when two automatic checks pass. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.</description>
+    <description>OpenAI's help page for Dotmail said on 10 December that a ChatGPT Dot can send a reply without asking when two automatic checks pass, and changed on 15 December. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.</description>
   </item>
   <item>
     <title>The agent reads your mail without seeing the IBAN</title>
