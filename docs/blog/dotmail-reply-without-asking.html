@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenAI's Dotmail lets an agent send a reply without asking you first</title>
-<meta name="description" content="OpenAI's help page for Dotmail says a ChatGPT Dot can send a reply without asking when two automatic checks pass. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.">
+<meta name="description" content="OpenAI's help page for Dotmail said on 10 December that a ChatGPT Dot can send a reply without asking when two automatic checks pass, and changed on 15 December. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.">
 <meta name="theme-color" content="#fcf6fa">
 <link rel="canonical" href="https://gigamail.ai/blog/dotmail-reply-without-asking.html">
 <link rel="icon" href="../brand/gigamail.ico?v=2">
@@ -15,15 +15,15 @@
 <meta property="og:site_name" content="GigaMail">
 <meta property="og:url" content="https://gigamail.ai/blog/dotmail-reply-without-asking.html">
 <meta property="og:title" content="OpenAI's Dotmail lets an agent send a reply without asking you first">
-<meta property="og:description" content="A ChatGPT Dot can reply by email without asking first when two automatic checks pass. What OpenAI's page says, and what a gate outside the agent does differently.">
+<meta property="og:description" content="A ChatGPT Dot can reply by email without asking first when automatic checks pass (updated 16 December). What OpenAI's page says, and what a gate outside the agent does differently.">
 <meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="OpenAI's Dotmail lets an agent send a reply without asking you first">
-<meta name="twitter:description" content="A ChatGPT Dot can reply by email without asking first when two automatic checks pass. What OpenAI's page says, and what a gate outside the agent does differently.">
+<meta name="twitter:description" content="A ChatGPT Dot can reply by email without asking first when automatic checks pass (updated 16 December). What OpenAI's page says, and what a gate outside the agent does differently.">
 <meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/dotmail-reply-without-asking.html#article", "url": "https://gigamail.ai/blog/dotmail-reply-without-asking.html", "headline": "OpenAI's Dotmail lets an agent send a reply without asking you first", "description": "OpenAI's help page for Dotmail says a ChatGPT Dot can send a reply without asking when two automatic checks pass. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.", "inLanguage": "en", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/dotmail-reply-without-asking.html#article", "url": "https://gigamail.ai/blog/dotmail-reply-without-asking.html", "headline": "OpenAI's Dotmail lets an agent send a reply without asking you first", "description": "OpenAI's help page for Dotmail said on 10 December that a ChatGPT Dot can send a reply without asking when two automatic checks pass, and changed on 15 December. What the page says, what Google announced a day later, and where an approval kept outside the agent differs.", "inLanguage": "en", "datePublished": "2026-12-10", "dateModified": "2026-12-16", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
 <link rel="stylesheet" href="../fonts/poppins.css?v=1">
 <link rel="stylesheet" href="../fonts/space-grotesk.css?v=1">
 <link rel="stylesheet" href="../home.css?v=40">
@@ -67,6 +67,17 @@
   </div>
 </section>
 
+<section aria-labelledby="s0"><div class="wrap narrow">
+  <h2 id="s0">Update, 16 December 2026</h2>
+  <p>OpenAI updated the help page on 15 December, and three of the points below no longer hold for Plus, Pro and Business:</p>
+  <ul>
+    <li><strong>Plus has it now.</strong> Plus, Pro and Business can set up a Dot&rsquo;s email. Enterprise is still off by default during the admin preview.</li>
+    <li><strong>The Dot writes to other people and reads their replies.</strong> It can start a new email to someone else, and copies you unless you ask it not to. Other people&rsquo;s replies and attachments now reach its inbox. On Enterprise it still starts new email only to you and reads only your messages.</li>
+    <li><strong>What decides a send.</strong> The Dot shows you a draft first, unless you already told it to send that email. Auto-review then checks whether your instructions cover the message and its recipients: if they do, it sends without asking again; if not, it needs your approval.</li>
+  </ul>
+  <p>Every email also carries a line saying it comes from an AI assistant in ChatGPT, which stays on in the EU. The page still does not mention prompt injection, and it now matters more: the Dot reads mail written by strangers. The rest of this post describes the page as it was on 10 December.</p>
+</div></section>
+
 <section aria-labelledby="s1"><div class="wrap narrow">
   <h2 id="s1">What the help page says</h2>
   <p>OpenAI&rsquo;s help article <a href="https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email" rel="noopener">&ldquo;Set up and use your Dot&rsquo;s email&rdquo;</a> describes a mailbox of the agent&rsquo;s own, apart from yours. Four points matter for anyone who lets an agent write mail:</p>
@@ -96,7 +107,7 @@
 </div></section>
 
 <section><div class="wrap narrow">
-  <p class="muted note">GigaMail is open source (AGPL-3.0). Sources, opened on 10 December 2026: OpenAI Help Center, &ldquo;Set up and use your Dot&rsquo;s email&rdquo;; Google Workspace blog, &ldquo;Introducing the Gemini agent and minis in Google Workspace&rdquo;, 9 December 2026. The date of the Dotmail launch comes from a secondary report (9to5Mac, 8 December 2026). GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and &ldquo;Reply rules&rdquo;; <code>CHANGELOG.md</code>, v0.2.0 and v0.2.4.</p>
+  <p class="muted note">GigaMail is open source (AGPL-3.0). Sources, opened on 10 December 2026: OpenAI Help Center, &ldquo;Set up and use your Dot&rsquo;s email&rdquo; (opened again on 16 December 2026 for the update); Google Workspace blog, &ldquo;Introducing the Gemini agent and minis in Google Workspace&rdquo;, 9 December 2026. The date of the Dotmail launch comes from a secondary report (9to5Mac, 8 December 2026). GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and &ldquo;Reply rules&rdquo;; <code>CHANGELOG.md</code>, v0.2.0 and v0.2.4.</p>
 </div></section>
 </main>
 
