@@ -534,25 +534,50 @@ function showMaskToast(msg) {
   _maskToastT = setTimeout(() => { t.style.opacity = '0'; }, 2200);
 }
 
-function showMaskCtxMenu(x, y) {
-  hideMaskCtxMenu();
-  // Rileva se la selezione è un placeholder [X_N] già mascherato
+// ── RIGHT-CLICK MENU ──
+// The mask entries for the text under the right click: on a placeholder
+// already masked, the two that undo it; otherwise the two that mask.
+function maskMenuItems() {
   const ta = document.getElementById('mailBody');
   const selTxt = ta.value.substring(ta.selectionStart, ta.selectionEnd).trim();
   const isPlaceholder = /^\[[A-Z0-9_]+\]$/.test(selTxt) && maskMapping[selTxt] !== undefined;
+  const items = isPlaceholder
+    ? [{ id: 'unmask', label: '↩️ ' + T('cmp_unmask_restore', 'Rimuovi maschera (ripristina)') },
+       { id: 'delrule', label: '🗑 ' + T('cmp_delete_saved_rule', 'Elimina regola salvata'), danger: true }]
+    : [{ id: 'sel', label: '🔒 ' + T('cmp_mask_selection', 'Maschera selezione') },
+       { id: 'all', label: '🛡️ ' + T('cmp_mask_all', 'Maschera tutto') }];
+  return { items, selTxt, hasSelection: ta.selectionStart !== ta.selectionEnd };
+}
+function runMaskAction(act, selTxt) {
+  if (act === 'sel') maskSelection();
+  else if (act === 'all') maskAll();
+  else if (act === 'unmask') unmaskPlaceholder(selTxt);
+  else if (act === 'delrule') deleteRuleByValue(maskMapping[selTxt], selTxt);
+}
+
+// Right click in the text: the console's menu (Cut, Copy, Paste, Select
+// all) with the mask entries after them. Before, the mask entries were the
+// whole menu and pasting took Ctrl+V. Without the bridge (an older
+// preload) the mask entries alone are shown, as before.
+async function onBodyContextMenu(e) {
+  e.preventDefault();
+  const menu = maskMenuItems();
+  const bridge = window.newMailWindowAPI && window.newMailWindowAPI.textMenu;
+  if (typeof bridge !== 'function') { showMaskCtxMenu(e.clientX, e.clientY, menu); return; }
+  let act = null;
+  try { act = await bridge({ hasSelection: menu.hasSelection, extras: menu.items }); } catch (_) { act = null; }
+  if (act) runMaskAction(act, menu.selTxt);
+}
+// ── RIGHT-CLICK MENU END ──
+
+function showMaskCtxMenu(x, y, menu) {
+  hideMaskCtxMenu();
+  const { items, selTxt } = menu || maskMenuItems();
 
   const m = document.createElement('div');
   m.id = 'maskCtxMenu';
   m.style.cssText = 'position:fixed;z-index:99999;min-width:190px;background:#fff;border:1px solid rgba(0,0,0,0.14);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.07);padding:5px;font-family:inherit;';
-  if (isPlaceholder) {
-    m.innerHTML =
-      '<div class="mask-ctx-item" data-act="unmask" style="padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer">↩️ ' + escMaskNM(T('cmp_unmask_restore', 'Rimuovi maschera (ripristina)')) + '</div>' +
-      '<div class="mask-ctx-item" data-act="delrule" style="padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer;color:#dc2626">🗑 ' + escMaskNM(T('cmp_delete_saved_rule', 'Elimina regola salvata')) + '</div>';
-  } else {
-    m.innerHTML =
-      '<div class="mask-ctx-item" data-act="sel" style="padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer">🔒 ' + escMaskNM(T('cmp_mask_selection', 'Maschera selezione')) + '</div>' +
-      '<div class="mask-ctx-item" data-act="all" style="padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer">🛡️ ' + escMaskNM(T('cmp_mask_all', 'Maschera tutto')) + '</div>';
-  }
+  m.innerHTML = items.map((it) => '<div class="mask-ctx-item" data-act="' + it.id + '" style="padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer' + (it.danger ? ';color:#dc2626' : '') + '">' + escMaskNM(it.label) + '</div>').join('');
   document.body.appendChild(m);
   const rect = m.getBoundingClientRect();
   m.style.left = Math.max(4, (x+rect.width>window.innerWidth)?x-rect.width:x) + 'px';
@@ -564,10 +589,7 @@ function showMaskCtxMenu(x, y) {
   m.addEventListener('click', async (ev) => {
     const it = ev.target.closest('.mask-ctx-item'); if (!it) return;
     const act = it.dataset.act; hideMaskCtxMenu();
-    if (act === 'sel') maskSelection();
-    else if (act === 'all') maskAll();
-    else if (act === 'unmask') unmaskPlaceholder(selTxt);
-    else if (act === 'delrule') deleteRuleByValue(maskMapping[selTxt], selTxt);
+    runMaskAction(act, selTxt);
   });
 }
 function hideMaskCtxMenu() { document.getElementById('maskCtxMenu')?.remove(); }
@@ -600,8 +622,5 @@ async function deleteRuleByValue(value, ph) {
 }
 
 document.getElementById('btnMask')?.addEventListener('click', maskAll);
-document.getElementById('mailBody')?.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  showMaskCtxMenu(e.clientX, e.clientY);
-});
+document.getElementById('mailBody')?.addEventListener('contextmenu', onBodyContextMenu);
 document.addEventListener('click', (e) => { if (!e.target.closest('#maskCtxMenu')) hideMaskCtxMenu(); });

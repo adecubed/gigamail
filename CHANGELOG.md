@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Right click in a new mail has Cut, Copy and Paste.** The text of a
+  new mail showed only the mask entries on a right click, so pasting took
+  Ctrl+V. The menu is now the usual one (Cut, Copy, Paste, Select all)
+  with the mask entries after it, as in a reply.
 - **A click on the board's reminder opens the board.** With the console
   closed, the notification with the things to do had nothing behind it:
   a click opened nothing. It now opens GigaMail on today's board.

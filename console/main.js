@@ -10,6 +10,7 @@ const { restartReason, pidFromNetstat, pidFromLsof, portHeld, isConsoleBackend }
 const appPaths = require('./app_paths');
 const { mt, setLang } = require('./main_i18n');
 const { isExecutableName } = require('./attachment_guard');
+const textMenu = require('./text_menu');
 const linuxSandbox = require('./linux_sandbox');
 const linuxRuntime = require('./linux_runtime');
 
@@ -101,21 +102,13 @@ function hardenWindow(win) {
 app.on('web-contents-created', (_e, contents) => {
   contents.on('context-menu', (event, params) => {
     const { isEditable, selectionText, editFlags } = params;
-    const hasSelection = selectionText && selectionText.trim().length > 0;
+    const hasSelection = !!selectionText && selectionText.trim().length > 0;
 
     // Mostra il menu nativo solo dove ha senso: campo editabile o testo selezionato
-    if (!isEditable && !hasSelection) return;
-
-    const template = [];
-    if (isEditable) {
-      template.push({ role: 'cut', enabled: editFlags.canCut, label: mt('menu_cut') });
-    }
-    template.push({ role: 'copy', enabled: editFlags.canCopy || hasSelection, label: mt('menu_copy') });
-    if (isEditable) {
-      template.push({ role: 'paste', enabled: editFlags.canPaste, label: mt('menu_paste') });
-      template.push({ type: 'separator' });
-      template.push({ role: 'selectAll', label: mt('menu_select_all') });
-    }
+    const template = textMenu.template({
+      editable: isEditable, hasSelection,
+      canCut: editFlags.canCut, canCopy: editFlags.canCopy, canPaste: editFlags.canPaste,
+    }, mt);
 
     if (template.length) {
       const menu = Menu.buildFromTemplate(template);
@@ -123,6 +116,23 @@ app.on('web-contents-created', (_e, contents) => {
     }
   });
 });
+
+// A page with entries of its own for a text (the mask entries of a mail
+// being written) asks for the same menu with those after Cut, Copy and
+// Paste. Before, its own menu took the right click and there was no Paste.
+// Answers the id of the page entry that was chosen, or null.
+ipcMain.handle('text-context-menu', (event, data) => new Promise((resolve) => {
+  const d = data || {};
+  const template = textMenu.template({
+    editable: true, hasSelection: !!d.hasSelection,
+    canCut: !!d.hasSelection, canCopy: !!d.hasSelection, canPaste: true,
+    extras: d.extras,
+  }, mt, (id) => resolve(id));
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || !template.length) { resolve(null); return; }
+  // the menu closes before a click is delivered: wait a moment for it
+  Menu.buildFromTemplate(template).popup({ window: win, callback: () => setTimeout(() => resolve(null), 150) });
+}));
 
 // ── FOLLOWUP DB ───────────────────────────────────────────────────────────────
 const FOLLOWUP_DB_PATH = path.join(appPaths.dataRoot(), 'mail', 'followups.db');
