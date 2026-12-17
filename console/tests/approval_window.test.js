@@ -561,3 +561,81 @@ test('a mail the server refused for some recipients says so and stays on screen'
   assert.doesNotMatch(status.textContent, /eseguita|executed/);
   assert.ok(!calls.includes('close'), 'the window stays open to be read');
 });
+
+test('opening Edit keeps the request as Save does: the text is not cut off by the minutes', async () => {
+  const { w, calls, load, tick } = open((p) => {
+    if (p === '/approvals/req_1') return { status: 200, body: REQ };
+    if (p === '/approvals/req_1/save') return { status: 200, body: { status: 'pending', saved_at: NOW, expires_at: NOW + 7 * 86400 } };
+    return { status: 404, body: { detail: 'no' } };
+  });
+  await load({ request_id: 'req_1', action: 'show' });
+  const d = w.document;
+  assert.ok(!calls.includes('POST /approvals/req_1/save'), 'reading a request does not keep it');
+  d.getElementById('btnEdit').click();
+  d.getElementById('bodyEdit').value = 'Gentile Bruna,\nla consegna è prevista nel 2029.';
+  d.getElementById('bodyEdit').dispatchEvent(new w.Event('input'));
+  await tick();
+  assert.equal(calls.filter((c) => c === 'POST /approvals/req_1/save').length, 1);
+  assert.match(d.getElementById('state').textContent, /salvata · scade tra 7 giorni/);
+  assert.match(d.getElementById('bodyEdit').value, /2029/, 'the text being written stays');
+  assert.equal(d.getElementById('btnApprove').disabled, false);
+  assert.ok(!calls.includes('close'), 'the window stays open');
+  // leaving the box and opening it again does not save a second time
+  d.getElementById('btnEdit').click();
+  d.getElementById('btnEdit').click();
+  await tick();
+  assert.equal(calls.filter((c) => c === 'POST /approvals/req_1/save').length, 1);
+});
+
+test('a request already saved is not saved again by Edit, and a refused save changes nothing', async () => {
+  const saved = open((p) => (p === '/approvals/req_1'
+    ? { status: 200, body: { ...REQ, saved_at: NOW, expires_at: NOW + 3 * 86400 } } : { status: 404, body: {} }));
+  await saved.load({ request_id: 'req_1', action: 'edit' });
+  assert.ok(!saved.calls.includes('POST /approvals/req_1/save'));
+
+  const refused = open((p) => (p === '/approvals/req_1'
+    ? { status: 200, body: REQ } : { status: 409, body: { detail: 'no' } }));
+  await refused.load({ request_id: 'req_1', action: 'edit' });
+  const d = refused.w.document;
+  assert.match(d.getElementById('state').textContent, /in attesa/);
+  assert.equal(d.getElementById('status').textContent, '', 'no error on screen');
+  assert.ok(d.getElementById('editBox').classList.contains('visible'));
+});
+
+test('a request that expired offers its text to copy, as corrected', async () => {
+  const { w, load, tick } = open((p) => (p === '/approvals/req_1'
+    ? { status: 200, body: { ...REQ, expires_at: Date.now() / 1000 + 0.15 } } : { status: 409, body: { detail: 'no' } }));
+  const copied = [];
+  Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async (t) => { copied.push(t); } }, configurable: true });
+  await load({ request_id: 'req_1', action: 'edit' });
+  const d = w.document;
+  assert.equal(d.getElementById('btnCopy').style.display, 'none', 'not while it can still be sent');
+  await new Promise((r) => setTimeout(r, 200));
+  d.getElementById('bodyEdit').value = 'Gentile Bruna,\nla consegna è prevista nel 2029.\np.s. a presto';
+  d.getElementById('bodyEdit').dispatchEvent(new w.Event('input'));
+  assert.equal(d.getElementById('btnApprove').disabled, true);
+  assert.equal(d.getElementById('btnCopy').style.display, '');
+  assert.match(d.getElementById('state').textContent, /scaduta/);
+  assert.match(d.getElementById('status').textContent, /Copia il testo/);
+  d.getElementById('btnCopy').click();
+  await tick();
+  assert.deepEqual(copied, ['Gentile Bruna,\nla consegna è prevista nel 2029.\np.s. a presto']);
+  assert.match(d.getElementById('status').textContent, /copiato/i);
+});
+
+test('an expired request read later offers the text it had; a decided one offers nothing', async () => {
+  const gone = open((p) => (p === '/approvals/req_1'
+    ? { status: 200, body: { ...REQ, expires_at: NOW - 60, expired: true } } : { status: 404, body: {} }));
+  const copied = [];
+  Object.defineProperty(gone.w.navigator, 'clipboard', { value: { writeText: async (t) => { copied.push(t); } }, configurable: true });
+  await gone.load({ request_id: 'req_1', action: 'show' });
+  assert.equal(gone.w.document.getElementById('btnCopy').style.display, '');
+  gone.w.document.getElementById('btnCopy').click();
+  await gone.tick();
+  assert.deepEqual(copied, [REQ.args.body]);
+
+  const rejected = open((p) => (p === '/approvals/req_1'
+    ? { status: 200, body: { ...REQ, status: 'rejected' } } : { status: 404, body: {} }));
+  await rejected.load({ request_id: 'req_1', action: 'show' });
+  assert.equal(rejected.w.document.getElementById('btnCopy').style.display, 'none');
+});

@@ -481,3 +481,30 @@ test('no timeout of the console cuts the approve call short', () => {
   const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf-8');
   assert.match(preload, /approveRequest:\s*\(id\)\s*=>\s*apiJson\(/, 'the approve call is a plain fetch');
 });
+
+test('a request that expired undecided reads as expired on the card, with no buttons', async () => {
+  const { w } = load();
+  w.electronAPI.getRequest = async () => ({ status: 'pending', expires_at: Date.now() / 1000 - 5, expired: true });
+  await cardFor(w);
+  w.dispatchEvent(new w.Event('focus'));
+  await new Promise((r) => setTimeout(r, 20));
+  const card = w.document.querySelector('.agent-msg.approval');
+  assert.match(card.querySelector('.agent-appr-head').textContent, /Scaduta|Expired/);
+  assert.equal(card.querySelector('[data-act="approve"]'), null);
+  assert.equal(card.querySelector('[data-act="edit"]'), null);
+  assert.equal(card.querySelector('[data-act="reject"]'), null);
+});
+
+test('an approval refused because the request expired turns the card to expired', async () => {
+  const { w } = load();
+  let expired = false;
+  w.electronAPI.getRequest = async () => (expired
+    ? { status: 'pending', expires_at: Date.now() / 1000 - 5, expired: true }
+    : { status: 'pending', expires_at: Date.now() / 1000 + 600 });
+  w.electronAPI.approveRequest = async () => { expired = true; throw new Error('expired'); };
+  await cardFor(w);
+  w.document.querySelector('[data-act="approve"]').click();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(w.document.querySelector('[data-act="approve"]'), null);
+  assert.match(w.document.querySelector('.agent-appr-head').textContent, /Scaduta|Expired/);
+});
