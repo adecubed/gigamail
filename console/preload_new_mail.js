@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld('newMailWindowAPI', {
   maximize:      ()   => ipcRenderer.send('new-mail-window-maximize'),
   resizeTo:      (w, h) => ipcRenderer.send('window-resize', { w, h }),
   followupSave:  (data) => ipcRenderer.invoke('followup-save', data),
+  // right click in the text: Cut, Copy, Paste and the page's own entries
+  textMenu:      (data) => ipcRenderer.invoke('text-context-menu', data),
 });

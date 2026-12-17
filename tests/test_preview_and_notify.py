@@ -446,7 +446,8 @@ def test_the_recent_list_carries_the_notifications(monkeypatch, tmp_path):
     monkeypatch.setenv("GIGAMAIL_ROOT", str(tmp_path))
     policy.set_store(policy.ApprovalStore(str(tmp_path / "approvals.db")))
     try:
-        rid = policy.store().create("reply_mail", {"body": "x"}, {"subject": "s"}, ttl=1)
+        # a long life: the app's startup alone can take more than a second on CI
+        rid = policy.store().create("reply_mail", {"body": "x"}, {"subject": "s"}, ttl=600)
         policy.audit("reply_mail", {"request_id": rid}, "approval_notify_failed",
                      detail="telegram: sendMessage: 401 Unauthorized")
         with TestClient(http_api.app) as c:
