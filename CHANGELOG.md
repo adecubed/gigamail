@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A request no longer expires while you are correcting it.** A request
+  waits 15 minutes, and Edit did not stop the clock: someone added a line
+  to a mail and found every button off, with the text only in the box.
+  Opening Edit now keeps the request as Save does (7 days). A request
+  that did expire shows a **Copy the text** button, and its card in the
+  agent bar says expired instead of still offering Approve.
 - **Searching the archive with two or more words no longer takes
   seconds.** One word came back at once, two or more took 7-9 seconds on
   a mailbox of 30,000 mails, every time the agent searched. The same
