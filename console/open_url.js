@@ -10,6 +10,8 @@
     if (m) return { kind: 'approval', action: m[1].toLowerCase(), id: m[2] };
     // the summary toast of a busy tick: open Waiting for you
     if (/^gigamail:\/\/pending\/?$/i.test(u)) return { kind: 'pending' };
+    // the board reminder sent with the console closed: open today's board
+    if (/^gigamail:\/\/board\/?$/i.test(u)) return { kind: 'board' };
     m = u.match(/^gigamail:\/\/reply\/([0-9a-f]{8})\/?$/i);
     if (m) return { kind: 'reply', key: m[1].toLowerCase() };
     // a message or a survey from GigaMail (the answer to the daily ping)

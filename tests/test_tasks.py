@@ -639,3 +639,40 @@ def test_console_hands_a_follow_up_to_the_board(client, store):
     s = client.post("/tasks/settings", json={"followups": False, "background": False}).json()
     assert s["followups"] is False and s["background"] is False
     assert client.post("/tasks/followup", json=body).json()["on_board"] is False
+
+
+def test_the_board_reminder_opens_the_board_when_clicked(store, monkeypatch):
+    """With the console closed the reminder is a notification: a click on
+    it opens the board, and it does not stay on screen like a request."""
+    from gigamail.core import desktop_notify, telegram_channel
+    from gigamail.watcher import board
+    shown = []
+    monkeypatch.setattr(telegram_channel, "channel", lambda: None)
+    monkeypatch.setattr(desktop_notify, "notify",
+                        lambda title, body, **kw: shown.append(kw))
+    tasks.add("call the plumber", due_date=TODAY.isoformat())
+    assert board.tick(_at(9, 5)) == 1
+    assert [url for _, url in shown[0]["actions"]] == ["gigamail://board"]
+    assert shown[0]["sticky"] is False
+
+
+def test_the_board_toast_goes_away_by_itself_and_replaces_the_older_one():
+    from gigamail.core import desktop_notify
+    actions = [("Open the board", desktop_notify.BOARD_URL)]
+    xml = desktop_notify.build_toast_xml("To do today", "call the plumber", actions, sticky=False)
+    assert "launch='gigamail://board'" in xml and "scenario='reminder'" not in xml
+    assert "scenario='reminder'" in desktop_notify.build_toast_xml("t", "b", actions)
+    assert desktop_notify._toast_tag(actions) == "board"
+
+
+def test_the_board_link_without_a_console_says_where_the_board_is(monkeypatch, capsys):
+    from gigamail import cli
+    monkeypatch.setattr(cli, "_forward_to_console", lambda url: False)
+    monkeypatch.setattr(cli, "_show_own_console", lambda: None)
+    monkeypatch.setattr(cli, "_console_utf8", lambda: None)
+    monkeypatch.setattr("builtins.input", lambda *a, **k: "")
+
+    class A:
+        url = "gigamail://board"
+    assert cli.cmd_open_url(A) == 0
+    assert "GigaMail" in capsys.readouterr().out

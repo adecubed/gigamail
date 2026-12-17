@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A click on the board's reminder opens the board.** With the console
+  closed, the notification with the things to do had nothing behind it:
+  a click opened nothing. It now opens GigaMail on today's board.
 - **A request no longer expires while you are correcting it.** A request
   waits 15 minutes, and Edit did not stop the clock: someone added a line
   to a mail and found every button off, with the text only in the box.

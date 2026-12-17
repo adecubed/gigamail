@@ -64,3 +64,10 @@ test('a notice link opens its own window, with no main window', () => {
   // the console looks for a waiting notice with its other polls
   assert.match(src, /await checkTasks\(\);\s*await checkNotice\(\);/);
 });
+
+test('the board reminder opens the board, in the main window', () => {
+  assert.deepEqual(OpenUrl.parse('gigamail://board'), { kind: 'board' });
+  assert.deepEqual(OpenUrl.parse('GIGAMAIL://board/'), { kind: 'board' });
+  assert.equal(OpenUrl.parse('gigamail://board/1'), null);
+  assert.equal(OpenUrl.needsMainWindow(OpenUrl.parse('gigamail://board')), true);
+});

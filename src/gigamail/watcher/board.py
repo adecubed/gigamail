@@ -31,6 +31,10 @@ def tick(now: Optional[datetime] = None) -> int:
         title, body = lines[0], "\n".join(lines[1:])
     else:
         title, body = "GigaMail", lines[0]
-    desktop_notify.notify(title, body)
+    # A click opens the board: before, the notification had nothing behind
+    # it, and a click on the list of things to do opened nothing.
+    label = "📋 Apri la bacheca" if policy.user_lang() == "it" else "📋 Open the board"
+    desktop_notify.notify(title, body, actions=[(label, desktop_notify.BOARD_URL)],
+                          sticky=False)
     policy.audit("tasks", {"kind": out["kind"]}, "task_reminder", detail="watcher")
     return 1

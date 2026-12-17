@@ -120,6 +120,8 @@ Add-Type -TypeDefinition $code
 PROTOCOL = "gigamail"
 # The summary toast's button: the console's "Waiting for you" list.
 PENDING_URL = "gigamail://pending"
+# The board reminder's click: the console's board for today.
+BOARD_URL = "gigamail://board"
 
 
 _PROTOCOL_ARGS = '-m gigamail.cli open-url "%1"'
@@ -266,7 +268,8 @@ def actions_supported() -> bool:
 
 
 def build_toast_xml(title: str, body: str,
-                    actions: Optional[List[Tuple[str, str]]] = None) -> str:
+                    actions: Optional[List[Tuple[str, str]]] = None,
+                    sticky: bool = True) -> str:
     """XML della toast. `actions` = [(etichetta, url gigamail://...)]:
     diventano bottoni; il primo e' anche il click sul corpo."""
     xml = "<toast"
@@ -278,7 +281,9 @@ def build_toast_xml(title: str, body: str,
         # arriva a ~25s): per un'approvazione che scade in 15 minuti
         # l'unica cosa sensata e' che non se ne vada da sola. Richiede
         # almeno un bottone, e qui ce ne sono quattro.
-        xml += " scenario='reminder'"
+        # `sticky=False` is for a toast whose button only opens a page
+        # (the board reminder): nothing expires, so it goes away by itself.
+        xml += " scenario='reminder'" if sticky else " duration='long'"
     else:
         xml += " duration='long'"
     xml += ("><visual><binding template='ToastGeneric'>"
@@ -350,6 +355,9 @@ def _toast_tag(actions: Optional[List[Tuple[str, str]]]) -> str:
         # The summary of a busy tick: a newer one replaces the older.
         if url == PENDING_URL:
             return "pending"
+        # The board reminder: a newer one replaces the older.
+        if url == BOARD_URL:
+            return "board"
         # The "how did the appointment go" question: one toast per meeting.
         m = re.search(r"outcome/([0-9a-f]{8})", url)
         if m:
@@ -384,7 +392,8 @@ def _buttons_or_note(body: str, actions: Optional[List[Tuple[str, str]]],
 
 def _win_toast(title: str, body: str,
                actions: Optional[List[Tuple[str, str]]] = None,
-               expires_in: Optional[int] = None) -> bool:
+               expires_in: Optional[int] = None,
+               sticky: bool = True) -> bool:
     _win_register_aumid()
     if actions:
         _win_register_protocol()
@@ -397,7 +406,7 @@ def _win_toast(title: str, body: str,
         )
     except ImportError:
         return _win_toast_powershell(title, body)
-    xml = build_toast_xml(title, body, actions)
+    xml = build_toast_xml(title, body, actions, sticky)
     doc = XmlDocument()
     doc.load_xml(xml)
     # pywinrt 3.x espone l'overload con application_id come *_with_id;
@@ -521,7 +530,8 @@ def _linux_notify(title: str, body: str) -> bool:
 
 def notify(title: str, body: str, background: bool = True,
            actions: Optional[List[Tuple[str, str]]] = None,
-           expires_in: Optional[int] = None) -> bool:
+           expires_in: Optional[int] = None,
+           sticky: bool = True) -> bool:
     """Mostra una notifica di sistema. Mai eccezioni verso il chiamante,
     mai bloccante (di default parte in un thread): l'esito della notifica
     non deve influenzare la creazione della richiesta."""
@@ -531,7 +541,7 @@ def notify(title: str, body: str, background: bool = True,
     def _run():
         try:
             if sys.platform == "win32":
-                _win_toast(title, body, actions, expires_in)
+                _win_toast(title, body, actions, expires_in, sticky)
             elif sys.platform == "darwin":
                 _mac_notify(title, body)
             else:
