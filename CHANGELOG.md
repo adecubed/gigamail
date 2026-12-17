@@ -21,6 +21,10 @@
   mail quotes nothing, and nothing is asked of the mail server. A mail
   belongs to the conversation when it has the same subject and one of
   the same correspondents.
+- **The notice in the approval window is readable in a narrow window.**
+  With the buttons taking the whole row, "Expired: copy the text and ask
+  again" was squeezed into a column one word wide. It now moves to a row
+  of its own when there is no room beside the buttons.
 - **Right click in a new mail has Cut, Copy and Paste.** The text of a
   new mail showed only the mask entries on a right click, so pasting took
   Ctrl+V. The menu is now the usual one (Cut, Copy, Paste, Select all)

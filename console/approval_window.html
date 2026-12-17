@@ -29,8 +29,10 @@
   .edit #bodyEdit{ flex:1; height:auto; min-height:120px; font-size:14px; line-height:1.5; }
   .edit .note-row{ display:flex; gap:8px; align-items:flex-end; }
   .edit .note-row textarea{ flex:1; }
-  .toolbar{ display:flex; gap:8px; align-items:center; padding:10px 14px; flex-shrink:0; border-top:1px solid var(--gm-line,#e6e6ec); }
-  .status{ flex:1; font-size:12px; min-width:0; } .status.warn{ color:var(--gm-amber,#b26f00); }
+  /* The notice shares the row with the buttons while it has room; with
+     five buttons, or a narrow window, it takes a row of its own above. */
+  .toolbar{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; align-items:center; padding:10px 14px; flex-shrink:0; border-top:1px solid var(--gm-line,#e6e6ec); }
+  .status{ flex:1 1 220px; font-size:12px; min-width:0; } .status:empty{ display:none; } .status.warn{ color:var(--gm-amber,#b26f00); }
   .thread{ padding:8px 16px; border-top:1px solid var(--gm-line,#e6e6ec); background:var(--gm-warn-bg,#fff7e6); font-size:13px; max-height:40vh; overflow:auto; }
   .thread-top{ display:flex; align-items:center; gap:10px; justify-content:space-between; }
   .thread-head{ font-weight:600; }
