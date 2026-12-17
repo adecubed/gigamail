@@ -1550,6 +1550,14 @@ def cmd_open_url(args) -> int:
             rc = cmd_approvals_list(args)
             _attendi_invio()
             return rc
+        # The board reminder, with no console to show the board in.
+        if _re.match(r"^gigamail://board/?$", (args.url or "").strip(), _re.I):
+            from gigamail import policy as _pol
+            print("La bacheca si apre nella console di GigaMail: aprila per vedere le cose da fare."
+                  if _pol.user_lang() == "it" else
+                  "The board opens in the GigaMail console: open it to see what is to do.")
+            _attendi_invio()
+            return 0
         print(f"URL non riconosciuto: {args.url}")
         _attendi_invio()
         return 1

@@ -715,6 +715,7 @@ function handleOpenUrl(url) {
   if (!mainAlive() && OpenUrl.needsMainWindow(req)) { ensureMainWindow(() => handleOpenUrl(url)); return; }
   if (req.kind === 'approval') openApprovalWindow(req.id, req.action);
   else if (req.kind === 'pending') showPendingInMain();
+  else if (req.kind === 'board') { if (showMainWindow()) mainWindow.webContents.send('show-tasks-view'); }
   else if (req.kind === 'reply') openReplyAlertWindow(req.key);
   else if (req.kind === 'notice') openNoticeWindow(req.id);
   else if (req.kind === 'mail') {
