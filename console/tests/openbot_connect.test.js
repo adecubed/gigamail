@@ -1,10 +1,14 @@
 // The OpenBot status line (openbot_connect.js), from GET /agent/openbot.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
 const O = require('../openbot_connect');
 
 const COMMAND = '~/.gigamail/bin/gigamail-server';
+const SOURCE = fs.readFileSync(path.join(__dirname, '..', 'openbot_connect.js'), 'utf-8');
 
 test('connected shows the command to give OpenBot', () => {
   const l = O.label({ available: true, present: true, connected: true, command: COMMAND });
@@ -39,7 +43,7 @@ test('the button asks the backend to write the launcher, and shows what came bac
     calls.push(key);
     return { ok: true, status: 200, json: async () => answers[key] };
   };
-  dom.window.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'openbot_connect.js'), 'utf8'));
+  vm.runInContext(SOURCE, dom.getInternalVMContext());
   const status = dom.window.document.getElementById('s');
   const button = dom.window.document.getElementById('b');
 
@@ -62,7 +66,7 @@ test('outside the desktop app the button is off', async () => {
   const dom = new JSDOM('<!DOCTYPE html><body><span id="s"></span><button id="b"></button></body>',
     { runScripts: 'outside-only', url: 'http://localhost/' });
   dom.window.fetch = async () => ({ ok: true, status: 200, json: async () => ({ available: false, present: false, connected: false }) });
-  dom.window.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'openbot_connect.js'), 'utf8'));
+  vm.runInContext(SOURCE, dom.getInternalVMContext());
   await dom.window.OpenbotConnect.bind('s', 'b')();
   assert.equal(dom.window.document.getElementById('b').disabled, true);
 });
