@@ -225,6 +225,29 @@ def agent_codex_connect(request: Request):
         raise HTTPException(409, str(e)) from e
 
 
+@router.get("/agent/openbot")
+def agent_openbot_status():
+    """Whether ~/.gigamail/bin/gigamail-server, the command OpenBot is given,
+    is there and starts this installation (core/home_launcher)."""
+    from gigamail.core import home_launcher
+    return home_launcher.status()
+
+
+@router.post("/agent/openbot/connect")
+def agent_openbot_connect(request: Request):
+    """Writes the launcher in the home folder. Only from a click in the
+    console: it puts a program where other programs will start it."""
+    from gigamail.core import home_launcher
+
+    from . import console_click
+    if not console_click.is_console_click(request.headers):
+        raise HTTPException(403, "only from the console")
+    try:
+        return home_launcher.connect()
+    except (ValueError, RuntimeError, OSError) as e:
+        raise HTTPException(409, str(e)) from e
+
+
 class AgentSelectRequest(BaseModel):
     agent: str
 

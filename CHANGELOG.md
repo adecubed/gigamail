@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **GigaMail can be started from OpenBot.** In the settings, under
+  OpenBot, Connect writes `~/.gigamail/bin/gigamail-server`
+  (`gigamail-server.exe` on Windows): one command, the same for every
+  user, that starts the server of the installed app with the app's data
+  folder, wherever the app is installed. Nothing is written until you
+  press Connect; after that the desktop app keeps it current at every
+  start. Desktop app only. Claude, Codex, the console and the CLI start
+  the server as before.
 - **The reply window shows the mail you are answering.** It had only its
   own fields: to read the mail, or the earlier ones quoted in it, you
   went back to the main window. The mail is now under the text of the
