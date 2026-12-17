@@ -169,7 +169,9 @@ def main() -> None:
     except Exception as e:
         print(f"[console] Codex: entry not written: {type(e).__name__}: {e}", flush=True)
     # ~/.gigamail/bin/gigamail-server: one command for MCP clients that cannot
-    # be told where this installation is (core/home_launcher). Never fatal.
+    # be told where this installation is (core/home_launcher). Written when
+    # the user asks (POST /agent/openbot/connect): here it is only kept
+    # current. Never fatal.
     try:
         from gigamail.core import home_launcher
         print(f"[console] home launcher: {home_launcher.write_at_start()}", flush=True)

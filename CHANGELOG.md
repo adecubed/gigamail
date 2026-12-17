@@ -2,13 +2,14 @@
 
 ## Unreleased
 
-- **One fixed command starts GigaMail's MCP server on every computer.**
-  The desktop app now writes `~/.gigamail/bin/gigamail-server`
-  (`gigamail-server.exe` on Windows) at every start. It starts the server
-  of the installed app with the app's data folder, so an MCP client that
-  can only be given a single command, the same for every user, can start
-  GigaMail wherever the app is installed. Claude, Codex, the console and
-  the CLI start the server as before.
+- **GigaMail can be started from OpenBot.** In the settings, under
+  OpenBot, Connect writes `~/.gigamail/bin/gigamail-server`
+  (`gigamail-server.exe` on Windows): one command, the same for every
+  user, that starts the server of the installed app with the app's data
+  folder, wherever the app is installed. Nothing is written until you
+  press Connect; after that the desktop app keeps it current at every
+  start. Desktop app only. Claude, Codex, the console and the CLI start
+  the server as before.
 - **Searching the archive with two or more words no longer takes
   seconds.** One word came back at once, two or more took 7-9 seconds on
   a mailbox of 30,000 mails, every time the agent searched. The same

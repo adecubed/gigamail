@@ -14,6 +14,7 @@
     lang() === 'it' ? it : lang() === 'zh' ? (zh || en) : en;
 
   let refreshCodex = null;   // stato di ChatGPT/Codex (codex_connect.js), legato al primo caricamento
+  let refreshOpenbot = null; // the OpenBot line (openbot_connect.js), bound on the first load
 
   async function api(path, opts = {}) {
     const r = await fetch(API + path, {
@@ -513,6 +514,10 @@
       if (window.CodexConnect) {
         refreshCodex = refreshCodex || CodexConnect.bind('codexStatus', 'btnCodexConnect');
         refreshCodex();
+      }
+      if (window.OpenbotConnect) {
+        refreshOpenbot = refreshOpenbot || OpenbotConnect.bind('openbotStatus', 'btnOpenbotConnect');
+        refreshOpenbot();
       }
       const tgCode = document.querySelector('[data-i18n-html="telegram_hint"] code');
       if (tgCode && window.McpSnippets) tgCode.textContent = McpSnippets.cliCommand(ag, 'telegram setup');
