@@ -398,6 +398,15 @@ def download_attachment(message_id: str, filename: str, folder: str = "",
     })
 
 
+@router.get("/mail/{message_id}/conversation")
+def conversation(message_id: str, folder: str = "", account_id: Optional[int] = None):
+    """The other mails of the conversation this one belongs to, from the
+    archive on this PC (core/conversation). The reply window lists them
+    under the mail being answered."""
+    from gigamail.core import conversation as conv
+    return conv.of(account_id or _active_id(), message_id, folder)
+
+
 @router.get("/mail/{message_id}")
 def read_message(message_id: str, folder: str = "", account_id: Optional[int] = None):
     # A list left open overnight still shows mails the watcher has since

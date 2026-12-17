@@ -35,7 +35,7 @@ function windowWith(response) {
     API: 'http://fixture.invalid', mailData: null, forwardSrc: null, attachments: [],
     instructionContext: '', instructionContextName: '',
     maskOriginalText: '', maskCandidates: [],
-    applyMaskToBody() {}, showMaskBadge() {}, renderAttachments() {},
+    applyMaskToBody() {}, showMaskBadge() {}, renderAttachments() {}, showOriginal() {}, loadConversation() {},
     T: (_key, it) => it, esc: (s) => String(s),
     window: {}, console,
     document: { getElementById: get, querySelector: () => null },

@@ -306,6 +306,8 @@ async function loadMail(id, folder, accountId, preloadedMsg = null) {
         window.mailWindowAPI.openReply({
           id, folder, account_id: accountId,
           sender, senderName, subject,
+          // shown in the reply window as the mail being answered
+          original_text: (isHtml && rawHtml) ? (MailRender.htmlToText(rawHtml) || bodyText) : bodyText,
           encrypted: !!(msg.encryption && msg.encryption.decrypted),
         });
       }

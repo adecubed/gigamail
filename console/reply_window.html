@@ -65,6 +65,30 @@
     padding:14px 16px;font-size:12.5px;font-family:var(--font);color:rgba(0,0,0,0.82);line-height:1.65;
   }
   .reply-textarea::placeholder{color:rgba(0,0,0,0.55);}
+  /* the mail being answered, under the text: read-only, it can be folded */
+  .orig{flex-shrink:0;display:flex;flex-direction:column;max-height:42%;min-height:0;
+    border-top:1px solid rgba(128,128,128,0.3);background:rgba(128,128,128,0.07);}
+  .orig[hidden]{display:none;}
+  .orig-head{display:flex;align-items:center;gap:8px;width:100%;padding:7px 16px;border:none;background:transparent;
+    font:inherit;font-size:11.5px;font-weight:600;color:inherit;opacity:0.75;cursor:pointer;text-align:left;}
+  .orig-head:hover{opacity:1;}
+  .orig-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .orig-caret{flex-shrink:0;transition:transform .12s;}
+  .orig.closed .orig-caret{transform:rotate(-90deg);}
+  .orig-scroll{overflow:auto;min-height:0;}
+  .orig-body{padding:2px 16px 12px;font-size:13px;line-height:1.55;white-space:pre-wrap;
+    overflow-wrap:anywhere;user-select:text;opacity:0.85;}
+  .orig.closed .orig-scroll{display:none;}
+  /* the other mails of the conversation, each one folded until clicked */
+  .conv{padding:0 16px 12px;}
+  .conv[hidden]{display:none;}
+  .conv-head{padding:8px 0 4px;border-top:1px solid rgba(128,128,128,0.3);font-size:11.5px;font-weight:600;opacity:0.75;}
+  .conv-item{border-top:1px solid rgba(128,128,128,0.18);}
+  .conv-item summary{padding:6px 0;font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .conv-item .conv-when,.conv-item .conv-preview{opacity:0.7;}
+  .conv-item[open] .conv-preview{display:none;}
+  .conv-text{padding:2px 0 10px 14px;font-size:13px;line-height:1.55;white-space:pre-wrap;
+    overflow-wrap:anywhere;user-select:text;opacity:0.85;}
   .drop-overlay{
     display:none;position:absolute;inset:0;
     background:rgba(176,199,244,0.35);
@@ -200,6 +224,16 @@
 
 <div class="reply-body" id="replyBodyWrap">
   <textarea id="replyText" class="reply-textarea" data-i18n-ph="reply_text_drag_ph" placeholder="Scrivi la tua risposta… (trascina file o immagini qui)"></textarea>
+  <div class="orig" id="origBox" hidden>
+    <button class="orig-head" id="origToggle" type="button" aria-expanded="true" aria-controls="origBody"><span class="orig-title" id="origTitle"></span><span class="orig-caret" aria-hidden="true">▾</span></button>
+    <div class="orig-scroll">
+      <div class="orig-body" id="origBody"></div>
+      <div class="conv" id="convBox" hidden>
+        <div class="conv-head" id="convHead"></div>
+        <div id="convList"></div>
+      </div>
+    </div>
+  </div>
   <div class="drop-overlay" id="bodyDropOverlay"><span data-icon="paperclip" data-icon-size="16"></span> <span data-i18n="cmp_drop_to_attach">Rilascia per allegare</span></div>
   <div class="attachments" id="attachmentsBox"></div>
   <div id="guardBanner"></div>
