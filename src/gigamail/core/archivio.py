@@ -749,6 +749,24 @@ class ArchiveStore:
                  int(top))).fetchall()
         return [dict(r) for r in rows]
 
+    def with_subject(self, account_id: int, fragment: str,
+                     top: int = 200) -> List[Dict[str, Any]]:
+        """Mails whose subject contains a text, newest first. For the
+        mails of a conversation (core/conversation): the caller compares
+        the subjects itself, this only narrows the rows down."""
+        text = " ".join(str(fragment or "").split())
+        if not text:
+            return []
+        for ch in "!%_":
+            text = text.replace(ch, "!" + ch)
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM messages WHERE account_id=?"
+                " AND subject LIKE ? ESCAPE '!'"
+                " ORDER BY date_ts DESC LIMIT ?",
+                (int(account_id), f"%{text}%", int(top))).fetchall()
+        return [dict(r) for r in rows]
+
     def conta(self, account_id: Optional[int] = None) -> Dict[str, int]:
         q = "SELECT source, COUNT(*) n FROM messages"
         args: tuple = ()

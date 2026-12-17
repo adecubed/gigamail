@@ -386,6 +386,9 @@ async function openMail(id, overrideFolder = null) {
     // A reply to an encrypted mail starts encrypted (reply_window_page.js).
     window._currentMailEncrypted = !!(msg.encryption && msg.encryption.decrypted);
     const isHtmlBody = MailView.isHtmlBody(msg);
+    // What the reply window shows as "the mail you are answering": the
+    // whole text also when the mail is HTML and body_text is only a preview.
+    window._currentMailReadText = (isHtmlBody && rawHtml) ? (MailView.htmlToText(rawHtml) || bodyText) : bodyText;
     const effectiveHtml = isHtmlBody && !rawHtml ? `<html><body style="font-family:sans-serif;font-size:13px;line-height:1.7;padding:16px;color:#333;">${bodyText}</body></html>` : rawHtml;
     const bodyHtml   = isHtmlBody ? null : formatMailBodyHtml(bodyText);
 
@@ -730,6 +733,7 @@ async function openMail(id, overrideFolder = null) {
           account_id:  activeAccountId,
           instruction: '',
           body_text:   window._currentMailBodyText || '',
+          original_text: window._currentMailReadText || '',
           encrypted:   !!window._currentMailEncrypted,
           replyAll:    true,
           ccAddrs,

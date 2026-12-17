@@ -93,8 +93,103 @@ async function fetchAddressSuggestions(input, box, q) {
   } catch(e) { console.error('autocomplete:', e); }
 }
 
+// ── ORIGINAL MAIL ──
+// The mail being answered, under the text of the reply. Before, the reply
+// window showed only its own fields: to read what one was answering, one
+// went back to the main window. It is the text the main window already
+// had (with the earlier mails quoted in it), in clear: what the masks
+// hide is hidden from the agent, not from the person. Text only, never
+// the mail's HTML. A forward has the original in its own text.
+const ORIG_CLOSED_KEY = 'gm-reply-orig-closed';
+function origClosed() {
+  try { return window.localStorage.getItem(ORIG_CLOSED_KEY) === '1'; } catch (_) { return false; }
+}
+function setOrigClosed(closed) {
+  const box = document.getElementById('origBox');
+  if (!box) return;
+  box.classList.toggle('closed', closed);
+  document.getElementById('origToggle').setAttribute('aria-expanded', closed ? 'false' : 'true');
+}
+function showOriginal(data) {
+  const box = document.getElementById('origBox');
+  if (!box) return;
+  const text = String((data && (data.original_text || data.body_text || data.bodyPreview)) || '').trim();
+  if (!text || (data && data.mode === 'forward')) { box.hidden = true; return; }
+  const who = String((data && data.sender) || '').trim();
+  document.getElementById('origTitle').textContent =
+    T('reply_orig_title', 'Mail a cui rispondi') + (who ? ` · ${who}` : '');
+  document.getElementById('origBody').textContent = text;
+  box.hidden = false;
+  setOrigClosed(origClosed());
+}
+document.getElementById('origToggle')?.addEventListener('click', () => {
+  const closed = !document.getElementById('origBox').classList.contains('closed');
+  try { window.localStorage.setItem(ORIG_CLOSED_KEY, closed ? '1' : '0'); } catch (_) { /* not remembered */ }
+  setOrigClosed(closed);
+});
+
+// The other mails of the conversation, under the mail being answered: the
+// ones received and the answers sent, from GigaMail's archive on this PC
+// (the backend's /mail/{id}/conversation). The mail shows only what its
+// sender left quoted; these are there even when nothing was quoted. Each
+// is folded until clicked, and drawn as text.
+function convWhen(iso) {
+  const d = new Date(iso);
+  if (!iso || isNaN(d.getTime())) return '';
+  return d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+}
+function renderConversation(list) {
+  const box = document.getElementById('convBox');
+  if (!box) return;
+  const host = document.getElementById('convList');
+  host.textContent = '';
+  const items = (Array.isArray(list) ? list : []).filter(e => e && String(e.text || '').trim());
+  if (!items.length) { box.hidden = true; return; }
+  document.getElementById('convHead').textContent = items.length === 1
+    ? T('reply_conv_one', "Un'altra mail in questa conversazione")
+    : T('reply_conv_n', 'Altre {n} mail in questa conversazione').replace('{n}', String(items.length));
+  for (const e of items) {
+    const text = String(e.text).trim();
+    const item = document.createElement('details');
+    item.className = 'conv-item';
+    const head = document.createElement('summary');
+    const who = document.createElement('b');
+    who.textContent = e.own ? T('reply_conv_you', 'Tu') : (e.from_name || e.from || '?');
+    const when = document.createElement('span');
+    when.className = 'conv-when';
+    when.textContent = convWhen(e.date) ? ` · ${convWhen(e.date)}` : '';
+    const preview = document.createElement('span');
+    preview.className = 'conv-preview';
+    preview.textContent = ' — ' + text.replace(/\s+/g, ' ').slice(0, 140);
+    head.append(who, when, preview);
+    const body = document.createElement('div');
+    body.className = 'conv-text';
+    body.textContent = text;
+    item.append(head, body);
+    host.append(item);
+  }
+  box.hidden = false;
+}
+let convRequest = 0;
+async function loadConversation(data) {
+  const mine = ++convRequest;
+  renderConversation([]);
+  if (!data || !data.id || data.mode === 'forward') return;
+  try {
+    const qs = new URLSearchParams();
+    if (data.account_id) qs.set('account_id', data.account_id);
+    if (data.folder) qs.set('folder', data.folder);
+    const r = await fetch(`${API}/mail/${encodeURIComponent(data.id)}/conversation?${qs}`);
+    const res = r.ok ? await r.json() : null;
+    if (mine === convRequest) renderConversation(res && res.messages);
+  } catch (_) { /* the reply never waits for the conversation */ }
+}
+// ── ORIGINAL MAIL END ──
+
 async function applyMailData(data) {
   mailData = data;
+  showOriginal(data);   // before the masks rewrite data.body_text for the agent
+  loadConversation(data);   // not awaited: the reply does not wait for it
 
   // ── OPZIONE B: rileva i dati sensibili nella mail originale ──
   // NON maschera subito: rileva e salva i candidati. L'utente apre il pannello
