@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The reply window shows the mail you are answering.** It had only its
+  own fields: to read the mail, or the earlier ones quoted in it, you
+  went back to the main window. The mail is now under the text of the
+  reply, as text, and can be folded away.
+- **And the rest of the conversation.** Under that mail the reply window
+  lists the other mails of the same conversation, the ones you received
+  and the answers you sent, each opening on a click. They come from
+  GigaMail's archive on your PC, so they are there even when the last
+  mail quotes nothing, and nothing is asked of the mail server. A mail
+  belongs to the conversation when it has the same subject and one of
+  the same correspondents.
 - **Right click in a new mail has Cut, Copy and Paste.** The text of a
   new mail showed only the mask entries on a right click, so pasting took
   Ctrl+V. The menu is now the usual one (Cut, Copy, Paste, Select all)

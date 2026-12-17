@@ -93,6 +93,7 @@ function openNativeReplyWindow(to, subject, instruction = '') {
       instruction: instruction || '',
       // Passa body già in memoria — evita IMAP lento nel backend
       body_text:   window._currentMailBodyText || '',
+      original_text: window._currentMailReadText || '',
       encrypted:   !!window._currentMailEncrypted,
     });
   } else {
