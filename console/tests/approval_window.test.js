@@ -623,6 +623,17 @@ test('a request that expired offers its text to copy, as corrected', async () =>
   assert.match(d.getElementById('status').textContent, /copiato/i);
 });
 
+test('the notice is not squeezed by the buttons: it can take a row of its own', () => {
+  // With "Copy the text" the row has five buttons: in a narrow window the
+  // notice was left a column one word wide.
+  const html = fs.readFileSync(path.join(__dirname, '..', 'approval_window.html'), 'utf-8');
+  const toolbar = html.match(/\.toolbar\{([^}]*)\}/)[1];
+  assert.match(toolbar, /flex-wrap:wrap/);
+  assert.match(toolbar, /justify-content:flex-end/, 'the buttons stay on the right when alone on a row');
+  assert.match(html.match(/\.status\{([^}]*)\}/)[1], /flex:1 1 \d{3}px/, 'a width under which it wraps');
+  assert.match(html, /\.status:empty\{ display:none; \}/, 'no empty row when there is nothing to say');
+});
+
 test('an expired request read later offers the text it had; a decided one offers nothing', async () => {
   const gone = open((p) => (p === '/approvals/req_1'
     ? { status: 200, body: { ...REQ, expires_at: NOW - 60, expired: true } } : { status: 404, body: {} }));
