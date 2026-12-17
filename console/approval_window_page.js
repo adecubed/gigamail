@@ -157,6 +157,46 @@ function updateButtons() {
   $('btnNote').disabled = fixed || !noteTyped || $('btnEdit').disabled;
   $('btnSave').style.display = fixed ? 'none' : '';
   $('btnEdit').style.display = fixed ? 'none' : '';
+  // Expired with a text in it: nothing can be sent from here any more, but
+  // the text (as corrected, if the box is open) can be taken away.
+  const lost = isExpired(current) && textOnScreen().length > 0;
+  $('btnCopy').style.display = lost ? '' : 'none';
+  if (lost) {
+    showState(current);
+    if (!$('status').textContent) say(T('aw_expired_hint', 'Scaduta: da qui non parte più. Copia il testo e chiedila di nuovo.'), 'err');
+  }
+}
+
+function isExpired(rec) {
+  if (!rec || rec.status !== 'pending') return false;
+  return !!rec.expired || (!!rec.expires_at && rec.expires_at <= Date.now() / 1000);
+}
+function textOnScreen() {
+  return (editing && canAmend(current)) ? $('bodyEdit').value : bodyText(current);
+}
+
+// The permission handler of the console refuses the clipboard API to its
+// pages, so a refusal falls back to the copy command on a selection.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (_) { /* fall back */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  ta.remove();
+  return ok;
+}
+
+async function doCopy() {
+  if (!current) return;
+  const ok = await copyText(textOnScreen());
+  say(ok ? T('aw_copied', 'Testo copiato.') : T('aw_copy_failed', 'Copia non riuscita: seleziona il testo e copialo a mano.'), ok ? 'ok' : 'err');
 }
 
 function threadLine(e) {
@@ -205,9 +245,31 @@ async function loadThread() {
   updateButtons();
 }
 
+// A request lives for minutes, and correcting a text takes longer than
+// that: someone added a line and found every button off, with the text
+// nowhere but in the box. Opening the edit box keeps the request as Save
+// does, so it is still there when the text is ready. It runs once per
+// request (a saved one is left alone) and a refusal changes nothing: the
+// request then expires as it would have.
+async function keepWhileEditing() {
+  const rec = current;
+  if (!isOpen(rec) || isFixed(rec) || rec.saved_at) return;
+  let r;
+  try {
+    r = await api(`/approvals/${encodeURIComponent(rec.request_id)}/save`, { method: 'POST' });
+  } catch (_) { return; }
+  if (current !== rec || !r || !r.expires_at) return;
+  // the box stays as it is: only the deadline on screen changes
+  current = { ...rec, saved_at: r.saved_at || Date.now() / 1000, expires_at: r.expires_at, expired: false };
+  showState(current);
+  updateButtons();
+}
+
 function setEditing(on) {
   if (on && isFixed(current)) on = false;
+  const opening = !!on && !editing;
   editing = !!on;
+  if (opening) keepWhileEditing();
   const box = $('editBox');
   box.classList.toggle('visible', editing);
   const text = editing && canAmend(current);
@@ -295,14 +357,18 @@ function onDrop(e) {
   addFiles(e.dataTransfer.files);
 }
 
+function showState(rec) {
+  const st = stateOf(rec);
+  $('state').textContent = st.text;
+  $('state').className = `field-value state ${st.cls}`;
+}
+
 function render(rec) {
   current = rec;
   const p = rec.preview || {};
   const a = rec.args || {};
   const replying = p.replying_to && typeof p.replying_to === 'object' ? p.replying_to : null;
-  const st = stateOf(rec);
-  $('state').textContent = st.text;
-  $('state').className = `field-value state ${st.cls}`;
+  showState(rec);
   $('tool').textContent = `${rec.tool || ''} · ${rec.request_id || ''}`;
   const from = addressOf(p.from);
   const to = addressOf(p.to) || (replying ? addressOf(replying.from) : '');
@@ -508,6 +574,7 @@ $('btnReject').addEventListener('click', doReject);
 $('btnSave').addEventListener('click', doSave);
 $('btnEdit').addEventListener('click', doEdit);
 $('btnNote').addEventListener('click', doNote);
+$('btnCopy').addEventListener('click', doCopy);
 $('bodyEdit').addEventListener('input', updateButtons);
 $('btnAttach').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', async (e) => { await addFiles(e.target.files); e.target.value = ''; });

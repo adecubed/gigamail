@@ -239,6 +239,7 @@
     'not-run': ['not-run', 'agent_not_run', 'Approvata, ma non eseguita'],
     failed: ['not-run', 'agent_run_failed', 'Approvata, ma l\'esecuzione è fallita'],
     rejected: ['rejected', 'agent_rejected', 'Rifiutata: non verrà eseguita'],
+    expired: ['rejected', 'agent_expired', 'Scaduta senza decisione: chiedila di nuovo'],
   };
 
   // The text a card keeps. A mail's is capped (it can be edited in its
@@ -334,6 +335,8 @@
           return;
         }
         say('error', `${L('agent_not_approved', 'Non approvata')}: ${e.message || e}`);
+        // refused because it expired meanwhile: the card says so
+        syncCard(el, entry, state);
         return;
       }
       clearTimeout(hint);
@@ -406,6 +409,13 @@
     try { rec = await window.electronAPI.getRequest(id); } catch (_) { return; }
     if (!rec || entry.s !== 'pending') return;
     const st = rec.status || 'pending';
+    // Expired undecided: the buttons would only be refused. Before, the
+    // card went on saying "waiting for your approval".
+    if (st === 'pending' && (rec.expired || (rec.expires_at && rec.expires_at <= Date.now() / 1000))) {
+      pendingCards.delete(id);
+      state('expired');
+      return;
+    }
     if (st === 'pending') {
       const body = String((rec.preview && rec.preview.body) || (rec.args && rec.args.body) || '');
       const pre = el.querySelector('.agent-appr-body pre');

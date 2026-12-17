@@ -10,6 +10,19 @@
   press Connect; after that the desktop app keeps it current at every
   start. Desktop app only. Claude, Codex, the console and the CLI start
   the server as before.
+- **Right click in a new mail has Cut, Copy and Paste.** The text of a
+  new mail showed only the mask entries on a right click, so pasting took
+  Ctrl+V. The menu is now the usual one (Cut, Copy, Paste, Select all)
+  with the mask entries after it, as in a reply.
+- **A click on the board's reminder opens the board.** With the console
+  closed, the notification with the things to do had nothing behind it:
+  a click opened nothing. It now opens GigaMail on today's board.
+- **A request no longer expires while you are correcting it.** A request
+  waits 15 minutes, and Edit did not stop the clock: someone added a line
+  to a mail and found every button off, with the text only in the box.
+  Opening Edit now keeps the request as Save does (7 days). A request
+  that did expire shows a **Copy the text** button, and its card in the
+  agent bar says expired instead of still offering Approve.
 - **Searching the archive with two or more words no longer takes
   seconds.** One word came back at once, two or more took 7-9 seconds on
   a mailbox of 30,000 mails, every time the agent searched. The same
