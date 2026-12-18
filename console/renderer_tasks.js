@@ -340,7 +340,9 @@ if (typeof window !== 'undefined') window.TasksView = TasksView;
   function askAgent(task) {
     // The question goes out with the card's own mail and account, not with
     // the mail that happens to be open in the pane (a plain to-do: with none).
-    if (window.AgentBar) window.AgentBar.ask(TasksView.agentPrompt(task), TasksView.agentMail(task));
+    // Sent at once: a question left in the box at the bottom of the board,
+    // waiting for Enter, looked like a button that did nothing.
+    if (window.AgentBar) window.AgentBar.askNow(TasksView.agentPrompt(task), TasksView.agentMail(task));
   }
 
   function openMailOf(task) {

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **"Ask the agent" on a card asks.** The button on a card of the board
+  (and "Prepare the reply" on a mail to answer) only wrote the question
+  in the agent bar at the bottom and waited for Enter: it looked like a
+  button that did nothing. The question now goes to the agent at once
+  and the answer shows under the board. Nothing is sent by itself: a
+  mail the agent prepares still waits for your approval.
 - **After an update, GigaMail tells you what is new.** The first start
   on a new version shows a short list of what changed, with a link to
   the full list, where to write when something is wrong and where to

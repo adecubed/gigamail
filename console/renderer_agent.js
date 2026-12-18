@@ -633,6 +633,15 @@
     ta.focus();
   }
 
+  /** The same question, sent at once: what a button named "Ask the agent"
+   *  does. While the agent is busy with another request, or with no agent
+   *  bridge, it stays in the box for the user to send. */
+  function askNow(question, mail) {
+    ask(question, mail);
+    if (!busy && window.electronAPI && window.electronAPI.agentCommand) return send();
+    return undefined;
+  }
+
   function init() {
     const ta = $('agentInput');
     if (!ta || !window.electronAPI || !window.electronAPI.agentCommand) return;
@@ -692,7 +701,7 @@
   }
 
   window.AgentView = { formatAnswer, mailLinkTarget, mailContext, mergeFiles, LOGIN_POLL_MS: 2000 };
-  window.AgentBar = { ask, refresh: refreshChip };
+  window.AgentBar = { ask, askNow, refresh: refreshChip };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

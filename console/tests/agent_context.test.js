@@ -95,6 +95,37 @@ test('a plain to-do goes out with no mail, and an emptied box drops the pinned m
   assert.equal(api.sent[1].account_id, 1);
 });
 
+test('a card\'s button sends its question at once, with the card\'s mail', async () => {
+  const { w, api, $, openMail } = await load();
+  await openMail('m-a', 'Offerta');
+  w.AgentBar.askNow('Prepare the reply to "Preventivo"', { id: 'm-b', account_id: 2, subject: 'Preventivo' });
+  await tick();
+  assert.equal(api.sent.length, 1, 'no Enter needed');
+  assert.equal(api.sent[0].question, 'Prepare the reply to "Preventivo"');
+  assert.equal(api.sent[0].mail_id, 'm-b');
+  assert.equal(api.sent[0].account_id, 2);
+  assert.equal($('agentInput').value, '', 'the box is free again');
+  assert.match($('agentThread').textContent, /Prepare the reply to "Preventivo"/);
+
+  w.AgentBar.askNow('I have to pay the rent', null);
+  await tick();
+  assert.equal(api.sent[1].mail_id, null, 'a plain to-do goes out with no mail');
+});
+
+test('a card\'s button pressed while the agent is working leaves the question in the box', async () => {
+  const { w, api, $ } = await load();
+  let release;
+  api.agentCommand = (body) => { api.sent.push(body); return new Promise((r) => { release = () => r({ answer: 'ok', approvals: [] }); }); };
+  w.AgentBar.askNow('first', null);
+  await tick();
+  w.AgentBar.askNow('second', null);
+  await tick();
+  assert.equal(api.sent.length, 1);
+  assert.equal($('agentInput').value, 'second', 'kept for the user to send');
+  release();
+  await tick();
+});
+
 test('a request sent again after the sign-in keeps its own mail and account', async () => {
   const { w, api, $, send } = await load();
   api.signedOut = true;
