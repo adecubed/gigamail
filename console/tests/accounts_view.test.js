@@ -55,3 +55,19 @@ test('activeOf: marcato attivo, altrimenti il primo, altrimenti null', () => {
   assert.equal(a([]), null);
   assert.equal(a(null), null);
 });
+
+test('customPorts: a custom provider sends the typed ports (Proton Bridge 1143/1025)', () => {
+  const w = load();
+  const p = w.AccountsView.customPorts;
+  assert.deepEqual({ ...p('custom', '1143', '1025') }, { imapPort: 1143, smtpPort: 1025 });
+  assert.deepEqual({ ...p('custom', ' 993 ', 465) }, { imapPort: 993, smtpPort: 465 });
+});
+
+test('customPorts: presets and invalid fields send no port', () => {
+  const w = load();
+  const p = w.AccountsView.customPorts;
+  assert.deepEqual({ ...p('gmail', '1143', '1025') }, { imapPort: null, smtpPort: null });
+  for (const bad of ['', null, undefined, 'abc', '0', '70000', '12.5', '-1']) {
+    assert.deepEqual({ ...p('custom', bad, bad) }, { imapPort: null, smtpPort: null }, String(bad));
+  }
+});
