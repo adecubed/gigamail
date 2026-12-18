@@ -1182,6 +1182,7 @@ ipcMain.on('open-reply-window', (event, data) => {
 });
 ipcMain.handle('mail-window-open-external', (_event, url) => openExternalSafe(url));
 ipcMain.handle('open-external', (_event, url) => openExternalSafe(url));
+ipcMain.handle('app-version', () => app.getVersion());
 
 // ── Allegati mail: apri / salva con nome ──
 const os = require('os');

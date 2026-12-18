@@ -545,6 +545,11 @@ body {
 .modal-body  { padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
 .modal-ftr   { padding:12px 18px; border-top:1px solid rgba(0,0,0,0.08); display:flex; align-items:center; gap:8px; flex-shrink:0; }
 
+/* what is new after an update (whats_new.js) */
+.wn-list { margin:0 0 4px; padding-left:20px; display:flex; flex-direction:column; gap:7px; font-size:13.5px; line-height:1.45; }
+.wn-line { font-size:12.5px; line-height:1.45; opacity:0.85; }
+.wn-link { color:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
+
 .field-row   { display:flex; flex-direction:column; gap:4px; }
 .field-label { font-size:9.5px; font-weight:700; letter-spacing:1.5px; color:rgba(0,0,0,0.75); text-transform:uppercase; }
 .field-input { width:100%; background:rgba(255,255,255,0.6); border:1px solid rgba(0,0,0,0.1); border-radius:var(--radius-sm); padding:8px 10px; font-size:13px; font-family:var(--font); color:rgba(0,0,0,0.82); outline:none; transition:border 0.15s; }

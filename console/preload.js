@@ -64,6 +64,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   rejectRequest:  (id)   => apiJson(`${API}/approvals/${encodeURIComponent(id)}/reject`, { method: 'POST' }),
   getRequest:     (id)   => apiJson(`${API}/approvals/${encodeURIComponent(id)}`),
   openExternal:   (url) => ipcRenderer.invoke('open-external', url),  // whitelist nel main
+  getAppVersion:  () => ipcRenderer.invoke('app-version'),  // for "what is new" after an update
   onOpenMail:     (callback) => ipcRenderer.on('open-mail', (_, data) => callback(data)),
   onShowPending:  (callback) => ipcRenderer.on('show-pending-view', () => callback()),
   // today's board: the morning popup and a click on a reminder (main.js checkTasks)

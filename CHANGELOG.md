@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **After an update, GigaMail tells you what is new.** The first start
+  on a new version shows a short list of what changed, with a link to
+  the full list, where to write when something is wrong and where to
+  leave a star. Once per version, never on a first install, and nothing
+  is sent anywhere: the links open only when you click them.
 - **GigaMail can be started from OpenBot.** In the settings, under
   OpenBot, Connect writes `~/.gigamail/bin/gigamail-server`
   (`gigamail-server.exe` on Windows): one command, the same for every

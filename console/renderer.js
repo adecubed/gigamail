@@ -330,6 +330,14 @@ async function bootstrap() {
   await init();
   Features.apply();
   if (window.startOnboardingIfNeeded) window.startOnboardingIfNeeded();
+  // What is new, at the first start after an update (whats_new.js). Never
+  // awaited: the console does not wait for it.
+  if (window.GMWhatsNew && window.electronAPI?.getAppVersion) {
+    window.GMWhatsNew.start({
+      getVersion: () => window.electronAPI.getAppVersion(),
+      getAccounts: () => api.getAccounts(),
+    }).catch((e) => console.error('whats new:', e));
+  }
   setInterval(checkAuth, 30000);
   if (Features.has('/mail/draft/save')) setInterval(autosaveDraft, 30000);
 }
