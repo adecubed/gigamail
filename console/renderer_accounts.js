@@ -18,7 +18,19 @@ const AccountsView = (() => {
     return Array.isArray(accounts) ? (accounts.find(a => a.active) || accounts[0] || null) : null;
   }
 
-  return { optionsHtml, activeOf };
+  /** Ports typed in the add-account form. Only a custom provider sends
+   *  them: the presets carry their own. An empty or invalid field gives
+   *  null and the server uses its default (993 / 465). */
+  function customPorts(provider, imapPort, smtpPort) {
+    if (provider !== 'custom') return { imapPort: null, smtpPort: null };
+    const port = v => {
+      const n = Number(String(v == null ? '' : v).trim());
+      return Number.isInteger(n) && n > 0 && n < 65536 ? n : null;
+    };
+    return { imapPort: port(imapPort), smtpPort: port(smtpPort) };
+  }
+
+  return { optionsHtml, activeOf, customPorts };
 })();
 if (typeof window !== 'undefined') window.AccountsView = AccountsView;
 
@@ -54,11 +66,13 @@ async function saveImapAccount() {
   const provider = byId('imapProvider')?.value || 'aruba';
   const imapHost = byId('imapHost')?.value.trim() || null;
   const smtpHost = byId('smtpHost')?.value.trim() || null;
+  const { imapPort, smtpPort } = AccountsView.customPorts(
+    provider, byId('imapPort')?.value, byId('smtpPort')?.value);
   const status   = byId('imapStatus');
   if (!name || !email || !password) { if (status) status.textContent = '✕ ' + T('ob_imap_missing', 'Compila nome, email e password.'); return; }
   if (status) status.textContent = '⚡ ' + T('app_connecting', 'Connessione in corso...');
   try {
-    const result = await api.addImapAccount(name, email, password, provider, imapHost, null, smtpHost, null);
+    const result = await api.addImapAccount(name, email, password, provider, imapHost, imapPort, smtpHost, smtpPort);
     if (result.success) {
       if (status) status.textContent = '✓ ' + T('app_account_added', 'Account aggiunto');
       activeAccountId = result.account_id;

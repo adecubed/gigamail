@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fix: Add account ignored the ports of a custom server.** The
+  console's Add account window has IMAP Port and SMTP Port fields, but
+  saving sent no port, so the server used 993 and 465. A server on other
+  ports could not be added from there: Proton Mail Bridge, on 127.0.0.1
+  with 1143 and 1025, failed to connect. The window now sends the ports
+  you type when the provider is Custom; the presets keep their own.
 - **"Ask the agent" on a card asks.** The button on a card of the board
   (and "Prepare the reply" on a mail to answer) only wrote the question
   in the agent bar at the bottom and waited for Enter: it looked like a
