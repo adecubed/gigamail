@@ -676,3 +676,95 @@ def test_the_board_link_without_a_console_says_where_the_board_is(monkeypatch, c
         url = "gigamail://board"
     assert cli.cmd_open_url(A) == 0
     assert "GigaMail" in capsys.readouterr().out
+
+
+# ------------------------------------------------- reply cards and their name
+
+def _nameless_draft(message_id, preview, now=None, **extra):
+    """An expired draft whose preview does not say which mail it answers."""
+    tasks.touch()
+    args = {"account_id": 1, "message_id": message_id, "body": "Good morning...", **extra}
+    rid = policy.store().create("reply_mail", args, preview)
+    now = now or time.time()
+    with policy.store()._conn() as conn:
+        conn.execute("UPDATE approvals SET created_at=?, expires_at=? WHERE request_id=?",
+                     (now - 7200, now - 60, rid))
+    return rid
+
+
+def test_a_reply_written_in_the_console_names_its_card_from_its_own_preview():
+    # The reply window asks for a send: its preview has the reply's subject
+    # and whom it goes to, and no "replying_to". The card was "(no subject)".
+    _nameless_draft("m-7", {"from": "office@example.com", "to": ["mario.rossi@example.com"],
+                            "subject": "Re: Invoice 12", "body": "Thanks", "count": 1})
+    assert tasks.sync_reply_cards() == 1
+    card = tasks.list_tasks()[0]
+    assert card["title"] == "Re: Invoice 12"
+    assert card["mail_subject"] == "Re: Invoice 12"
+    assert card["mail_from"] == "mario.rossi@example.com"
+
+
+def test_a_sender_given_as_the_provider_gives_it_is_stored_as_an_address():
+    _nameless_draft("m-8", {"replying_to": {
+        "from": {"emailAddress": {"name": "Mario Rossi", "address": "mario.rossi@example.com"}},
+        "subject": ""}})
+    tasks.sync_reply_cards()
+    card = tasks.list_tasks()[0]
+    assert card["mail_from"] == "mario.rossi@example.com"
+    assert card["title"] == "mario.rossi@example.com"
+
+
+def test_a_preview_that_names_nothing_is_named_from_the_archive(tmp_path):
+    from email.message import EmailMessage
+
+    from gigamail.core import archivio
+    st = archivio.ArchiveStore(tmp_path / "a.db", tmp_path / "mail")
+    archivio.set_store(st)
+    try:
+        m = EmailMessage()
+        m["Message-ID"] = "<one@example.com>"
+        m["From"] = "Mario Rossi <mario.rossi@example.com>"
+        m["To"] = "office@example.com"
+        m["Subject"] = "Keys for Via Roma 10"
+        m.set_content("Where do I collect them?")
+        st.salva(1, m.as_bytes(), folder="INBOX", provider_id="m-9")
+        _nameless_draft("m-9", {"body": "At the office."}, folder="INBOX")
+        tasks.sync_reply_cards()
+    finally:
+        archivio.set_store(None)
+    card = tasks.list_tasks()[0]
+    assert card["title"] == "Keys for Via Roma 10"
+    assert card["mail_from"] == "mario.rossi@example.com"
+
+
+def test_nothing_to_name_it_by_is_still_a_card():
+    _nameless_draft("m-10", {"body": "Thanks"})
+    assert tasks.sync_reply_cards() == 1
+    assert tasks.list_tasks()[0]["title"] == "(no subject)"
+
+
+def test_a_card_written_without_a_name_gets_one_at_the_next_sync():
+    tasks.touch()
+    preview = {"to": ["mario.rossi@example.com"], "subject": "Re: Invoice 12", "body": "Thanks"}
+    _nameless_draft("m-11", preview)
+    with tasks._conn() as conn:   # the card as the older version wrote it
+        conn.execute("INSERT INTO tasks (title, kind, source, due_date, proposed, account_id,"
+                     " message_id, position, created_at, updated_at)"
+                     " VALUES ('(no subject)','reply','gigamail','2026-03-02',1,1,'m-11',0,100,100)")
+    assert tasks.sync_reply_cards() == 0, "no second card for the same mail"
+    card = tasks.list_tasks()[0]
+    assert card["title"] == "Re: Invoice 12" and card["mail_from"] == "mario.rossi@example.com"
+    assert card["proposed"] is True
+    with tasks._conn() as conn:
+        assert conn.execute("SELECT updated_at FROM tasks").fetchone()[0] == 100
+
+
+def test_a_nameless_card_the_user_renamed_keeps_their_title():
+    tasks.touch()
+    _nameless_draft("m-12", {"to": ["mario.rossi@example.com"], "subject": "Re: Invoice 12"})
+    with tasks._conn() as conn:
+        conn.execute("INSERT INTO tasks (title, kind, source, due_date, proposed, account_id,"
+                     " message_id, position, created_at, updated_at)"
+                     " VALUES ('Call the accountant','reply','gigamail','2026-03-02',0,1,'m-12',0,100,100)")
+    tasks.sync_reply_cards()
+    assert tasks.list_tasks()[0]["title"] == "Call the accountant"

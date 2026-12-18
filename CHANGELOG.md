@@ -25,6 +25,12 @@
   With the buttons taking the whole row, "Expired: copy the text and ask
   again" was squeezed into a column one word wide. It now moves to a row
   of its own when there is no room beside the buttons.
+- **A "to answer" card says which mail it is about.** When a reply
+  written in the console's reply window was rejected or expired, its
+  card on the board was titled "(no subject)", with nothing to tell the
+  mail by. The card now takes its name from the reply's subject and
+  recipient, or from the archived mail; cards already on the board
+  without a name get one by themselves.
 - **Right click in a new mail has Cut, Copy and Paste.** The text of a
   new mail showed only the mask entries on a right click, so pasting took
   Ctrl+V. The menu is now the usual one (Cut, Copy, Paste, Select all)

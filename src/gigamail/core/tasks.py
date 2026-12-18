@@ -421,6 +421,59 @@ def _has_mail_card(conn: sqlite3.Connection, account_id: int, message_id: str) -
                         (int(account_id), str(message_id))).fetchone() is not None
 
 
+_NO_SUBJECT = ("(no subject)", "(senza oggetto)")
+
+
+def _person(value: Any) -> str:
+    """One address out of what a preview holds: a string, a provider's
+    {"emailAddress": {...}}, or a list of either."""
+    if isinstance(value, (list, tuple)):
+        value = value[0] if value else ""
+    if isinstance(value, dict):
+        inner = value.get("emailAddress") if isinstance(value.get("emailAddress"), dict) else value
+        value = inner.get("address") or inner.get("email") or inner.get("name") or ""
+    return _clean_text(value, 320)
+
+
+def _mail_named(account_id: int, message_id: str, folder: str,
+                preview: Dict[str, Any]) -> tuple:
+    """(subject, correspondent) of the mail a draft answered, for its card.
+
+    A draft written by the agent or by a rule says which mail it answers
+    (`replying_to`). One written in the console's reply window carries the
+    preview of a send instead: its own subject and whom it goes to, which
+    name the mail just as well. Before, such a card was "(no subject)" and
+    nobody could tell which mail it was about. Last, the archive's copy of
+    the mail, with no call to the mail server."""
+    to = preview.get("replying_to")
+    to = to if isinstance(to, dict) else {}
+    subject = _clean_text(to.get("subject"), 300) or _clean_text(preview.get("subject"), 300)
+    sender = _person(to.get("from")) or _person(preview.get("to"))
+    if not (subject and sender):
+        try:
+            from . import archivio
+            row = archivio.store().riga(int(account_id), str(message_id), folder) or {}
+        except Exception:
+            row = {}
+        subject = subject or _clean_text(row.get("subject"), 300)
+        sender = sender or _clean_text(row.get("from_addr"), 320)
+    return subject, sender
+
+
+def _name_card(conn: sqlite3.Connection, account_id: int, message_id: str,
+               subject: str, sender: str) -> None:
+    """Give a name to a reply card written without one. Only a card still
+    as GigaMail wrote it: one the user renamed is theirs. `updated_at` is
+    left alone, it says when the user last touched the card."""
+    marks = ",".join("?" * len(_NO_SUBJECT))
+    conn.execute(
+        "UPDATE tasks SET title=?, mail_subject=?, mail_from=? WHERE account_id=?"
+        " AND message_id=? AND kind='reply' AND mail_subject IS NULL"
+        f" AND mail_from IS NULL AND title IN ({marks})",
+        ((subject or sender)[:MAX_TITLE], subject or None, sender or None,
+         int(account_id), str(message_id), *_NO_SUBJECT))
+
+
 def reply_sent(account_id: Any, message_ids: Iterable[Any]) -> int:
     """A reply to these mails went out: their cards are done. Called from
     mail_router for every reply, whoever sent it. Never creates the store."""
@@ -467,7 +520,7 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
         if status == policy.EXECUTED and outcome in ("failed", "interrupted"):
             # Approved, but the reply did not leave: the mail is still to
             # answer (unless another draft for it went out, see below).
-            candidates.append((key, False, rec.get("preview") or {}))
+            candidates.append((key, False, rec.get("preview") or {}, str(args.get("folder") or "")))
         elif status == policy.EXECUTED:
             # "executed" means consumed, not delivered: the row gets that
             # status before the provider is called, and the outcome after.
@@ -481,19 +534,22 @@ def sync_reply_cards(now: Optional[float] = None) -> int:
                 status == policy.PENDING and rec.get("expires_at", 0) > now):
             answered.add(key)  # about to be sent, or still waiting for the user
         elif status == policy.REJECTED or status == policy.PENDING:
-            candidates.append((key, status == policy.REJECTED, rec.get("preview") or {}))
+            candidates.append((key, status == policy.REJECTED, rec.get("preview") or {},
+                               str(args.get("folder") or "")))
     written = 0
     due = date.fromtimestamp(now).isoformat()
     with _conn() as conn:
         seen = set()
-        for key, rejected, preview in candidates:
-            if key in answered or key in seen or _has_mail_card(conn, *key):
+        for key, rejected, preview, folder in candidates:
+            if key in answered or key in seen:
+                continue
+            subject, sender = _mail_named(key[0], key[1], folder, preview)
+            if _has_mail_card(conn, *key):
+                if subject or sender:
+                    _name_card(conn, key[0], key[1], subject, sender)
                 continue
             seen.add(key)
-            to = preview.get("replying_to") or {}
-            subject = _clean_text(to.get("subject"), 300)
-            sender = _clean_text(to.get("from"), 320)
-            title = subject or sender or "(no subject)"
+            title = subject or sender or _NO_SUBJECT[0]
             t = time.time()
             conn.execute(
                 "INSERT INTO tasks (title, kind, source, due_date, proposed, account_id,"
