@@ -42,17 +42,53 @@ function monthName(m, y) {
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
+// ── EVENT RANGE ──
+// Which days to ask the calendar for. The window asked for "today and the
+// next 60 days" whatever month was on screen: every day before today came
+// back empty, so an appointment of last week looked deleted, and so did
+// everything in the months before and after. The range now follows the
+// month shown: from the first day drawn in its grid to the last, and
+// always at least today plus 60 days, which the "upcoming" list reads.
+const UPCOMING_DAYS = 60;
+const MAX_RANGE_DAYS = 400;   // a year back or ahead; further than that asks nothing more
+function eventRange(year, month, today) {
+  const now = today || new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = (d) => Math.round((d - start) / 86400000);
+  // the grid shows up to six days of the month before and thirteen of the one after
+  const back = -days(new Date(year, month, 1 - 6));
+  const ahead = days(new Date(year, month + 1, 13));
+  return {
+    back: Math.min(MAX_RANGE_DAYS, Math.max(0, back)),
+    ahead: Math.min(MAX_RANGE_DAYS, Math.max(UPCOMING_DAYS, ahead)),
+  };
+}
+let _loadedRange = null;   // what _events covers; null until a load succeeds
+function rangeLoaded(want) {
+  return !!_loadedRange && want.back <= _loadedRange.back && want.ahead <= _loadedRange.ahead;
+}
+// Another month on screen: drawn from what is loaded when that covers it,
+// asked again when it does not.
+function showMonth() {
+  if (rangeLoaded(eventRange(_currentYear, _currentMonth))) renderCalendar();
+  else loadEvents();
+}
+// ── EVENT RANGE END ──
+
 async function loadEvents() {
   const list = document.getElementById('upcomingList');
   if (list) list.innerHTML = `<div class="loading">${T('loading','Caricamento…')}</div>`;
+  const want = eventRange(_currentYear, _currentMonth);
   try {
-    const r = await fetch(`${API}/calendar?days=60`);
+    const r = await fetch(`${API}/calendar?days=${want.ahead}&days_back=${want.back}`);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const data = await r.json();
     _events = Array.isArray(data) ? data : (data.value || data.items || []);
+    _loadedRange = want;
   } catch(err) {
     console.error('[CAL] loadEvents error:', err);
     _events = [];
+    _loadedRange = null;
     if (list) list.innerHTML = `<div class="loading">${T('error','Errore')}: ${esc(err.message)}</div>`;
   }
   renderUpcoming();
@@ -445,7 +481,7 @@ document.getElementById('btnDeleteEvent')?.addEventListener('click', async () =>
     if (_upcomingFilter !== 'all') {
       _currentYear  = new Date().getFullYear();
       _currentMonth = new Date().getMonth();
-      renderCalendar();
+      showMonth();
     }
     renderUpcoming();
   });
@@ -455,17 +491,17 @@ document.getElementById('btnDeleteEvent')?.addEventListener('click', async () =>
 document.getElementById('btnPrevMonth')?.addEventListener('click', () => {
   _currentMonth--;
   if (_currentMonth < 0) { _currentMonth = 11; _currentYear--; }
-  renderCalendar();
+  showMonth();
 });
 document.getElementById('btnNextMonth')?.addEventListener('click', () => {
   _currentMonth++;
   if (_currentMonth > 11) { _currentMonth = 0; _currentYear++; }
-  renderCalendar();
+  showMonth();
 });
 document.getElementById('btnToday')?.addEventListener('click', () => {
   _currentYear  = new Date().getFullYear();
   _currentMonth = new Date().getMonth();
-  renderCalendar();
+  showMonth();
 });
 document.getElementById('btnAddEvent')?.addEventListener('click', () => openEventModal());
 document.getElementById('btnRefreshCal')?.addEventListener('click', () => loadEvents());

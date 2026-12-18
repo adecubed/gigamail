@@ -25,6 +25,12 @@
   With the buttons taking the whole row, "Expired: copy the text and ask
   again" was squeezed into a column one word wide. It now moves to a row
   of its own when there is no room beside the buttons.
+- **Past appointments stay in the calendar.** The calendar window asked
+  only for today and the next 60 days, so an appointment vanished from
+  the month the day after it took place, as if it had been deleted, and
+  earlier and later months were always empty. Nothing was deleted: it was
+  not asked for. The window now loads the days of the month on screen,
+  whichever month that is, up to about a year back or ahead.
 - **A "to answer" card says which mail it is about.** When a reply
   written in the console's reply window was rejected or expired, its
   card on the board was titled "(no subject)", with nothing to tell the
