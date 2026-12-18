@@ -715,7 +715,7 @@ def test_an_extraction_that_overruns_the_deadline_ends_the_search_with_time(
     make(tmp_path, "slow.txt", "tax")
     release = threading.Event()
     monkeypatch.setattr(file_search.file_extractor, "extract_text",
-                        lambda *a, **k: (release.wait(30), ("tax", "text"))[1])
+                        lambda *a, **k: (release.wait(), ("tax", "text"))[1])
     monkeypatch.setattr(file_search, "MAX_SECONDS", 1)
     try:
         found = file_search.search(["tax"], [str(tmp_path)], clock=lambda: 0.0)

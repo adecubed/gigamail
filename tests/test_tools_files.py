@@ -513,7 +513,7 @@ def test_read_file_gives_up_when_the_extraction_is_slower_than_the_limit(world, 
     release = threading.Event()
 
     def slow(path, original_filename="", max_pdf_pages=0):
-        release.wait(5)
+        release.wait()  # until the test lets it go (see the abandoned extractions)
         return "late", "text"
     monkeypatch.setattr(tools_files.file_extractor, "extract_text", slow)
     monkeypatch.setattr(tools_files, "READ_TIMEOUT_SECONDS", 0.2)
@@ -646,7 +646,11 @@ def test_slow_extractions_do_not_pile_up(world, monkeypatch):
 
     def blocked(path, original_filename="", max_pdf_pages=0):
         started.append(path)
-        release.wait(10)
+        # No timeout of its own: the fake returns only when the test lets it
+        # go. With "wait(10)" a CI run on Windows saw it return at once and
+        # the read succeed, as if the ten seconds had gone by; a wait with
+        # no deadline cannot end early, whatever the machine's clock does.
+        release.wait()
         return "late", "text"
     monkeypatch.setattr(tools_files.file_extractor, "extract_text", blocked)
     monkeypatch.setattr(tools_files, "READ_TIMEOUT_SECONDS", 0.05)
