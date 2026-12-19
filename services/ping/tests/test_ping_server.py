@@ -3,6 +3,7 @@ import importlib
 import json
 import os
 import sys
+import types
 import uuid
 from pathlib import Path
 
@@ -181,7 +182,14 @@ def test_what_comes_from_a_notice_is_escaped_in_the_admin(server):
     assert "<script>alert(1)" not in page and "&lt;script&gt;" in page
 
 
-def test_too_many_requests_from_one_address(server):
+def test_too_many_requests_from_one_address(server, monkeypatch):
     app = server.app_module
+    # The limit counts per wall-clock minute: with the real clock, a run
+    # that crossed the turn of a minute started a new count and never
+    # reached the limit (204 instead of 429, seen in CI at hh:mm:00).
+    clock = types.SimpleNamespace(**{k: v for k, v in vars(app.time).items()
+                                     if not k.startswith("__")})
+    clock.time = lambda: 1_800_000_030.0
+    monkeypatch.setattr(app, "time", clock)
     codes = [ping(server).status_code for _ in range(app.RATE + 2)]
     assert codes[-1] == 429 and codes[0] == 204
