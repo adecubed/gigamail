@@ -99,7 +99,9 @@ Approval channels, strongest first:
 
 Whatever the channel, the approved request executes exactly the arguments
 frozen when it was created: account, recipients, folder, attachment
-hashes. Rejecting never needs any of them.
+hashes. When `send_mail` or `reply_mail` is called with a `request_id`
+and different arguments, the result says that they were ignored and
+names the ones that differ. Rejecting never needs any of them.
 
 Until v0.1.3 we listed "an agent with shell access can run the approval
 CLI" as a different threat model. **u/ranbuman** (r/mcp) pointed out that
