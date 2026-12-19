@@ -49,6 +49,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [An agent with its own email address, or one in your mailbox](https://gigamail.ai/blog/own-address-or-your-mailbox.html): two ways to give an agent email, its own address or your mailbox, and where the approval to send sits in each
 - [Google's Gemini agent flags urgent mail on its own and asks for a tap to send](https://gigamail.ai/blog/gemini-agent-tap-to-send.html): Google's Gemini agent surfaces urgent email unprompted and confirms sends with a 1-tap approval; what the announcement says and does not say, and how GigaMail's approval outside the agent differs
 - [GitLab pages carry hidden instructions addressed to AI agents](https://gigamail.ai/blog/gitlab-hidden-agent-instructions.html): a hidden block on GitLab 19.2+ pages addresses coding agents; what GitLab's merge requests say and how GigaMail handles hidden text in mail
 - [Six bugs fixed in GigaMail 0.6.10, and how each one showed up](https://gigamail.ai/blog/bugs-fixed-in-0-6-10.html): six bugs fixed in GigaMail 0.6.10 (agent bar without tools while the MCP server starts, "Done" when SMTP refused a recipient, Windows Hello cancelled by focus, folded attachment names, a to-do parser cutting words, key backups needing pysequoia 0.1.36)

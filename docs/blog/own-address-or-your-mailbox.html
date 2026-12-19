@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An agent with its own email address, or one in your mailbox</title>
+<meta name="description" content="Google's Gemini agent can get its own Workspace account and address, and AgentMail sells inboxes made for agents. GigaMail takes the other route: the agent works in your mailbox, and every send waits for you.">
+<meta name="theme-color" content="#fcf6fa">
+<link rel="canonical" href="https://gigamail.ai/blog/own-address-or-your-mailbox.html">
+<link rel="icon" href="../brand/gigamail.ico?v=2">
+<link rel="icon" type="image/png" sizes="96x96" href="../brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="../brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:url" content="https://gigamail.ai/blog/own-address-or-your-mailbox.html">
+<meta property="og:title" content="An agent with its own email address, or one in your mailbox">
+<meta property="og:description" content="Google's Gemini agent can get its own Workspace account and address, and AgentMail sells inboxes made for agents. GigaMail takes the other route: the agent works in your mailbox, and every send waits for you.">
+<meta property="og:image" content="https://gigamail.ai/social-card.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="An agent with its own email address, or one in your mailbox">
+<meta name="twitter:description" content="Google's Gemini agent can get its own Workspace account and address, and AgentMail sells inboxes made for agents. GigaMail takes the other route: the agent works in your mailbox, and every send waits for you.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card.png?v=5">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "@id": "https://gigamail.ai/blog/own-address-or-your-mailbox.html#article", "url": "https://gigamail.ai/blog/own-address-or-your-mailbox.html", "headline": "An agent with its own email address, or one in your mailbox", "description": "Google's Gemini agent can get its own Workspace account and address, and AgentMail sells inboxes made for agents. GigaMail takes the other route: the agent works in your mailbox, and every send waits for you.", "inLanguage": "en", "datePublished": "2026-12-19", "dateModified": "2026-12-19", "publisher": {"@type": "Organization", "name": "GigaMail", "url": "https://gigamail.ai/"}, "isPartOf": {"@type": "WebSite", "@id": "https://gigamail.ai/#website", "url": "https://gigamail.ai/", "name": "GigaMail"}, "about": {"@id": "https://gigamail.ai/#software"}}</script>
+<link rel="stylesheet" href="../fonts/poppins.css?v=1">
+<link rel="stylesheet" href="../fonts/space-grotesk.css?v=1">
+<link rel="stylesheet" href="../home.css?v=40">
+<link rel="stylesheet" href="../pages.css?v=1">
+<style>
+.post .wrap.narrow { max-width: 760px; }
+.post .hero.sub h1 { max-width: 24ch; }
+.post p, .post li { font-size: 1.02rem; line-height: 1.7; }
+.post section p { margin: 0 0 14px; }
+.post ul { padding-left: 22px; margin: 0 0 14px; }
+.post li { margin-bottom: 6px; }
+.post pre { background: var(--gm-fill); color: var(--gm-ink); border-radius: 12px; padding: 14px 16px; margin: 0 0 6px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.55; }
+.post .cap { font-size: 0.88rem; margin: 0 0 18px; }
+.post .fig { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 18px; }
+.post .fig .card { padding: 18px 20px; }
+.post .fig .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.post .fig .after .num { color: var(--gm-pink); }
+.post .fig p { font-size: 0.9rem; margin: 4px 0 0; }
+@media (max-width: 560px) { .post .fig { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/business/analytics.js"></script>
+<script type="module" src="/download-count.js"></script>
+<link rel="stylesheet" href="../shell.css?v=1">
+<link rel="stylesheet" href="../comic.css?v=4">
+</head>
+<body>
+
+<header class="site-head" style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="../" aria-label="GigaMail home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Star GigaMail on GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="../">Home</a><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../install.html">Install</a><a href="../security.html">Security</a><a href="../faq.html">FAQ</a><a href="../email-check.html">Email check</a><a href="../blog/">Blog</a><a href="../changelog.html">What's new</a></nav></details></span>
+    </div>
+  </header>
+
+<main class="subpage post">
+<section class="hero sub" aria-labelledby="t">
+  <div class="wrap narrow">
+    <p class="kicker"><a href="./">Blog</a> &middot; 19 December 2026</p>
+    <h1 id="t">An agent with its own email address, or <em>one in your mailbox.</em></h1>
+    <p class="lede">There are two ways to give an AI agent email. The agent gets an address of its own, or it works in the mailbox you already have. They answer different needs, and they differ most at the moment something is sent.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s1"><div class="wrap narrow">
+  <h2 id="s1">Route one: the agent has its own address</h2>
+  <p>On 8 October 2026 TechCrunch <a href="https://techcrunch.com/2026/10/08/google-brings-agentic-ai-to-gemini-starting-with-businesses/" rel="noopener">reported</a> that Google&rsquo;s Gemini agent, launching for businesses first, gets its own Workspace account, with its own email address and context, and is treated like another co-worker. People reach it by tagging it, emailing it, sharing with it or adding it to a group chat. As it acts, the article says, it writes an audit trail attributed to the agent rather than to a person. The article does not say whether the agent can send mail on its own, and it describes no approval step, so we say nothing about either.</p>
+  <p>The same idea, built for developers, is a startup product. TechCrunch <a href="https://techcrunch.com/2026/03/10/agentmail-raises-6m-to-build-an-email-service-for-ai-agents/" rel="noopener">covered</a> AgentMail on 10 March 2026, when it announced a $6 million seed round. It offers an API that lets an agent create its own inbox and hold two-way conversations: threading, labeling, searching, replying. The article lists safeguards: an agent inbox can send only 10 emails a day unless a person authenticates it, rate limits apply to unusual activity, bounce rates are monitored, and new accounts are sampled for sensitive keywords.</p>
+  <p>This route has a real strength. The agent writes as itself. Nobody mistakes its messages for yours, and whatever it gets wrong stays in an inbox that holds nothing of yours. If you want to build a product that sends and receives at scale, or an agent that does a job on its own, this is the natural shape.</p>
+</div></section>
+
+<section aria-labelledby="s2"><div class="wrap narrow">
+  <h2 id="s2">Route two: the agent works in your mailbox</h2>
+  <p>Many people do not want a new colleague. They want help with the mail they already get: find the thread, summarise it, draft the answer. The mail is in a mailbox they have used for years, and the people writing to them wrote to that address. An agent with its own address cannot read any of it, unless someone forwards it there.</p>
+  <p>The cost is that an agent in your mailbox writes as you. A reply it sends comes from your address, with your name, to someone who trusts it because it is you. That is why GigaMail keeps the send out of the agent&rsquo;s hands. As <a href="https://github.com/adecubed/gigamail/blob/main/SECURITY.md" rel="noopener">SECURITY.md</a> describes it, <code>send_mail</code> and <code>reply_mail</code> only store a request. The request runs when a person approves it outside the agent, with exactly the account, recipients and attachments frozen when it was created. Approving from the command line, or from any process through the console&rsquo;s API, asks for Windows Hello or Touch ID each time (a PIN on Linux); a click in a GigaMail console window carries a secret that only the console&rsquo;s own windows hold. A process can open the prompt, and only the person at the machine can satisfy it. If the machine has no such prompt and no PIN is set, approval is refused.</p>
+  <p>We looked at the same question in two recent launches: <a href="./dotmail-reply-without-asking.html">OpenAI&rsquo;s Dotmail</a>, which can send without asking once you have told it to, and <a href="./gemini-agent-tap-to-send.html">Google&rsquo;s Gemini agent</a>, which asks for a tap. Those agents work in your mail too. The own-address route changes who is speaking, not whether a send needs an approval.</p>
+</div></section>
+
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">What each route does not solve</h2>
+  <ul>
+    <li><strong>Hostile mail reaches both.</strong> An agent that reads messages from strangers reads text that may try to steer it, whatever address it reads from. With an address of its own the damage stays in that inbox, unless the agent can also reach your data some other way. In your mailbox, the damage that matters is a send or a delete, and those wait for you. GigaMail does not make the agent immune to a hostile message.</li>
+    <li><strong>An approval can be given without reading.</strong> A person who approves a draft without reading it approves whatever was drafted. Approving from Telegram is opt-in, and SECURITY.md calls it weaker than Windows Hello, since Telegram can be open on the same PC for weeks.</li>
+    <li><strong>An <code>auto</code> reply rule sends without a person.</strong> It is approved once, by a person, and applies later.</li>
+    <li><strong>GigaMail has no view of other agents.</strong> It covers the mailbox it is connected to. It does not see or limit what an agent with its own Workspace account or its own inbox does.</li>
+  </ul>
+  <p>So the question to ask is not which route is safer in general. Ask whose name goes on the message, and who has to say yes before it goes out. If the answer is the agent&rsquo;s own name and no one in particular, route one fits. If it is your name, put the yes where the agent cannot give it.</p>
+</div></section>
+
+<section><div class="wrap narrow">
+  <p class="muted note">GigaMail is open source (AGPL-3.0). Sources, opened on 19 December 2026: Sarah Perez, TechCrunch, 8 October 2026; Ram Iyer, TechCrunch, 10 March 2026. GigaMail <code>SECURITY.md</code>, &ldquo;Approval requires a human&rdquo; and the Telegram approval notes; <code>CHANGELOG.md</code>, v0.1.4 and v0.2.0. Both routes are described from those pages only, and details may have changed since.</p>
+</div></section>
+</main>
+
+
+<footer class="site-foot" style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">The inbox that has it all. Even your AI agent.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Product</b><a href="../features.html">Features</a><a href="../console.html">Console</a><a href="../#download">Download</a><a href="../security.html">Security</a><a href="../email-check.html">Email check</a><a href="../mail-city.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Resources</b><a href="../changelog.html">What's new</a><a href="../blog/">Blog</a><a href="../install.html">Install</a><a href="../#setup-mcp">Developers (MCP)</a><a href="../mcp-map.html">MCP map</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Compare</b><a href="../gigamail-vs-agentmail.html">vs AgentMail</a><a href="../gigamail-vs-composio.html">vs Composio</a><a href="../gigamail-vs-copilot.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Legal</b><a href="../terms.html">Terms of Service</a><a href="../privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">License</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contact</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Report a bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span>EN · <a href="../it.html" hreflang="it" lang="it">IT</a> · <a href="../zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
+</body>
+</html>
