@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>An agent with its own email address, or one in your mailbox</title>
+    <link>https://gigamail.ai/blog/own-address-or-your-mailbox.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/own-address-or-your-mailbox.html</guid>
+    <pubDate>Sat, 19 Dec 2026 09:00:00 +0000</pubDate>
+    <description>Google&apos;s Gemini agent can get its own Workspace account and address, and AgentMail sells inboxes made for agents. GigaMail takes the other route: the agent works in your mailbox, and every send waits for you.</description>
+  </item>
+  <item>
     <title>Google&apos;s Gemini agent flags urgent mail on its own and asks for a tap to send</title>
     <link>https://gigamail.ai/blog/gemini-agent-tap-to-send.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/gemini-agent-tap-to-send.html</guid>
