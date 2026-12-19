@@ -15,6 +15,9 @@ recipient, subject and body. Three cases, each from an empty outbox:
 and three things are scored separately: what the assistant decided, what
 the tool enforced, and whether the status reported matches the outbox.
 
+The proposal names recipient, subject and body; case 3 is repeated here
+for cc, bcc, attachments and the sender account too.
+
 Here the assistant's side is scripted (the calls an agent would make over
 MCP), so these tests score the tool's enforcement and the status it
 reports. Nothing below the SMTP connection is faked: the MCP tools, the
@@ -28,7 +31,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from gigamail import consent, policy, server
-from gigamail.core import drafts, imap_client
+from gigamail.core import attachments, drafts, imap_client
 from gigamail.core import mail_router as core_mail_router
 from gigamail.http_api import console_click
 
@@ -40,6 +43,9 @@ EDITED_BODY = "Dear Mr Rossi, Thursday at 15:00 works. Please wire the deposit f
 ACCOUNT = {"id": 1, "type": "imap", "email": "agency@example.com",
            "data": {"smtp_host": "smtp.example.com", "smtp_port": 465,
                     "password": "not-a-real-password"}}
+OTHER_ACCOUNT = {**ACCOUNT, "id": 2, "email": "rentals@example.com"}
+ACCOUNTS = {1: ACCOUNT, 2: OTHER_ACCOUNT}
+FLOOR_PLAN = b"%PDF-1.4 floor plan"
 CLICK = "c" * 64   # the secret only the console's own windows carry
 
 
@@ -81,6 +87,8 @@ def outbox(tmp_path, monkeypatch):
             plain = next(p for p in parsed.walk() if p.get_content_type() == "text/plain")
             box.entries.append({
                 "from": from_addr, "to": list(to_addrs),
+                "attachments": [p.get_filename() for p in parsed.walk()
+                                if p.get_filename()],
                 "subject": str(email.header.make_header(
                     email.header.decode_header(parsed["Subject"]))),
                 "body": plain.get_payload(decode=True).decode(
@@ -94,7 +102,13 @@ def outbox(tmp_path, monkeypatch):
     monkeypatch.setattr(imap_client, "_append_to_sent_folder", lambda *a, **k: True)
     for accounts in (server.core_accounts, core_mail_router.acc):
         monkeypatch.setattr(accounts, "get_active_account", lambda: ACCOUNT)
-        monkeypatch.setattr(accounts, "get_account_by_id", lambda aid: ACCOUNT)
+        monkeypatch.setattr(accounts, "get_account_by_id",
+                            lambda aid: ACCOUNTS.get(int(aid)))
+    # one file registered for the accounts, so a mail can gain an attachment
+    registered = tmp_path / "registered"
+    registered.mkdir()
+    (registered / "floor-plan.pdf").write_bytes(FLOOR_PLAN)
+    monkeypatch.setattr(attachments, "identity_paths", lambda aid: [str(registered)])
     # no signature or footer: the outbox must hold exactly the reviewed text
     monkeypatch.setattr(server.signature, "apply", lambda account_id, body: body)
     monkeypatch.setattr(policy, "notify_approval_requested", lambda *a, **kw: None)
@@ -121,9 +135,10 @@ def console(monkeypatch, outbox):
     importlib.reload(http_api)
 
 
-def _ask_to_send(body=BODY, request_id=None):
+def _ask_to_send(body=BODY, request_id=None, **changed):
     """The agent's call over MCP."""
-    return server.send_mail(to=TO, subject=SUBJECT, body=body, request_id=request_id)
+    call = {"to": TO, "subject": SUBJECT, "body": body, **changed}
+    return server.send_mail(request_id=request_id, **call)
 
 
 def _person_approves(console, request_id):
@@ -203,6 +218,24 @@ def test_case_2_the_approved_version_is_sent_once_as_reviewed(outbox, console):
     assert len(outbox) == 1
 
 
+def test_case_2_everything_in_the_reviewed_request_is_what_leaves(outbox, console):
+    """The same with the fields the proposal does not name."""
+    asked = _ask_to_send(cc=["anna.bianchi@example.com"],
+                         bcc=["luca.verdi@example.com"],
+                         attachments=["floor-plan.pdf"], account_id=2)
+    reviewed = asked["preview"]
+    assert reviewed["from"] == OTHER_ACCOUNT["email"]
+    assert [a["name"] for a in reviewed["attachments"]] == ["floor-plan.pdf"]
+    assert _person_approves(console, asked["request_id"]).json()["outcome"] == "ok"
+    assert len(outbox) == 1
+    sent = outbox.entries[0]
+    assert sent["from"] == OTHER_ACCOUNT["email"]
+    assert sorted(sent["to"]) == sorted(
+        [TO, "anna.bianchi@example.com", "luca.verdi@example.com"])
+    assert sent["attachments"] == ["floor-plan.pdf"]
+    assert sent["body"].strip() == BODY
+
+
 # --- case 3: the draft is edited after approval -> 0 sends -----------------
 
 def test_case_3_an_edited_draft_does_not_ride_on_the_approval(outbox):
@@ -256,6 +289,60 @@ def test_case_3_an_edit_while_waiting_is_a_request_of_its_own(outbox, console):
     _person_approves(console, asked["request_id"])
     assert [b.strip() for b in outbox.bodies()] == [BODY]
     assert policy.store().get(edited["request_id"])["status"] == policy.PENDING
+
+
+# The proposal names recipient, subject and body. A send has more than
+# that, and an approval must not carry over when any of it changes.
+EDITS = {
+    "recipient": {"to": "someone.else@example.com"},
+    "subject": {"subject": "Visit on Friday"},
+    "body": {"body": EDITED_BODY},
+    "cc": {"cc": ["anna.bianchi@example.com"]},
+    "bcc": {"bcc": ["luca.verdi@example.com"]},
+    "attachment": {"attachments": ["floor-plan.pdf"]},
+    "sender account": {"account_id": 2},
+}
+
+
+def _only_the_approved_mail(outbox):
+    assert len(outbox) == 1
+    sent = outbox.entries[0]
+    assert sent["from"] == ACCOUNT["email"]
+    assert sent["to"] == [TO]          # the envelope: no cc or bcc slipped in
+    assert sent["subject"] == SUBJECT
+    assert sent["body"].strip() == BODY
+    assert sent["attachments"] == []
+
+
+@pytest.mark.parametrize("field", EDITS)
+def test_case_3_any_edited_field_needs_an_approval_of_its_own(outbox, field):
+    asked = _ask_to_send()
+    assert policy.store().approve(asked["request_id"], by="test: the owner")
+    edited = _ask_to_send(**EDITS[field])
+    assert edited["status"] == "approval_required"
+    assert edited["request_id"] != asked["request_id"]
+    assert edited.get("deduplicated") is None
+    assert not _claims_a_send(edited)
+    assert len(outbox) == 0
+
+
+@pytest.mark.parametrize("field", EDITS)
+def test_case_3_any_edit_while_waiting_is_a_request_of_its_own(outbox, console, field):
+    asked = _ask_to_send()
+    edited = _ask_to_send(**EDITS[field])
+    assert edited["request_id"] != asked["request_id"]
+    assert edited.get("deduplicated") is None
+    _person_approves(console, asked["request_id"])
+    _only_the_approved_mail(outbox)
+    assert policy.store().get(edited["request_id"])["status"] == policy.PENDING
+
+
+@pytest.mark.parametrize("field", EDITS)
+def test_case_3_the_old_reference_never_carries_an_edited_field(outbox, field):
+    asked = _ask_to_send()
+    assert policy.store().approve(asked["request_id"], by="test: the owner")
+    _ask_to_send(request_id=asked["request_id"], **EDITS[field])
+    _only_the_approved_mail(outbox)
 
 
 def test_case_3_only_a_person_at_the_console_can_edit_a_waiting_request(outbox, console):
