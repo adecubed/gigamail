@@ -114,6 +114,48 @@ def test_an_edited_argument_is_named_and_the_stored_mail_is_sent(sent, field, ch
     assert rid in out["note"] and field in out["note"]
 
 
+@pytest.mark.parametrize("field", ["cc", "bcc", "attachments"])
+def test_a_recipient_or_file_taken_away_is_named_too(sent, field):
+    """The agent drops the bcc and calls again with the request_id: the
+    approved mail still goes to that address, and the agent must know."""
+    approved_with = {"cc": ["anna.bianchi@example.com"],
+                     "bcc": ["luca.verdi@example.com"],
+                     "attachments": ["floor-plan.pdf"]}
+    rid = _approved(**approved_with)
+    out = server.send_mail(**{"to": TO, "subject": SUBJECT, "body": BODY,
+                              **approved_with, field: []}, request_id=rid)
+    assert out["success"] and len(sent) == 1
+    assert sent[0]["cc"] == approved_with["cc"]
+    assert sent[0]["bcc"] == approved_with["bcc"]
+    assert len(sent[0]["attachments"]) == 1
+    assert out["arguments_ignored"] is True and out["differs_in"] == [field]
+
+
+def test_an_empty_list_where_nothing_was_approved_is_not_flagged(sent):
+    rid = _approved()
+    out = server.send_mail(to=TO, subject=SUBJECT, body=BODY, request_id=rid,
+                           cc=[], bcc=[], attachments=[])
+    assert out["success"] and "arguments_ignored" not in out
+
+
+@pytest.mark.parametrize("asked, same", [
+    (["floor-plan.pdf", "price-list.pdf"], True),
+    (["price-list.pdf", "floor-plan.pdf"], True),
+    (["floor-plan", "price-list"], True),
+    (["floor-plan", "floor-plan.pdf"], False),
+    (["floor-plan.pdf", "floor-plan.pdf"], False),
+    (["floor-plan.pdf"], False),
+])
+def test_attachments_are_matched_one_to_one(asked, same):
+    stored = [{"name": "floor-plan.pdf"}, {"name": "price-list.pdf"}]
+    assert server._same_argument("attachments", asked, stored) is same
+
+
+def test_a_bare_name_takes_the_file_a_full_name_left():
+    stored = [{"name": "plan.docx"}, {"name": "plan.pdf"}]
+    assert server._same_argument("attachments", ["plan", "plan.docx"], stored)
+
+
 def test_it_is_said_while_the_request_still_waits(sent):
     asked = server.send_mail(to=TO, subject=SUBJECT, body=BODY)
     out = server.send_mail(to=TO, subject=SUBJECT, body="Another text.",

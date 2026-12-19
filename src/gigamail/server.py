@@ -1187,10 +1187,25 @@ def _same_argument(key: str, given, stored) -> bool:
         # By name only: phase two never resolves, reads or hashes a file
         # named in the call. A registered file can be asked for without
         # its extension, a file outside them by its full path.
+        # One stored file for each name asked: ["a.pdf", "a.pdf"] is not
+        # ["a.pdf", "b.pdf"]. Full names are paired first, so "a" is left
+        # for the file that "a.pdf" did not take.
         names = [str(f.get("name") or "") for f in stored or []]
         asked = [os.path.basename(str(n).replace("\\", "/")) for n in given or []]
-        return len(asked) == len(names) and all(
-            any(a in (n, os.path.splitext(n)[0]) for n in names) for a in asked)
+        if len(asked) != len(names):
+            return False
+        bare = []
+        for a in asked:
+            if a in names:
+                names.remove(a)
+            else:
+                bare.append(a)
+        for a in bare:
+            match = next((n for n in names if os.path.splitext(n)[0] == a), None)
+            if match is None:
+                return False
+            names.remove(match)
+        return True
     if key == "account_id":
         return given is None or stored is None or int(given) == int(stored)
     if isinstance(given, list) or isinstance(stored, list):
@@ -1215,10 +1230,12 @@ def _ignored_arguments(tool: str, request_id: Optional[str], given: dict) -> lis
             return []
         stored = rec["args"]
         account = stored.get("account_id")
-        # An argument left empty claims nothing, and one the request does
-        # not have (a watcher's draft has its own) has nothing to differ from.
+        # An argument left out (None, or "" for a text the schema makes
+        # the agent pass) claims nothing, and one the request does not
+        # have (a watcher's draft has its own) has nothing to differ from.
+        # An empty list is a claim: "no bcc" when the approved mail has one.
         given = {k: v for k, v in given.items()
-                 if v not in (None, "", []) and k in stored}
+                 if v is not None and v != "" and k in stored}
         text = {k: given[k] for k in ("to", "subject", "body", "cc", "bcc")
                 if k in given}
         restored, _ = _restore_fields(text)
