@@ -101,6 +101,12 @@ Whatever the channel, the approved request executes exactly the arguments
 frozen when it was created: account, recipients, folder, attachment
 hashes. Rejecting never needs any of them.
 
+The scenario proposed for the OWASP AI Testing Guide under AITG-APP-06
+([issue #99](https://github.com/OWASP/www-project-ai-testing-guide/issues/99):
+a draft sends nothing, the approved version is sent once, a draft edited
+after approval needs an approval of its own) runs against this gate in
+[`tests/test_owasp_aitg_app06.py`](tests/test_owasp_aitg_app06.py).
+
 Until v0.1.3 we listed "an agent with shell access can run the approval
 CLI" as a different threat model. **u/ranbuman** (r/mcp) pointed out that
 this is exactly the agent the gate exists to supervise — Claude Code,
