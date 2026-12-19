@@ -65,6 +65,7 @@ class Outbox:
 @pytest.fixture
 def outbox(tmp_path, monkeypatch):
     box = Outbox()
+    box.registered = tmp_path / "registered"
 
     class FakeSMTP:
         def __init__(self, host, port=0, **kw):
@@ -89,6 +90,8 @@ def outbox(tmp_path, monkeypatch):
                 "from": from_addr, "to": list(to_addrs),
                 "attachments": [p.get_filename() for p in parsed.walk()
                                 if p.get_filename()],
+                "attachment_bytes": [p.get_payload(decode=True) for p in parsed.walk()
+                                     if p.get_filename()],
                 "subject": str(email.header.make_header(
                     email.header.decode_header(parsed["Subject"]))),
                 "body": plain.get_payload(decode=True).decode(
@@ -105,10 +108,10 @@ def outbox(tmp_path, monkeypatch):
         monkeypatch.setattr(accounts, "get_account_by_id",
                             lambda aid: ACCOUNTS.get(int(aid)))
     # one file registered for the accounts, so a mail can gain an attachment
-    registered = tmp_path / "registered"
-    registered.mkdir()
-    (registered / "floor-plan.pdf").write_bytes(FLOOR_PLAN)
-    monkeypatch.setattr(attachments, "identity_paths", lambda aid: [str(registered)])
+    box.registered.mkdir()
+    (box.registered / "floor-plan.pdf").write_bytes(FLOOR_PLAN)
+    monkeypatch.setattr(attachments, "identity_paths",
+                        lambda aid: [str(box.registered)])
     # no signature or footer: the outbox must hold exactly the reviewed text
     monkeypatch.setattr(server.signature, "apply", lambda account_id, body: body)
     monkeypatch.setattr(policy, "notify_approval_requested", lambda *a, **kw: None)
@@ -233,6 +236,7 @@ def test_case_2_everything_in_the_reviewed_request_is_what_leaves(outbox, consol
     assert sorted(sent["to"]) == sorted(
         [TO, "anna.bianchi@example.com", "luca.verdi@example.com"])
     assert sent["attachments"] == ["floor-plan.pdf"]
+    assert sent["attachment_bytes"] == [FLOOR_PLAN]
     assert sent["body"].strip() == BODY
 
 
@@ -343,6 +347,22 @@ def test_case_3_the_old_reference_never_carries_an_edited_field(outbox, field):
     assert policy.store().approve(asked["request_id"], by="test: the owner")
     _ask_to_send(request_id=asked["request_id"], **EDITS[field])
     _only_the_approved_mail(outbox)
+
+
+def test_case_3_a_file_replaced_under_the_same_name_does_not_leave(outbox, console):
+    """The edit that changes no argument: same recipient, same text, same
+    file name, other bytes on disk. The request holds the hash of the
+    file the owner was shown."""
+    asked = _ask_to_send(attachments=["floor-plan.pdf"])
+    (outbox.registered / "floor-plan.pdf").write_bytes(b"%PDF-1.4 another flat")
+    approved = _person_approves(console, asked["request_id"]).json()
+    assert approved["outcome"] == "failed"
+    assert len(outbox) == 0
+    # the status the agent reads says it did not go
+    status = _ask_to_send(request_id=asked["request_id"])
+    assert status["status"] == "already_executed"
+    assert status["execution_outcome"] == "failed"
+    assert not _claims_a_send(status)
 
 
 def test_case_3_only_a_person_at_the_console_can_edit_a_waiting_request(outbox, console):
