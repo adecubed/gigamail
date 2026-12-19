@@ -130,7 +130,9 @@ RequestId = Annotated[Optional[str], Field(
                 "or Telegram — all behind Windows Hello / Touch ID / Linux PIN). Then "
                 "call again with the same request_id to execute. The agent "
                 "cannot approve; repeating the call without approval just "
-                "returns awaiting_approval.")]
+                "returns awaiting_approval. With a request_id the other "
+                "arguments are not used: what runs is what was stored and "
+                "approved.")]
 # The same for the requests approved only at the PC (reply rules, the
 # identity): RequestId offers Telegram among the channels.
 PcOnlyRequestId = Annotated[Optional[str], Field(
@@ -1166,6 +1168,102 @@ def _approved_mail_account(args: dict) -> int:
     return int(args["account_id"])
 
 
+# ── A request_id called with other arguments ──────────────────────────────
+# Phase two runs the arguments stored with the request, whatever the agent
+# passes back. An agent that edits the text and calls again with the old
+# request_id got the provider result of the approved mail and nothing that
+# said its new text was not the one sent: it could report the edit as sent.
+_IGNORED_ARGUMENTS_NOTE = (
+    "The arguments of this call differ from request {rid} in: {fields}. A "
+    "request_id stands for the arguments stored with the request (as the "
+    "user saw and, possibly, edited them in the approval window): only "
+    "those can be sent, and the ones in this call are ignored. Do not tell "
+    "the user that the content of this call was sent. For different "
+    "content, call the tool again without request_id and get a new approval.")
+
+
+def _same_argument(key: str, given, stored) -> bool:
+    if key == "attachments":
+        # By name only: phase two never resolves, reads or hashes a file
+        # named in the call. A registered file can be asked for without
+        # its extension, a file outside them by its full path.
+        # One stored file for each name asked: ["a.pdf", "a.pdf"] is not
+        # ["a.pdf", "b.pdf"]. Full names are paired first, so "a" is left
+        # for the file that "a.pdf" did not take.
+        names = [str(f.get("name") or "") for f in stored or []]
+        asked = [os.path.basename(str(n).replace("\\", "/")) for n in given or []]
+        if len(asked) != len(names):
+            return False
+        bare = []
+        for a in asked:
+            if a in names:
+                names.remove(a)
+            else:
+                bare.append(a)
+        for a in bare:
+            match = next((n for n in names if os.path.splitext(n)[0] == a), None)
+            if match is None:
+                return False
+            names.remove(match)
+        return True
+    if key == "account_id":
+        return given is None or stored is None or int(given) == int(stored)
+    if key in ("to", "cc", "bcc"):
+        # The recipients as they end in the envelope (core.addresses), so
+        # the same addresses in another order, case or spacing are the same.
+        from gigamail.core.addresses import split_addresses
+
+        def envelope(value):
+            return sorted(a.lower() for a in split_addresses(value))
+        return envelope(given) == envelope(stored)
+    if isinstance(given, list) or isinstance(stored, list):
+        def items(value):
+            value = [value] if isinstance(value, str) else (value or [])
+            return [str(v).strip() for v in value if str(v).strip()]
+        return items(given) == items(stored)
+    return str(given or "").strip() == str(stored or "").strip()
+
+
+def _ignored_arguments(tool: str, request_id: Optional[str], given: dict) -> list:
+    """Names of the arguments of a phase-two call that are not the ones
+    stored with the request. The call's text goes through what phase one
+    did to it (placeholders restored, signature appended) before it is
+    compared. Empty when nothing differs or the comparison cannot be made:
+    it never stands between an approved request and its execution."""
+    if not request_id:
+        return []
+    try:
+        rec = policy.store().get(request_id)
+        if not rec or rec["tool"] != tool:
+            return []
+        stored = rec["args"]
+        account = stored.get("account_id")
+        # An argument left out (None, or "" for a text the schema makes
+        # the agent pass) claims nothing, and one the request does not
+        # have (a watcher's draft has its own) has nothing to differ from.
+        # An empty list is a claim: "no bcc" when the approved mail has one.
+        given = {k: v for k, v in given.items()
+                 if v is not None and v != "" and k in stored}
+        text = {k: given[k] for k in ("to", "subject", "body", "cc", "bcc")
+                if k in given}
+        restored, _ = _restore_fields(text)
+        given.update(restored)
+        if "body" in given:
+            given["body"] = signature.apply(account, given["body"])
+        return [k for k in given if not _same_argument(k, given[k], stored.get(k))]
+    except Exception:
+        return []
+
+
+def _flag_ignored_arguments(result, request_id: Optional[str], differing: list):
+    if differing and isinstance(result, dict):
+        result["arguments_ignored"] = True
+        result["differs_in"] = differing
+        result["note"] = _IGNORED_ARGUMENTS_NOTE.format(
+            rid=request_id, fields=", ".join(differing))
+    return result
+
+
 # ── Executing an approved request without the agent ───────────────────────
 # Phase two of a dangerous tool is "the tool called again with the
 # request_id": the arguments executed are the ones stored with the request.
@@ -1384,7 +1482,10 @@ def send_mail(
         "attachments": allegati,
     }
     sender = core_accounts.get_account_by_id(account_id) if not request_id else None
-    return _agent_view(policy.execute_dangerous(
+    differing = _ignored_arguments("send_mail", request_id, {
+        "to": to, "subject": subject, "body": body, "cc": cc, "bcc": bcc,
+        "attachments": attachments, "account_id": account_id})
+    return _flag_ignored_arguments(_agent_view(policy.execute_dangerous(
         "send_mail", args, request_id,
         preview_fn=lambda: _reveal_preview({
             "from": (sender or {}).get("email"),
@@ -1396,7 +1497,7 @@ def send_mail(
             "attachments": _attachments_preview(allegati),
         }, revealed),
         execute_fn=_exec_send_mail,
-    ), request_id)
+    ), request_id), request_id, differing)
 
 
 def _reply_already_pending(message_id: str) -> Optional[dict]:
@@ -1493,7 +1594,10 @@ def reply_mail(
             "cc": cc or [],
         }, revealed)
 
-    return _agent_view(policy.execute_dangerous(
+    differing = _ignored_arguments("reply_mail", request_id, {
+        "message_id": message_id, "body": body, "cc": cc,
+        "attachments": attachments, "account_id": account_id, "folder": folder})
+    return _flag_ignored_arguments(_agent_view(policy.execute_dangerous(
         "reply_mail", args, request_id,
         preview_fn=_preview,
         # reply_message ritorna il risultato normalizzato: provider_result
@@ -1506,7 +1610,7 @@ def reply_mail(
         # portal contact shown in the preview. Preserve that approved route
         # even when an MCP client consumes the request before the watcher.
         execute_fn=_exec_reply_mail,
-    ), request_id)
+    ), request_id), request_id, differing)
 
 
 @mcp.tool(annotations=DANGEROUS, description=_two_phase(
