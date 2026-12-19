@@ -1208,6 +1208,14 @@ def _same_argument(key: str, given, stored) -> bool:
         return True
     if key == "account_id":
         return given is None or stored is None or int(given) == int(stored)
+    if key in ("to", "cc", "bcc"):
+        # The recipients as they end in the envelope (core.addresses), so
+        # the same addresses in another order, case or spacing are the same.
+        from gigamail.core.addresses import split_addresses
+
+        def envelope(value):
+            return sorted(a.lower() for a in split_addresses(value))
+        return envelope(given) == envelope(stored)
     if isinstance(given, list) or isinstance(stored, list):
         def items(value):
             value = [value] if isinstance(value, str) else (value or [])

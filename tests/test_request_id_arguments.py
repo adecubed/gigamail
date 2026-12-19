@@ -156,6 +156,23 @@ def test_a_bare_name_takes_the_file_a_full_name_left():
     assert server._same_argument("attachments", ["plan", "plan.docx"], stored)
 
 
+def test_the_same_recipients_written_another_way_are_not_flagged(sent):
+    both = "mario.rossi@example.com, anna.bianchi@example.com"
+    rid = _approved(to=both, cc=["luca.verdi@example.com", "paola.neri@example.com"])
+    out = server.send_mail(to="Anna.Bianchi@example.com,mario.rossi@example.com",
+                           subject=SUBJECT, body=BODY, request_id=rid,
+                           cc=["paola.neri@example.com", " luca.verdi@example.com"])
+    assert out["success"] and sent[0]["to"] == both
+    assert "arguments_ignored" not in out
+
+
+def test_one_recipient_fewer_is_still_named(sent):
+    rid = _approved(to="mario.rossi@example.com, anna.bianchi@example.com")
+    out = server.send_mail(to="mario.rossi@example.com", subject=SUBJECT,
+                           body=BODY, request_id=rid)
+    assert out["arguments_ignored"] is True and out["differs_in"] == ["to"]
+
+
 def test_it_is_said_while_the_request_still_waits(sent):
     asked = server.send_mail(to=TO, subject=SUBJECT, body=BODY)
     out = server.send_mail(to=TO, subject=SUBJECT, body="Another text.",
