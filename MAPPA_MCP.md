@@ -30,8 +30,10 @@ NOT execute; it returns a full preview plus an **inert** `request_id` (valid for
 15 minutes, `GIGAMAIL_APPROVAL_TTL`). Approval happens **out of band** — console,
 CLI or Telegram, behind Windows Hello / Touch ID — never through the agent: the agent
 shows the preview, waits for the human to approve, then calls the same tool again with
-the `request_id`. What runs is the approved payload, not the one the agent passes back;
-an approved request that has not run yet can be revoked.
+the `request_id`. What runs is the approved payload, not the one the agent passes back:
+when `send_mail` or `reply_mail` is called with a `request_id` and different arguments,
+the result says so (`arguments_ignored`, `differs_in`, `note`). An approved request that
+has not run yet can be revoked.
 
 ---
 
@@ -197,7 +199,9 @@ esegue e restituisce un'anteprima completa più un `request_id` **inerte** (vali
 15 minuti, `GIGAMAIL_APPROVAL_TTL`). L'approvazione avviene **fuori banda** — console,
 CLI o Telegram, dietro Windows Hello / Touch ID — mai attraverso l'agente: l'agente
 mostra l'anteprima, aspetta che l'umano approvi, poi richiama lo stesso tool con il
-`request_id`. Viene eseguito il payload approvato, non quello ripassato dall'agente;
+`request_id`. Viene eseguito il payload approvato, non quello ripassato dall'agente
+(se `send_mail` o `reply_mail` ricevono un `request_id` con argomenti diversi, il
+risultato lo dice: `arguments_ignored`, `differs_in`, `note`);
 una richiesta approvata e non ancora eseguita si può revocare.
 
 ---

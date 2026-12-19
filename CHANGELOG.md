@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fix: the agent is told when its new text was not the one sent.**
+  An approved request sends what you approved, whatever the agent
+  passes afterwards. But an agent that changed the mail and called
+  `send_mail` or `reply_mail` again with the approved `request_id` got
+  back a plain "sent", and could tell you the changed mail had gone. The
+  result now says that the arguments of the call were ignored and names
+  the ones that differ (recipient, subject, body, cc, bcc, attachments,
+  account), also when the request is still waiting or you rewrote the
+  text yourself in the approval window. What is sent does not change.
 - **Fix: Add account ignored the ports of a custom server.** The
   console's Add account window has IMAP Port and SMTP Port fields, but
   saving sent no port, so the server used 993 and 465. A server on other
