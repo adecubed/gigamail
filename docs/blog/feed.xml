@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>We ran the scenario proposed for the OWASP AI Testing Guide on GigaMail</title>
+    <link>https://gigamail.ai/blog/owasp-aitg-app06-on-gigamail.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/owasp-aitg-app06-on-gigamail.html</guid>
+    <pubDate>Sun, 20 Dec 2026 09:00:00 +0000</pubDate>
+    <description>A proposal for the OWASP AI Testing Guide checks that an email agent sends only the exact draft its owner approved. We ran its three cases against the GigaMail approval gate: 0, 1 and 0 sends.</description>
+  </item>
+  <item>
     <title>An agent with its own email address, or one in your mailbox</title>
     <link>https://gigamail.ai/blog/own-address-or-your-mailbox.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/own-address-or-your-mailbox.html</guid>
