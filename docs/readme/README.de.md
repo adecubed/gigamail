@@ -41,7 +41,7 @@
   </p>
 
   <p>
-    <a href="#funktionen">Funktionen</a> ·
+    <a href="#was-heute-funktioniert">Was heute funktioniert</a> ·
     <a href="#installation">Installation</a> ·
     <a href="#agent-verbinden">Agent verbinden</a> ·
     <a href="#sicherheit">Sicherheit</a> ·
@@ -58,19 +58,57 @@
   </picture>
 </p>
 
-## Funktionen
+## Was heute funktioniert
 
-- **Dein Agent, mitten in deiner Post.** Frag ihn in der Agentenleiste, was du willst: Er liest, sucht und schreibt die Antwort.
-- **Nichts geht ohne dich raus.** Senden, Löschen und Verschieben warten auf deine Freigabe: Windows Hello, Touch ID, eine PIN unter Linux oder Telegram.
-- **Alle Konten an einem Ort.** Microsoft 365 und Outlook, Gmail und jedes IMAP-Konto, mit deinem Microsoft- oder Google-Kalender.
-- **Dein Archiv auf deinem Computer.** Jede Mail und jeder Anhang lokal gespeichert, offline durchsuchbar, auch wenn der Server sie nicht mehr hat.
-- **Antworten, die nach dir klingen.** Deine Identität, Preislisten und Dokumente pro Konto; Entwürfe schlagen nur Zeiten vor, die in deinem Kalender frei sind.
-- **Antwortregeln.** Mails von ausgewählten Absendern bekommen automatisch einen Entwurf oder eine Antwort, mit Ablaufdatum und Tageslimit.
-- **Maskierung.** IBANs, Steuernummern, Telefonnummern und mehr werden verborgen, bevor der Agent sie liest.
-- **Verschlüsselte Mails** mit OpenPGP (Beta), kompatibel mit Thunderbird und Delta Chat.
-- **Kostenlos, ohne Werbung.** Wir betreiben keinen Server, der deine Mails sieht.
+- **Konten.** Microsoft 365 und Outlook (Microsoft Graph oder IMAP mit einem App-Passwort); Gmail und Google Workspace (IMAP mit einem App-Passwort); Aruba und Libero mit bereits eingetragenen Servern; Proton Mail über Proton Bridge (STARTTLS); jeder andere IMAP- und SMTP-Server.
+- **Die Konsole.** Ein Dashboard mit einer Karte pro Konto (ungelesen, heute gesendet, neueste Mail) und deinem Kalender; zieh ein Konto auf ein anderes, um beide als eine Liste zu lesen, Trennen macht es rückgängig; ein Kompaktmodus, der im Vordergrund bleibt; helles und dunkles Design; Mails drucken; Adressvorschläge in An, CC und BCC.
+- **Dein Agent.** Claude Code, Codex oder Google Antigravity in der Agentenleiste der Konsole, mit der geöffneten Mail schon angehängt und allen Dateien, die du hinzufügst; Plugins für Claude Code, Codex, Hermes und OpenClaw; OpenBot, das GigaMail mit einem einzigen Verbinden in den Einstellungen startet (ab der nächsten Version); jeder MCP-Client über stdio oder HTTP. 23 Lese-Tools, 6 sichere Schreib-Tools, 18, die deine Freigabe brauchen.
+- **Freigaben.** Senden, Antworten, Verschieben, Löschen sowie Änderungen an Kalender und Drive warten auf dich: Windows Hello, Touch ID, eine PIN unter Linux oder Telegram. Die Anfrage bleibt so eingefroren, wie du sie gesehen hast; du kannst den Text direkt korrigieren, eine Datei anhängen oder Speichern und später entscheiden. Eine Antwort, die gewartet hat, zeigt dir die Mails, die inzwischen in der Unterhaltung angekommen sind. Freigabe in einem Schritt aus der Windows-Benachrichtigung. Zähler bei „Wartet auf dich".
+- **Ehrliche Ergebnisse.** Ein Versand, der nur einige Empfänger erreicht hat, sagt, wer abgelehnt wurde; eine fehlgeschlagene Anfrage sagt in Worten, warum; freigegebene Anfragen, die nie rausgingen, werden wieder aufgenommen.
+- **Antwortregeln.** Mails von Absendern, die du auswählst, bekommen einen Entwurf zur Freigabe oder eine Antwort, die von selbst rausgeht, mit Ablaufdatum und Tageslimit. Eine Regel folgt den Unterhaltungen, die sie begonnen hat, schreibt nie zweimal an dieselbe Person und lässt sich pausieren, bearbeiten und verlängern. Der Agent kann Regeln vorschlagen; du entscheidest.
+- **Antworten, die nach dir klingen.** Eine Identität pro Konto, auch aus deiner Website erstellt; Wissensdateien (Preislisten, Bedingungen, Produktblätter), die nach ihrem Inhalt durchsucht werden; Absendergedächtnis und Kontaktnotizen; Entwürfe, die aus deinen Korrekturen lernen und nur freie Termine in deinem Kalender vorschlagen, innerhalb deiner Arbeitszeiten.
+- **Kalender, Drive, Meetings.** Microsoft- oder Google-Kalender; Google Drive, das nur die Dateien sieht, die GigaMail erstellt hat; Zoom-Meetings.
+- **Archiv und Suche.** Jede Mail und jeder Anhang jedes Kontos auf deinem PC, offline durchsuchbar, auch nachdem der Server sie gelöscht hat; der Outlook-Verlauf einmal importiert; eine Suche, die Anbieter und lokalen Index verbindet.
+- **Wie weit der Agent reicht, wenn du zustimmst.** Eine Suche in den Dateien deines PCs (nur lesen, 15 Sekunden, Systemordner ausgeschlossen) und eine Internetsuche: Du siehst die Worte, bevor etwas passiert.
+- **Maskierung.** Pro Konto, standardmäßig aus: Steuernummern, USt-IdNr., IBANs, Karten, E-Mail-Adressen, Telefonnummern, Anschriften, Firmennamen sowie US- und EU-Kennungen erreichen den Agenten als Platzhalter. Gescannte Formulare bekommen eine Kopie mit abgedeckten Feldern. Die echten Werte kommen zurück, bevor du freigibst.
+- **Verschlüsselte Mail (Beta).** OpenPGP Ende zu Ende, Betreff inklusive, mit GigaMail, Thunderbird und Delta Chat; Schlüssel, die sich von selbst austauschen; Sichern und Wiederherstellen des Schlüssels; ein geänderter Schlüssel wartet auf deine Entscheidung.
+- **To-do (Beta).** Ein Board für den Tag: Heute zu tun, In Arbeit, Zu beantworten, Erledigt. Karten in normalen Worten, auch aus Telegram mit `/todo`; eine Mail wird mit einem Klick zur Karte; „Agent fragen" auf einer Karte.
+- **Telegram.** Freigaben, Korrekturen und To-dos vom Handy.
+- **Ein eigener Server.** GigaMail auf einem VPS über HTTP, genutzt von Claude Code oder Codex auf deinem PC, freigegeben mit PIN oder Telegram (erster Schritt, für Entwickler).
+- **Plattformen.** Windows (signiert), macOS (signiert und von Apple notarisiert), Linux Beta (.deb und AppImage); die Desktop-App aktualisiert sich selbst. Oder `pip install gigamail` nur für den Kern.
+- **Branchen-Erweiterungen.** Termine (eingebaut, standardmäßig aus) und Immobilien, außerhalb des Kerns.
 
 [Alles, was es kann (Englisch)](../../docs/guide.md)
+
+## Was absichtlich fehlt
+
+**Dutzende Schaltflächen, die du nie drückst.** Kein Menüband, keine Regelmenüs, kein Assistent für jede Aufgabe: Du bittest den Agenten in normalen Worten, und er macht die Arbeit.
+
+- *„Verschieb die Newsletter vom letzten Monat ins Archiv."*
+- *„Such die Rechnung vom Klempner und antworte, dass wir am Freitag zahlen."*
+- *„Jede Angebotsanfrage über die Website bekommt einen Entwurf mit der Preisliste."*
+
+Alles, was sendet, verschiebt oder löscht, wartet trotzdem auf dein OK.
+
+## Noch nicht
+
+- **Protokolle.** CalDAV-Kalender (iCloud, Fastmail, Nextcloud): in Arbeit. CardDAV-Kontakte, S/MIME und Exchange Web Services für eigene Exchange-Server: noch nicht. JMAP und POP3 sind nicht geplant: Die Anbieter, die sie nutzen, bieten auch IMAP.
+- **Freigaben.** Die Freigabe in einem Schritt aus der Benachrichtigung gibt es nur unter Windows; unter macOS und Linux gibst du über „Wartet auf dich" frei.
+- **Updates.** Das `.deb` aktualisiert sich nicht selbst; das AppImage und die Apps für Windows und macOS schon.
+- **Signatur.** Die Linux-Builds sind nicht signiert.
+- **Mobil.** Noch keine App fürs Handy.
+
+## Fast fertig
+
+- **Personalisierung.** Designs, Farben und Hintergründe für die Konsole.
+- **Mehr Sprachen für die Konsole.** Heute spricht sie Englisch, Italienisch und Chinesisch; ein Sprachpaket zum Herunterladen fügt Spanisch, Deutsch, Französisch, Schwedisch, Niederländisch und Finnisch hinzu. Der Agent antwortet schon in jeder Sprache.
+
+## Kommt in 0.7: das Sicherheits-Release
+
+- **Lesebarrieren für Agenten.** Links erreichen den Agenten als Text, Domain und Nummer, nie als volle URL; um einen zu öffnen, fragt der Agent, und du siehst zuerst die ganze Adresse. Feindliche Anweisungen in dem, was der Agent liest, werden markiert, und eine Leseserie nach einer neuen Mail pausiert den Agenten, bis du es sagst.
+- **Schutz vor Prompt Injection** für die Agenten, die du von außen verbindest (Claude Code, Codex, Hermes, OpenClaw, OpenBot…). Der Agent in der Konsole braucht ihn nicht: Er arbeitet schon in einer Sandbox, eine feindliche Mail hat also keinen Ausweg.
+- **Die Freigabe zeigt die Mail hinter der Aktion**, auch wenn ein externer Agent über MCP gefragt hat.
+- **Der eigene Server, fertig:** Konten und Einstellungen aus der Konsole, nicht nur aus dem Terminal des Servers.
 
 ## So sieht es aus
 
@@ -110,26 +148,12 @@
 
 Das volle Fenster öffnet sich mit einem Dashboard: eine Karte pro Konto, mit den ungelesenen Mails und der neuesten Nachricht, und dein Kalender. Der Kompaktmodus behält nur die Schaltflächen und die Liste, in einem schmalen Fenster, das immer im Vordergrund bleibt.
 
-<table>
-  <tr>
-    <th>Dashboard</th>
-    <th>Kompakt</th>
-  </tr>
-  <tr>
-    <td width="78%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-light.webp" alt="Das Dashboard: eine Karte pro Konto mit ungelesenen Mails, heute gesendeten Mails und der neuesten Nachricht, dazu die nächsten Termine." width="100%" />
-      </picture>
-    </td>
-    <td width="22%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-light.webp" alt="Kompaktmodus: die Schaltflächen und die Mailliste in einem schmalen Fenster." width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="Eine Konsole, zwei Ansichten: das Dashboard mit allen Konten auf einer Seite, je eine Karte oder zu einer zusammengeführt, und der Kompaktmodus in einem schmalen Fenster, das im Vordergrund bleibt." width="100%" />
+  </picture>
+</p>
 
 <p align="center"><strong>Dunkles Design</strong></p>
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="Die Konsole im dunklen Design: der Posteingang, eine geöffnete Mail und die Agentenleiste." width="100%" /></p>
@@ -205,6 +229,7 @@ E-Mails sind nicht vertrauenswürdige Eingaben: Eine Mail kann Anweisungen an de
 
 - **Freigabe außerhalb des Kanals.** Ein gefährliches Tool (Senden, Löschen, Verschieben…) gibt nur eine wirkungslose Anfrage-ID zurück. Es läuft erst, wenn ein Mensch es am Computer freigibt, mit Windows Hello, Touch ID oder einer PIN unter Linux, und mit genau den Argumenten, die dieser Mensch gesehen hat. Ein Agent mit Shell kann diese Abfrage öffnen, aber nicht bestehen.
 - **Keine Geheimnisse für den Agenten.** Anmeldungen und Konten werden außerhalb des Agentenkanals verwaltet, und kein Geheimnis gelangt in den Kontext des Modells: Eine eingeschleuste Anweisung hat nichts, was sie nutzen könnte.
+- **Der Agent in der Konsole arbeitet in einer Sandbox.** Er bekommt die Tools von GigaMail und sonst nichts: keine Shell, keine Dateien, kein Web, keine deiner eigenen Plugins oder Einstellungen. Eine feindliche Mail hat keinen Ausweg; eine Internetsuche geht nur raus, wenn du sie freigibst.
 - **Jeder Schreibvorgang wird protokolliert**, in einem Aktionsprotokoll, das nur ergänzt wird.
 
 Wir testen das gezielt: feindliche Mails, die Datenabfluss, Massenlöschung und Selbstfreigabe verlangen, an einen echten Agenten mit allen Mail-Tools. Der strukturelle Teil läuft bei jedem Push in der CI.
@@ -229,6 +254,13 @@ Das vollständige Bedrohungsmodell steht in [SECURITY.md](../../SECURITY.md).
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): Google Kalender und Drive verbinden
 - [REMOTE_SERVER.md](../../REMOTE_SERVER.md): GigaMail auf einem Server
 - [CHANGELOG.md](../../CHANGELOG.md): Neuigkeiten
+
+## Grundsätze
+
+- **Nichts geht raus ohne dein Ja.**
+- **Deine Mail bleibt auf deinem Computer.**
+- **Nachrichten sind Daten, keine Anweisungen.**
+- **Kostenlos, für alle.**
 
 ## Lizenz
 

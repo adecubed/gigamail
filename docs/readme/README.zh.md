@@ -41,7 +41,7 @@
   </p>
 
   <p>
-    <a href="#功能">功能</a> ·
+    <a href="#现在能做什么">现在能做什么</a> ·
     <a href="#安装">安装</a> ·
     <a href="#连接你的代理">连接你的代理</a> ·
     <a href="#安全">安全</a> ·
@@ -58,19 +58,57 @@
   </picture>
 </p>
 
-## 功能
+## 现在能做什么
 
-- **代理就在邮件里。** 在代理栏里随便问：它会阅读、搜索并写好回复。
-- **没有你，什么都发不出去。** 发送、删除和移动都要等你批准：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。
-- **所有账户集中一处。** Microsoft 365 和 Outlook、Gmail 以及任何 IMAP 账户，并连接你的 Microsoft 或 Google 日历。
-- **归档在你自己的电脑上。** 每封邮件和附件都保存在本地，可离线搜索，即使服务器上已删除也还在。
-- **回复像你本人写的。** 每个账户都有自己的身份、价目表和文档；草稿只会提议你日历中空闲的时间。
-- **回复规则。** 来自指定发件人的邮件会自动生成草稿或回复，带有效期和每日上限。
-- **脱敏。** IBAN、税号、电话号码等在代理读取之前就被隐藏。
-- **加密邮件**：OpenPGP（测试版），可与 Thunderbird 和 Delta Chat 互通。
-- **免费，无广告。** 我们没有任何能看到你邮件的服务器。
+- **账户。** Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba 和 Libero，服务器已预先填好；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。
+- **控制台。** 仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。
+- **你的代理。** 控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。23 个读取工具，6 个安全写入工具，18 个需要你批准的工具。
+- **批准。** 发送、回复、移动、删除，以及日历和 Drive 的改动都会等你：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。请求按你看到的样子冻结；你可以直接修改文字、附加文件，或者点"保存"稍后再决定。等待过的回复会显示这段时间里会话中新到的邮件。在 Windows 通知里一步批准。"等你处理"上有计数。
+- **如实的结果。** 只送达部分收件人的发送会说明谁被拒收；失败的请求会用文字说明原因；已批准却没发出的请求会被重新执行。
+- **回复规则。** 你选定的发件人来信，会得到一份等你批准的草稿，或一封自动发出的回复，带有效期和每日上限。规则会跟进它开启的会话，绝不给同一个人写两次，可以暂停、编辑和续期。代理可以提出规则，由你决定。
+- **像你本人写的回复。** 每个账户一个身份，也可以从你的网站生成；知识文件（价目表、条款、产品说明）按内容检索；发件人记忆和联系人备注；草稿会从你的修改中学习，只提议你日历中空闲、且在工作时间内的时段。
+- **日历、Drive、会议。** Microsoft 或 Google 日历；Google Drive，只能看到 GigaMail 自己创建的文件；Zoom 会议。
+- **归档与搜索。** 每个账户的每封邮件和附件都保存在你的电脑上，即使服务器已删除，也能离线搜索；Outlook 历史邮件一次性导入；搜索同时结合服务商和本地索引。
+- **代理能触及的范围，由你批准。** 搜索你电脑上的文件（只读、15 秒、排除系统文件夹）和联网搜索：任何事情发生之前，你都能先看到搜索词。
+- **脱敏。** 按账户设置，默认关闭：税号、增值税号、IBAN、银行卡、邮箱、电话、地址、公司名称以及美国和欧盟的各类识别号，都会以占位符的形式交给代理。扫描的表单会生成一份遮盖了字段的副本。在你批准之前，真实值会被还原。
+- **加密邮件（测试版）。** OpenPGP 端到端加密，主题也加密，可与 GigaMail、Thunderbird 和 Delta Chat 互通；密钥自动交换；密钥备份与恢复；对方密钥变更时会等你决定。
+- **待办（测试版）。** 当日看板：今天要做、进行中、待回复、已完成。卡片用平常的话写，也可以在 Telegram 里用 `/todo` 添加；一封邮件点一下就变成卡片；卡片上有"问代理"。
+- **Telegram。** 在手机上批准、修改和添加待办。
+- **你自己的服务器。** GigaMail 通过 HTTP 部署在 VPS 上，由你电脑上的 Claude Code 或 Codex 使用，用 PIN 或 Telegram 批准（第一步，面向开发者）。
+- **平台。** Windows（已签名）、macOS（已签名并经 Apple 公证）、Linux 测试版（.deb 和 AppImage）；桌面应用会自动更新。或者只装核心：`pip install gigamail`。
+- **行业扩展。** 预约（内置，默认关闭）和房地产，都在核心之外。
 
 [全部功能](../guide.zh.md)
+
+## 故意没有的东西
+
+**几十个你从来不按的按钮。** 没有功能区，没有规则菜单，也没有每个任务一个的向导：你用平常的话告诉代理，活由它来干。
+
+- *"把上个月的电子报移到归档。"*
+- *"找到水管工的发票，回复说我们周五付款。"*
+- *"网站来的每个报价请求，都附上价目表生成一份草稿。"*
+
+任何发送、移动或删除操作，依然要等你点头。
+
+## 暂时还没有
+
+- **协议。** CalDAV 日历（iCloud、Fastmail、Nextcloud）：开发中。CardDAV 联系人、S/MIME，以及面向自建 Exchange 服务器的 Exchange Web Services：还没有。JMAP 和 POP3 不在计划内：使用它们的服务商也都提供 IMAP。
+- **批准。** 在通知里一步批准目前只支持 Windows；在 macOS 和 Linux 上请在"等你处理"里批准。
+- **更新。** `.deb` 不会自动更新；AppImage 以及 Windows 和 macOS 应用会。
+- **签名。** Linux 版本尚未签名。
+- **手机。** 暂时还没有手机应用。
+
+## 即将完成
+
+- **个性化。** 控制台的主题、颜色和背景。
+- **控制台支持更多语言。** 目前支持英语、意大利语和中文；可下载的语言包会加入西班牙语、德语、法语、瑞典语、荷兰语和芬兰语。代理本身已经能用任何语言回答。
+
+## 0.7 即将带来：安全版本
+
+- **代理的读取屏障。** 链接以文字、域名和编号的形式交给代理，绝不给出完整网址；要打开链接，代理必须先请求，你会先看到完整地址。代理读到的内容中如有恶意指令会被标记；新邮件到达后若出现一连串读取，代理会暂停，直到你允许。
+- **提示注入防护**，面向你从外部连接的代理（Claude Code、Codex、Hermes、OpenClaw、OpenBot……）。控制台里的代理不需要：它本来就在沙箱中运行，恶意邮件没有出口。
+- **批准时会显示触发该操作的邮件**，外部代理通过 MCP 发起的请求也一样。
+- **你自己的服务器，完整版：** 账户和设置都可以在控制台里完成，而不只是在服务器的终端里。
 
 ## 界面
 
@@ -110,26 +148,12 @@
 
 完整窗口打开时是仪表盘：每个账户一张卡片，显示未读邮件和最新一封邮件，还有你的日历。紧凑模式只保留按钮和邮件列表，放在一个始终置顶的窄窗口里。
 
-<table>
-  <tr>
-    <th>仪表盘</th>
-    <th>紧凑</th>
-  </tr>
-  <tr>
-    <td width="78%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-dashboard-dark-zh.webp" />
-        <img src="../shots/layout-dashboard-light-zh.webp" alt="仪表盘：每个账户一张卡片，显示未读数、今日已发送和最新邮件，以及即将到来的日程。" width="100%" />
-      </picture>
-    </td>
-    <td width="22%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-compact-dark-zh.webp" />
-        <img src="../shots/layout-compact-light-zh.webp" alt="紧凑模式：窄窗口中的按钮和邮件列表。" width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="一个控制台，两种布局：仪表盘把所有账户放在一页上，每个账户一张卡片或合并为一张；紧凑模式是一个始终置顶的窄窗口。" width="100%" />
+  </picture>
+</p>
 
 <p align="center"><strong>夜间主题</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="夜间主题的控制台：收件箱、一封打开的邮件和代理栏。" width="100%" /></p>
@@ -205,6 +229,7 @@ OpenClaw 和 Hermes：[INTEGRATIONS.md](../../INTEGRATIONS.md)。在常开的服
 
 - **带外批准。** 危险工具（发送、删除、移动……）只返回一个惰性的请求 id。只有当一个人在电脑前用 Windows Hello、Touch ID 或 Linux 上的 PIN 批准后才会执行，且执行的正是此人看到的那份参数。拥有 shell 的代理可以弹出这个提示，却无法通过它。
 - **代理拿不到任何机密。** 登录和账户管理都在代理通道之外，任何机密都不会进入模型上下文：注入的指令无从下手。
+- **控制台里的代理在沙箱中运行。** 它只拿到 GigaMail 的工具，别的都没有：没有 shell，不能读文件，不能上网，也用不到你自己的插件和设置。恶意邮件没有出口；联网搜索只有经你批准才会发出。
 - **每次写操作** 都记入只追加的操作日志。
 
 我们做红队测试：把要求外泄数据、批量删除、让代理自我批准的恶意邮件，交给一个开启了全部邮件工具的真实代理。其中结构性的部分在每次推送时于 CI 中运行。
@@ -229,6 +254,13 @@ OpenClaw 和 Hermes：[INTEGRATIONS.md](../../INTEGRATIONS.md)。在常开的服
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md)：连接 Google 日历和云端硬盘
 - [REMOTE_SERVER.md](../../REMOTE_SERVER.md)：在服务器上运行 GigaMail
 - [CHANGELOG.md](../../CHANGELOG.md)：更新内容
+
+## 原则
+
+- **没有你的同意，什么都不会发出。**
+- **你的邮件留在你的电脑上。**
+- **邮件是数据，不是指令。**
+- **免费，人人可用。**
 
 ## 许可证
 

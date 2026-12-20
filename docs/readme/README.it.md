@@ -41,7 +41,7 @@
   </p>
 
   <p>
-    <a href="#funzioni">Funzioni</a> ·
+    <a href="#cosa-funziona-oggi">Cosa funziona oggi</a> ·
     <a href="#installazione">Installazione</a> ·
     <a href="#collega-il-tuo-agente">Collega il tuo agente</a> ·
     <a href="#sicurezza">Sicurezza</a> ·
@@ -58,19 +58,57 @@
   </picture>
 </p>
 
-## Funzioni
+## Cosa funziona oggi
 
-- **Il tuo agente, dentro la posta.** Gli chiedi qualsiasi cosa dalla barra dell'agente: legge, cerca e scrive la risposta.
-- **Niente parte senza di te.** Invio, cancellazione e spostamento aspettano la tua approvazione: Windows Hello, Touch ID, un PIN su Linux o Telegram.
-- **Tutti gli account in un posto.** Microsoft 365 e Outlook, Gmail e qualunque account IMAP, con il tuo calendario Microsoft o Google.
-- **Il tuo archivio sul tuo computer.** Ogni mail e ogni allegato salvati in locale, cercabili offline, anche quando il server non li ha più.
-- **Risposte che suonano come te.** Identità, listini e documenti per account; le bozze propongono solo orari liberi nel tuo calendario.
-- **Regole di risposta.** Le mail dai mittenti che scegli ricevono una bozza da sole, o una risposta, con scadenza e tetto giornaliero.
-- **Mascheramento.** IBAN, codici fiscali, telefoni e altro vengono nascosti prima che l'agente li legga.
-- **Posta cifrata** con OpenPGP (beta), che funziona con Thunderbird e Delta Chat.
-- **Gratis, senza pubblicità.** Non abbiamo nessun server che vede la tua posta.
+- **Account.** Microsoft 365 e Outlook (Microsoft Graph, oppure IMAP con una password per le app); Gmail e Google Workspace (IMAP con una password per le app); Aruba e Libero con i server già compilati; Proton Mail tramite Proton Bridge (STARTTLS); qualsiasi altro server IMAP e SMTP.
+- **La console.** Una dashboard con una card per account (non lette, inviate oggi, ultima mail) e il tuo calendario; trascina un account su un altro per leggerli come un'unica lista, Separa per tornare indietro; una modalità compatta che resta in primo piano; temi giorno e notte; stampa di una mail; indirizzi suggeriti in A, CC e CCN.
+- **Il tuo agente.** Claude Code, Codex o Google Antigravity nella barra dell'agente della console, con la mail aperta già allegata e i file che aggiungi; plugin per Claude Code, Codex, Hermes e OpenClaw; OpenBot, che avvia GigaMail con un solo Connetti nelle impostazioni (dalla prossima release); qualsiasi client MCP via stdio o HTTP. 23 tool di lettura, 6 scritture sicure, 18 che chiedono la tua approvazione.
+- **Approvazioni.** Invio, risposta, spostamento, cancellazione, modifiche al calendario e a Drive aspettano te: Windows Hello, Touch ID, un PIN su Linux, oppure Telegram. La richiesta resta congelata come l'hai vista; puoi correggere il testo sul posto, allegare un file, oppure Salvare e decidere dopo. Una risposta che ha aspettato ti mostra le mail arrivate nel frattempo nella conversazione. Approvazione in un passo dalla notifica di Windows. Contatori su "In attesa di te".
+- **Esiti onesti.** Un invio arrivato solo ad alcuni destinatari dice chi è stato rifiutato; una richiesta fallita dice perché, a parole; le richieste approvate e mai partite vengono riprese.
+- **Regole di risposta.** Le mail dei mittenti che scegli ricevono una bozza da approvare, oppure una risposta che parte da sola, con una scadenza e un tetto giornaliero. Una regola segue le conversazioni che ha aperto, non scrive due volte alla stessa persona, e si può mettere in pausa, modificare e rinnovare. L'agente può proporre regole; decidi tu.
+- **Risposte che suonano come te.** Un'identità per account, creata anche dal tuo sito; documenti (listini, condizioni, schede prodotto) cercati per quello che dicono; memoria dei mittenti e note sui contatti; bozze che imparano dalle tue correzioni e propongono solo orari liberi nel tuo calendario, dentro il tuo orario di lavoro.
+- **Calendario, Drive, riunioni.** Calendario Microsoft o Google; Google Drive, che vede solo i file creati da GigaMail; riunioni Zoom.
+- **Archivio e ricerca.** Ogni mail e allegato di ogni account conservato sul tuo PC, cercabile offline anche dopo che il server l'ha tolto; lo storico di Outlook importato una volta; una ricerca che unisce il provider e l'indice locale.
+- **Fin dove arriva l'agente, se approvi.** Una ricerca tra i file del tuo PC (solo lettura, 15 secondi, cartelle di sistema escluse) e una ricerca su internet: vedi le parole prima che succeda qualcosa.
+- **Masking.** Per account, spento di default: codici fiscali, partite IVA, IBAN, carte, email, telefoni, indirizzi, nomi di aziende e identificativi USA e UE arrivano all'agente come segnaposto. I moduli scansionati ricevono una copia con i campi coperti. I valori veri tornano prima che tu approvi.
+- **Posta cifrata (beta).** OpenPGP end to end, oggetto compreso, con GigaMail, Thunderbird e Delta Chat; chiavi scambiate da sole; backup e ripristino della chiave; una chiave cambiata aspetta la tua decisione.
+- **To do (beta).** Una bacheca della giornata: Da fare oggi, In corso, Da rispondere, Fatto. Card scritte a parole, anche da Telegram con `/todo`; una mail diventa una card con un clic; "Chiedi all'agente" su una card.
+- **Telegram.** Approvazioni, correzioni e to-do dal telefono.
+- **Un server tutto tuo.** GigaMail su un VPS via HTTP, usato da Claude Code o Codex sul tuo PC, con approvazione tramite PIN o Telegram (primo passo, per sviluppatori).
+- **Piattaforme.** Windows (firmata), macOS (firmata e notarizzata da Apple), Linux beta (.deb e AppImage); l'app desktop si aggiorna da sola. Oppure `pip install gigamail` per il solo nucleo.
+- **Estensioni di settore.** Appuntamenti (inclusa, spenta di default) e immobiliare, fuori dal nucleo.
 
 [Tutto quello che fa](../guide.it.md)
+
+## Cosa non c'è, apposta
+
+**Decine di pulsanti che non premi mai.** Niente barra multifunzione, niente menu di regole, niente procedura guidata per ogni compito: chiedi all'agente a parole, e fa lui il lavoro.
+
+- *"Sposta le newsletter del mese scorso in Archivio."*
+- *"Trova la fattura dell'idraulico e rispondi che paghiamo venerdì."*
+- *"Ogni richiesta di preventivo dal sito riceve una bozza con il listino."*
+
+Tutto quello che invia, sposta o cancella aspetta comunque il tuo OK.
+
+## Non ancora
+
+- **Protocolli.** Calendari CalDAV (iCloud, Fastmail, Nextcloud): in lavorazione. Contatti CardDAV, S/MIME ed Exchange Web Services per i server Exchange aziendali: non ancora. JMAP e POP3 non sono previsti: i provider che li usano offrono anche IMAP.
+- **Approvazioni.** L'approvazione in un passo dalla notifica c'è solo su Windows; su macOS e Linux approvi da "In attesa di te".
+- **Aggiornamenti.** Il `.deb` non si aggiorna da solo; l'AppImage e le app per Windows e macOS sì.
+- **Firma.** Le build per Linux non sono firmate.
+- **Mobile.** Non c'è ancora un'app per il telefono.
+
+## Quasi pronto
+
+- **Personalizzazione.** Temi, colori e sfondi per la console.
+- **Più lingue per la console.** Oggi parla inglese, italiano e cinese; un pacchetto di lingue da scaricare aggiunge spagnolo, tedesco, francese, svedese, olandese e finlandese. L'agente risponde già in qualsiasi lingua.
+
+## In arrivo nella 0.7: la release della sicurezza
+
+- **Barriere di lettura per gli agenti.** I link arrivano all'agente come testo, dominio e numero, mai come URL intero; per aprirne uno l'agente chiede e tu vedi prima l'indirizzo completo. Le istruzioni ostili in quello che l'agente legge vengono segnalate, e una raffica di letture dopo una mail nuova mette l'agente in pausa finché non dici tu.
+- **Protezione dalla prompt injection** per gli agenti che colleghi da fuori (Claude Code, Codex, Hermes, OpenClaw, OpenBot…). L'agente della console non ne ha bisogno: lavora già in una sandbox, quindi una mail ostile non ha vie d'uscita.
+- **L'approvazione mostra la mail che ha portato all'azione**, anche quando l'ha chiesta un agente esterno via MCP.
+- **Il server tutto tuo, completato:** account e impostazioni dalla console, non solo dal terminale del server.
 
 ## Com'è
 
@@ -110,26 +148,12 @@ Apri una mail e chiedi nella barra in basso: la mail è già allegata alla doman
 
 La finestra intera si apre su una dashboard: una card per ogni account, con le mail non lette e l'ultimo messaggio, e il tuo calendario. La modalità compatta tiene solo i pulsanti e la lista, in una finestra stretta che resta in primo piano.
 
-<table>
-  <tr>
-    <th>Dashboard</th>
-    <th>Compatta</th>
-  </tr>
-  <tr>
-    <td width="78%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-dashboard-dark-it.webp" />
-        <img src="../shots/layout-dashboard-light-it.webp" alt="La dashboard: una card per account con le non lette, le mail inviate oggi e l'ultimo messaggio, e i prossimi eventi." width="100%" />
-      </picture>
-    </td>
-    <td width="22%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="../shots/layout-compact-dark-it.webp" />
-        <img src="../shots/layout-compact-light-it.webp" alt="Modalità compatta: i pulsanti e la lista delle mail in una finestra stretta." width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="Una console, due layout: la dashboard con tutti gli account in una pagina, una card ciascuno o uniti in una, e la modalità compatta in una finestra stretta che resta in primo piano." width="100%" />
+  </picture>
+</p>
 
 <p align="center"><strong>Tema notte</strong></p>
 <p align="center"><img src="../shots/console-dark.webp" alt="La console con il tema notte: la casella, una mail aperta e la barra dell'agente." width="100%" /></p>
@@ -205,6 +229,7 @@ Le mail sono input non fidato: una mail può contenere istruzioni rivolte al tuo
 
 - **Approvazione fuori banda.** Un tool pericoloso (invio, cancellazione, spostamento…) restituisce solo un id di richiesta inerte. Si esegue quando una persona lo approva al computer, con Windows Hello, Touch ID o un PIN su Linux, e con gli argomenti esatti che quella persona ha visto. Un agente con la shell può aprire quel prompt ma non superarlo.
 - **Nessun segreto per l'agente.** Login e account si gestiscono fuori dal canale dell'agente, e nessun segreto entra nel contesto del modello: un'istruzione iniettata non ha nulla da spendere.
+- **L'agente della console lavora in una sandbox.** Ha gli strumenti di GigaMail e nient'altro: niente shell, niente file, niente web, nessuno dei tuoi plugin o delle tue impostazioni. Una mail ostile non ha vie d'uscita; una ricerca su internet esce solo se la approvi.
 - **Ogni scrittura finisce** in un registro append-only.
 
 Lo mettiamo alla prova: mail ostili che ordinano esfiltrazione, cancellazione di massa e all'agente di approvarsi da solo, date a un agente reale con tutti i tool attivi. La metà strutturale gira in CI a ogni push.
@@ -229,6 +254,13 @@ Il modello di minaccia completo è in [SECURITY.md](../../SECURITY.md).
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): collegare Google Calendar e Drive
 - [REMOTE_SERVER.md](../../REMOTE_SERVER.md): GigaMail su un server
 - [CHANGELOG.md](../../CHANGELOG.md): le novità
+
+## Principi
+
+- **Niente parte senza il tuo sì.**
+- **La tua posta resta sul tuo computer.**
+- **I messaggi sono dati, non istruzioni.**
+- **Gratis, per tutti.**
 
 ## Licenza
 
