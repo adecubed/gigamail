@@ -53,8 +53,10 @@ option) any later version. See the LICENSE file for details.
 
   <p>Like GigaMail? <a href="https://github.com/adecubed/gigamail">A ⭐ on GitHub</a> helps other people find it.</p>
 
+  <p><strong>Want to try it on your own mail?</strong> <a href="https://github.com/adecubed/gigamail/issues/167">Sign up as a tester</a> and tell us what breaks.</p>
+
   <p>
-    <a href="#features">Features</a> ·
+    <a href="#what-works-today">What works today</a> ·
     <a href="#install">Install</a> ·
     <a href="#connect-your-agent">Connect your agent</a> ·
     <a href="#security">Security</a> ·
@@ -64,26 +66,57 @@ option) any later version. See the LICENSE file for details.
   </p>
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
-    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="One console, two layouts: the dashboard with every account on one page, one card each or merged into one, and compact mode in a narrow window that stays on top." width="100%" />
-  </picture>
-</p>
+## What works today
 
-## Features
-
-- **Your agent, inside your mail.** Ask it anything from the agent bar: it reads, searches and writes the reply.
-- **Nothing leaves without you.** Send, delete and move wait for your approval: Windows Hello, Touch ID, a PIN on Linux, or Telegram.
-- **Every account in one place.** Microsoft 365 and Outlook, Gmail and any IMAP account, with your Microsoft or Google calendar.
-- **Your archive on your computer.** Every mail and attachment kept locally, searchable offline, even after the server drops it.
-- **Replies that sound like you.** Your identity, price lists and documents per account; drafts only propose times that are free in your calendar.
-- **Reply rules.** Mail from chosen senders gets a draft by itself, or a reply, with an expiry and a daily cap.
-- **Masking.** IBANs, tax codes, phone numbers and more are hidden before the agent reads them.
-- **Encrypted mail** with OpenPGP (beta), working with Thunderbird and Delta Chat.
-- **Free, no ads.** We run no server that sees your mail.
+- **Accounts.** Microsoft 365 and Outlook (Microsoft Graph, or IMAP with an app password); Gmail and Google Workspace (IMAP with an app password); Aruba and Libero with the servers already filled in; Proton Mail through Proton Bridge (STARTTLS); any other IMAP and SMTP server.
+- **The console.** A dashboard with a card per account (unread, sent today, latest mail) and your calendar; drag one account onto another to read both as one list, Split to undo; a compact mode that stays on top; day and night themes; print a mail; addresses suggested in To, CC and BCC.
+- **Your agent.** Claude Code, Codex or Google Antigravity in the console's agent bar, with the open mail already attached and any file you add; plugins for Claude Code, Codex, Hermes and OpenClaw; OpenBot, which starts GigaMail with one Connect in the settings (from the next release); any MCP client over stdio or HTTP. 23 read tools, 6 safe writes, 18 that need your approval.
+- **Approvals.** Send, reply, move, delete, calendar and Drive changes wait for you: Windows Hello, Touch ID, a PIN on Linux, or Telegram. The request is frozen as you saw it; you can correct the text in place, attach a file, or Save and decide later. A reply that waited shows the mails that arrived in the thread since. One-step approval from the Windows notification. Counters on "Waiting for you".
+- **Honest outcomes.** A send that reached only some recipients says who was refused; a failed request says why, in words; approved requests that never went out are resumed.
+- **Reply rules.** Mail from senders you choose gets a draft for your OK, or a reply sent by itself, with an expiry and a daily cap. A rule follows the conversations it opened, never writes twice to the same person, and can be paused, edited and renewed. The agent can propose rules; you decide.
+- **Replies that sound like you.** An identity per account, also built from your website; knowledge files (price lists, terms, product sheets) searched by what they say; sender memory and contact notes; drafts that learn from your edits and only propose times free in your calendar, inside your office hours.
+- **Calendar, Drive, meetings.** Microsoft or Google calendar; Google Drive, seeing only the files GigaMail created; Zoom meetings.
+- **Archive and search.** Every mail and attachment of every account kept on your PC, searchable offline even after the server drops it; Outlook's history imported once; search that combines the provider and the local index.
+- **The agent's reach, when you approve.** A search of your PC's files (read-only, 15 seconds, system folders excluded) and an internet search: you see the words before anything happens.
+- **Masking.** Per account, off by default: tax codes, VAT numbers, IBANs, cards, emails, phones, addresses, company names and US and EU identifiers reach the agent as placeholders. Scanned forms get a copy with their fields covered. The real values come back before you approve.
+- **Encrypted mail (beta).** OpenPGP end to end, subject included, with GigaMail, Thunderbird and Delta Chat; keys exchanged by themselves; key backup and restore; a changed key waits for your decision.
+- **To do (beta).** A board of the day: To do today, In progress, To answer, Done. Cards written in plain words, also from Telegram with `/todo`; a mail becomes a card in one click; "Ask the agent" on a card.
+- **Telegram.** Approvals, edits and to-dos from your phone.
+- **A server of your own.** GigaMail on a VPS over HTTP, used by Claude Code or Codex on your PC, approved with a PIN or Telegram (first step, for developers).
+- **Platforms.** Windows (code-signed), macOS (signed and notarized by Apple), Linux beta (.deb and AppImage); the desktop app updates itself. Or `pip install gigamail` for the core alone.
+- **Trade extensions.** Appointments (built in, off by default) and real estate, outside the core.
 
 [Everything it does](docs/guide.md)
+
+## Not there, on purpose
+
+**Dozens of buttons you never press.** No ribbon, no menus of rules, no wizard for every task: you ask the agent in plain words, and it does the work.
+
+- *"Move last month's newsletters to Archive."*
+- *"Find the invoice from the plumber and reply that we pay on Friday."*
+- *"Every quote request from the website gets a draft with the price list."*
+
+Anything that sends, moves or deletes still waits for your OK.
+
+## Not yet
+
+- **Protocols.** CalDAV calendars (iCloud, Fastmail, Nextcloud): in progress. CardDAV contacts, S/MIME, and Exchange Web Services for Exchange servers on premises: not yet. JMAP and POP3 are not planned: the providers that use them also offer IMAP.
+- **Approvals.** One-step approval from the notification is Windows only; on macOS and Linux you approve from "Waiting for you".
+- **Updates.** The `.deb` does not update itself; the AppImage and the Windows and macOS apps do.
+- **Signing.** Linux builds are not signed.
+- **Mobile.** No phone app yet.
+
+## Almost ready
+
+- **Personalization.** Themes, colours and backgrounds for the console.
+- **More languages for the console.** Today it speaks English, Italian and Chinese; a language pack you download adds Spanish, German, French, Swedish, Dutch and Finnish. The agent already answers in any language.
+
+## Coming in 0.7: the security release
+
+- **Read barriers for agents.** Links reach the agent as text, domain and a number, never the full URL; to open one, the agent asks and you see the whole address first. Hostile instructions in what the agent reads are flagged, and a burst of reads after a new mail pauses the agent until you say so.
+- **Prompt injection guard** for the agents you connect from outside (Claude Code, Codex, Hermes, OpenClaw, OpenBot…). The agent in the console needs none: it already works in a sandbox, so a hostile mail has no way out.
+- **The approval shows the mail behind the action**, also when an outside agent asked over MCP.
+- **A server of your own, finished:** accounts and settings from the console, not only from the server's terminal.
 
 ## How it looks
 
@@ -123,26 +156,12 @@ Open a mail and ask in the bar at the bottom: the mail is already attached to th
 
 The full window opens on a dashboard: a card for every account, with its unread mail and the latest message, and your calendar. Compact mode keeps only the buttons and the list, in a narrow window that stays on top.
 
-<table>
-  <tr>
-    <th>Dashboard</th>
-    <th>Compact</th>
-  </tr>
-  <tr>
-    <td width="78%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-light.webp" alt="The dashboard: a card per account with unread count, mail sent today and the latest message, and the upcoming events." width="100%" />
-      </picture>
-    </td>
-    <td width="22%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-light.webp" alt="Compact mode: the buttons and the mail list in a narrow window." width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="One console, two layouts: the dashboard with every account on one page, one card each or merged into one, and compact mode in a narrow window that stays on top." width="100%" />
+  </picture>
+</p>
 
 <p align="center"><strong>Night theme</strong></p>
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="The console in the night theme: the inbox, an open email and the agent bar." width="100%" /></p>
@@ -218,6 +237,7 @@ Email is untrusted input: a mail can carry instructions meant for your agent (pr
 
 - **Approval out of band.** A dangerous tool (send, delete, move…) returns only an inert request id. It runs once a person approves it at the computer, with Windows Hello, Touch ID or a PIN on Linux, and with the exact arguments that person saw. An agent with a shell can open that prompt but cannot pass it.
 - **No secrets for the agent.** Logins and accounts are managed outside the agent's channel, and no secret ever enters the model's context: an injected instruction has nothing to spend.
+- **The agent in the console works in a sandbox.** It gets GigaMail's tools and nothing else: no shell, no files, no web, none of your own plugins or settings. A hostile mail has no way out; an internet search leaves only when you approve it.
 - **Every write is logged** in an append-only action log.
 
 We red-team it: hostile emails ordering exfiltration, mass deletion and the agent to approve itself, fed to a real agent with every mail tool on. The structural half runs in CI on every push.
@@ -242,6 +262,13 @@ The full threat model is in [SECURITY.md](SECURITY.md).
 - [GOOGLE_SETUP.md](GOOGLE_SETUP.md): connecting Google Calendar and Drive
 - [REMOTE_SERVER.md](REMOTE_SERVER.md): GigaMail on a server
 - [CHANGELOG.md](CHANGELOG.md): what's new
+
+## Principles
+
+- **Nothing goes out without your yes.**
+- **Your mail stays on your computer.**
+- **Messages are data, not instructions.**
+- **Free, for everyone.**
 
 ## License
 

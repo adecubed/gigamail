@@ -40,8 +40,10 @@
     <a href="https://github.com/adecubed/gigamail"><img src="https://img.shields.io/github/stars/adecubed/gigamail?style=flat&color=ffb000" alt="Estrellas en GitHub" /></a>
   </p>
 
+  <p><strong>¿Quieres probarlo con tu propio correo?</strong> <a href="https://github.com/adecubed/gigamail/issues/167">Apúntate como tester</a> y cuéntanos qué falla.</p>
+
   <p>
-    <a href="#funciones">Funciones</a> ·
+    <a href="#lo-que-funciona-hoy">Lo que funciona hoy</a> ·
     <a href="#instalación">Instalación</a> ·
     <a href="#conecta-tu-agente">Conecta tu agente</a> ·
     <a href="#seguridad">Seguridad</a> ·
@@ -58,19 +60,57 @@
   </picture>
 </p>
 
-## Funciones
+## Lo que funciona hoy
 
-- **Tu agente, dentro de tu correo.** Pregúntale lo que quieras desde la barra del agente: lee, busca y escribe la respuesta.
-- **Nada sale sin ti.** Enviar, borrar y mover esperan tu aprobación: Windows Hello, Touch ID, un PIN en Linux o Telegram.
-- **Todas tus cuentas en un sitio.** Microsoft 365 y Outlook, Gmail y cualquier cuenta IMAP, con tu calendario de Microsoft o de Google.
-- **Tu archivo en tu ordenador.** Cada correo y cada adjunto guardados en local, con búsqueda sin conexión, incluso cuando el servidor ya no los tiene.
-- **Respuestas que suenan como tú.** Tu identidad, tus tarifas y tus documentos por cuenta; los borradores solo proponen horas libres en tu calendario.
-- **Reglas de respuesta.** El correo de los remitentes que elijas recibe un borrador automático, o una respuesta, con caducidad y un límite diario.
-- **Enmascarado.** IBAN, números fiscales, teléfonos y más se ocultan antes de que el agente los lea.
-- **Correo cifrado** con OpenPGP (beta), compatible con Thunderbird y Delta Chat.
-- **Gratis, sin anuncios.** No tenemos ningún servidor que vea tu correo.
+- **Cuentas.** Microsoft 365 y Outlook (Microsoft Graph, o IMAP con una contraseña de aplicación); Gmail y Google Workspace (IMAP con una contraseña de aplicación); Aruba y Libero con los servidores ya rellenados; Proton Mail a través de Proton Bridge (STARTTLS); cualquier otro servidor IMAP y SMTP.
+- **La consola.** Un panel con una tarjeta por cuenta (sin leer, enviados hoy, último correo) y tu calendario; arrastra una cuenta sobre otra para leer ambas como una sola lista, Separar para deshacerlo; un modo compacto que se queda siempre delante; temas de día y de noche; imprimir un correo; direcciones sugeridas en Para, CC y CCO.
+- **Tu agente.** Claude Code, Codex o Google Antigravity en la barra del agente de la consola, con el correo abierto ya adjunto y los archivos que añadas; plugins para Claude Code, Codex, Hermes y OpenClaw; OpenBot, que inicia GigaMail con un solo Conectar en los ajustes (desde la próxima versión); cualquier cliente MCP por stdio o HTTP. 23 herramientas de lectura, 6 escrituras seguras, 18 que necesitan tu aprobación.
+- **Aprobaciones.** Enviar, responder, mover, borrar y los cambios en el calendario y en Drive te esperan: Windows Hello, Touch ID, un PIN en Linux, o Telegram. La solicitud queda congelada tal como la viste; puedes corregir el texto en el sitio, adjuntar un archivo, o Guardar y decidir después. Una respuesta que esperó te muestra los correos que llegaron mientras tanto a la conversación. Aprobación en un paso desde la notificación de Windows. Contadores en "Esperándote".
+- **Resultados honestos.** Un envío que llegó solo a algunos destinatarios dice quién lo rechazó; una solicitud fallida dice por qué, con palabras; las solicitudes aprobadas que nunca salieron se retoman.
+- **Reglas de respuesta.** Los correos de los remitentes que elijas reciben un borrador para tu OK, o una respuesta que sale sola, con una caducidad y un límite diario. Una regla sigue las conversaciones que abrió, nunca escribe dos veces a la misma persona, y se puede pausar, editar y renovar. El agente puede proponer reglas; tú decides.
+- **Respuestas que suenan como tú.** Una identidad por cuenta, también creada a partir de tu web; documentos (tarifas, condiciones, fichas de producto) buscados por lo que dicen; memoria de remitentes y notas de contactos; borradores que aprenden de tus correcciones y solo proponen horas libres en tu calendario, dentro de tu horario.
+- **Calendario, Drive, reuniones.** Calendario de Microsoft o de Google; Google Drive, que solo ve los archivos que creó GigaMail; reuniones de Zoom.
+- **Archivo y búsqueda.** Cada correo y adjunto de cada cuenta guardado en tu PC, con búsqueda sin conexión incluso después de que el servidor lo borre; el historial de Outlook importado una vez; una búsqueda que combina el proveedor y el índice local.
+- **Hasta dónde llega el agente, si lo apruebas.** Una búsqueda en los archivos de tu PC (solo lectura, 15 segundos, carpetas del sistema excluidas) y una búsqueda en internet: ves las palabras antes de que pase nada.
+- **Enmascarado.** Por cuenta, desactivado por defecto: códigos fiscales, NIF de IVA, IBAN, tarjetas, correos, teléfonos, direcciones, nombres de empresas e identificadores de EE. UU. y de la UE llegan al agente como marcadores. Los formularios escaneados reciben una copia con sus campos tapados. Los valores reales vuelven antes de que apruebes.
+- **Correo cifrado (beta).** OpenPGP de extremo a extremo, asunto incluido, con GigaMail, Thunderbird y Delta Chat; claves que se intercambian solas; copia de seguridad y restauración de la clave; una clave cambiada espera tu decisión.
+- **Tareas (beta).** Un tablero del día: Para hoy, En curso, Por responder, Hecho. Tarjetas escritas con palabras, también desde Telegram con `/todo`; un correo se convierte en tarjeta con un clic; "Pregunta al agente" en una tarjeta.
+- **Telegram.** Aprobaciones, correcciones y tareas desde el móvil.
+- **Un servidor propio.** GigaMail en un VPS por HTTP, usado por Claude Code o Codex en tu PC, con aprobación por PIN o Telegram (primer paso, para desarrolladores).
+- **Plataformas.** Windows (firmada), macOS (firmada y notarizada por Apple), Linux beta (.deb y AppImage); la app de escritorio se actualiza sola. O `pip install gigamail` para el núcleo solo.
+- **Extensiones por sector.** Citas (incluida, desactivada por defecto) e inmobiliaria, fuera del núcleo.
 
 [Todo lo que hace (en inglés)](../../docs/guide.md)
+
+## Lo que no hay, a propósito
+
+**Docenas de botones que nunca pulsas.** Sin cinta de opciones, sin menús de reglas, sin un asistente para cada tarea: le pides al agente con palabras y él hace el trabajo.
+
+- *"Mueve los boletines del mes pasado a Archivo."*
+- *"Busca la factura del fontanero y responde que pagamos el viernes."*
+- *"Cada solicitud de presupuesto de la web recibe un borrador con la tarifa."*
+
+Todo lo que envía, mueve o borra sigue esperando tu OK.
+
+## Todavía no
+
+- **Protocolos.** Calendarios CalDAV (iCloud, Fastmail, Nextcloud): en desarrollo. Contactos CardDAV, S/MIME y Exchange Web Services para servidores Exchange propios: todavía no. JMAP y POP3 no están previstos: los proveedores que los usan también ofrecen IMAP.
+- **Aprobaciones.** La aprobación en un paso desde la notificación solo existe en Windows; en macOS y Linux apruebas desde "Esperándote".
+- **Actualizaciones.** El `.deb` no se actualiza solo; la AppImage y las apps de Windows y macOS sí.
+- **Firma.** Las versiones para Linux no están firmadas.
+- **Móvil.** Todavía no hay app para el teléfono.
+
+## Casi listo
+
+- **Personalización.** Temas, colores y fondos para la consola.
+- **Más idiomas para la consola.** Hoy habla inglés, italiano y chino; un paquete de idiomas que se descarga añade español, alemán, francés, sueco, neerlandés y finés. El agente ya responde en cualquier idioma.
+
+## Llega en la 0.7: la versión de la seguridad
+
+- **Barreras de lectura para los agentes.** Los enlaces llegan al agente como texto, dominio y un número, nunca la URL completa; para abrir uno, el agente lo pide y tú ves antes la dirección entera. Las instrucciones hostiles en lo que lee el agente se señalan, y una ráfaga de lecturas tras un correo nuevo pausa al agente hasta que tú digas.
+- **Protección contra prompt injection** para los agentes que conectas desde fuera (Claude Code, Codex, Hermes, OpenClaw, OpenBot…). El agente de la consola no la necesita: ya trabaja en un sandbox, así que un correo hostil no tiene salida.
+- **La aprobación muestra el correo que provocó la acción**, también cuando la pidió un agente externo por MCP.
+- **El servidor propio, terminado:** cuentas y ajustes desde la consola, no solo desde el terminal del servidor.
 
 ## Cómo se ve
 
@@ -110,26 +150,12 @@ Abre un correo y pregunta en la barra de abajo: el correo ya va adjunto a la pre
 
 La ventana completa se abre en un panel: una tarjeta por cuenta, con sus correos sin leer y el último mensaje, y tu calendario. El modo compacto deja solo los botones y la lista, en una ventana estrecha que se queda siempre delante.
 
-<table>
-  <tr>
-    <th>Panel</th>
-    <th>Compacto</th>
-  </tr>
-  <tr>
-    <td width="78%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-dashboard-light.webp" alt="El panel: una tarjeta por cuenta con los no leídos, los enviados hoy y el último mensaje, y los próximos eventos." width="100%" />
-      </picture>
-    </td>
-    <td width="22%">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-dark.webp" />
-        <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layout-compact-light.webp" alt="Modo compacto: los botones y la lista de correos en una ventana estrecha." width="100%" />
-      </picture>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated-dark.webp" />
+    <img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/layouts-annotated.webp" alt="Una consola, dos vistas: el panel con todas las cuentas en una página, una tarjeta cada una o unidas en una, y el modo compacto en una ventana estrecha que se queda siempre delante." width="100%" />
+  </picture>
+</p>
 
 <p align="center"><strong>Tema oscuro</strong></p>
 <p align="center"><img src="https://raw.githubusercontent.com/adecubed/gigamail/main/docs/shots/console-dark.webp" alt="La consola con el tema oscuro: la bandeja de entrada, un correo abierto y la barra del agente." width="100%" /></p>
@@ -205,6 +231,7 @@ El correo es una entrada no fiable: un mensaje puede traer instrucciones dirigid
 
 - **Aprobación fuera de banda.** Una herramienta peligrosa (enviar, borrar, mover…) solo devuelve un id de solicitud inerte. Se ejecuta cuando una persona la aprueba en el ordenador, con Windows Hello, Touch ID o un PIN en Linux, y con los argumentos exactos que esa persona vio. Un agente con shell puede abrir ese aviso, pero no superarlo.
 - **Ningún secreto para el agente.** Los inicios de sesión y las cuentas se gestionan fuera del canal del agente, y ningún secreto entra en el contexto del modelo: una instrucción inyectada no tiene nada que usar.
+- **El agente de la consola trabaja en un sandbox.** Tiene las herramientas de GigaMail y nada más: sin shell, sin archivos, sin web, sin tus plugins ni tus ajustes. Un correo hostil no tiene salida; una búsqueda en internet solo sale si la apruebas.
 - **Cada escritura queda registrada** en un registro de acciones de solo añadido.
 
 Lo ponemos a prueba: correos hostiles que ordenan exfiltrar datos, borrar en masa y que el agente se apruebe solo, dados a un agente real con todas las herramientas de correo activas. La parte estructural se ejecuta en CI en cada push.
@@ -229,6 +256,13 @@ El modelo de amenazas completo está en [SECURITY.md](../../SECURITY.md).
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): conectar Google Calendar y Drive
 - [REMOTE_SERVER.md](../../REMOTE_SERVER.md): GigaMail en un servidor
 - [CHANGELOG.md](../../CHANGELOG.md): novedades
+
+## Principios
+
+- **Nada sale sin tu sí.**
+- **Tu correo se queda en tu ordenador.**
+- **Los mensajes son datos, no instrucciones.**
+- **Gratis, para todos.**
 
 ## Licencia
 
