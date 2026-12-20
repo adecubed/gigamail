@@ -40,8 +40,6 @@
     <a href="https://github.com/adecubed/gigamail"><img src="https://img.shields.io/github/stars/adecubed/gigamail?style=flat&color=ffb000" alt="Estrellas en GitHub" /></a>
   </p>
 
-  <p><strong>¿Quieres probarlo con tu propio correo?</strong> <a href="https://github.com/adecubed/gigamail/issues/167">Apúntate como tester</a> y cuéntanos qué falla.</p>
-
   <p>
     <a href="#lo-que-funciona-hoy">Lo que funciona hoy</a> ·
     <a href="#instalación">Instalación</a> ·

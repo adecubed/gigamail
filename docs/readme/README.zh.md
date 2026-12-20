@@ -40,8 +40,6 @@
     <a href="https://github.com/adecubed/gigamail"><img src="https://img.shields.io/github/stars/adecubed/gigamail?style=flat&color=ffb000" alt="GitHub 星标" /></a>
   </p>
 
-  <p><strong>想用自己的邮箱试试吗？</strong><a href="https://github.com/adecubed/gigamail/issues/167">报名成为测试者</a>，告诉我们哪里出了问题。</p>
-
   <p>
     <a href="#现在能做什么">现在能做什么</a> ·
     <a href="#安装">安装</a> ·

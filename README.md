@@ -53,8 +53,6 @@ option) any later version. See the LICENSE file for details.
 
   <p>Like GigaMail? <a href="https://github.com/adecubed/gigamail">A ⭐ on GitHub</a> helps other people find it.</p>
 
-  <p><strong>Want to try it on your own mail?</strong> <a href="https://github.com/adecubed/gigamail/issues/167">Sign up as a tester</a> and tell us what breaks.</p>
-
   <p>
     <a href="#what-works-today">What works today</a> ·
     <a href="#install">Install</a> ·
