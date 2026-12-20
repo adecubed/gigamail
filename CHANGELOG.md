@@ -9,11 +9,14 @@
   erased for good any other draft already marked as deleted there, for
   example one you had thrown away on your phone and could still recover.
   It also happened on servers that can, when they say so only after the
-  login. Now GigaMail removes its own copy only when nothing else can go
-  with it. When it cannot, the previous copy stays in Drafts and GigaMail
-  tells you: next to the draft in the console, in the answer to the agent,
-  or with a notification when the draft was removed. You can delete that
-  copy by hand; a later save removes it once it is safe.
+  login. Now GigaMail never asks for a clean-up of the whole folder: it
+  removes its own copy where the server can remove one message alone,
+  and elsewhere only marks it as deleted, which mail apps hide or strike
+  out until the folder is next emptied. GigaMail's own Drafts list leaves
+  out the messages marked as deleted. If the server lets GigaMail neither
+  remove nor mark the old copy, it stays and GigaMail tells you: next to
+  the draft in the console, in the answer to the agent, or with a
+  notification when the draft was removed.
 - **Fix: the agent is told when its new text was not the one sent.**
   An approved request sends what you approved, whatever the agent
   passes afterwards. But an agent that changed the mail and called

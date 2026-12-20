@@ -1048,7 +1048,7 @@ def save_draft(
             "folder": synced.get("remote_folder"),
             "error": None if in_mailbox else synced.get("sync_error"),
             # in the mailbox, with something the user must know (an older
-            # copy the server could not remove alone)
+            # copy the server refused to remove)
             "warning": synced.get("sync_error") if in_mailbox else None}
 
 

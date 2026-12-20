@@ -518,8 +518,8 @@ def save_draft(account_id=None, draft: Dict = None, remote_id: str = None) -> Di
     """Bozza nella cartella Bozze della casella: {success, remote_id,
     remote_folder, left_behind} oppure {success: False, error}. Con
     `remote_id` sostituisce quella versione invece di crearne un'altra;
-    `left_behind` names the previous copies the server could not remove
-    alone (IMAP without UID EXPUNGE and other messages marked deleted)."""
+    `left_behind` names the previous copies an IMAP server refused to
+    remove or mark as deleted."""
     a = _account(account_id)
     if not a:
         return {'success': False, 'error': 'Account non trovato'}

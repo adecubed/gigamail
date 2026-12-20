@@ -768,7 +768,8 @@ def _imap_transport_broke(e: Exception) -> bool:
 
 
 def _uid_recent_ids(conn: imaplib.IMAP4_SSL, top: int,
-                    total: Optional[int] = None) -> List[bytes]:
+                    total: Optional[int] = None,
+                    skip_deleted: bool = False) -> List[bytes]:
     """
     Prova a ottenere direttamente gli UID più recenti con SORT.
     Senza SORT, ordina gli UID usando solo le intestazioni Date, a batch.
@@ -782,18 +783,28 @@ def _uid_recent_ids(conn: imaplib.IMAP4_SSL, top: int,
     than the connection waits). The windows are by Date header, the same
     key the order uses, so the newest N of a window that holds N are the
     newest N of the folder and every page keeps the same order.
+
+    `skip_deleted`: leave out the messages marked \\Deleted (the Drafts
+    folder: an older version of a draft that the server could only mark,
+    see _remove_uids, must not come back as a draft of its own).
     """
     if top <= 0:
         return []
     dates: Dict[bytes, float] = {}
+    live = " UNDELETED" if skip_deleted else ""
     if total is not None and total > _IMAP_WHOLE_FOLDER_MAX:
         today = datetime.now(timezone.utc).date()
         for days in _IMAP_RECENT_WINDOWS:
             since = _imap_date(today - timedelta(days=days))
-            ids = _uids_newest_first(conn, f"SENTSINCE {since}", dates)
+            ids = _uids_newest_first(conn, f"SENTSINCE {since}{live}", dates)
             if len(ids) >= top:
                 return ids[:top]
-    return _uids_newest_first(conn, "ALL", dates)[:top]
+    return _uids_newest_first(conn, "UNDELETED" if skip_deleted else "ALL", dates)[:top]
+
+
+def _is_drafts_folder(requested: str, resolved: str) -> bool:
+    drafts = {name.lower() for name in _FOLDER_ALIASES["drafts"]} | {"bozze"}
+    return (requested or "").strip().lower() in drafts or (resolved or "").lower() in drafts
 
 
 def _uids_newest_first(conn: imaplib.IMAP4_SSL, criterion: str,
@@ -1321,24 +1332,34 @@ def _draft_uids(conn: imaplib.IMAP4_SSL, draft_id: str) -> List[str]:
 
 def _remove_uids(conn: imaplib.IMAP4_SSL, uids: List[str]) -> List[str]:
     """Removes ONLY these messages from the selected folder and returns
-    the ones it had to leave there.
+    the ones it could neither remove nor mark.
 
     A plain EXPUNGE erases for good every message of the folder that is
-    already \\Deleted, also the ones another client marked: a draft the
-    user threw away on the phone and could still recover. So the rule is
-    the one of delete and move (_expunge_mode): UID EXPUNGE where the
-    server has it, asked after the login; a plain EXPUNGE only when no
-    other message is marked; otherwise nothing is removed and the caller
-    says so. A copy left in Drafts can be deleted by hand; a draft erased
-    with ours cannot be brought back."""
+    \\Deleted, also the ones another client marked: a draft the user threw
+    away on the phone and could still recover. Checking first that no
+    other message is marked does not make it safe: another client can mark
+    one between the check and the EXPUNGE. So this never runs a plain
+    EXPUNGE. Where the server has UID EXPUNGE (asked after the login: many
+    announce UIDPLUS only then) the copies are removed. Where it has not,
+    they are marked \\Deleted and left: that touches our messages alone,
+    mail clients hide or strike them out, and whoever expunges the folder
+    next removes them. They are the versions we want gone."""
     uids = [u for u in dict.fromkeys(uids)
             if u and u.isdigit() and not _uid_is_gone(conn, u)]
     if not uids:
         return []
-    mode = _expunge_mode(conn)
-    if mode is None:
-        return uids
-    return [uid for uid in uids if not _expunge_uid(conn, uid, mode)]
+    if "UIDPLUS" in _capabilities(conn):
+        return [uid for uid in uids if not _expunge_uid(conn, uid, "uid")]
+    left = []
+    for uid in uids:
+        try:
+            status, _ = conn.uid("store", uid, "+FLAGS", "(\\Deleted)")
+        except Exception as e:
+            _imap_debug_log(f"mark draft deleted uid={uid} exception={e}")
+            status = "NO"
+        if status != "OK":
+            left.append(uid)
+    return left
 
 
 def _uid_is_gone(conn: imaplib.IMAP4_SSL, uid: str) -> bool:
@@ -1365,8 +1386,8 @@ def save_draft(
     `replace_uid`: la bozza che questa sostituisce, anche se non e' nata in
     GigaMail (una ripresa da Outlook non ha il nostro header).
     Ritorna {success, uid, folder, left_behind} oppure {success: False,
-    error}. `left_behind`: the previous copies that could not be removed
-    without erasing other messages (see _remove_uids)."""
+    error}. `left_behind`: the previous copies the server refused to
+    remove or mark as deleted (see _remove_uids)."""
     conn: Optional[imaplib.IMAP4_SSL] = None
     try:
         conn = _connect(imap_host, imap_port, email_addr, password)
@@ -1422,8 +1443,8 @@ def delete_draft(
         if left:
             _imap_debug_log(f"delete_draft left_behind={left}")
             return {"success": False, "left_behind": left,
-                    "error": "the draft could not be removed alone: other messages "
-                             "in the Drafts folder are already marked as deleted"}
+                    "error": "the server refused to remove the draft's copy "
+                             "from the Drafts folder"}
         return {"success": True}
     except Exception as e:
         _imap_debug_log(f"delete_draft exception={e}")
@@ -1483,7 +1504,10 @@ def get_messages(
             started_headers = time.perf_counter()
             # Page the ordered UID list, not an expanding physical window:
             # every page must use the same order to avoid skipped messages.
-            ids = _uid_recent_ids(conn, top + skip, total=total)[skip:skip + top]
+            only_live = ({"skip_deleted": True}
+                         if _is_drafts_folder(requested, resolved) else {})
+            ids = _uid_recent_ids(conn, top + skip, total=total,
+                                  **only_live)[skip:skip + top]
             header_items = []
             if ids:
                 status, msg_data = _uid_fetch(

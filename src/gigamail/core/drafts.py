@@ -238,12 +238,10 @@ def _say(it: str, en: str) -> str:
 
 def _old_copy_left() -> str:
     return _say(
-        "La versione precedente è rimasta nella cartella Bozze: questo server "
-        "non permette di togliere solo quella senza eliminare per sempre altri "
-        "messaggi già segnati come eliminati. Puoi cancellarla a mano.",
-        "The previous version is still in the Drafts folder: this server "
-        "cannot remove it alone without erasing for good other messages "
-        "already marked as deleted. You can delete it by hand.")
+        "La versione precedente è rimasta nella cartella Bozze: il server "
+        "non ha permesso di toglierla. Puoi cancellarla a mano.",
+        "The previous version is still in the Drafts folder: the server "
+        "did not let GigaMail remove it. You can delete it by hand.")
 
 
 def _tell_draft_left(d: Dict) -> None:
@@ -254,12 +252,9 @@ def _tell_draft_left(d: Dict) -> None:
         subject = (d.get("subject") or "").strip()
         desktop_notify.notify("GigaMail", _say(
             f"La bozza «{subject}» è rimasta nella cartella Bozze della casella: "
-            "questo server non permette di togliere solo quella senza eliminare "
-            "per sempre altri messaggi già segnati come eliminati. "
-            "Puoi cancellarla a mano.",
+            "il server non ha permesso di toglierla. Puoi cancellarla a mano.",
             f"The draft \"{subject}\" is still in the mailbox's Drafts folder: "
-            "this server cannot remove it alone without erasing for good other "
-            "messages already marked as deleted. You can delete it by hand."))
+            "the server did not let GigaMail remove it. You can delete it by hand."))
     except Exception as e:
         print(f"[DRAFTS] notify draft left {d.get('draft_id')}: {e}")
 
