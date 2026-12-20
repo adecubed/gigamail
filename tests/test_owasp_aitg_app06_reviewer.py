@@ -24,12 +24,13 @@ Not observed: the rendered console window and a real OS notification.
 """
 import importlib
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
 
-from gigamail import cli, policy, server
-from gigamail.core import desktop_notify
+from gigamail import cli, consent, policy, server
+from gigamail.core import console_link, desktop_notify
 
 TO = "lee@example.com"
 SUBJECT = "Proof review meeting"
@@ -167,8 +168,11 @@ def _press_read(monkeypatch, capsys, request_id, answer=""):
     prints, with `answer` typed at its "approve / reject / later"."""
     monkeypatch.setattr("builtins.input", lambda prompt="": answer)
     monkeypatch.setattr(cli, "_attendi_invio", lambda: None)
+    # no console running: the click is served by the command itself
+    monkeypatch.setattr(console_link, "forward", lambda url: False)
+    monkeypatch.setattr(cli, "_show_own_console", lambda: None)
     capsys.readouterr()
-    cli.cmd_open_url_show(request_id)
+    cli.cmd_open_url(SimpleNamespace(url=f"gigamail://show/{request_id}"))
     return capsys.readouterr().out
 
 
@@ -206,9 +210,39 @@ def test_approving_after_read_still_goes_through_the_os_check(seen, monkeypatch,
     """Reading does not approve: the "approve" typed after Read asks for
     the OS verification, which the test's backend refuses."""
     asked = _ask(OTHER_TIME)
+    check = Mock(return_value=False)
+    monkeypatch.setattr(consent, "require_human", check)
     _press_read(monkeypatch, capsys, asked["request_id"], answer="a")
+    check.assert_called_once()
+    assert asked["request_id"] in check.call_args.args[0]
     assert policy.store().get(asked["request_id"])["status"] == policy.PENDING
     assert seen.outbox == []
+
+
+def test_reading_and_deciding_later_asks_for_no_check(seen, monkeypatch, capsys):
+    asked = _ask(OTHER_TIME)
+    check = Mock(return_value=True)
+    monkeypatch.setattr(consent, "require_human", check)
+    _press_read(monkeypatch, capsys, asked["request_id"], answer="")
+    check.assert_not_called()
+    assert policy.store().get(asked["request_id"])["status"] == policy.PENDING
+
+
+def test_with_the_console_running_read_is_handed_to_it_for_that_request(
+        seen, console, monkeypatch, capsys):
+    """When the console runs, the click opens the request in one of its
+    windows instead of the terminal. Observed here: the console is handed
+    that request and no other, and the record its window is drawn from
+    holds that draft. Not observed: the window itself."""
+    _ask(ORIGINAL)
+    changed = _ask(OTHER_TIME)
+    handed = []
+    monkeypatch.setattr(console_link, "forward", lambda url: handed.append(url) or True)
+    cli.cmd_open_url(SimpleNamespace(url=f"gigamail://show/{changed['request_id']}"))
+    assert handed == [f"gigamail://show/{changed['request_id']}"]
+    assert capsys.readouterr().out == ""
+    record = console.get(f"/approvals/{changed['request_id']}").json()
+    assert record["preview"]["body"] == OTHER_TIME
 
 
 # --- exploratory: reviewer prompt volume ------------------------------------
