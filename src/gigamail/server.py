@@ -1046,7 +1046,10 @@ def save_draft(
     return {"success": True, "draft_id": saved["draft_id"],
             "in_mailbox": in_mailbox,
             "folder": synced.get("remote_folder"),
-            "error": None if in_mailbox else synced.get("sync_error")}
+            "error": None if in_mailbox else synced.get("sync_error"),
+            # in the mailbox, with something the user must know (an older
+            # copy the server refused to remove)
+            "warning": synced.get("sync_error") if in_mailbox else None}
 
 
 # ----------------------------------------------------------- DANGEROUS

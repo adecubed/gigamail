@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Fix: editing or removing a draft can no longer erase other drafts
+  (IMAP accounts).** To replace or remove its copy in the mailbox's
+  Drafts folder, GigaMail marks it as deleted and asks the server to
+  clean up. On servers that cannot clean up one message alone, that also
+  erased for good any other draft already marked as deleted there, for
+  example one you had thrown away on your phone and could still recover.
+  It also happened on servers that can, when they say so only after the
+  login. Now GigaMail never asks for a clean-up of the whole folder: it
+  removes its own copy where the server can remove one message alone,
+  and elsewhere only marks it as deleted, which mail apps hide or strike
+  out until the folder is next emptied. GigaMail's own Drafts list leaves
+  out the messages marked as deleted. If the server lets GigaMail neither
+  remove nor mark the old copy, it stays and GigaMail tells you: next to
+  the draft in the console, in the answer to the agent, or with a
+  notification when the draft was removed.
 - **Fix: the agent is told when its new text was not the one sent.**
   An approved request sends what you approved, whatever the agent
   passes afterwards. But an agent that changed the mail and called

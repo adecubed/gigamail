@@ -178,12 +178,25 @@ def test_db_della_versione_precedente_si_aggiorna(tmp_path):
 # ── IMAP ─────────────────────────────────────────────────────────────
 
 class FakeImap:
-    def __init__(self, messages=None, uidplus=True, appenduid=True):
+    """Drafts folder of a simulated server. EXPUNGE removes every message
+    marked \\Deleted, UID EXPUNGE only the listed ones (RFC 4315).
+    `uidplus`: True, False, or "after login" (not in the capabilities
+    imaplib read at connection time, announced once logged in).
+    `refuse_store`: the server answers NO to every STORE."""
+
+    def __init__(self, messages=None, uidplus=True, appenduid=True, deleted=(),
+                 refuse_store=False):
+        self.refuse_store = refuse_store
         self.messages = dict(messages or {})   # uid -> bytes
         self.next_uid = max([int(u) for u in self.messages] or [100]) + 1
-        self.capabilities = ("IMAP4REV1", "UIDPLUS") if uidplus else ("IMAP4REV1",)
+        self.capabilities = ("IMAP4REV1", "UIDPLUS") if uidplus is True else ("IMAP4REV1",)
+        self.after_login = ("IMAP4REV1", "UIDPLUS") if uidplus else ("IMAP4REV1",)
         self.appenduid = appenduid
-        self.flagged, self.expunged, self.plain_expunge = set(), [], 0
+        self.flagged = set(deleted)            # uids marked \Deleted
+        self.expunged, self.plain_expunge = [], 0
+
+    def capability(self):
+        return "OK", [" ".join(self.after_login).encode()]
 
     def append(self, mailbox, flags, date, data):
         uid = str(self.next_uid)
@@ -199,24 +212,41 @@ class FakeImap:
     def uid(self, command, *args):
         command = command.lower()
         if command == "search":
-            value = args[-1].strip('"')
-            hits = [u for u, raw in self.messages.items()
-                    if email.message_from_bytes(raw).get(imap_client.DRAFT_HEADER) == value]
+            if args[-1] == "DELETED":
+                hits = [u for u in self.messages if u in self.flagged]
+            elif len(args) >= 2 and args[-2] == "UID":
+                hits = [u for u in self.messages if u == args[-1]]
+            else:
+                value = args[-1].strip('"')
+                hits = [u for u, raw in self.messages.items()
+                        if email.message_from_bytes(raw).get(imap_client.DRAFT_HEADER) == value]
             return "OK", [" ".join(hits).encode()]
         if command == "store":
-            self.flagged.update(args[0].split(","))
+            if self.refuse_store:
+                return "NO", [b"read-only mailbox"]
+            uids = set(args[0].split(",")) & set(self.messages)
+            if args[1].startswith("+"):
+                self.flagged |= uids
+            else:
+                self.flagged -= uids
             return "OK", []
         if command == "expunge":
             for u in args[0].split(","):
-                self.messages.pop(u, None)
+                if u in self.flagged:
+                    self.messages.pop(u, None)
+                    self.flagged.discard(u)
             self.expunged.append(args[0])
             return "OK", []
+        if command == "fetch":
+            return "OK", ([(b"header", self.messages[args[0]])]
+                          if args[0] in self.messages else [None])
         raise AssertionError(command)
 
     def expunge(self):
         self.plain_expunge += 1
         for u in list(self.flagged):
             self.messages.pop(u, None)
+        self.flagged.clear()
         return "OK", []
 
     def logout(self):
@@ -260,7 +290,7 @@ def test_mime_della_bozza():
 def test_imap_nuova_versione_toglie_la_vecchia(fake_imap):
     conn = fake_imap(FakeImap({"50": _mime("d1"), "60": _mime("altra")}))
     r = imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
-    assert r == {"success": True, "uid": "61", "folder": "Drafts"}
+    assert r == {"success": True, "uid": "61", "folder": "Drafts", "left_behind": []}
     assert conn.last_append == ('"Drafts"', "(\\Draft \\Seen)")
     assert set(conn.messages) == {"60", "61"}     # la bozza di un'altra resta
     assert conn.expunged == ["50"] and conn.plain_expunge == 0
@@ -278,16 +308,156 @@ def test_imap_senza_appenduid_ritrova_l_uid_dall_header(fake_imap):
     assert r["uid"] == "51" and set(conn.messages) == {"51"}
 
 
-def test_imap_senza_uidplus_usa_expunge(fake_imap):
+def test_without_uidplus_the_old_version_is_marked_and_nothing_is_expunged(fake_imap):
     conn = fake_imap(FakeImap({"50": _mime("d1")}, uidplus=False))
-    imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
-    assert conn.plain_expunge == 1 and set(conn.messages) == {"51"}
+    r = imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
+    assert r["uid"] == "51" and r["left_behind"] == []
+    assert conn.flagged == {"50"} and set(conn.messages) == {"50", "51"}
+    assert conn.plain_expunge == 0 and conn.expunged == []
 
 
 def test_imap_delete_toglie_solo_la_bozza(fake_imap):
     conn = fake_imap(FakeImap({"50": _mime("d1"), "60": _mime("altra")}))
     assert imap_client.delete_draft("h", 993, "me@example.com", "pw", "d1")["success"]
     assert set(conn.messages) == {"60"}
+
+
+# A plain EXPUNGE erases every message marked \\Deleted in the folder, also
+# a draft another client marked and the user could still recover. The draft
+# cleanup used it on servers without UID EXPUNGE, and on the ones that
+# announce UIDPLUS only after the login. Checking first that nothing else is
+# marked is not enough (another client can mark one in between), so drafts
+# never run it: without UID EXPUNGE the old copy is only marked.
+
+OTHER = b"Subject: marked as deleted on the phone\r\n\r\nstill recoverable"
+
+
+def _imap_account(monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_LANG", "en")
+    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": 2, "type": "imap"})
+    monkeypatch.setattr(mail_router, "_imap_credentials",
+                        lambda a: ("h", 993, "me@example.com", "pw"))
+
+
+@pytest.mark.parametrize("action", ["edit", "delete"])
+def test_another_draft_marked_deleted_is_never_erased(fake_imap, action):
+    conn = fake_imap(FakeImap({"50": _mime("d1"), "60": OTHER},
+                              uidplus=False, deleted={"60"}))
+    if action == "edit":
+        r = imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
+        assert r["success"] and r["uid"] == "61" and r["left_behind"] == []
+        assert set(conn.messages) == {"50", "60", "61"}
+    else:
+        r = imap_client.delete_draft("h", 993, "me@example.com", "pw", "d1")
+        assert r == {"success": True}
+        assert set(conn.messages) == {"50", "60"}
+    # ours is marked, nothing was expunged, the other draft is as it was
+    assert conn.flagged == {"50", "60"}
+    assert conn.plain_expunge == 0 and conn.expunged == []
+
+
+@pytest.mark.parametrize("action", ["edit", "delete"])
+def test_uidplus_announced_after_login_is_used(fake_imap, action):
+    conn = fake_imap(FakeImap({"50": _mime("d1"), "60": OTHER},
+                              uidplus="after login", deleted={"60"}))
+    if action == "edit":
+        r = imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
+        assert r["left_behind"] == [] and set(conn.messages) == {"60", "61"}
+    else:
+        r = imap_client.delete_draft("h", 993, "me@example.com", "pw", "d1")
+        assert r == {"success": True} and set(conn.messages) == {"60"}
+    assert conn.expunged == ["50"] and conn.plain_expunge == 0
+    assert conn.flagged == {"60"}
+
+
+def test_a_marked_version_goes_when_any_client_expunges(fake_imap):
+    conn = fake_imap(FakeImap({"50": _mime("d1")}, uidplus=False))
+    imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
+    imap_client.save_draft("h", 993, "me@example.com", "pw", DRAFT)
+    assert set(conn.messages) == {"50", "51", "52"} and conn.flagged == {"50", "51"}
+    conn.expunge()                      # another client, or the server itself
+    assert set(conn.messages) == {"52"}
+
+
+def test_a_stale_uid_is_not_a_copy_left_behind(fake_imap):
+    conn = fake_imap(FakeImap({"60": OTHER}, refuse_store=True, deleted={"60"}))
+    r = imap_client.delete_draft("h", 993, "me@example.com", "pw", "d1", uid="50")
+    assert r == {"success": True} and set(conn.messages) == {"60"}
+
+
+def test_the_drafts_listing_leaves_out_what_is_marked_deleted():
+    asked = []
+
+    class Conn:
+        def uid(self, command, *args):
+            asked.append(args[-1])
+            return "OK", [b"7 5"]
+
+    assert imap_client._uid_recent_ids(Conn(), 5, skip_deleted=True) == [b"7", b"5"]
+    assert imap_client._uid_recent_ids(Conn(), 5) == [b"7", b"5"]
+    assert asked == ["UNDELETED", "ALL"]
+    assert imap_client._is_drafts_folder("drafts", "Bozze")
+    assert imap_client._is_drafts_folder("x", "[Gmail]/Drafts")
+    assert not imap_client._is_drafts_folder("inbox", "INBOX")
+    assert not imap_client._is_drafts_folder("sent", "Sent Items")
+
+
+def test_the_user_is_told_when_the_old_version_stays(store, fake_imap, monkeypatch):
+    """A server that lets nothing be marked or removed. Through the real
+    router, down to the simulated server."""
+    _imap_account(monkeypatch)
+    conn = fake_imap(FakeImap(refuse_store=True))
+    store.save("d1", account_id=2, to="anna@example.com", body="v1")
+    first = drafts.sync("d1")
+    assert first["in_mailbox"] and first["sync_error"] is None
+    store.save("d1", account_id=2, to="anna@example.com", body="v2")
+    second = drafts.sync("d1")
+    # the new version did get to the mailbox, and the note says what stayed
+    assert second["in_mailbox"]
+    assert "previous version is still in the Drafts folder" in second["sync_error"]
+    assert len(conn.messages) == 2 and conn.plain_expunge == 0
+
+
+def test_no_note_when_the_old_version_could_be_marked(store, fake_imap, monkeypatch):
+    _imap_account(monkeypatch)
+    conn = fake_imap(FakeImap(uidplus=False))
+    store.save("d1", account_id=2, to="anna@example.com", body="v1")
+    drafts.sync("d1")
+    store.save("d1", account_id=2, to="anna@example.com", body="v2")
+    second = drafts.sync("d1")
+    assert second["in_mailbox"] and second["sync_error"] is None
+    assert len(conn.flagged) == 1 and conn.plain_expunge == 0
+
+
+def test_the_user_is_told_when_a_removed_draft_stays_in_the_mailbox(
+        store, fake_imap, monkeypatch):
+    from gigamail.core import desktop_notify
+    _imap_account(monkeypatch)
+    told = []
+    monkeypatch.setattr(desktop_notify, "notify",
+                        lambda title, body, **kw: told.append(body) or True)
+    conn = fake_imap(FakeImap(refuse_store=True))
+    store.save("d1", account_id=2, subject="Visit on Thursday", body="v1")
+    drafts.sync("d1")
+    drafts.remove_from_mailbox(drafts.discard("d1"))
+    assert len(conn.messages) == 1
+    assert len(told) == 1 and "Visit on Thursday" in told[0]
+    assert "still in the mailbox's Drafts folder" in told[0]
+
+
+@pytest.mark.parametrize("uidplus", [True, False])
+def test_a_draft_removed_or_marked_tells_nothing(store, fake_imap, monkeypatch, uidplus):
+    from gigamail.core import desktop_notify
+    _imap_account(monkeypatch)
+    told = []
+    monkeypatch.setattr(desktop_notify, "notify",
+                        lambda title, body, **kw: told.append(body) or True)
+    conn = fake_imap(FakeImap(uidplus=uidplus))
+    store.save("d1", account_id=2, body="v1")
+    drafts.sync("d1")
+    drafts.remove_from_mailbox(drafts.discard("d1"))
+    assert told == []
+    assert set(conn.messages) - conn.flagged == set()
 
 
 def test_imap_senza_cartella_bozze_errore_chiaro(monkeypatch):

@@ -74,6 +74,16 @@ test('localDraftItemHtml: bozza salvata in GigaMail, tutto escapato', () => {
 test('localDraftItemHtml: dice se la bozza e\' anche nella casella', () => {
   const w = load();
   const html = (d) => w.MailView.localDraftItemHtml({ draft_id: 'x', body: 'ciao', ...d });
+
+test('localDraftItemHtml: a note next to in_mailbox does not say the copy failed', () => {
+  const w = load();
+  const html = w.MailView.localDraftItemHtml({
+    draft_id: 'x', body: 'ciao', in_mailbox: true,
+    sync_error: 'The previous version is still in the <b>Drafts</b> folder.' });
+  assert.ok(html.includes('Salvata anche nella casella. The previous version is still'));
+  assert.ok(!html.includes('Non copiata nella casella'));
+  assert.ok(html.includes('&lt;b&gt;Drafts&lt;/b&gt;') && !html.includes('<b>Drafts</b>'));
+});
   assert.ok(html({}).includes('non ancora nella casella'));
   assert.ok(html({ in_mailbox: true }).includes('Salvata anche nella casella'));
   const err = html({ sync_error: '<b>Cartella Bozze non trovata</b>' });

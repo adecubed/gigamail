@@ -108,3 +108,20 @@ def test_save_draft_is_write_safe_in_the_schema_and_the_map():
     assert tool.annotations.read_only_hint is False
     assert tool.annotations.destructive_hint is False
     assert "request_id" not in (tool.input_schema or {}).get("properties", {})
+
+
+def test_an_old_copy_left_in_the_mailbox_is_a_warning_not_an_error(mailbox, monkeypatch):
+    """The copy is in the mailbox; the server could not remove the previous
+    one alone (see test_drafts_mailbox). The agent gets it to pass on."""
+    monkeypatch.setenv("GIGAMAIL_LANG", "en")
+    monkeypatch.setattr(server.mail_router, "save_draft", lambda *a, **kw: {
+        "success": True, "remote_id": "r2", "remote_folder": "Drafts",
+        "left_behind": ["50"]})
+    out = server.save_draft(body="Hello", to="mario.rossi@example.com")
+    assert out["success"] and out["in_mailbox"] and out["error"] is None
+    assert "previous version is still in the Drafts folder" in out["warning"]
+
+
+def test_no_warning_on_a_clean_copy(mailbox):
+    out = server.save_draft(body="Hello", to="mario.rossi@example.com")
+    assert out["in_mailbox"] and out["warning"] is None and out["error"] is None
