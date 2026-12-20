@@ -134,12 +134,16 @@ class DraftStore:
         return self.get(draft_id)
 
     def mark_synced(self, draft_id: str, version: float,
-                    remote_id: Optional[str], remote_folder: Optional[str]) -> None:
+                    remote_id: Optional[str], remote_folder: Optional[str],
+                    note: Optional[str] = None) -> None:
+        """`note`: something the user must know about a copy that did get
+        to the mailbox (kept in sync_error, next to in_mailbox = true)."""
         with self._conn() as conn:
             conn.execute(
                 "UPDATE drafts SET remote_id=?, remote_folder=?, synced_at=?, "
-                "sync_error=NULL WHERE draft_id=?",
-                (remote_id, remote_folder, version, draft_id))
+                "sync_error=? WHERE draft_id=?",
+                (remote_id, remote_folder, version,
+                 note[:500] if note else None, draft_id))
 
     def mark_sync_error(self, draft_id: str, error: str) -> None:
         with self._conn() as conn:
@@ -220,10 +224,44 @@ def sync(draft_id: str) -> Optional[Dict]:
         r = mail_router.save_draft(d["account_id"], d, remote_id=d.get("remote_id"))
         if r.get("success"):
             store().mark_synced(draft_id, d["updated_at"],
-                                r.get("remote_id"), r.get("remote_folder"))
+                                r.get("remote_id"), r.get("remote_folder"),
+                                note=_old_copy_left() if r.get("left_behind") else None)
         else:
             store().mark_sync_error(draft_id, r.get("error") or "copia non riuscita")
         return store().get(draft_id)
+
+
+def _say(it: str, en: str) -> str:
+    from gigamail import policy
+    return it if policy.user_lang() == "it" else en
+
+
+def _old_copy_left() -> str:
+    return _say(
+        "La versione precedente è rimasta nella cartella Bozze: questo server "
+        "non permette di togliere solo quella senza eliminare per sempre altri "
+        "messaggi già segnati come eliminati. Puoi cancellarla a mano.",
+        "The previous version is still in the Drafts folder: this server "
+        "cannot remove it alone without erasing for good other messages "
+        "already marked as deleted. You can delete it by hand.")
+
+
+def _tell_draft_left(d: Dict) -> None:
+    """A draft removed from GigaMail whose copy stays in the mailbox: the
+    local draft is gone, so a notification is the only place to say it."""
+    try:
+        from gigamail.core import desktop_notify
+        subject = (d.get("subject") or "").strip()
+        desktop_notify.notify("GigaMail", _say(
+            f"La bozza «{subject}» è rimasta nella cartella Bozze della casella: "
+            "questo server non permette di togliere solo quella senza eliminare "
+            "per sempre altri messaggi già segnati come eliminati. "
+            "Puoi cancellarla a mano.",
+            f"The draft \"{subject}\" is still in the mailbox's Drafts folder: "
+            "this server cannot remove it alone without erasing for good other "
+            "messages already marked as deleted. You can delete it by hand."))
+    except Exception as e:
+        print(f"[DRAFTS] notify draft left {d.get('draft_id')}: {e}")
 
 
 def sync_in_background(draft_id: str) -> None:
@@ -262,6 +300,8 @@ def remove_from_mailbox(d: Dict) -> None:
         r = mail_router.delete_draft(d["account_id"], d["draft_id"], d.get("remote_id"))
         if not r.get("success"):
             print(f"[DRAFTS] delete {d['draft_id']} dalla casella: {r.get('error')}")
+            if r.get("left_behind"):
+                _tell_draft_left(d)
     except Exception as e:
         print(f"[DRAFTS] delete {d['draft_id']} dalla casella: {e}")
 

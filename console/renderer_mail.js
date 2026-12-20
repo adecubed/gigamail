@@ -52,7 +52,11 @@ const MailView = (() => {
     const preview = String(d.body || '').slice(0, 200);
     const to      = d.to ? `${T('to_label','A:')} ${d.to}` : T('no_recipient','(nessun destinatario)');
     // Dove sta la bozza: solo qui, anche nella casella, o copia non riuscita.
-    const hint = d.sync_error
+    // A note next to in_mailbox: the copy is there, with something to know
+    // (an older version the server could not remove alone).
+    const hint = d.sync_error && d.in_mailbox
+      ? `${T('draft_in_mailbox','Salvata anche nella casella')}. ${d.sync_error}`
+      : d.sync_error
       ? `${T('draft_sync_failed','Non copiata nella casella')}: ${d.sync_error}`
       : d.in_mailbox ? T('draft_in_mailbox','Salvata anche nella casella')
                      : T('local_draft_hint','Salvata in GigaMail, non ancora nella casella');

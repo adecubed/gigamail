@@ -516,8 +516,10 @@ def reply_message(account_id=None, message_id: str = '', body: str = '',
 
 def save_draft(account_id=None, draft: Dict = None, remote_id: str = None) -> Dict:
     """Bozza nella cartella Bozze della casella: {success, remote_id,
-    remote_folder} oppure {success: False, error}. Con `remote_id` sostituisce
-    quella versione invece di crearne un'altra."""
+    remote_folder, left_behind} oppure {success: False, error}. Con
+    `remote_id` sostituisce quella versione invece di crearne un'altra;
+    `left_behind` names the previous copies the server could not remove
+    alone (IMAP without UID EXPUNGE and other messages marked deleted)."""
     a = _account(account_id)
     if not a:
         return {'success': False, 'error': 'Account non trovato'}
@@ -531,7 +533,8 @@ def save_draft(account_id=None, draft: Dict = None, remote_id: str = None) -> Di
     r = imap.save_draft(imap_host, imap_port, email_addr, password, draft,
                         replace_uid=remote_id)
     return {'success': r['success'], 'remote_id': r.get('uid'),
-            'remote_folder': r.get('folder'), 'error': r.get('error')}
+            'remote_folder': r.get('folder'), 'error': r.get('error'),
+            'left_behind': r.get('left_behind') or []}
 
 
 def delete_draft(account_id=None, draft_id: str = '', remote_id: str = None) -> Dict:

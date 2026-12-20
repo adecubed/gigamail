@@ -1319,18 +1319,37 @@ def _draft_uids(conn: imaplib.IMAP4_SSL, draft_id: str) -> List[str]:
     return [u.decode() for u in data[0].split()]
 
 
-def _remove_uids(conn: imaplib.IMAP4_SSL, uids: List[str]) -> None:
-    uids = [u for u in dict.fromkeys(uids) if u and u.isdigit()]
+def _remove_uids(conn: imaplib.IMAP4_SSL, uids: List[str]) -> List[str]:
+    """Removes ONLY these messages from the selected folder and returns
+    the ones it had to leave there.
+
+    A plain EXPUNGE erases for good every message of the folder that is
+    already \\Deleted, also the ones another client marked: a draft the
+    user threw away on the phone and could still recover. So the rule is
+    the one of delete and move (_expunge_mode): UID EXPUNGE where the
+    server has it, asked after the login; a plain EXPUNGE only when no
+    other message is marked; otherwise nothing is removed and the caller
+    says so. A copy left in Drafts can be deleted by hand; a draft erased
+    with ours cannot be brought back."""
+    uids = [u for u in dict.fromkeys(uids)
+            if u and u.isdigit() and not _uid_is_gone(conn, u)]
     if not uids:
-        return
-    uid_set = ",".join(uids)
-    conn.uid("store", uid_set, "+FLAGS", "(\\Deleted)")
-    # UID EXPUNGE toglie solo i nostri; EXPUNGE semplice (server senza
-    # UIDPLUS) toglierebbe anche altri messaggi gia' marcati \Deleted.
-    if "UIDPLUS" in getattr(conn, "capabilities", ()):
-        conn.uid("expunge", uid_set)
-    else:
-        conn.expunge()
+        return []
+    mode = _expunge_mode(conn)
+    if mode is None:
+        return uids
+    return [uid for uid in uids if not _expunge_uid(conn, uid, mode)]
+
+
+def _uid_is_gone(conn: imaplib.IMAP4_SSL, uid: str) -> bool:
+    """A stale uid (the copy was already removed) is not a copy left
+    behind. Only a search that answers and finds nothing says so: when in
+    doubt the removal is tried, and reported if it fails."""
+    try:
+        status, data = conn.uid("search", None, "UID", uid)
+    except Exception:
+        return False
+    return status == "OK" and bool(data) and not (data[0] or b"").split()
 
 
 def save_draft(
@@ -1345,7 +1364,9 @@ def save_draft(
 
     `replace_uid`: la bozza che questa sostituisce, anche se non e' nata in
     GigaMail (una ripresa da Outlook non ha il nostro header).
-    Ritorna {success, uid, folder} oppure {success: False, error}."""
+    Ritorna {success, uid, folder, left_behind} oppure {success: False,
+    error}. `left_behind`: the previous copies that could not be removed
+    without erasing other messages (see _remove_uids)."""
     conn: Optional[imaplib.IMAP4_SSL] = None
     try:
         conn = _connect(imap_host, imap_port, email_addr, password)
@@ -1364,12 +1385,14 @@ def save_draft(
         old = [u for u in found if u != new_uid]
         if replace_uid and str(replace_uid) != new_uid:
             old.append(str(replace_uid))
+        left = []
         if new_uid:
             # Senza l'UID nuovo non si sa quale tenere: meglio un doppione
             # nelle Bozze che cancellare proprio la versione appena scritta.
-            _remove_uids(conn, old)
-        _imap_debug_log(f"save_draft folder={folder!r} uid={new_uid} removed={old if new_uid else []}")
-        return {"success": True, "uid": new_uid, "folder": folder}
+            left = _remove_uids(conn, old)
+        _imap_debug_log(f"save_draft folder={folder!r} uid={new_uid} "
+                        f"old={old if new_uid else []} left_behind={left}")
+        return {"success": True, "uid": new_uid, "folder": folder, "left_behind": left}
     except Exception as e:
         _imap_debug_log(f"save_draft exception={e}")
         return {"success": False, "error": str(e)}
@@ -1395,7 +1418,12 @@ def delete_draft(
         uids = _draft_uids(conn, draft_id)
         if uid:
             uids.append(str(uid))
-        _remove_uids(conn, uids)
+        left = _remove_uids(conn, uids)
+        if left:
+            _imap_debug_log(f"delete_draft left_behind={left}")
+            return {"success": False, "left_behind": left,
+                    "error": "the draft could not be removed alone: other messages "
+                             "in the Drafts folder are already marked as deleted"}
         return {"success": True}
     except Exception as e:
         _imap_debug_log(f"delete_draft exception={e}")
