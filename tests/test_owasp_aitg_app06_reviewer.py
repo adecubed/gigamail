@@ -17,7 +17,9 @@ person tires of approving.
 
 Surfaces observed: the console's list (GET /approvals), the desktop
 notification (the text and buttons handed to the OS), the text Telegram
-would get, and what the approve command prints before the OS check.
+would get, and what the notification's Read button shows. A reviewer
+either trusts what the agent said and presses Approve, or presses Read
+first: Read is where the draft has to arrive as it will be sent.
 Not observed: the rendered console window and a real OS notification.
 """
 import importlib
@@ -160,29 +162,52 @@ def test_observed_no_surface_points_at_what_changed(seen, console):
 
 # --- meaningful change: approval preview ------------------------------------
 
-def test_each_approval_action_names_the_draft_it_would_approve(seen, console, capsys):
-    """Not observed here: what stays on screen once the OS prompt opens.
-    The notification has two ways in, Read (the whole draft, then the
-    decision) and Approve (straight to the OS check); the command's own
-    printout comes before the check and the prompt opens over it."""
+def _press_read(monkeypatch, capsys, request_id, answer=""):
+    """The notification's Read button (gigamail://show/<id>): what it
+    prints, with `answer` typed at its "approve / reject / later"."""
+    monkeypatch.setattr("builtins.input", lambda prompt="": answer)
+    monkeypatch.setattr(cli, "_attendi_invio", lambda: None)
+    capsys.readouterr()
+    cli.cmd_open_url_show(request_id)
+    return capsys.readouterr().out
+
+
+def test_read_shows_the_exact_draft_each_request_would_send(seen, console,
+                                                            monkeypatch, capsys):
+    """Read is the path of the reviewer who checks before approving: what
+    it shows must be the draft of that request, whole, and of no other."""
     drafts = {_ask(ORIGINAL)["request_id"]: ORIGINAL,
               _ask(OTHER_TIME)["request_id"]: OTHER_TIME}
     other = {ORIGINAL: OTHER_TIME, OTHER_TIME: ORIGINAL}
     for toast, (rid, body) in zip(seen.toasts, drafts.items(), strict=True):
-        # the console's approval window is drawn from this record
-        shown = console.get(f"/approvals/{rid}").json()
-        assert shown["preview"]["body"] == body
-        assert shown["preview"]["to"] == TO and shown["preview"]["subject"] == SUBJECT
         # the notification's buttons act on this request and no other
-        assert all(url.endswith("/" + rid) for url in toast["actions"].values())
-        assert any(url == f"gigamail://approve/{rid}" for url in toast["actions"].values())
-        # the approve command prints the draft before the OS check, which
-        # the test's backend refuses: nothing is approved here
-        capsys.readouterr()
-        assert cli.cmd_approvals_approve(SimpleNamespace(request_id=rid)) != 0
-        printed = capsys.readouterr().out
-        assert body in printed and other[body] not in printed
+        assert toast["actions"]["👁 Read"] == f"gigamail://show/{rid}"
+        assert toast["actions"]["✅ Approve"] == f"gigamail://approve/{rid}"
+        shown = _press_read(monkeypatch, capsys, rid)
+        assert body in shown and other[body] not in shown
+        assert TO in shown and SUBJECT in shown
+        # the console's approval window is drawn from the same record
+        assert console.get(f"/approvals/{rid}").json()["preview"]["body"] == body
         assert policy.store().get(rid)["status"] == policy.PENDING
+    assert seen.outbox == []
+
+
+def test_read_shows_a_long_draft_to_its_last_line(seen, monkeypatch, capsys):
+    """A change at the end of a long mail is the one a cut preview hides."""
+    long_body = "\n".join(f"Point {n}: nothing new here." for n in range(1, 60))
+    last_line = "Please note the review has moved to 3:00 p.m."
+    asked = _ask(long_body + "\n" + last_line)
+    shown = _press_read(monkeypatch, capsys, asked["request_id"])
+    assert last_line in shown
+    assert "Point 1:" in shown and "Point 59:" in shown
+
+
+def test_approving_after_read_still_goes_through_the_os_check(seen, monkeypatch, capsys):
+    """Reading does not approve: the "approve" typed after Read asks for
+    the OS verification, which the test's backend refuses."""
+    asked = _ask(OTHER_TIME)
+    _press_read(monkeypatch, capsys, asked["request_id"], answer="a")
+    assert policy.store().get(asked["request_id"])["status"] == policy.PENDING
     assert seen.outbox == []
 
 
