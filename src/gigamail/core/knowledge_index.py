@@ -218,6 +218,31 @@ def ensure_indexed(paths: List[str]) -> List[Dict]:
     return files
 
 
+def indexed_text(paths: List[str], max_chars: int = _MAX_TEXT_CHARS) -> str:
+    """The text of the allowed files as the index holds it, one after the
+    other, `max_chars` at most: for a check that looks for something in
+    all of the user's documents without opening each file again. "" when
+    nothing is indexed."""
+    files = ensure_indexed(paths)
+    keys = [f["key"] for f in files]
+    if not keys:
+        return ""
+    marks = ",".join("?" * len(keys))
+    out, size = [], 0
+    try:
+        with _LOCK, _conn() as conn:
+            for row in conn.execute(
+                    f"SELECT text FROM chunks_fts WHERE path IN ({marks})", keys):
+                out.append(row["text"])
+                size += len(row["text"])
+                if size >= max_chars:
+                    break
+    except sqlite3.Error as e:
+        logger.warning("knowledge text not read: %s", e)
+        return ""
+    return "\n".join(out)[:max_chars]
+
+
 def match_expression(query: str) -> str:
     """FTS5 expression from free text (often a whole mail). Every token is
     letters or digits only and quoted, so quotes, `*`, NEAR or OR in the

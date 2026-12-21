@@ -50,6 +50,14 @@ class RealEstate(Extension):
             ok=False,
             detail="tipologia non coerente: " + dettaglio,
             feedback=tipologie.correzione(chiesta, draft),
+            warning={
+                "it": (f"Il cliente chiede un {chiesta}, questa mail propone "
+                       f"un'altra tipologia ({dettaglio}). Controlla prima "
+                       "di approvare."),
+                "en": (f"The client asks for a {chiesta}, this mail proposes "
+                       f"another flat type ({dettaglio}). Check before "
+                       "approving."),
+            },
             notice={
                 "it": (f"Nessuna bozza per la mail da {{sender}}: il cliente "
                        f"chiede un {chiesta}, l'agente ha proposto due volte "

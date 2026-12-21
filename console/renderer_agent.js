@@ -261,6 +261,9 @@
       request_id: a.request_id, tool: a.tool, subject: a.subject, summary: a.summary,
       to: a.to || '', body: cardBody(a, a.body),
       attachments: (a.attachments || []).map(String),
+      // what GigaMail's checks found in the mail, for the user to read
+      // before approving (figures with no source, an extension's check)
+      warnings: (a.warnings || []).map(String).slice(0, 6),
       // an entry saved before these existed has neither: editable, no Hello line
       editable: a.editable !== false, verified: a.verified === true,
     }, q: question || '', s: 'pending' });
@@ -275,6 +278,7 @@
       ${(a.attachments || []).length ? `<div class="agent-appr-sum agent-appr-att">${escHtml(L('detail_attachments', 'Allegati'))}: ${escHtml(a.attachments.join(', '))}</div>` : ''}
       ${body ? `<details class="agent-appr-body" open><summary>${escHtml(L('pending_body', 'Testo'))}</summary><pre>${escHtml(body)}</pre></details>`
         : (a.summary ? `<div class="agent-appr-sum">${escHtml(a.summary)}</div>` : '')}
+      ${(a.warnings || []).slice(0, 6).map((w) => `<div class="agent-appr-warn">${escHtml(w)}</div>`).join('')}
       <div class="agent-appr-actions">
         <button class="agent-btn ghost" data-act="reject">${escHtml(L('agent_reject', 'Rifiuta'))}</button>
         ${a.editable === false ? '' : `<button class="agent-btn ghost" data-act="edit">${escHtml(L('aw_edit', 'Modifica'))}</button>`}

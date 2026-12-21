@@ -221,3 +221,67 @@ def test_the_bar_sends_the_files_to_the_agent(tmp_path, monkeypatch, stores):
     out = agent.agent_command(agent.AgentCommandRequest(question="send it", files=[path]))
     assert out["answer"] == "ok"
     assert f"  - {path}" in seen["prompt"]
+
+
+# ── the identity and the rules reach the agent of the bar ────────────
+
+def _rule(stores, **over):
+    args = dict(account_id=1, trigger_kind="senders", trigger_values=["portal@example.com"],
+                reply_style="Thank them, give the price list, propose a call.",
+                doc_paths=[], mode="semi", created_by="test", hello_verified_at=1.0)
+    args.update(over)
+    return stores.rules.create(**args)
+
+
+def test_the_prompt_carries_the_identity_of_the_account(stores, monkeypatch):
+    seen = []
+
+    def identity(aid):
+        seen.append(aid)
+        return {"who_am_i": "Mario Rossi,\nagent in Via Roma 10", "what_i_do": "",
+                "tone": "Formal, first person singular", "key_info": "x" * 5000}
+
+    monkeypatch.setattr(agent.core_accounts, "get_identity", identity)
+    text = agent._prompt_comando(agent.AgentCommandRequest(question="answer this mail"), 7)
+    assert seen == [7]
+    assert "  Who the user is: Mario Rossi, agent in Via Roma 10" in text
+    assert "  Tone: Formal, first person singular" in text
+    assert "What they do:" not in text, "an empty field is left out"
+    assert "x" * agent.IDENTITY_FIELD_MAX in text and "x" * (agent.IDENTITY_FIELD_MAX + 1) not in text
+    assert "Writing a mail for the user" in text
+    assert "only after find_free_slots returned it" in text
+    assert "never invent one" in text
+
+
+def test_the_prompt_carries_the_active_rules_of_the_account_only(stores, monkeypatch):
+    monkeypatch.setattr(agent.core_accounts, "get_identity", lambda aid: {})
+    mine = _rule(stores)
+    folder = _rule(stores, trigger_kind="folder", trigger_values=["Leads"], reply_style="Short.")
+    other = _rule(stores, account_id=2, reply_style="For the other account.")
+    paused = _rule(stores, reply_style="Paused instruction.")
+    stores.rules.pause(paused, "test")
+    text = agent._prompt_comando(agent.AgentCommandRequest(question="x"), 1)
+    assert (f"  - Rule {mine}, mail from portal@example.com: "
+            "Thank them, give the price list, propose a call.") in text
+    assert f"  - Rule {folder}, mail in the folder Leads: Short." in text
+    assert other not in text and "For the other account." not in text
+    assert "Paused instruction." not in text
+    assert "Identity of the active account" not in text, "no identity set: no heading"
+
+
+def test_many_rules_are_cut_and_a_broken_store_leaves_the_prompt_standing(stores, monkeypatch):
+    monkeypatch.setattr(agent.core_accounts, "get_identity", lambda aid: {})
+    for i in range(agent.MAX_RULES_IN_PROMPT + 2):
+        _rule(stores, reply_style=f"Style {i}. " + "y" * 2000)
+    text = agent._prompt_comando(agent.AgentCommandRequest(question="x"), 1)
+    assert text.count("  - Rule ") == agent.MAX_RULES_IN_PROMPT
+    assert "(more rules: list_rules shows them all)" in text
+    assert "y" * agent.RULE_STYLE_MAX not in text
+
+    def broken(aid):
+        raise RuntimeError("database locked")
+
+    monkeypatch.setattr(agent.core_accounts, "get_identity", broken)
+    monkeypatch.setattr(rules_mod, "store", broken)
+    text = agent._prompt_comando(agent.AgentCommandRequest(question="x"), 1)
+    assert "User request: x" in text and "Rule " not in text.split("Context:")[1]

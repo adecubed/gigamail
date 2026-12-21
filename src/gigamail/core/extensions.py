@@ -76,11 +76,15 @@ class DraftCheck:
     feedback  cosa dire all'agente per riscriverla
     notice    avviso per l'umano se sbaglia anche la riscrittura,
               {"it": ..., "en": ...}; il segnaposto {sender} e' il mittente
+    warning   the line shown next to a mail the human is about to approve
+              when nobody rewrites it (a mail written from the console's
+              agent bar), {"it": ..., "en": ...}
     """
     ok: bool
     detail: str = ""
     feedback: str = ""
     notice: Optional[Dict[str, str]] = None
+    warning: Optional[Dict[str, str]] = None
 
 
 class Extension:

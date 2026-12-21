@@ -205,6 +205,8 @@ body { background: var(--gm-bg); color: var(--gm-ink); }
 .agent-appr-body { margin-top: 6px; font-size: 12.5px; }
 .agent-appr-body summary { cursor: pointer; color: var(--gm-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 .agent-appr-body pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: inherit; max-height: 260px; overflow: auto; }
+.agent-appr-warn { margin-top: 8px; padding: 6px 9px; border-left: 3px solid var(--gm-amber); background: color-mix(in srgb, var(--gm-amber) 12%, transparent); border-radius: 4px; font-size: 12.5px; }
+.agent-appr-warn::before { content: "⚠ "; }
 .agent-appr-actions:empty { display: none; }
 .agent-appr-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .agent-btn { border-radius: 10px; padding: 6px 16px; font: 600 12.5px var(--font, inherit); cursor: pointer; }

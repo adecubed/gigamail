@@ -213,3 +213,15 @@ def test_la_correzione_dice_cosa_era_sbagliato():
 def test_vincolo_usa_il_plurale_giusto():
     assert "bilocali disponibili" in tipologie.vincolo("bilocale")
     assert "bilocalei" not in tipologie.vincolo("bilocale")
+
+
+def test_the_check_gives_the_line_for_the_card_of_a_mail_nobody_rewrites():
+    from gigamail_real_estate import RealEstate
+    subject = "Nuovo messaggio sul tuo immobile, Bilocale in Via Roma, 10"
+    wrong = "Le propongo:\n- A.1.1: trilocale di 90,00 mq con balcone"
+    result = RealEstate().check_draft(subject, "", wrong)
+    assert result.ok is False
+    assert "chiede un bilocale" in result.warning["it"] and "trilocale" in result.warning["it"]
+    assert "asks for a bilocale" in result.warning["en"] and "Check before approving" in result.warning["en"]
+    right = "Le propongo:\n- A.1.2: bilocale di 60,00 mq"
+    assert RealEstate().check_draft(subject, "", right).warning is None

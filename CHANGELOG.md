@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Fix: a mail written by the agent in the console ignored your
+  identity and your reply rules.** Asked in the agent bar to answer a
+  mail, the agent wrote in its own voice: the identity of the account
+  and the instructions of the reply rules, which the automations write
+  every draft from, never reached it. It now receives the identity and
+  the active reply rules of the account, follows the rule that covers
+  the mail it answers, takes facts only from the identity, your
+  documents and the mails it reads, and proposes a time only after
+  checking the calendar. What you ask in the bar still comes first.
+  When the question is about a mail (the one open, or a card's) that a
+  reply rule covers, the agent also receives that rule's documents, and
+  what the extensions you switched on ask of the answer.
+- **A mail the agent prepared in the console says when something in it
+  has no source.** The card of the mail waiting for your approval now
+  shows a warning when the mail carries a price, an area or a
+  percentage that GigaMail cannot find in the mail being answered and
+  its conversation, in your identity, in your documents or in what you
+  wrote: "Figures I cannot find ...: € 1.200, 64 m²". It works for every
+  trade and uses no model. With the real estate extension on, the card
+  also warns when the mail proposes a flat type other than the one the
+  client asked for. A warning blocks nothing: you decide.
 - **Fix: the agent lost the mail when you asked it to correct it.** In
   the agent bar, after the agent prepared a mail, a correction written
   in the box ("make it 17:00", "shorter") reached an agent that had only

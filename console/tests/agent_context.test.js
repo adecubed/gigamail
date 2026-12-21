@@ -313,3 +313,38 @@ test('a question goes out with the mails of the conversation still waiting for a
   await send();
   assert.deepEqual([...api.sent[2].waiting], []);
 });
+
+test('the card of a mail the agent prepared shows what the checks found, as text', async () => {
+  const { api, $, type, send } = await load();
+  const answer = api.agentCommand;
+  api.agentCommand = async (body) => {
+    await answer(body);
+    return { answer: 'A mail is waiting.', approvals: [{ request_id: 'req_0a1b2c3d4e', tool: 'send_mail',
+      subject: 'Price', to: 'mario.rossi@example.com', body: 'It costs € 1.200.',
+      warnings: ['Figures I cannot find: € 1.200.', '<img src=x onerror="alert(1)"> second'] }] };
+  };
+  type('write the price to Mario');
+  await send();
+  const warns = [...$('agentThread').querySelectorAll('.agent-appr-warn')];
+  assert.deepEqual(warns.map((w) => w.textContent),
+    ['Figures I cannot find: € 1.200.', '<img src=x onerror="alert(1)"> second']);
+  assert.equal($('agentThread').querySelectorAll('.agent-appr-warn img').length, 0);
+  // above the buttons, so it is read before approving
+  const card = warns[0].parentElement;
+  const kids = [...card.children];
+  assert.ok(kids.indexOf(warns[0]) < kids.indexOf(card.querySelector('.agent-appr-actions')));
+});
+
+test('a card with no warning shows none', async () => {
+  const { api, $, type, send } = await load();
+  const answer = api.agentCommand;
+  api.agentCommand = async (body) => {
+    await answer(body);
+    return { answer: 'A mail is waiting.', approvals: [{ request_id: 'req_0a1b2c3d4f', tool: 'send_mail',
+      subject: 'Hello', to: 'mario.rossi@example.com', body: 'Thank you.' }] };
+  };
+  type('thank Mario');
+  await send();
+  assert.equal($('agentThread').querySelectorAll('.agent-appr-warn').length, 0);
+  assert.equal($('agentThread').querySelectorAll('.agent-appr-actions button').length, 3);
+});
