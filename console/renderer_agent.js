@@ -290,6 +290,8 @@
       el.querySelector('.agent-appr-actions').innerHTML = '';
       el.querySelector('.agent-appr-hello')?.remove();
       entry.s = name;
+      // decided: no longer a mail the next question can be about
+      pendingCards.delete(a.request_id);
       save();
     };
     if (entry.s && entry.s !== 'pending' && STATES[entry.s]) { state(entry.s); return el; }
@@ -570,6 +572,9 @@
       account_id: context.account_id,
       mail_id: mail ? mail.id : null, folder: mail ? (mail.folder || null) : null,
       files: attached,
+      // the mails of this conversation still waiting on screen, oldest
+      // first: a correction typed now is about one of them
+      waiting: [...pendingCards.keys()].slice(-5),
     };
     // The history keeps the names only, never the paths: the history goes
     // into the prompt of every later request and is saved on disk, and a
@@ -615,6 +620,7 @@
     $('agentThread').innerHTML = '';
     history.length = 0;
     log = [];
+    pendingCards.clear();   // a cleared conversation has no mail to correct
     try { localStorage.removeItem(STORE_KEY); } catch (e) { /* nothing kept anyway */ }
     $('agentBar').classList.remove('has-thread');
   }

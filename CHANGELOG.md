@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fix: the agent lost the mail when you asked it to correct it.** In
+  the agent bar, after the agent prepared a mail, a correction written
+  in the box ("make it 17:00", "shorter") reached an agent that had only
+  its own one-line answer, not the mail: it rewrote it from nothing or
+  got lost. The agent now receives the mails of the conversation that
+  are still waiting for your approval, with their recipients and text,
+  and changes only what you ask. The corrected mail is a new request to
+  approve; the earlier version stays on screen to reject. On an account
+  that masks personal data the text reaches the agent masked.
 - **Fix: editing or removing a draft can no longer erase other drafts
   (IMAP accounts).** To replace or remove its copy in the mailbox's
   Drafts folder, GigaMail marks it as deleted and asks the server to

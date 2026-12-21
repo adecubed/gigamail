@@ -287,3 +287,29 @@ test('mergeFiles stops at twenty files and says so', async () => {
   assert.equal(r.dropped, true);
   assert.equal(h.w.AgentView.mergeFiles(['a'], ['a', '', null]).dropped, false);
 });
+
+test('a question goes out with the mails of the conversation still waiting for approval', async () => {
+  const { api, $, type, send } = await load();
+  const answer = api.agentCommand;
+  api.agentCommand = async (body) => {
+    await answer(body);
+    return api.sent.length === 1
+      ? { answer: 'A mail is waiting.', approvals: [{ request_id: 'req_0a1b2c3d4e', tool: 'send_mail',
+        subject: 'Visit', to: 'mario.rossi@example.com', body: 'At 16:00.' }] }
+      : { answer: 'ok', approvals: [] };
+  };
+  api.rejectRequest = async () => ({ status: 'rejected' });
+  type('write to Mario about the visit');
+  await send();
+  assert.deepEqual([...api.sent[0].waiting], [], 'nothing waiting at the first question');
+  type('make it 17:00');
+  await send();
+  assert.deepEqual([...api.sent[1].waiting], ['req_0a1b2c3d4e']);
+
+  // decided: no longer offered to the agent as the mail to correct
+  $('agentThread').querySelector('[data-act="reject"]').click();
+  await tick();
+  type('thanks');
+  await send();
+  assert.deepEqual([...api.sent[2].waiting], []);
+});
