@@ -11,8 +11,11 @@ import asyncio
 import json
 import random
 import subprocess
+import threading
 import time
+import traceback
 import unicodedata
+import warnings
 from types import SimpleNamespace
 
 import pytest
@@ -39,18 +42,35 @@ def no_real_process(monkeypatch):
     """Records any attempt to start a process or the real web run; the
     check is made here, on the main thread, after the test."""
     reached = []
+    strays = []
+    # subprocess.Popen is one for the whole process: a thread another test
+    # left running (a notification, a timer) can call it while these tests
+    # run. Seen on CI (windows, 3.13): two tests that start nothing failed
+    # at teardown with "reached: ['subprocess.Popen']". A call from a
+    # thread that was alive before this test began is not this test's: it
+    # is still refused, and reported as a warning with where it came from.
+    before = {t.ident for t in threading.enumerate()} - {threading.get_ident()}
 
     def recorder(name):
         def refuse(*a, **kw):
-            reached.append(name)
+            where = "".join(traceback.format_stack(limit=8)[:-1])
+            if threading.get_ident() in before:
+                strays.append(f"{name} from thread {threading.current_thread().name}:\n{where}")
+            else:
+                reached.append(name)
+                calls.append(where)
             raise RuntimeError(f"{name} must not be reached in these tests")
         return refuse
 
+    calls = []
     monkeypatch.setattr(agent_bridge, "run_web", recorder("agent_bridge.run_web"))
     monkeypatch.setattr(agent_bridge, "_spawn", recorder("agent_bridge._spawn"))
     monkeypatch.setattr(subprocess, "Popen", recorder("subprocess.Popen"))
     yield reached
-    assert reached == [], f"reached: {reached}"
+    for stray in strays:
+        warnings.warn(f"a thread left by another test started a process: {stray}",
+                      stacklevel=1)
+    assert reached == [], f"reached: {reached}\n" + "\n---\n".join(calls)
 
 
 @pytest.fixture()
