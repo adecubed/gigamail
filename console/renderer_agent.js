@@ -233,6 +233,10 @@
     return `run-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
+  // What these approve is read, not done: after the approval the agent
+  // reads the result and answers (the backend keeps the same list).
+  const READ_BACK_TOOLS = ['web_search', 'search_files'];
+
   const STATES = {
     approved: ['approved', 'agent_approved', 'Approvata'],
     executed: ['approved', 'agent_executed', 'Approvata ed eseguita'],
@@ -351,12 +355,17 @@
       // Telegram, the pending page or the CLI): nothing left for the
       // agent to call. Older backends answer "approved" and still wait
       // for the agent.
-      if (approved && approved.status === 'executed') {
+      const done = approved && approved.status === 'executed';
+      if (done) {
         state(approved.outcome === 'failed' ? 'failed' : 'executed');
         if (approved.outcome === 'failed' && approved.error) say('error', approved.error);
-        return;
+        // A search gives something to read: the agent reads the result
+        // GigaMail kept with the request and answers. Without this the
+        // card said "approved and run" and the answer was shown nowhere.
+        if (approved.outcome === 'failed' || !READ_BACK_TOOLS.includes(a.tool)) return;
+      } else {
+        state('approved');
       }
-      state('approved');
       const wait = addThinking();
       setBusy(true);
       currentRun = newRunId();
@@ -369,8 +378,10 @@
         // could not call the tool may still answer "done".
         // "executed" means the request was used; the outcome says whether the
         // provider accepted it. A failed send must not read as done.
-        state(r.status === 'executed' && r.outcome !== 'failed' ? 'executed'
-          : r.status === 'executed' ? 'failed' : 'not-run');
+        if (!done) {
+          state(r.status === 'executed' && r.outcome !== 'failed' ? 'executed'
+            : r.status === 'executed' ? 'failed' : 'not-run');
+        }
         if (r.cancelled) {
           say('note', L('agent_stopped', 'Fermato.'));
         } else {

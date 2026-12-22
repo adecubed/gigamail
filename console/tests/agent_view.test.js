@@ -421,7 +421,12 @@ async function askWithApproval(approval, approveRequest) {
   const { w } = load();
   w.electronAPI.agentCommand = async () => ({ answer: 'Ready.', approvals: [approval] });
   w.electronAPI.approveRequest = approveRequest;
-  w.electronAPI.agentComplete = async () => { throw new Error('the agent must not be called again'); };
+  // after a search that ran, the agent reads the result and answers
+  w.readBack = [];
+  w.electronAPI.agentComplete = async (body) => {
+    w.readBack.push({ ...body });
+    return { answer: 'The town hall opens at 9.', status: 'executed', outcome: 'ok' };
+  };
   await ready(w);
   await ask(w, 'search the town hall hours');
   return w;
@@ -451,6 +456,22 @@ test('approving an internet search shows that it is searching, with the buttons 
   assert.equal(card.querySelector('.agent-appr-wait'), null);
   assert.ok(card.classList.contains('approved'));
   assert.match(card.querySelector('.agent-appr-head').textContent, /eseguita/);
+  // the search gave an answer: the agent reads it and says it in the bar
+  assert.equal(w.readBack.length, 1);
+  assert.equal(w.readBack[0].request_id, 'req_w');
+  assert.equal(w.readBack[0].question, 'search the town hall hours');
+  assert.match(w.document.getElementById('agentThread').textContent, /The town hall opens at 9\./);
+  assert.match(card.querySelector('.agent-appr-head').textContent, /eseguita/, 'the card stays done');
+});
+
+test('a search of the PC that ran is read back too, a mail that was sent is not', async () => {
+  const ran = async () => ({ success: true, status: 'executed', outcome: 'ok' });
+  for (const [tool, calls] of [['search_files', 1], ['send_mail', 0]]) {
+    const w = await askWithApproval({ ...WEB_CARD, tool, request_id: 'req_x' }, ran);
+    w.document.querySelector('.agent-msg.approval [data-act="approve"]').click();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(w.readBack.length, calls, tool);
+  }
 });
 
 test('a failed internet search says why', async () => {
@@ -461,6 +482,7 @@ test('a failed internet search says why', async () => {
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(card.classList.contains('not-run'));
   assert.match(w.document.getElementById('agentThread').textContent, /Codex gave no answer\./);
+  assert.equal(w.readBack.length, 0, 'nothing to read: the agent is not called');
   assert.equal(card.querySelector('.agent-appr-wait'), null);
 });
 

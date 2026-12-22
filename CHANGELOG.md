@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fix: an internet search approved in the console never gave its
+  answer.** The search ran at the approval and the card said "approved
+  and run", but nothing read the result: no answer appeared, and asked
+  again the agent requested the same search a second time. After the
+  approval the agent now reads the result and answers in the bar. The
+  same for a search of the files on the PC.
 - **Fix: a mail written by the agent in the console ignored your
   identity and your reply rules.** Asked in the agent bar to answer a
   mail, the agent wrote in its own voice: the identity of the account
