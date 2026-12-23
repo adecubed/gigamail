@@ -62,7 +62,7 @@
 
 - **Account.** Microsoft 365 e Outlook (Microsoft Graph, oppure IMAP con una password per le app); Gmail e Google Workspace (IMAP con una password per le app); Aruba e Libero con i server già compilati; Proton Mail tramite Proton Bridge (STARTTLS); qualsiasi altro server IMAP e SMTP.
 - **La console.** Una dashboard con una card per account (non lette, inviate oggi, ultima mail) e il tuo calendario; trascina un account su un altro per leggerli come un'unica lista, Separa per tornare indietro; una modalità compatta che resta in primo piano; temi giorno e notte; stampa di una mail; indirizzi suggeriti in A, CC e CCN.
-- **Il tuo agente.** Claude Code, Codex o Google Antigravity nella barra dell'agente della console, con la mail aperta già allegata e i file che aggiungi; plugin per Claude Code, Codex, Hermes e OpenClaw; OpenBot, che avvia GigaMail con un solo Connetti nelle impostazioni (dalla prossima release); qualsiasi client MCP via stdio o HTTP. 23 tool di lettura, 6 scritture sicure, 18 che chiedono la tua approvazione.
+- **Il tuo agente.** Claude Code, Codex o Google Antigravity nella barra dell'agente della console, con la mail aperta già allegata e i file che aggiungi; plugin per Claude Code, Codex, Hermes e OpenClaw; OpenBot, che avvia GigaMail con un solo Connetti nelle impostazioni (dalla prossima release); qualsiasi client MCP via stdio o HTTP. 24 tool di lettura, 6 scritture sicure, 18 che chiedono la tua approvazione.
 - **Approvazioni.** Invio, risposta, spostamento, cancellazione, modifiche al calendario e a Drive aspettano te: Windows Hello, Touch ID, un PIN su Linux, oppure Telegram. La richiesta resta congelata come l'hai vista; puoi correggere il testo sul posto, allegare un file, oppure Salvare e decidere dopo. Una risposta che ha aspettato ti mostra le mail arrivate nel frattempo nella conversazione. Approvazione in un passo dalla notifica di Windows. Contatori su "In attesa di te".
 - **Esiti onesti.** Un invio arrivato solo ad alcuni destinatari dice chi è stato rifiutato; una richiesta fallita dice perché, a parole; le richieste approvate e mai partite vengono riprese.
 - **Regole di risposta.** Le mail dei mittenti che scegli ricevono una bozza da approvare, oppure una risposta che parte da sola, con una scadenza e un tetto giornaliero. Una regola segue le conversazioni che ha aperto, non scrive due volte alla stessa persona, e si può mettere in pausa, modificare e rinnovare. L'agente può proporre regole; decidi tu.
@@ -248,7 +248,7 @@ Il modello di minaccia completo è in [SECURITY.md](../../SECURITY.md).
 
 ## Documentazione
 
-- [Guida](../guide.it.md): tutte le funzioni, i 47 tool, le regole di risposta e le estensioni
+- [Guida](../guide.it.md): tutte le funzioni, i 48 tool, le regole di risposta e le estensioni
 - [SECURITY.md](../../SECURITY.md): il modello di minaccia e come segnalare un problema
 - [INTEGRATIONS.md](../../INTEGRATIONS.md): OpenClaw, Hermes e altri client
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): collegare Google Calendar e Drive

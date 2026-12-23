@@ -62,7 +62,7 @@
 
 - **Cuentas.** Microsoft 365 y Outlook (Microsoft Graph, o IMAP con una contraseña de aplicación); Gmail y Google Workspace (IMAP con una contraseña de aplicación); Aruba y Libero con los servidores ya rellenados; Proton Mail a través de Proton Bridge (STARTTLS); cualquier otro servidor IMAP y SMTP.
 - **La consola.** Un panel con una tarjeta por cuenta (sin leer, enviados hoy, último correo) y tu calendario; arrastra una cuenta sobre otra para leer ambas como una sola lista, Separar para deshacerlo; un modo compacto que se queda siempre delante; temas de día y de noche; imprimir un correo; direcciones sugeridas en Para, CC y CCO.
-- **Tu agente.** Claude Code, Codex o Google Antigravity en la barra del agente de la consola, con el correo abierto ya adjunto y los archivos que añadas; plugins para Claude Code, Codex, Hermes y OpenClaw; OpenBot, que inicia GigaMail con un solo Conectar en los ajustes (desde la próxima versión); cualquier cliente MCP por stdio o HTTP. 23 herramientas de lectura, 6 escrituras seguras, 18 que necesitan tu aprobación.
+- **Tu agente.** Claude Code, Codex o Google Antigravity en la barra del agente de la consola, con el correo abierto ya adjunto y los archivos que añadas; plugins para Claude Code, Codex, Hermes y OpenClaw; OpenBot, que inicia GigaMail con un solo Conectar en los ajustes (desde la próxima versión); cualquier cliente MCP por stdio o HTTP. 24 herramientas de lectura, 6 escrituras seguras, 18 que necesitan tu aprobación.
 - **Aprobaciones.** Enviar, responder, mover, borrar y los cambios en el calendario y en Drive te esperan: Windows Hello, Touch ID, un PIN en Linux, o Telegram. La solicitud queda congelada tal como la viste; puedes corregir el texto en el sitio, adjuntar un archivo, o Guardar y decidir después. Una respuesta que esperó te muestra los correos que llegaron mientras tanto a la conversación. Aprobación en un paso desde la notificación de Windows. Contadores en "Esperándote".
 - **Resultados honestos.** Un envío que llegó solo a algunos destinatarios dice quién lo rechazó; una solicitud fallida dice por qué, con palabras; las solicitudes aprobadas que nunca salieron se retoman.
 - **Reglas de respuesta.** Los correos de los remitentes que elijas reciben un borrador para tu OK, o una respuesta que sale sola, con una caducidad y un límite diario. Una regla sigue las conversaciones que abrió, nunca escribe dos veces a la misma persona, y se puede pausar, editar y renovar. El agente puede proponer reglas; tú decides.
@@ -248,7 +248,7 @@ El modelo de amenazas completo está en [SECURITY.md](../../SECURITY.md).
 
 ## Documentación
 
-- [Guía](../../docs/guide.md): todas las funciones, las 47 herramientas, las reglas de respuesta y las extensiones (en inglés)
+- [Guía](../../docs/guide.md): todas las funciones, las 48 herramientas, las reglas de respuesta y las extensiones (en inglés)
 - [SECURITY.md](../../SECURITY.md): el modelo de amenazas y cómo informar de un problema
 - [INTEGRATIONS.md](../../INTEGRATIONS.md): OpenClaw, Hermes y otros clientes
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): conectar Google Calendar y Drive

@@ -129,3 +129,11 @@ def test_a_masking_that_fails_withholds_the_text(store, monkeypatch):
     got = tools_appointments.list_appointment_notes()[0]
     assert got["notes"] == "" and got["subject"] == ""
     assert got["person"] == "Mario Rossi"
+
+
+def test_invisible_characters_in_name_and_subject_are_left_out(store):
+    hidden = chr(0x200B) + chr(0xE0041)
+    store.outcome_new(2, f"mario.rossi@example.com|vis{hidden}it", _iso(1),
+                      f"Mario{hidden} Rossi", False, "k-invisible")
+    got = tools_appointments.list_appointment_notes()[0]
+    assert got["person"] == "Mario Rossi" and got["subject"] == "visit"
