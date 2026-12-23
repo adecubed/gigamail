@@ -187,13 +187,14 @@ reply, and asks you before sending.
 
 ## Tools
 
-47 typed tools, generated from the server itself:
+48 typed tools, generated from the server itself:
 
-- **Read (23)** — accounts, identity, knowledge files and search inside them, messages, unread,
+- **Read (24)** — accounts, identity, knowledge files and search inside them, messages, unread,
   folders, hybrid search, attachment text, sender history, learned
   patterns, calendar events, free-slot availability, Drive files and
   their text, reply rules and what they did, automation status, the text of
-  a PC file that an approved search found, the board of the day
+  a PC file that an approved search found, the board of the day, your notes
+  after an appointment
 - **Safe writes (6, audited)** — mark read, create folder, save a draft, pause a reply rule, add and update a card on the board of the day
 - **Dangerous (18, human approval out of band)** — move message, send,
   reply, delete message, delete folder, create/delete calendar event, create a Zoom

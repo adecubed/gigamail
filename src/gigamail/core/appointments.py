@@ -405,6 +405,19 @@ class AppointmentStore:
                 "UPDATE outcomes SET " + ", ".join(f"{k}=?" for k in fields)
                 + " WHERE key=?", (*fields.values(), str(key)))
 
+    def outcomes_since(self, start: str,
+                       account_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        """Outcomes of the appointments that began at `start` (ISO) or
+        later, newest first; of one account, or of all of them."""
+        q = "SELECT * FROM outcomes WHERE start>=?"
+        args: tuple = (str(start),)
+        if account_id is not None:
+            q += " AND account_id=?"
+            args += (int(account_id),)
+        with self._conn() as conn:
+            return [dict(r) for r in conn.execute(
+                q + " ORDER BY start DESC", args).fetchall()]
+
     def outcomes_unanswered(self) -> List[Dict[str, Any]]:
         with self._conn() as conn:
             return [dict(r) for r in conn.execute(
@@ -459,6 +472,12 @@ def store() -> AppointmentStore:
     if _store is None:
         _store = AppointmentStore()
     return _store
+
+
+def exists() -> bool:
+    """Whether there is a store to read. Asking never creates one: opening
+    the store writes its database file, and a reader must not do that."""
+    return _store is not None or _db_path().exists()
 
 
 def set_store(new_store: AppointmentStore) -> None:

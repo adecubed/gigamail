@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Your agent can read your notes after an appointment.** When
+  GigaMail asks how an appointment went, your answer and your notes
+  were used only for the follow-up mail. A new read-only tool,
+  `list_appointment_notes` (48 tools in all), lets the agent read them:
+  ask it "how did it go with the couple who came on Friday?" or "who
+  did I meet this month and what did they want?". It covers the
+  appointments made by mail, with the appointments extension on; an
+  appointment you typed into the calendar by hand has no notes.
 - **Fix: the agent in the console gave up on longer requests.** A
   request that needs several steps, such as finding a person in the
   calendar and in the mail before writing to them, was stopped after
