@@ -51,6 +51,7 @@
       history_summary_error: "Errore nel riassunto.",
       refresh_folders: "Aggiorna cartelle", voice_command: "Comando vocale",
       spam: "Spam", trash: "Cestino", compact_mode: "Modalità compatta",
+      to_read: "Da leggere", to_read_title: "Mostra solo le mail non lette", no_unread: "Nessuna mail da leggere.",
       search_mail_ph: "Cerca mail…", search_archive_title: "Cerca nell'archivio su questo PC: tutte le cartelle e tutto lo storico, subito", snoozed: "Snoozed",
       refresh_mail_title: "Aggiorna mail + Refresh identity",
       // marketing
@@ -716,6 +717,7 @@
       history_summary_error: "Summary error.",
       refresh_folders: "Refresh folders", voice_command: "Voice command",
       spam: "Spam", trash: "Trash", compact_mode: "Compact mode",
+      to_read: "To read", to_read_title: "Show only unread mail", no_unread: "No mail to read.",
       search_mail_ph: "Search mail…", search_archive_title: "Search the archive on this PC: every folder and the whole history, at once", snoozed: "Snoozed",
       refresh_mail_title: "Refresh mail + identity",
       marketing_mail: "Marketing Mail", subject_ph: "Subject…",
@@ -1344,6 +1346,7 @@
       history_summary_error: "摘要出错。",
       refresh_folders: "刷新文件夹", voice_command: "语音指令",
       spam: "垃圾邮件", trash: "回收站", compact_mode: "紧凑模式",
+      to_read: "待读", to_read_title: "只显示未读邮件", no_unread: "没有待读邮件。",
       search_mail_ph: "搜索邮件…", search_archive_title: "在本机的存档中搜索：所有文件夹和全部历史，即时返回", snoozed: "已延后",
       refresh_mail_title: "刷新邮件与身份",
       marketing_mail: "营销邮件", subject_ph: "主题…",

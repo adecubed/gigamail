@@ -303,6 +303,13 @@ contextBridge.exposeInMainWorld('ademail', {
     return apiJson(url);
   },
 
+  /** Only the unread mail of a folder (the "To read" tab). */
+  getUnreadMail: (folder = 'inbox', top = 20, days = 5, accountId = null) => {
+    let url = `${API}/mail/unread?top=${top}&days=${days}&folder=${encodeURIComponent(folder)}`;
+    if (accountId) url += `&account_id=${accountId}`;
+    return apiJson(url);
+  },
+
   getMailFolders: (accountId = null) => {
     let url = `${API}/mail/folders`;
     if (accountId) url += `?account_id=${accountId}`;

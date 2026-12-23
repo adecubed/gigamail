@@ -164,7 +164,9 @@ function renderMailList(mails) {
   if (!list) return;
 
   if (!Array.isArray(mails) || mails.length === 0) {
-    list.innerHTML = '<div class="list-empty">'+T('no_mail','Nessuna mail.')+'</div>';
+    const empty = UnreadFilter.active(unreadOnly, currentFolder)
+      ? T('no_unread', 'Nessuna mail da leggere.') : T('no_mail', 'Nessuna mail.');
+    list.innerHTML = '<div class="list-empty">' + empty + '</div>';
     return;
   }
 
@@ -884,6 +886,12 @@ function bindMailEvents() {
     priorityMode = !priorityMode;
     byId('btnPriority')?.classList.toggle('active', priorityMode);
     if (currentFolder === 'inbox') refreshCurrentFolder();
+  });
+
+  on('btnUnreadOnly', 'click', () => {
+    unreadOnly = !unreadOnly;
+    UnreadFilter.syncTab(byId('btnUnreadOnly'), unreadOnly, currentFolder);
+    if (UnreadFilter.applies(currentFolder)) refreshCurrentFolder().catch(() => {});
   });
 
   on('btnSearchMail', 'click', async () => {

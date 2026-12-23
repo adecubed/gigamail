@@ -11,6 +11,7 @@ let selectedMailId = null;
 let selectedMailFolder = null;  // cartella della mail attualmente aperta
 let selectedEventId = null;
 let priorityMode = false;
+let unreadOnly = false;   // the "To read" tab: only unread mail
 let activeAccountId = null;
 let activeGroup = null;   // merged view: {id, account_ids, accounts}; see renderer_groups.js
 let currentDraft = '';

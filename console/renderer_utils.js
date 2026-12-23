@@ -903,6 +903,10 @@ window._switchAccount = async (accountId, providerName) => {
 const MAIL_PAGE = 30;
 
 function mailFetcherFor(accountId) {
+  if (UnreadFilter.active(unreadOnly, currentFolder)) {
+    const folder = UnreadFilter.folderParam(currentFolder);
+    return () => api.getUnreadMail(folder, MAIL_PAGE, UnreadFilter.DAYS, accountId);
+  }
   if (currentFolder === 'sent')   return () => api.getSentMail(MAIL_PAGE, accountId);
   if (currentFolder === 'drafts') return () => api.getDraftsMail(MAIL_PAGE, accountId);
   if (currentFolder === 'spam')   return () => api.getSpamMail(MAIL_PAGE, accountId);
@@ -939,6 +943,7 @@ function setFolderActive(btnId) {
   byId(btnId)?.classList.add('active');
   document.querySelectorAll('.custom-folder-chip').forEach(el => el.classList.remove('active'));
   document.querySelector('.custom-folder-home')?.classList.toggle('active', btnId === 'btnShowInbox');
+  UnreadFilter.syncTab(byId('btnUnreadOnly'), unreadOnly, currentFolder);
 }
 
 const FOLDER_TITLE_KEYS = { inbox: 'inbox', sent: 'sent_items', drafts: 'drafts', spam: 'spam', deleted: 'trash' };

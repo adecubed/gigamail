@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **"To read" next to the folders.** A new button above the mail list
+  shows only the unread mail of the folder you are in: the inbox or one
+  of your personal folders. Click it again for the whole list. The
+  choice stays on while you move between folders; sent mail, drafts,
+  spam and the trash always show everything.
 - **Fix: an internet search approved in the console never gave its
   answer.** The search ran at the approval and the card said "approved
   and run", but nothing read the result: no answer appeared, and asked
