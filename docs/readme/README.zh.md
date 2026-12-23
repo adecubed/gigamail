@@ -62,7 +62,7 @@
 
 - **账户。** Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba 和 Libero，服务器已预先填好；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。
 - **控制台。** 仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。
-- **你的代理。** 控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。23 个读取工具，6 个安全写入工具，18 个需要你批准的工具。
+- **你的代理。** 控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。24 个读取工具，6 个安全写入工具，18 个需要你批准的工具。
 - **批准。** 发送、回复、移动、删除，以及日历和 Drive 的改动都会等你：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。请求按你看到的样子冻结；你可以直接修改文字、附加文件，或者点"保存"稍后再决定。等待过的回复会显示这段时间里会话中新到的邮件。在 Windows 通知里一步批准。"等你处理"上有计数。
 - **如实的结果。** 只送达部分收件人的发送会说明谁被拒收；失败的请求会用文字说明原因；已批准却没发出的请求会被重新执行。
 - **回复规则。** 你选定的发件人来信，会得到一份等你批准的草稿，或一封自动发出的回复，带有效期和每日上限。规则会跟进它开启的会话，绝不给同一个人写两次，可以暂停、编辑和续期。代理可以提出规则，由你决定。
@@ -248,7 +248,7 @@ OpenClaw 和 Hermes：[INTEGRATIONS.md](../../INTEGRATIONS.md)。在常开的服
 
 ## 文档
 
-- [指南](../guide.zh.md)：全部功能、47 个工具、回复规则与扩展
+- [指南](../guide.zh.md)：全部功能、48 个工具、回复规则与扩展
 - [SECURITY.md](../../SECURITY.md)：威胁模型以及如何报告问题
 - [INTEGRATIONS.md](../../INTEGRATIONS.md)：OpenClaw、Hermes 等客户端
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md)：连接 Google 日历和云端硬盘

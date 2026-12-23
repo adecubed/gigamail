@@ -62,7 +62,7 @@
 
 - **Konten.** Microsoft 365 und Outlook (Microsoft Graph oder IMAP mit einem App-Passwort); Gmail und Google Workspace (IMAP mit einem App-Passwort); Aruba und Libero mit bereits eingetragenen Servern; Proton Mail über Proton Bridge (STARTTLS); jeder andere IMAP- und SMTP-Server.
 - **Die Konsole.** Ein Dashboard mit einer Karte pro Konto (ungelesen, heute gesendet, neueste Mail) und deinem Kalender; zieh ein Konto auf ein anderes, um beide als eine Liste zu lesen, Trennen macht es rückgängig; ein Kompaktmodus, der im Vordergrund bleibt; helles und dunkles Design; Mails drucken; Adressvorschläge in An, CC und BCC.
-- **Dein Agent.** Claude Code, Codex oder Google Antigravity in der Agentenleiste der Konsole, mit der geöffneten Mail schon angehängt und allen Dateien, die du hinzufügst; Plugins für Claude Code, Codex, Hermes und OpenClaw; OpenBot, das GigaMail mit einem einzigen Verbinden in den Einstellungen startet (ab der nächsten Version); jeder MCP-Client über stdio oder HTTP. 23 Lese-Tools, 6 sichere Schreib-Tools, 18, die deine Freigabe brauchen.
+- **Dein Agent.** Claude Code, Codex oder Google Antigravity in der Agentenleiste der Konsole, mit der geöffneten Mail schon angehängt und allen Dateien, die du hinzufügst; Plugins für Claude Code, Codex, Hermes und OpenClaw; OpenBot, das GigaMail mit einem einzigen Verbinden in den Einstellungen startet (ab der nächsten Version); jeder MCP-Client über stdio oder HTTP. 24 Lese-Tools, 6 sichere Schreib-Tools, 18, die deine Freigabe brauchen.
 - **Freigaben.** Senden, Antworten, Verschieben, Löschen sowie Änderungen an Kalender und Drive warten auf dich: Windows Hello, Touch ID, eine PIN unter Linux oder Telegram. Die Anfrage bleibt so eingefroren, wie du sie gesehen hast; du kannst den Text direkt korrigieren, eine Datei anhängen oder Speichern und später entscheiden. Eine Antwort, die gewartet hat, zeigt dir die Mails, die inzwischen in der Unterhaltung angekommen sind. Freigabe in einem Schritt aus der Windows-Benachrichtigung. Zähler bei „Wartet auf dich".
 - **Ehrliche Ergebnisse.** Ein Versand, der nur einige Empfänger erreicht hat, sagt, wer abgelehnt wurde; eine fehlgeschlagene Anfrage sagt in Worten, warum; freigegebene Anfragen, die nie rausgingen, werden wieder aufgenommen.
 - **Antwortregeln.** Mails von Absendern, die du auswählst, bekommen einen Entwurf zur Freigabe oder eine Antwort, die von selbst rausgeht, mit Ablaufdatum und Tageslimit. Eine Regel folgt den Unterhaltungen, die sie begonnen hat, schreibt nie zweimal an dieselbe Person und lässt sich pausieren, bearbeiten und verlängern. Der Agent kann Regeln vorschlagen; du entscheidest.
@@ -248,7 +248,7 @@ Das vollständige Bedrohungsmodell steht in [SECURITY.md](../../SECURITY.md).
 
 ## Dokumentation
 
-- [Handbuch](../../docs/guide.md): alle Funktionen, die 47 Tools, Antwortregeln und Erweiterungen (Englisch)
+- [Handbuch](../../docs/guide.md): alle Funktionen, die 48 Tools, Antwortregeln und Erweiterungen (Englisch)
 - [SECURITY.md](../../SECURITY.md): das Bedrohungsmodell und wie man ein Problem meldet
 - [INTEGRATIONS.md](../../INTEGRATIONS.md): OpenClaw, Hermes und andere Clients
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): Google Kalender und Drive verbinden

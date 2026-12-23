@@ -19,7 +19,7 @@ from typing import Annotated, Any, Dict, List, Optional
 from pydantic import Field
 
 from gigamail import server
-from gigamail.core import appointments, attachment_mask, extensions
+from gigamail.core import appointments, attachment_mask, extensions, html_text
 
 mcp = server.mcp
 
@@ -37,14 +37,20 @@ def _masked(account_id: int, text: str) -> str:
         return ""
 
 
+def _visible(text: Any) -> str:
+    """Name and subject were read from a mail: without the characters a
+    screen does not show, as every subject reaches the agent."""
+    return html_text.strip_invisible(str(text or ""))[0]
+
+
 def _entry(row: Dict[str, Any]) -> Dict[str, Any]:
     account_id = int(row["account_id"])
     address, _, subject = str(row.get("thread_key") or "").partition("|")
     return {
         "account_id": account_id,
-        "person": str(row.get("person") or "").strip() or address,
+        "person": _visible(row.get("person")).strip() or address,
         "email": address,
-        "subject": _masked(account_id, subject),
+        "subject": _masked(account_id, _visible(subject)),
         "start": row.get("start") or "",
         "video": bool(row.get("video")),
         "outcome": row.get("outcome") or "unanswered",
