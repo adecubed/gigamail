@@ -254,7 +254,7 @@ The full threat model is in [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
-- [Guide](docs/guide.md): every feature, the 47 tools, reply rules and extensions
+- [Guide](docs/guide.md): every feature, the 48 tools, reply rules and extensions
 - [SECURITY.md](SECURITY.md): the threat model and how to report a problem
 - [INTEGRATIONS.md](INTEGRATIONS.md): OpenClaw, Hermes and other clients
 - [GOOGLE_SETUP.md](GOOGLE_SETUP.md): connecting Google Calendar and Drive

@@ -127,3 +127,9 @@ def update_task(
     card = tasks.update(task_id, **changes)
     _audit("task_updated", {"id": task_id, "status": status})
     return _card(card)
+
+
+# tools_web imports this module at its end, and this one imports the
+# appointment notes: the registration order then does not depend on which
+# module a process imported first.
+from gigamail import tools_appointments  # noqa: E402,F401

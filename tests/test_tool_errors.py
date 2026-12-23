@@ -8,7 +8,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from gigamail.core import tool_errors
 
 # Number of tools registered before the wrapper existed.
-TOOL_COUNT = 47
+TOOL_COUNT = 48
 
 
 @pytest.fixture(autouse=True)

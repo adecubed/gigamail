@@ -173,14 +173,14 @@ risposta e ti chiede conferma prima di inviare.
 
 ## Tool
 
-47 tool tipizzati, generati dal server stesso:
+48 tool tipizzati, generati dal server stesso:
 
-- **Lettura (23)** — account, identità, file di conoscenza e ricerca al loro interno, messaggi, non
+- **Lettura (24)** — account, identità, file di conoscenza e ricerca al loro interno, messaggi, non
   lette, cartelle, ricerca ibrida, testo degli allegati, storico mittenti,
   pattern appresi, eventi di calendario, slot liberi, file di Drive e il
   loro testo, regole di risposta e cosa hanno fatto, stato delle automazioni,
   il testo di un file del PC trovato da una ricerca approvata, le cose da
-  fare della giornata
+  fare della giornata, le tue note dopo un appuntamento
 - **Scritture sicure (6, con audit)** — segna letto, crea cartella, salva una bozza, metti in pausa una regola di risposta, aggiungi e aggiorna una card della giornata
 - **Pericolose (18, approvazione umana fuori banda)** — spostamento,
   invio, risposta, cancellazione messaggio, cancellazione cartella, creazione/cancellazione

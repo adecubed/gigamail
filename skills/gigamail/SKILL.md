@@ -5,7 +5,7 @@ description: "Email and calendar on the user's real mailbox (Microsoft 365 or IM
 
 # GigaMail
 
-GigaMail gives you the user's real mailboxes and calendar as 47 typed MCP
+GigaMail gives you the user's real mailboxes and calendar as 48 typed MCP
 tools on the `gigamail` server. Reading, searching, attachment text, sender
 history, free-slot computation and drafting are free. Sending, replying,
 deleting and calendar writes are **two-phase**: the first call returns an
@@ -91,9 +91,9 @@ bypassed. Both are meant to be there.
 
 Start a new session after installing: MCP tools load at startup.
 
-## The 47 tools, by class
+## The 48 tools, by class
 
-- **Read** (23), free to call: `list_accounts`, `get_identity`,
+- **Read** (24), free to call: `list_accounts`, `get_identity`,
   `list_knowledge_files`, `read_knowledge_file`, `search_knowledge`,
   `list_messages`,
   `list_unread`, `read_message`, `read_attachment`, `list_folders`,
@@ -101,7 +101,8 @@ Start a new session after installing: MCP tools load at startup.
   `list_events`, `find_free_slots`, `drive_list_files`, `drive_read_file`, `list_rules`, `rule_activity`,
   `automation_status`, `read_file` (only a file that an approved
   `search_files` request found: see "Files on the PC"), `list_tasks` (the
-  user's board of the day).
+  user's board of the day), `list_appointment_notes` (what the user said
+  after an appointment made by mail: how it went, and their notes).
 - **Safe writes** (6), free to call, audited: `mark_read`, `create_folder`,
   `save_draft` (a draft in the Drafts folder, nothing is sent),
   `pause_rule` (pauses a reply rule at once), `add_task` and `update_task`
