@@ -65,6 +65,10 @@ class AgentCancelled(AgentUnavailable):
     """The user pressed Stop in the console: the agent's process was ended."""
 
 
+class AgentTimeout(AgentUnavailable):
+    """The run reached its time limit and the agent's process was ended."""
+
+
 class AgentLoginRequired(AgentUnavailable):
     """Claude Code has no valid claude.ai login: the console offers the
     sign-in (claude_login_start) instead of showing the CLI's raw error."""
@@ -1033,7 +1037,7 @@ def _launch_and_read(cfg, cmd, spec, da_stdin, out_file, timeout, run_id,
     except subprocess.TimeoutExpired as e:
         if web:
             raise _web_error("timeout", n=timeout) from e
-        raise AgentUnavailable(_say(
+        raise AgentTimeout(_say(
             "L'agente non ha risposto entro il tempo massimo e si e' fermato.",
             "The agent did not answer in time and was stopped.")) from e
     out = (stdout or b"").decode("utf-8", errors="replace").strip()

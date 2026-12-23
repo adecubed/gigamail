@@ -680,6 +680,31 @@ def _run_kw(run_id):
     return {"run_id": run_id, "quiet_desktop": True} if run_id else {}
 
 
+# A request typed in the bar can take many tool calls (find a person in the
+# calendar and in several mailboxes, read the mails, write the answer): the
+# three minutes of an automatic draft ended such a run before its answer.
+# The user is watching and has Stop, so the bar waits longer.
+BAR_TIMEOUT = 600
+
+
+def _bar_timeout() -> int:
+    """The bar's time limit: BAR_TIMEOUT, or the user's own if longer."""
+    try:
+        configured = int(agent_bridge.get_config().get("timeout") or 0)
+    except Exception:
+        configured = 0
+    return max(configured, BAR_TIMEOUT)
+
+
+def _timed_out_answer(seconds: int) -> str:
+    minutes = max(1, round(seconds / 60))
+    return agent_bridge._say(
+        f"L'agente ha lavorato {minutes} minuti senza finire ed e' stato fermato. "
+        "Riprova con una richiesta piu' precisa: un nome completo, un account, un periodo.",
+        f"The agent worked for {minutes} minutes without finishing and was stopped. "
+        "Try again with a narrower request: a full name, an account, a period.")
+
+
 def _lingua(lang: str) -> str:
     return _LINGUE.get((lang or "it")[:2], "Italian")
 
@@ -1250,12 +1275,17 @@ def agent_command(req: AgentCommandRequest, request: Request = None):
             logging.getLogger(__name__).exception("card not checked")
             return []
 
+    limit = _bar_timeout()
     try:
-        risposta = (agent_bridge.run(_prompt_comando(req, aid, context),
+        risposta = (agent_bridge.run(_prompt_comando(req, aid, context), timeout=limit,
                                      **_run_kw(req.run_id)) or "").strip()
     except agent_bridge.AgentCancelled:
         # what the agent opened before Stop stays visible: the user decides it
         return {"answer": "", "cancelled": True, "approvals": _richieste_nuove(prima, warnings)}
+    except agent_bridge.AgentTimeout:
+        # the same for what it opened before running out of time
+        return {"answer": _timed_out_answer(limit), "timed_out": True,
+                "approvals": _richieste_nuove(prima, warnings)}
     except agent_bridge.AgentUnavailable as e:
         raise _agent_error(e) from e
     return {"answer": risposta, "approvals": _richieste_nuove(prima, warnings)}

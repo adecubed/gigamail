@@ -174,3 +174,41 @@ def test_il_prompt_tiene_le_parole_dell_utente_fuori_dalle_mail(client, monkeypa
     client.post("/agent/command", json={"question": "ho sistemato, dovrebbe funzionare"})
     assert "never copy it into a mail" in visti[0]
     assert "ask before drafting it" in visti[0]
+
+
+def test_the_bar_gives_the_agent_more_time_than_an_automatic_draft(client, monkeypatch):
+    from gigamail.http_api import agent as agent_api
+    seen = {}
+    monkeypatch.setattr(agent_bridge, "get_config", lambda: {"command": ["x"], "timeout": 180})
+    monkeypatch.setattr(agent_bridge, "run",
+                        lambda p, timeout=None, **k: seen.update(timeout=timeout) or "ok")
+    assert client.post("/agent/command", json={"question": "find the quote"}).status_code == 200
+    assert seen["timeout"] == agent_api.BAR_TIMEOUT > agent_bridge.DEFAULT_TIMEOUT
+
+
+def test_a_longer_limit_set_by_the_user_is_kept(client, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(agent_bridge, "get_config", lambda: {"command": ["x"], "timeout": 1800})
+    monkeypatch.setattr(agent_bridge, "run",
+                        lambda p, timeout=None, **k: seen.update(timeout=timeout) or "ok")
+    client.post("/agent/command", json={"question": "find the quote"})
+    assert seen["timeout"] == 1800
+
+
+def test_out_of_time_says_so_and_keeps_what_the_agent_opened(client, monkeypatch):
+    def agent(p, timeout=None, **k):
+        policy.store().create("send_mail", {"to": "mario.rossi@example.com"},
+                              {"to": "mario.rossi@example.com", "subject": "Quote"})
+        raise agent_bridge.AgentTimeout("stopped")
+    monkeypatch.setattr(agent_bridge, "run", agent)
+    r = client.post("/agent/command", json={"question": "write to Mario", "lang": "en"})
+    assert r.status_code == 200
+    data = r.json()
+    assert data["timed_out"] is True
+    assert "10" in data["answer"]
+    assert [a["tool"] for a in data["approvals"]] == ["send_mail"]
+
+
+def test_the_time_limit_is_its_own_kind_of_failure():
+    assert issubclass(agent_bridge.AgentTimeout, agent_bridge.AgentUnavailable)
+    assert not issubclass(agent_bridge.AgentTimeout, agent_bridge.AgentCancelled)

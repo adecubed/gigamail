@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fix: the agent in the console gave up on longer requests.** A
+  request that needs several steps, such as finding a person in the
+  calendar and in the mail before writing to them, was stopped after
+  three minutes with "the agent did not answer in time". The bar now
+  gives the agent ten minutes (Stop still ends it at once). If the time
+  runs out anyway, the mails it had already prepared stay on screen to
+  approve, and the message suggests a narrower request.
 - **"To read" next to the folders.** A new button above the mail list
   shows only the unread mail of the folder you are in: the inbox or one
   of your personal folders. Click it again for the whole list. The
