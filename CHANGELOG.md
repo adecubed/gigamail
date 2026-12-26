@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Security and maintenance: the desktop app moves to Electron
+  44.13.3.** The app was built on Electron 44.1.1, from September. The
+  update brings in the Chromium and Node.js security and stability
+  fixes released since then. Nothing changes in how the app looks or
+  works, and the Python backend is unchanged.
 - **Your agent can read your notes after an appointment.** When
   GigaMail asks how an appointment went, your answer and your notes
   were used only for the follow-up mail. A new read-only tool,
