@@ -1599,15 +1599,51 @@ def cmd_watch_running(_args) -> int:
     return 1
 
 
+def cmd_watch_ensure(_args) -> int:
+    """One shot, run by the app when the user logs in to the computer:
+    start the watcher if one is due (rules or the archive are active, and
+    nobody pressed Stop) and none is running; restart one that runs old
+    code. The same decision the console's backend takes every minute."""
+    from gigamail.http_api import rules as rules_api
+    pid = rules_api.watch_autostart()
+    print(f"watcher started (pid {pid})" if pid else "no watcher to start")
+    return 0
+
+
 def cmd_watch(args) -> int:
-    from gigamail.watcher import Watcher
-    # Started by hand: an earlier Stop in the console no longer holds
-    # (only an explicit start clears it, never a heartbeat).
+    # Started by hand: an earlier Stop in the console no longer holds.
+    # Only an explicit start lifts it: never a heartbeat, and never a
+    # watcher the guard or the login start spawned (they set
+    # GIGAMAIL_WATCH_SPAWNED in its environment). One of
+    # those that finds the Stop in place, pressed while it was starting,
+    # leaves at once.
     try:
         from gigamail.core import rules as rules_mod
-        rules_mod.store().kv_set("watch_user_stopped", "0")
+        if os.environ.get("GIGAMAIL_WATCH_SPAWNED") != "1":
+            rules_mod.store().kv_set("watch_user_stopped", "0")
+        elif rules_mod.store().kv_get("watch_user_stopped", "0") == "1":
+            print("watcher not started: stopped by the user")
+            return 0
     except Exception:
         pass
+    # One watcher at a time, whoever started it and whatever its heartbeat
+    # says: the lock is this process's for as long as it lives, and a
+    # second watcher finds it taken. (Two on the same rules draft and send
+    # twice.)
+    # A lock that cannot be taken at all (its file cannot be written)
+    # stops the watcher too: without it nothing keeps a second one out.
+    try:
+        from gigamail.core import process_lock
+        if not process_lock.hold_for_life("watcher-alive"):
+            print("watcher not started: another watcher is running")
+            return 0
+    except OSError as e:
+        print(f"watcher not started: its lock could not be taken ({e})")
+        return 1
+    # Only now the watcher's own code, which takes seconds to load: the
+    # Stop was read and the lock taken in the first instants of the
+    # process, so nobody has to end a watcher that is "still starting".
+    from gigamail.watcher import Watcher
     try:
         Watcher(interval=args.interval, verbose=args.verbose).run(once=args.once)
     except KeyboardInterrupt:
@@ -2427,6 +2463,10 @@ def main(argv=None) -> int:
                          help="secondi tra un giro e l'altro (default 60)")
     p_watch.add_argument("--verbose", action="store_true")
     p_watch.set_defaults(fn=cmd_watch)
+
+    sub.add_parser("watch-ensure",
+                   help="start the watcher if one is due and none runs, then exit"
+                   ).set_defaults(fn=cmd_watch_ensure)
 
     sub.add_parser("watch-running",
                    help="esce 0 se un watcher e' gia' attivo").set_defaults(

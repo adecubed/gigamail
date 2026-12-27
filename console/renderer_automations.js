@@ -39,6 +39,49 @@
     console.log('[automations]', msg);
   }
 
+  // ------------------------------------------------- watcher at login
+  // The switch next to the watcher, and, once, the notice that it is on:
+  // the app adds itself to what the computer starts, and says so.
+  async function bindLoginStart() {
+    const bridge = window.electronAPI;
+    const row = $('watchLoginRow');
+    const box = $('watchLoginStart');
+    if (!bridge?.getLoginStart || !row || !box) return;
+    let state;
+    try { state = await bridge.getLoginStart(); } catch (_) { return; }
+    if (!state || !state.supported) return;
+    const label = T(
+      'Avvia il watcher quando accendo il computer (senza aprire la finestra)',
+      'Start the watcher when I log in to the computer (no window opens)',
+      '登录电脑时启动监视进程（不打开窗口）');
+    // The box shows what the system has, not what was asked for.
+    const show = (st) => {
+      box.checked = !!st.active;
+      $('watchLoginLabel').textContent = st.state === 'off_by_system'
+        ? label + T(' — disattivato dalle impostazioni di sistema', ' — switched off in the system settings', ' — 已在系统设置中关闭')
+        : label;
+    };
+    show(state);
+    row.style.display = 'flex';
+    box.addEventListener('change', async () => {
+      try {
+        const out = await bridge.setLoginStart({ enabled: box.checked, noticed: true });
+        show(out);
+        if (out.error) {
+          toast(T('Non è stato possibile cambiarlo: ', 'It could not be changed: ', '无法更改：') + out.error, 'error');
+        }
+      } catch (e) { show(state); toast(e.message, 'error'); }
+    });
+    // Said once, and only when it is true: the system really has the entry.
+    if (state.active && !state.noticed) {
+      toast(T(
+        'Da ora il watcher parte da solo quando accendi il computer, così regole e archivio lavorano anche a GigaMail chiuso. Si spegne da Automazioni → Watcher.',
+        'From now on the watcher starts by itself when you log in to the computer, so rules and archive work with GigaMail closed too. Switch it off in Automations → Watcher.',
+        '从现在起，登录电脑时监视进程会自动启动，GigaMail 关闭时规则和归档也照常工作。可在“自动化 → 监视进程”中关闭。'));
+      try { await bridge.setLoginStart({ noticed: true }); } catch (_) { /* told again next time */ }
+    }
+  }
+
   // ------------------------------------------------------------ view
   function showView() {
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
@@ -771,6 +814,7 @@
     $('btnPickDocs')?.addEventListener('click', onPickDocs);
     $('ruleTriggerKind')?.addEventListener('change', onTriggerKindChange);
     $('ruleMode')?.addEventListener('change', onModeChange);
+    bindLoginStart();
     $('btnWatchStart')?.addEventListener('click', async () => {
       try { await api('/watch/start', { method: 'POST' }); } catch (e) { toast(e.message, 'error'); }
       setTimeout(refreshWatch, 1500);

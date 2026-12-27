@@ -282,8 +282,10 @@ def test_backend_start_brings_back_a_watcher_with_active_rules(client, monkeypat
                         lambda: {"running": True, "pid": 4242, "active_rules": 1,
                                  "code_stamp": code_stamp()})
     assert rules_api.watch_autostart() is None and len(spawned) == 1
-    # one running old code (an update, a git pull) is stopped and started again
+    # one running old code (an update, a git pull) is stopped and started again.
+    # It is ended as the holder of the watcher's lock, not as a pid in the store.
     stopped = []
+    monkeypatch.setattr(rules_api.process_lock, "holder_pid", lambda name: 4242)
     monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: stopped.append(pid))
     monkeypatch.setattr(rules_api, "_watch_state",
                         lambda: {"running": True, "pid": 4242, "active_rules": 1,
@@ -361,7 +363,10 @@ def test_stop_and_the_guard_cannot_overlap(client, monkeypatch):
     monkeypatch.setenv("ADE_MAIL_DRYRUN", "1")
     monkeypatch.setenv("GIGAMAIL_CONSENT_BACKEND", "allow")
     assert client.post("/rules", json=BODY, headers=H).status_code == 200
+    # The running watcher: the holder of the watcher's lock. A pid in the
+    # store alone is no longer ended.
     rules_mod.store().kv_set("watch_pid", "4242")
+    monkeypatch.setattr(rules_api.process_lock, "holder_pid", lambda name: 4242)
     monkeypatch.setattr(rules_api, "_pid_alive", lambda pid: pid == 4242)
     guard_result = []
 
@@ -421,6 +426,7 @@ def test_new_code_restarts_an_archive_only_watcher(client, monkeypatch):
     from gigamail.http_api import rules as rules_api
     spawned = _fake_spawn(monkeypatch)
     stopped = []
+    monkeypatch.setattr(rules_api.process_lock, "holder_pid", lambda name: 4242)   # the live watcher
     monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: stopped.append(pid))
     monkeypatch.setattr(rules_api, "_watch_state",
                         lambda: {"running": True, "pid": 4242, "active_rules": 0,
