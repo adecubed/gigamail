@@ -1627,6 +1627,17 @@ def cmd_watch(args) -> int:
             return 0
     except Exception:
         pass
+    # One watcher at a time, whoever started it and whatever its heartbeat
+    # says: the lock is this process's for as long as it lives, and a
+    # second watcher finds it taken. (Two on the same rules draft and send
+    # twice.)
+    try:
+        from gigamail.core import process_lock
+        if not process_lock.hold_for_life("watcher-alive"):
+            print("watcher not started: another watcher is running")
+            return 0
+    except OSError as e:
+        print(f"watcher lock not taken ({e}): starting without it")
     try:
         Watcher(interval=args.interval, verbose=args.verbose).run(once=args.once)
     except KeyboardInterrupt:

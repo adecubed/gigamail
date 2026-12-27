@@ -52,6 +52,18 @@ import gigamail  # noqa: E402,F401 — attiva lo shim per core/
 
 
 @pytest.fixture(autouse=True)
+def _no_lock_held_for_life():
+    """A watcher holds a lock for the life of its process. A test that
+    runs one in the test process itself would leave that lock taken for
+    every test after it."""
+    from gigamail.core import process_lock
+    yield
+    for handle in process_lock._LIFETIME.values():
+        handle.close()
+    process_lock._LIFETIME.clear()
+
+
+@pytest.fixture(autouse=True)
 def _estensioni_pulite(monkeypatch):
     from gigamail.core import extensions
     monkeypatch.setenv("GIGAMAIL_EXTENSIONS", "")

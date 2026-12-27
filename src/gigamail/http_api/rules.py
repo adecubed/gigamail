@@ -345,6 +345,37 @@ def _stop_left_behind() -> bool:
     return True
 
 
+# Held by a watcher for as long as its process lives (cli.cmd_watch).
+WATCHER_ALIVE_LOCK = "watcher-alive"
+
+
+def _stop_live_watcher() -> bool:
+    """Before a watcher is started: no other one may be alive. One that is
+    stuck inside a tick has stopped beating and looks dead, and after the
+    start grace nothing in the store says it is there; if it was started
+    by another process (the login start), this one holds no handle to end
+    it either. A live watcher holds a lock for its whole life, so that is
+    what is asked. When one is alive it is ended, by the pid it wrote;
+    False when it is still there afterwards: no new watcher then, the
+    guard tries again in a minute."""
+    if not process_lock.is_held(WATCHER_ALIVE_LOCK):
+        return True
+    from gigamail.core import rules as rules_mod
+    pid = int(rules_mod.store().kv_get("watch_pid", "0") or 0)
+    if pid and _pid_alive(pid):
+        try:
+            _stop_watch_process(pid)
+        except Exception as e:
+            policy.audit("watch", {"pid": pid}, "watch_stop_failed", detail=str(e)[:200])
+            return False
+        policy.audit("watch", {"pid": pid}, "watch_hung_stopped")
+    if process_lock.is_held(WATCHER_ALIVE_LOCK):
+        policy.audit("watch", {"pid": pid}, "watch_still_alive",
+                     detail="a watcher holds the lock and could not be ended")
+        return False
+    return True
+
+
 # kv flag: the user pressed Stop. The guard that restarts a dead watcher
 # must not undo a stop someone chose; only an explicit start (the button,
 # or `gigamail watch` by hand) clears it. Written BEFORE the process is
@@ -365,7 +396,7 @@ def watch_start(interval: int = 60):
         starting = _still_starting()
         if starting:
             return {**st, "running": True, "pid": starting}
-        if not _stop_left_behind():
+        if not _stop_left_behind() or not _stop_live_watcher():
             raise HTTPException(500, "a previous watcher could not be stopped")
         pid = _spawn_watch(interval)
         policy.audit("watch", {"pid": pid, "interval": interval}, "watch_started",
@@ -415,6 +446,8 @@ def _watch_autostart_locked() -> Optional[int]:
     elif _still_starting():
         return None
     if not _stop_left_behind():
+        return None
+    if not _stop_live_watcher():
         return None
     interval = int(rules_mod.store().kv_get("watch_interval", "60") or 60)
     pid = _spawn_watch(interval)

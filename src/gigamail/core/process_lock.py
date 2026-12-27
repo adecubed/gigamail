@@ -76,3 +76,46 @@ def held(name: str, timeout: float = 30.0):
             _unlock(handle)
     finally:
         handle.close()
+
+
+# Locks taken for the life of this process: the handles are kept here so
+# the files stay open, and locked, until the process ends.
+_LIFETIME: dict = {}
+
+
+def hold_for_life(name: str) -> bool:
+    """Take the lock `name` and keep it until this process ends, however
+    it ends: the system releases it then. False when another process has
+    it. For "there is one of me": a watcher that is alive holds it even
+    when it is stuck and has stopped writing its heartbeat."""
+    path = _lock_path(name)
+    if path in _LIFETIME:
+        return True
+    handle = open(path, "a+b")
+    if os.name == "nt" and handle.seek(0, os.SEEK_END) == 0:
+        handle.write(b"\0")
+        handle.flush()
+    if not _try_lock(handle):
+        handle.close()
+        return False
+    _LIFETIME[path] = handle
+    return True
+
+
+def is_held(name: str) -> bool:
+    """True when some process holds the lock `name` right now (this one
+    included, when it took it with hold_for_life)."""
+    path = _lock_path(name)
+    if path in _LIFETIME:
+        return True
+    handle = open(path, "a+b")
+    try:
+        if os.name == "nt" and handle.seek(0, os.SEEK_END) == 0:
+            handle.write(b"\0")
+            handle.flush()
+        if _try_lock(handle):
+            _unlock(handle)
+            return False
+        return True
+    finally:
+        handle.close()

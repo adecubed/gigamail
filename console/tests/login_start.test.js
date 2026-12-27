@@ -193,3 +193,14 @@ test('the console shows what the system has and says it only when it is true', (
   assert.match(page, /box\.checked = !!st\.active/);
   assert.match(page, /if \(state\.active && !state\.noticed\)/);
 });
+
+test('settings that cannot be written never stop the console from opening', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf-8');
+  const sync = main.slice(main.indexOf('function syncLoginStart()'), main.indexOf('function loginStartState()'));
+  assert.match(sync, /try \{[\s\S]*loginStart\.writeSettings\([\s\S]*\} catch \(e\) \{/);
+  const set = main.slice(main.indexOf("ipcMain.handle('login-start-set'"), main.indexOf('function startPythonServer()'));
+  assert.match(set, /try \{\s*loginStart\.writeSettings\([\s\S]*\} catch \(e\) \{[\s\S]*error = error \|\| e\.message/);
+  // and the function itself does throw on a folder that is not writable
+  const broken = { ...fs, mkdirSync: () => {}, writeFileSync: () => { throw new Error('EACCES'); } };
+  assert.throws(() => ls.writeSettings(broken, tmp(), { enabled: true }), /EACCES/);
+});

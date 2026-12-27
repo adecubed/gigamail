@@ -455,11 +455,17 @@ const loginStartSupported = () => app.isPackaged && ['win32', 'darwin', 'linux']
 // lasting to start.
 function syncLoginStart() {
   if (!loginStartSupported()) return;
-  const dataRoot = appPaths.dataRoot();
-  const before = loginStart.readSettings(fs, dataRoot);
-  const { settings, applied } = loginStart.sync(loginStartTarget(), before);
-  if (applied && !applied.ok) console.error(`[GIGAMAIL] login start not set: ${applied.error}`);
-  if (settings.registered !== before.registered) loginStart.writeSettings(fs, dataRoot, settings);
+  // Never in the way of the console opening: a data folder that cannot
+  // be written, a registry that cannot be read.
+  try {
+    const dataRoot = appPaths.dataRoot();
+    const before = loginStart.readSettings(fs, dataRoot);
+    const { settings, applied } = loginStart.sync(loginStartTarget(), before);
+    if (applied && !applied.ok) console.error(`[GIGAMAIL] login start not set: ${applied.error}`);
+    if (settings.registered !== before.registered) loginStart.writeSettings(fs, dataRoot, settings);
+  } catch (e) {
+    console.error(`[GIGAMAIL] login start not synced: ${e.message}`);
+  }
 }
 
 // The switch shows what the system has (state), not what was asked for.
@@ -483,7 +489,13 @@ ipcMain.handle('login-start-set', (_event, change) => {
     if (applied.ok) next = { ...next, enabled: change.enabled, registered: true };
     else error = applied.error;
   }
-  loginStart.writeSettings(fs, dataRoot, next);
+  try {
+    loginStart.writeSettings(fs, dataRoot, next);
+  } catch (e) {
+    // The system has the entry (or not) as asked; only the note of the
+    // choice could not be kept. Say so, the switch still shows the truth.
+    error = error || e.message;
+  }
   return { ...loginStartState(), error };
 });
 
