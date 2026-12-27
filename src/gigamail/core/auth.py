@@ -250,6 +250,10 @@ def complete_login(flow: dict) -> bool:
 
 def is_logged_in() -> bool:
     """Verifica se c'è un token valido in cache."""
+    # No token file, nobody signed in: answer without loading msal. The
+    # console asks this every 30 seconds, also with IMAP accounts only.
+    if not os.path.isfile(TOKEN_PATH):
+        return False
     try:
         app, cache = _get_app()
         accounts = app.get_accounts()

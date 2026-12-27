@@ -46,7 +46,24 @@ test('it gives up after maxMs and says so', async () => {
   const ok = await waitForBackend(async () => false, { pollMs: 5, maxMs: 50 });
   const took = Date.now() - start;
   assert.equal(ok, false);
-  assert.ok(took >= 50 && took < 400, `gave up after ${took} ms`);
+  assert.ok(took >= 45 && took < 150, `gave up after ${took} ms`);
+});
+
+test('a yes that comes back after the limit is too late', async () => {
+  const start = Date.now();
+  const probe = async () => { await sleep(120); return true; };
+  const ok = await waitForBackend(probe, { pollMs: 10, maxMs: 50 });
+  const took = Date.now() - start;
+  assert.equal(ok, false);
+  assert.ok(took < 110, `answered after ${took} ms: it waited for the late yes`);
+});
+
+test('the limit does not wait for the next question', async () => {
+  const start = Date.now();
+  const ok = await waitForBackend(async () => false, { pollMs: 500, maxMs: 40 });
+  const took = Date.now() - start;
+  assert.equal(ok, false);
+  assert.ok(took < 200, `gave up after ${took} ms`);
 });
 
 test('nothing is asked once the answer is in', async () => {

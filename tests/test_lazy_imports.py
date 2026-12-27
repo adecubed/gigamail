@@ -81,3 +81,18 @@ def test_a_replaced_msal_is_the_one_used(monkeypatch):
 def test_an_unknown_attribute_is_still_an_error():
     with pytest.raises(AttributeError):
         auth.no_such_thing  # noqa: B018
+
+
+def test_asking_whether_someone_is_signed_in_does_not_load_msal(monkeypatch, tmp_path):
+    """The console asks /auth/status every 30 seconds, also on an install
+    with IMAP accounts only: with no token file the answer is no, and
+    msal stays unloaded."""
+    def boom():
+        raise AssertionError("msal was loaded to answer /auth/status")
+
+    monkeypatch.setattr(auth, "TOKEN_PATH", str(tmp_path / "no_token_cache.json"))
+    monkeypatch.setattr(auth, "_msal", boom)
+    assert auth.is_logged_in() is False
+
+    from gigamail.http_api import accounts as accounts_api
+    assert accounts_api.auth_status() == {"logged_in": False}

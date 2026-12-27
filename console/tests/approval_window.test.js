@@ -154,17 +154,21 @@ test('Edit takes files from anywhere: they go with the amend, then the approval 
   d.getElementById('btnEdit').click();
   assert.equal(d.getElementById('attachRow').style.display, '');
   assert.equal(d.getElementById('btnApprove').disabled, true);
-  const pick = async (files) => {
+  // Files are read one after the other, asynchronously: wait for what the
+  // pick must lead to, not for a fixed time (a slow runner read one file
+  // of two in it).
+  const pick = async (files, done) => {
     const input = d.getElementById('fileInput');
     Object.defineProperty(input, 'files', { value: files, configurable: true });
     input.dispatchEvent(new w.Event('change'));
-    await tick();
-    await tick();
+    const limit = Date.now() + 5000;
+    while (!done() && Date.now() < limit) await tick();
   };
-  await pick([new w.File(['MZ'], 'setup.exe')]);
+  await pick([new w.File(['MZ'], 'setup.exe')], () => /setup\.exe/.test(d.getElementById('status').textContent));
   assert.equal(d.getElementById('addedBox').children.length, 0, 'a program is not attached');
   assert.match(d.getElementById('status').textContent, /setup\.exe/);
-  await pick([new w.File(['terms'], 'terms.txt'), new w.File(['plan'], 'floor plan.pdf')]);
+  await pick([new w.File(['terms'], 'terms.txt'), new w.File(['plan'], 'floor plan.pdf')],
+    () => d.getElementById('addedBox').children.length === 2);
   assert.equal(d.getElementById('addedBox').children.length, 2);
   assert.equal(d.getElementById('btnApprove').disabled, false, 'a file alone is a change to send');
   assert.equal(d.getElementById('btnApprove').textContent, 'Invia modificata');

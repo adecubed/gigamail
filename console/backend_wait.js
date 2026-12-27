@@ -11,25 +11,28 @@
 const POLL_MS = 100;
 
 /** Resolves true at the first probe that says yes, false once maxMs have
- *  passed without one. probe() returns a promise of a boolean and may be
+ *  passed without one (a yes that arrives later does not count). probe() returns a promise of a boolean and may be
  *  slow or reject: its answer is used when it comes, it holds nothing up. */
-function waitForBackend(probe, { maxMs = 20000, pollMs = POLL_MS, now = Date.now } = {}) {
-  const started = now();
+function waitForBackend(probe, { maxMs = 20000, pollMs = POLL_MS } = {}) {
   return new Promise((resolve) => {
     let done = false;
-    let timer = null;
+    let poll = null;
+    let deadline = null;
     const finish = (ok) => {
       if (done) return;
       done = true;
-      clearInterval(timer);
+      clearInterval(poll);
+      clearTimeout(deadline);
       resolve(ok);
     };
     const ask = () => {
       if (done) return;
-      if (now() - started > maxMs) { finish(false); return; }
       Promise.resolve().then(probe).then((up) => { if (up === true) finish(true); }, () => {});
     };
-    timer = setInterval(ask, pollMs);
+    // The limit has its own timer: it does not wait for the next question,
+    // and a yes that comes back after it is too late.
+    deadline = setTimeout(() => finish(false), maxMs);
+    poll = setInterval(ask, pollMs);
     ask();
   });
 }
