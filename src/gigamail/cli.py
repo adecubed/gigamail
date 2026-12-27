@@ -1611,7 +1611,6 @@ def cmd_watch_ensure(_args) -> int:
 
 
 def cmd_watch(args) -> int:
-    from gigamail.watcher import Watcher
     # Started by hand: an earlier Stop in the console no longer holds.
     # Only an explicit start lifts it: never a heartbeat, and never a
     # watcher the guard or the login start spawned (they set
@@ -1641,6 +1640,10 @@ def cmd_watch(args) -> int:
     except OSError as e:
         print(f"watcher not started: its lock could not be taken ({e})")
         return 1
+    # Only now the watcher's own code, which takes seconds to load: the
+    # Stop was read and the lock taken in the first instants of the
+    # process, so nobody has to end a watcher that is "still starting".
+    from gigamail.watcher import Watcher
     try:
         Watcher(interval=args.interval, verbose=args.verbose).run(once=args.once)
     except KeyboardInterrupt:

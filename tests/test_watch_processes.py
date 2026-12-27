@@ -287,17 +287,77 @@ def test_stop_ends_the_watcher_that_holds_the_lock_whatever_the_store_says(store
         _end(live)
 
 
-def test_stop_ends_a_watcher_from_before_the_lock_while_it_is_beating(store, monkeypatch):
-    """After an update the old watcher holds no lock, but it is writing
-    its heartbeat: that pid is the watcher's."""
+def test_a_fresh_heartbeat_does_not_make_a_pid_the_watcher_s(store, monkeypatch):
+    """A quick restart: the watcher beat 75 seconds ago and died, and its
+    number already belongs to another program. "Alive, and beat a minute
+    ago" is true of that stranger: it must not be ended, by Stop or by
+    the guard."""
+    stranger = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    try:
+        store.kv_set_many({"watch_pid": str(stranger.pid), "watch_interval": "60",
+                           "watch_heartbeat": str(time.time() - 75), "watch_stamp": "old-code",
+                           rules_api.STARTED_AT_KEY: str(time.time() - 100)})
+        monkeypatch.setattr(rules_api, "_archive_accounts", lambda: 1)
+        assert rules_api._watch_state()["running"] is True       # this is what it looks like
+        ended = []
+        monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
+        monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: 1 / 0)
+        assert rules_api.watch_autostart() is None      # the guard: old code, restart due
+        rules_api.watch_stop()
+        assert ended == []
+        assert stranger.poll() is None
+    finally:
+        _end(stranger)
+
+
+def test_one_started_moments_ago_is_not_ended_by_its_pid_either(store, monkeypatch):
+    """It reads the Stop as soon as it starts and leaves by itself."""
+    store.kv_set_many({"watch_pid": str(os.getpid()), rules_api.STARTED_AT_KEY: str(time.time())})
+    assert _stop(monkeypatch) == []
+    assert store.kv_get(rules_api.USER_STOPPED_KEY, "0") == "1"
+
+
+def test_a_watcher_from_before_the_lock_is_left_to_leave_by_itself(store, monkeypatch):
+    """After an update the old watcher holds no lock. It leaves at its
+    next tick because the code on disk changed; until then nothing is
+    ended and no second watcher is started."""
     monkeypatch.setattr(rules_api, "_watch_state", lambda: {
         "running": True, "pid": 5150, "code_stamp": "old", "active_rules": 1, "archive_accounts": 1})
-    assert _stop(monkeypatch) == [5150]
+    ended, started = [], []
+    monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
+    monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(argv) or _Proc())
+    assert rules_api.watch_autostart() is None
+    assert ended == [] and started == []
 
 
-def test_stop_ends_one_that_another_process_started_moments_ago(store, monkeypatch):
-    store.kv_set_many({"watch_pid": str(os.getpid()), rules_api.STARTED_AT_KEY: str(time.time())})
-    assert _stop(monkeypatch) == [os.getpid()]
+def test_the_watcher_takes_its_lock_before_it_loads_its_own_code():
+    """So that the time a watcher is alive without its lock is instants,
+    not the seconds its imports take."""
+    import inspect
+    body = inspect.getsource(cli.cmd_watch)
+    assert body.index("hold_for_life") < body.index("from gigamail.watcher import Watcher")
+    assert body.index("watch_user_stopped") < body.index("from gigamail.watcher import Watcher")
+
+
+def test_a_holder_that_cannot_write_who_it_is_does_not_keep_the_lock(store, monkeypatch):
+    real_open = open
+
+    class NoWrite:
+        def __init__(self, handle):
+            self._h = handle
+
+        def __getattr__(self, name):
+            return getattr(self._h, name)
+
+        def truncate(self, *a):
+            raise OSError("disk full")
+
+    monkeypatch.setattr("builtins.open", lambda *a, **kw: NoWrite(real_open(*a, **kw)))
+    with pytest.raises(OSError, match="disk full"):
+        process_lock.hold_for_life("watcher-alive")
+    monkeypatch.setattr("builtins.open", real_open)
+    assert process_lock.is_held("watcher-alive") is False
+    assert process_lock.hold_for_life("watcher-alive") is True
 
 
 def test_the_restart_on_new_code_ends_the_holder_of_the_lock(store, monkeypatch, tmp_path):

@@ -349,22 +349,25 @@ def _stop_left_behind() -> bool:
 WATCHER_ALIVE_LOCK = "watcher-alive"
 
 
-def _watcher_pid_to_end(st: dict) -> int:
-    """The pid to end when the watcher must go, or 0 when there is none
-    that can be named safely. A pid alone is not a watcher: a dead one
-    leaves its number in the store and the system gives it to another
-    program. In order:
-      - the holder of the lifetime lock, by what it wrote in the lock;
-      - a watcher that holds no lock (one from before the lock existed,
-        still running after an update) but is beating right now;
-      - one started moments ago, that has not taken the lock yet.
+def _watcher_pid_to_end() -> int:
+    """The pid to end when the watcher must go, or 0 when no process can
+    be named as the watcher.
+
+    Only the holder of the lifetime lock, by the pid it wrote in the lock
+    file: that process is alive and is a watcher. Never the pid in the
+    store, however recent its heartbeat or its start: a watcher that
+    dies leaves that number behind, the system gives it to another
+    program within seconds, and "alive, and beat a minute ago" then
+    describes a stranger.
+
+    What is not ended here leaves by itself: a watcher that is starting
+    finds the Stop when it starts (cli.cmd_watch), a running one at its
+    next tick (process_state.should_yield), and one from before the lock
+    existed leaves when the code on disk changes, which is what an
+    update is.
     """
     holder = process_lock.holder_pid(WATCHER_ALIVE_LOCK)
-    if holder:
-        return holder if holder != os.getpid() else 0
-    if st.get("running") and st.get("pid"):
-        return int(st["pid"])
-    return int(_still_starting() or 0)
+    return holder if holder and holder != os.getpid() else 0
 
 
 def _stop_live_watcher() -> bool:
@@ -383,8 +386,8 @@ def _stop_live_watcher() -> bool:
     in a minute."""
     if not process_lock.is_held(WATCHER_ALIVE_LOCK):
         return True
-    pid = process_lock.holder_pid(WATCHER_ALIVE_LOCK)
-    if pid and pid != os.getpid():
+    pid = _watcher_pid_to_end()
+    if pid:
         try:
             _stop_watch_process(pid)
         except Exception as e:
@@ -457,10 +460,14 @@ def _watch_autostart_locked() -> Optional[int]:
         stamp = st.get("code_stamp") or ""
         if not stamp or stamp == code_stamp():
             return None
-        old = _watcher_pid_to_end(st)
+        old = _watcher_pid_to_end()
+        if not old:
+            # Running old code and holding no lock: a watcher from before
+            # the lock existed. It leaves by itself at its next tick (the
+            # code on disk changed); the new one starts once it is gone.
+            return None
         try:
-            if old:
-                _stop_watch_process(old)
+            _stop_watch_process(old)
         except Exception as e:
             policy.audit("watch", {"pid": old}, "watch_restart_failed", detail=str(e)[:200])
             return None
@@ -542,9 +549,10 @@ def watch_stop():
     with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
         rs = rules_mod.store()
         rs.kv_set(USER_STOPPED_KEY, "1")   # first: the guard reads it before it starts anything
-        # Not the number in the store as it is: only a pid that is the
-        # watcher's beyond doubt (_watcher_pid_to_end).
-        pid = _watcher_pid_to_end(_watch_state())
+        # Not the number in the store: only the process that holds the
+        # watcher's lock (_watcher_pid_to_end). Any other watcher leaves
+        # by itself on the flag written above.
+        pid = _watcher_pid_to_end()
         if pid:
             try:
                 _stop_watch_process(pid)

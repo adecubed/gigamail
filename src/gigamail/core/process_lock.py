@@ -90,7 +90,7 @@ _LIFETIME: dict = {}
 def hold_for_life(name: str) -> bool:
     """Take the lock `name` and keep it until this process ends, however
     it ends: the system releases it then. False when another process has
-    it. For "there is one of me": a watcher that is alive holds it even
+    it; OSError when the lock file cannot be written. For "there is one of me": a watcher that is alive holds it even
     when it is stuck and has stopped writing its heartbeat."""
     path = _lock_path(name)
     if path in _LIFETIME:
@@ -106,13 +106,17 @@ def hold_for_life(name: str) -> bool:
     # end this process reads its pid from here, from the holder itself,
     # and not from a number in a database that may by now belong to
     # another program.
+    # A holder nobody can name could never be ended by anyone: if the pid
+    # cannot be written the lock is given back and the caller is told.
     try:
         handle.seek(1)
         handle.truncate()
         handle.write(str(os.getpid()).encode("ascii"))
         handle.flush()
     except OSError:
-        pass
+        _unlock(handle)
+        handle.close()
+        raise
     _LIFETIME[path] = handle
     return True
 
