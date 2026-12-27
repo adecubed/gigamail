@@ -17,8 +17,10 @@
   one line. Signing in again renews the account that is already there
   instead of adding a second copy of it.
 - **Deleting a Microsoft account removes its sign-in too.** The tokens
-  stayed on disk after the account was gone. They are now removed with
-  it; other Microsoft accounts keep theirs.
+  stayed on disk after the account was gone, in the shared token file
+  and in the copy every other Microsoft account kept of it. They are
+  now taken out of both, and other Microsoft accounts keep theirs. From
+  now on each account keeps only its own tokens.
 - **The app opens sooner and uses less memory.** While it starts, the
   console now asks the backend whether it is ready ten times a second
   instead of twice, and no longer waits for a slow "not yet" before

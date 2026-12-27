@@ -1,6 +1,6 @@
 """Account (lista, attivo, IMAP con verifica), identita' e file di conoscenza, login Microsoft."""
+import secrets
 import threading
-import time
 from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException
@@ -270,12 +270,17 @@ def identity_files(account_id: int):
 # "start" and "I entered the code" the backend can be restarted (the
 # console replaces it each time it opens), and the code the user is
 # looking at must still be good.
+#
+# One lock for starting, completing and forgetting a sign-in: a new code
+# asked for while another is being checked waits for that check, and is
+# not wiped by its end. Each flow has an id the console sends back, so
+# "done" is only ever said about the sign-in the console is asking about.
 _login_flow: dict = {}
 _login_lock = threading.Lock()
-# When the last sign-in was completed (time.monotonic), for a second click
-# that arrives after the first one has already finished the job.
-_login_done_at: float = 0.0
-_JUST_DONE_SECONDS = 60
+_FLOW_ID = "gm_flow_id"
+# The id of the last sign-in completed, for a second click that arrives
+# after the first one has already finished the job.
+_login_done_id: str = ""
 
 
 def _forget_login_flow() -> None:
@@ -291,11 +296,22 @@ def auth_status():
 
 @router.get("/auth/login")
 def auth_login():
-    global _login_flow
-    data = core_auth.get_login_url()
-    _login_flow = data["flow"]
-    core_auth.store_login_flow(_login_flow)
-    return {"verification_uri": data["verification_uri"], "user_code": data["user_code"]}
+    global _login_flow, _login_done_id
+    with _login_lock:
+        data = core_auth.get_login_url()
+        flow = data["flow"]
+        flow[_FLOW_ID] = secrets.token_urlsafe(12)
+        _login_flow = flow
+        _login_done_id = ""      # a new sign-in: the last one's "done" is not its answer
+        core_auth.store_login_flow(flow)
+        return {"verification_uri": data["verification_uri"], "user_code": data["user_code"],
+                "flow_id": flow[_FLOW_ID]}
+
+
+def _signed_in_username(claims: dict, email_addr: str) -> str:
+    """The name msal files this identity under: the sign-in name from the
+    id token, which is not always the mailbox address."""
+    return claims.get("preferred_username") or email_addr
 
 
 def _save_signed_in_account(result: dict) -> int:
@@ -312,8 +328,10 @@ def _save_signed_in_account(result: dict) -> int:
     email_addr = (me.get("mail") or me.get("userPrincipalName")
                   or claims.get("preferred_username") or "microsoft_user")
     name = me.get("displayName") or claims.get("name") or "Account Microsoft"
+    # The copy kept with the account holds this identity only, not the
+    # other Microsoft accounts' tokens that share the file.
     with open(core_auth.TOKEN_PATH, "r", encoding="utf-8") as f:
-        token_cache = f.read()
+        token_cache = core_auth.only_identity(f.read(), _signed_in_username(claims, email_addr))
     acc_id = core_accounts.find_microsoft_account(email_addr)
     if acc_id is None:
         acc_id = core_accounts.add_microsoft_account(name, email_addr, token_cache)
@@ -324,29 +342,42 @@ def _save_signed_in_account(result: dict) -> int:
 
 
 @router.post("/auth/complete")
-def auth_complete():
+def auth_complete(flow_id: Optional[str] = None):
     """Finish the sign-in the user has entered the code for.
 
     Always answers {"success": bool}; when false, "reason" says what the
     console should do: "pending" (the code is not in yet: the same code is
     still good, ask again), "expired" or "no_flow" (start again with a new
     code), "failed" (Microsoft refused it: start again).
+
+    flow_id is the one /auth/login gave with the code. A console that
+    sends it is answered about that sign-in only; an older one, which
+    sends none, about the sign-in in progress.
     """
-    global _login_done_at
+    global _login_flow, _login_done_id
     with _login_lock:   # two clicks do not redeem the same code twice
         flow = _login_flow or core_auth.load_login_flow()
-        if not flow:
-            if time.monotonic() - _login_done_at < _JUST_DONE_SECONDS and _login_done_at:
+        current_id = (flow or {}).get(_FLOW_ID, "")
+        if flow_id and flow_id != current_id:
+            # Not the sign-in in progress: either the one just completed
+            # (a second click), or one that is gone.
+            if flow_id == _login_done_id:
                 return {"success": True}
+            return {"success": False, "reason": "no_flow"}
+        if not flow:
             return {"success": False, "reason": "no_flow"}
         result, status = core_auth.complete_login_status(flow)
         if status == core_auth.LOGIN_PENDING:
+            # Keep what the check changed in it: when it was last asked,
+            # and a longer interval if Microsoft said to slow down.
+            _login_flow = flow
+            core_auth.store_login_flow(flow)
             return {"success": False, "reason": "pending"}
         _forget_login_flow()
         if status != core_auth.LOGIN_DONE:
             return {"success": False, "reason": status}
         _save_signed_in_account(result)
-        _login_done_at = time.monotonic()
+        _login_done_id = current_id
         return {"success": True}
 
 

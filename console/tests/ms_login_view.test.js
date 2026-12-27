@@ -49,3 +49,23 @@ test('the new message exists in every language', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'i18n.js'), 'utf-8');
   assert.equal(src.split('ms_login_new_code:').length - 1, 3);
 });
+
+test('the id that came with the code goes back with "I entered the code"', () => {
+  const preload = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf-8');
+  assert.match(preload, /completeLogin:\s*\(flowId\)[^\n]*flow_id=\$\{encodeURIComponent\(flowId\)\}/);
+  for (const file of ['renderer.js', 'renderer_onboarding.js']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', file), 'utf-8');
+    assert.match(src, /= data\.flow_id \|\| null/, file);
+    assert.match(src, /api\.completeLogin\((msLoginFlowId|msFlowId)\)/, file);
+  }
+});
+
+test('"here is a new code" is said only when a new code was shown', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'renderer.js'), 'utf-8');
+  assert.match(main, /if \(await showMsLoginCode\(\)\) showToast\(T\(step\.key/);
+  const ob = fs.readFileSync(path.join(__dirname, '..', 'renderer_onboarding.js'), 'utf-8');
+  assert.match(ob, /step\.action !== 'restart' \|\| await msStart\(\)/);
+  // and a start that failed goes back to the first step, hiding the old code
+  assert.match(main, /setHidden\('loginStep1', false\); setHidden\('loginStep2', true\);\s*showToast/);
+  assert.match(ob, /setHidden\('obMsStep1', false\); setHidden\('obMsStep2', true\);\s*setStatus/);
+});

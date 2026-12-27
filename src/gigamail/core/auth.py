@@ -5,6 +5,7 @@ Gestisce login, token refresh, persistenza token in locale.
 
 import json
 import os
+import threading
 import time
 from contextvars import ContextVar
 from typing import NamedTuple, Optional
@@ -126,6 +127,14 @@ def _build_app(cache_json: str = ''):
     return app, cache
 
 
+# One at a time on the shared token file, within this process: read it,
+# use it, write it back. Without it a request that had read the file
+# before an account was deleted wrote the deleted identity back after.
+# (The watcher and the MCP server are other processes: see
+# forget_identity for what that leaves open.)
+_token_file_lock = threading.RLock()
+
+
 def _get_app():
     cache_json = ''
     if os.path.exists(TOKEN_PATH):
@@ -169,6 +178,11 @@ def get_token() -> str:
     """Access token valido per l'account del contesto corrente (o l'unico
     disponibile). Solo acquisizione silenziosa: mai flussi interattivi."""
     context = _current.get()
+    with _token_file_lock:
+        return _get_token(context)
+
+
+def _get_token(context) -> str:
     app, cache = _get_app()
     acct = _match_account(app, context)
     from_seed = False
@@ -199,6 +213,7 @@ def get_login_url() -> dict:
     """Ritorna url e user_code per il device flow — usato dalla console."""
     app, _ = _get_app()
     flow = app.initiate_device_flow(scopes=SCOPES)
+    flow[_LAST_CHECK] = time.time()   # the first check is one interval from now
     return {
         'verification_uri': flow.get('verification_uri'),
         'user_code': flow.get('user_code'),
@@ -240,38 +255,67 @@ def complete_login_status(flow: dict):
     One check and not msal's own polling loop: the user has already been
     told to enter the code, and polling would hold the worker and hammer
     Microsoft. LOGIN_PENDING means "ask again": the flow is still good.
+
+    The flow is updated in place (when it was last checked, a longer
+    interval after "slow_down"): the caller keeps it and stores it.
     """
     if login_flow_expired(flow):
         return None, LOGIN_EXPIRED
-    app, cache = _get_app()
 
-    # Keep expires_in/interval in the flow: msal times its polling on them.
-    # Wait the minimum interval Microsoft asks for before the check.
-    try:
-        interval = int(flow.get('interval', 5))
-    except Exception:
-        interval = 5
-    time.sleep(min(interval, 5))
+    # Microsoft sets how often the code may be checked (RFC 8628: at least
+    # `interval` seconds apart, five more after each "slow_down"). The flow
+    # carries when it was last checked, so a click that comes later than
+    # that waits for nothing, and one that comes early waits only the rest.
+    wait = _seconds_until_next_check(flow)
+    if wait > 0:
+        time.sleep(wait)
+    flow[_LAST_CHECK] = time.time()
 
-    # A copy goes to the library: whatever it does to it, the caller's
-    # flow is the one that is tried again.
-    try:
-        result = app.acquire_token_by_device_flow(
-            dict(flow),
-            exit_condition=lambda f: True,
-        )
-    except Exception as e:
-        print(f"[AUTH] complete_login: {type(e).__name__}: {e}")
-        return None, LOGIN_FAILED
+    with _token_file_lock:
+        app, cache = _get_app()
+        try:
+            result = app.acquire_token_by_device_flow(
+                flow,
+                exit_condition=lambda f: True,   # one check, no polling loop
+            )
+        except Exception as e:
+            print(f"[AUTH] complete_login: {type(e).__name__}: {e}")
+            return None, LOGIN_FAILED
+        _save_cache(cache)
 
-    _save_cache(cache)
     if 'access_token' in result:
         return result, LOGIN_DONE
     error = result.get('error')
+    if error == 'slow_down':
+        flow['interval'] = _interval(flow) + _SLOW_DOWN_STEP
     if error in _PENDING_ERRORS:
         return None, LOGIN_PENDING
     print(f"[AUTH] complete_login: {error} - {result.get('error_description')}")
     return None, LOGIN_EXPIRED if error in _EXPIRED_ERRORS else LOGIN_FAILED
+
+
+_LAST_CHECK = 'gm_last_check'    # when the code was last checked (time.time)
+_DEFAULT_INTERVAL = 5
+_SLOW_DOWN_STEP = 5
+
+
+def _interval(flow: dict) -> int:
+    try:
+        return max(1, int(flow.get('interval', _DEFAULT_INTERVAL)))
+    except (TypeError, ValueError):
+        return _DEFAULT_INTERVAL
+
+
+def _seconds_until_next_check(flow: dict) -> float:
+    """How long before this flow's code may be checked again. A flow never
+    checked counts from when the code was issued (`gm_last_check` is set
+    then); one with no record at all waits a whole interval."""
+    interval = _interval(flow)
+    try:
+        last = float(flow[_LAST_CHECK])
+    except (KeyError, TypeError, ValueError):
+        return float(interval)
+    return max(0.0, min(float(interval), last + interval - time.time()))
 
 
 def complete_login(flow: dict):
@@ -279,6 +323,58 @@ def complete_login(flow: dict):
     complete_login_status for why it does not block."""
     result, status = complete_login_status(flow)
     return result if status == LOGIN_DONE else False
+
+
+def _split_identities(cache_json: str, email: str, keep: bool) -> str:
+    """The token cache with `email`'s identity alone (keep=True) or taken
+    out (keep=False).
+
+    Done on the saved text, not through the msal application: building
+    one asks Microsoft for its configuration, and removing a deleted
+    account's tokens must work offline too. The format is msal's own:
+    sections of entries, each entry of an identity carrying its
+    `home_account_id`; the Account entry carries the sign-in name.
+    Anything that cannot be read, or that holds no identity with that
+    name, comes back unchanged.
+    """
+    wanted = (email or '').strip().lower()
+    if not cache_json or not wanted:
+        return cache_json or ''
+    try:
+        data = json.loads(cache_json)
+        accounts = data.get('Account') or {}
+        mine = {entry.get('home_account_id') for entry in accounts.values()
+                if isinstance(entry, dict)
+                and str(entry.get('username', '')).strip().lower() == wanted}
+        mine.discard(None)
+        if not mine:
+            return cache_json
+        for section, entries in data.items():
+            if not isinstance(entries, dict):
+                continue
+            data[section] = {
+                key: entry for key, entry in entries.items()
+                if not (isinstance(entry, dict) and 'home_account_id' in entry)
+                or (entry['home_account_id'] in mine) == keep}
+        return json.dumps(data)
+    except Exception as e:
+        print(f"[AUTH] token cache not split: {type(e).__name__}: {e}")
+        return cache_json
+
+
+def only_identity(cache_json: str, email: str) -> str:
+    """This token cache with every identity but `email`'s taken out.
+
+    The copy kept with each account used to be the whole shared file: an
+    account signed in after another carried the other's tokens too, and
+    they stayed there after that other account was deleted.
+    """
+    return _split_identities(cache_json, email, keep=True)
+
+
+def without_identity(cache_json: str, email: str) -> str:
+    """This token cache with `email`'s identity taken out."""
+    return _split_identities(cache_json, email, keep=False)
 
 
 def forget_identity(email: str, others_remain: bool) -> None:
@@ -290,21 +386,25 @@ def forget_identity(email: str, others_remain: bool) -> None:
     whole file goes; otherwise only the identity with this address, so the
     other accounts keep theirs. Never raises: the account is deleted
     whether or not its tokens could be removed.
+
+    Left open: the watcher and the MCP server are separate processes with
+    their own lock. One of them that read the file just before this and
+    writes it just after puts the identity back in the file (not in the
+    account list: the account stays deleted).
     """
     try:
-        if not os.path.isfile(TOKEN_PATH):
-            return
-        if not others_remain:
-            os.remove(TOKEN_PATH)
-            return
-        wanted = (email or '').strip().lower()
-        if not wanted:
-            return
-        app, cache = _get_app()
-        for identity in app.get_accounts():
-            if str(identity.get('username', '')).strip().lower() == wanted:
-                app.remove_account(identity)
-        _save_cache(cache)
+        with _token_file_lock:
+            if not os.path.isfile(TOKEN_PATH):
+                return
+            if not others_remain:
+                os.remove(TOKEN_PATH)
+                return
+            with open(TOKEN_PATH, 'r') as f:
+                before = f.read()
+            after = without_identity(before, email)
+            if after != before:
+                with open(TOKEN_PATH, 'w') as f:
+                    f.write(after)
     except Exception as e:
         print(f"[AUTH] forget_identity: {type(e).__name__}: {e}")
 

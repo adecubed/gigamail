@@ -8,6 +8,7 @@ nothing could complete any more ("Nessun login flow attivo").
 """
 import json
 import os
+import threading
 import time
 
 import pytest
@@ -20,16 +21,42 @@ from gigamail.http_api import errors
 from gigamail.http_api import mail as mail_api
 
 
+def token_cache(usernames):
+    """A token cache in msal's own format, with one identity per name:
+    an account entry and its tokens, all carrying its home_account_id."""
+    data = {"Account": {}, "RefreshToken": {}, "AccessToken": {}, "IdToken": {},
+            "AppMetadata": {"appmetadata-login.example.com-client": {"client_id": "client"}}}
+    for name in usernames:
+        home = f"{name.split('@')[0].lower()}.tenant"
+        data["Account"][f"{home}-acct"] = {"home_account_id": home, "username": name}
+        for kind in ("RefreshToken", "AccessToken", "IdToken"):
+            data[kind][f"{home}-{kind}"] = {"home_account_id": home, "secret": f"{kind}-of-{home}"}
+    return json.dumps(data)
+
+
+def identities(text):
+    """Who a token cache holds anything of: (sign-in names, owners of the
+    tokens). Both must agree: a name with no tokens, or tokens with no
+    name, is a cache that was cut badly."""
+    data = json.loads(text)
+    names = sorted(e["username"] for e in data["Account"].values())
+    owners = sorted({e["home_account_id"] for kind in ("RefreshToken", "AccessToken", "IdToken")
+                     for e in data[kind].values()})
+    assert owners == sorted(e["home_account_id"] for e in data["Account"].values())
+    assert data["AppMetadata"], "what belongs to no identity was removed"
+    return names
+
+
 class Cache:
     def __init__(self):
-        self.usernames = []
+        self.text = ""
         self.has_state_changed = False
 
     def deserialize(self, text):
-        self.usernames = json.loads(text).get("usernames", [])
+        self.text = text
 
     def serialize(self):
-        return json.dumps({"usernames": self.usernames})
+        return self.text
 
 
 class App:
@@ -43,20 +70,12 @@ class App:
 
     def acquire_token_by_device_flow(self, flow, exit_condition=None):
         App.flows_seen.append(flow)
-        flow["touched_by_the_library"] = True
         answer = App.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
         if "access_token" in answer:
             self.cache.has_state_changed = True
         return answer
-
-    def get_accounts(self):
-        return [{"username": u} for u in self.cache.usernames]
-
-    def remove_account(self, identity):
-        self.cache.usernames.remove(identity["username"])
-        self.cache.has_state_changed = True
 
 
 class Msal:
@@ -72,14 +91,20 @@ def ms(monkeypatch, tmp_path):
     monkeypatch.setattr(auth, "msal", Msal)
     monkeypatch.setattr(auth, "TOKEN_PATH", str(tmp_path / "token_cache.json"))
     monkeypatch.setattr(auth, "_token_path", lambda name=".token_cache.json": tmp_path / name)
-    monkeypatch.setattr(auth.time, "sleep", lambda s: None)
+    waits.clear()
+    monkeypatch.setattr(auth.time, "sleep", waits.append)
     monkeypatch.setattr(accounts_api, "_login_flow", {})
-    monkeypatch.setattr(accounts_api, "_login_done_at", 0.0)
+    monkeypatch.setattr(accounts_api, "_login_done_id", "")
     return tmp_path
 
 
+waits: list = []     # every wait the sign-in asked for, in seconds
+
+
 def flow(**extra):
-    return {"device_code": "dc", "interval": 5, "expires_at": time.time() + 900, **extra}
+    """A device code issued a minute ago: checking it waits for nothing."""
+    return {"device_code": "dc", "interval": 5, "expires_at": time.time() + 900,
+            "gm_last_check": time.time() - 60, **extra}
 
 
 # ── one check of the device code ─────────────────────────────────────
@@ -112,12 +137,55 @@ def test_a_completed_sign_in_gives_the_result_and_the_old_call_still_works(ms):
     assert auth.complete_login(flow()) is False
 
 
-def test_the_flow_is_left_as_it_was_so_it_can_be_tried_again(ms):
+# ── how often the code is checked ────────────────────────────────────
+
+def test_a_click_long_after_the_code_was_shown_waits_for_nothing(ms):
+    App.answers = [{"error": "authorization_pending"}]
+    auth.complete_login_status(flow())
+    assert waits == []
+
+
+def test_a_click_right_after_the_code_was_shown_waits_the_rest_of_the_interval(ms):
+    App.answers = [{"error": "authorization_pending"}]
+    auth.complete_login_status(flow(gm_last_check=time.time() - 2))
+    assert len(waits) == 1 and 2.5 < waits[0] <= 3
+
+
+def test_two_clicks_in_a_row_are_a_whole_interval_apart(ms):
+    App.answers = [{"error": "authorization_pending"}, {"error": "authorization_pending"}]
+    mine = flow()
+    auth.complete_login_status(mine)
+    auth.complete_login_status(mine)
+    assert len(waits) == 1 and 4.5 < waits[0] <= 5
+
+
+def test_slow_down_makes_the_next_checks_five_seconds_further_apart(ms):
+    """RFC 8628: after "slow_down" the interval grows by five seconds, and
+    stays grown. The flow carries it, so it holds across clicks."""
+    App.answers = [{"error": "slow_down"}, {"error": "slow_down"}, {"error": "authorization_pending"}]
+    mine = flow()
+    assert auth.complete_login_status(mine) == (None, auth.LOGIN_PENDING)
+    assert mine["interval"] == 10
+    auth.complete_login_status(mine)
+    assert 9.5 < waits[-1] <= 10 and mine["interval"] == 15
+    auth.complete_login_status(mine)
+    assert 14.5 < waits[-1] <= 15 and mine["interval"] == 15
+
+
+def test_a_flow_with_no_record_of_its_last_check_waits_a_whole_interval(ms):
     App.answers = [{"error": "authorization_pending"}]
     mine = flow()
-    before = dict(mine)
+    del mine["gm_last_check"]
     auth.complete_login_status(mine)
-    assert mine == before
+    assert waits == [5.0]
+
+
+def test_a_new_code_is_stamped_so_its_first_check_is_an_interval_away(ms, monkeypatch):
+    monkeypatch.setattr(App, "initiate_device_flow", lambda self, scopes=None: {
+        "device_code": "dc", "user_code": "ABCD1234", "interval": 5,
+        "verification_uri": "https://login.example.com/device"}, raising=False)
+    issued = auth.get_login_url()["flow"]
+    assert abs(issued["gm_last_check"] - time.time()) < 2
 
 
 # ── POST /auth/complete ──────────────────────────────────────────────
@@ -126,13 +194,19 @@ def test_the_flow_is_left_as_it_was_so_it_can_be_tried_again(ms):
 def started(ms, monkeypatch):
     """A sign-in started from the console; saving the account is recorded,
     not done."""
-    saved = []
+    saved = Saved()
     monkeypatch.setattr(accounts_api, "_save_signed_in_account", lambda result: saved.append(result))
     monkeypatch.setattr(auth, "get_login_url", lambda: {
         "verification_uri": "https://login.example.com/device", "user_code": "ABCD1234",
         "flow": flow()})
-    assert accounts_api.auth_login()["user_code"] == "ABCD1234"
+    started_as = accounts_api.auth_login()
+    assert started_as["user_code"] == "ABCD1234"
+    saved.flow_id = started_as["flow_id"]
     return saved
+
+
+class Saved(list):
+    flow_id = ""
 
 
 def test_pressing_too_early_keeps_the_same_code_good(started):
@@ -151,9 +225,61 @@ def test_the_sign_in_survives_a_backend_restart(started, monkeypatch):
 
 def test_a_second_click_after_it_is_done_is_still_a_yes_and_saves_once(started):
     App.answers = [{"access_token": "tok"}]
-    assert accounts_api.auth_complete() == {"success": True}
-    assert accounts_api.auth_complete() == {"success": True}
+    assert accounts_api.auth_complete(started.flow_id) == {"success": True}
+    assert accounts_api.auth_complete(started.flow_id) == {"success": True}
     assert len(started) == 1
+
+
+def test_a_sign_in_is_never_answered_with_another_one_s_success(started):
+    """One mailbox signs in; a second sign-in is started right after. Its
+    "I entered the code" must be about its own code, not the first's yes."""
+    first = started.flow_id
+    App.answers = [{"access_token": "tok"}, {"error": "authorization_pending"}]
+    assert accounts_api.auth_complete(first) == {"success": True}
+    second = accounts_api.auth_login()["flow_id"]
+    assert second != first
+    assert accounts_api.auth_complete(second) == {"success": False, "reason": "pending"}
+    assert accounts_api.auth_complete(first) == {"success": False, "reason": "no_flow"}
+    assert len(started) == 1
+
+
+def test_a_code_asked_for_during_a_check_waits_for_it_and_is_not_wiped(started, monkeypatch):
+    """The race itself: while the first sign-in is being checked, a new
+    code is asked for. The new sign-in must still be there afterwards."""
+    first = started.flow_id
+    checking, go_on = threading.Event(), threading.Event()
+    real = auth.complete_login_status
+
+    def slow_check(flow):
+        checking.set()
+        assert go_on.wait(10)
+        return real(flow)
+
+    monkeypatch.setattr(auth, "complete_login_status", slow_check)
+    App.answers = [{"access_token": "tok"}, {"error": "authorization_pending"}]
+    answers = {}
+    a = threading.Thread(target=lambda: answers.update(first=accounts_api.auth_complete(first)))
+    a.start()
+    assert checking.wait(10)
+    b = threading.Thread(target=lambda: answers.update(second=accounts_api.auth_login()))
+    b.start()
+    b.join(0.3)
+    assert b.is_alive(), "a new code was issued in the middle of a check"
+    go_on.set()
+    a.join(10)
+    b.join(10)
+    assert answers["first"] == {"success": True}
+    second = answers["second"]["flow_id"]
+    assert accounts_api.auth_complete(second) == {"success": False, "reason": "pending"}
+    assert len(started) == 1
+
+
+def test_a_pending_check_keeps_what_it_learned_across_a_restart(started, ms, monkeypatch):
+    App.answers = [{"error": "slow_down"}]
+    accounts_api.auth_complete(started.flow_id)
+    monkeypatch.setattr(accounts_api, "_login_flow", {})      # a new backend process
+    kept = auth.load_login_flow()
+    assert kept["interval"] == 10 and kept["gm_flow_id"] == started.flow_id
 
 
 def test_with_nothing_started_the_console_is_told_to_start_again(ms):
@@ -195,7 +321,7 @@ def _signed_in_as(monkeypatch, ms, email, name="Mario Rossi"):
     import requests
     monkeypatch.setattr(requests, "get", lambda *a, **kw: Answer())
     with open(auth.TOKEN_PATH, "w", encoding="utf-8") as f:
-        f.write(json.dumps({"usernames": [email]}))
+        f.write(token_cache([email]))
     return accounts_api._save_signed_in_account({"access_token": "tok"})
 
 
@@ -213,11 +339,51 @@ def test_signing_in_again_renews_the_account_instead_of_adding_a_second(ms, acco
     assert len(accounts.get_accounts()) == 1
 
 
+def _kept_with(acc_id):
+    return identities(accounts.get_account_by_id(acc_id)["data"]["token_cache"])
+
+
+def _in_token_file():
+    with open(auth.TOKEN_PATH, encoding="utf-8") as f:
+        return identities(f.read())
+
+
+def test_an_account_keeps_only_its_own_tokens_not_the_whole_file(ms, account_db, monkeypatch):
+    first = _signed_in_as(monkeypatch, ms, "mario.rossi@example.com")
+    _token_file_of = ["mario.rossi@example.com", "anna.bianchi@example.com"]
+
+    class Answer:
+        def json(self):
+            return {"mail": "anna.bianchi@example.com", "displayName": "Anna Bianchi"}
+
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: Answer())
+    with open(auth.TOKEN_PATH, "w", encoding="utf-8") as f:
+        f.write(token_cache(_token_file_of))
+    second = accounts_api._save_signed_in_account({"access_token": "tok"})
+    assert _kept_with(first) == ["mario.rossi@example.com"]
+    assert _kept_with(second) == ["anna.bianchi@example.com"]
+
+
+def test_the_sign_in_name_tells_the_identity_when_the_mailbox_address_differs(ms, account_db, monkeypatch):
+    class Answer:
+        def json(self):
+            return {"mail": "info@example.com", "displayName": "Mario Rossi"}
+
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: Answer())
+    with open(auth.TOKEN_PATH, "w", encoding="utf-8") as f:
+        f.write(token_cache(["anna.bianchi@example.com", "mario.rossi@example.com"]))
+    acc_id = accounts_api._save_signed_in_account({
+        "access_token": "tok", "id_token_claims": {"preferred_username": "mario.rossi@example.com"}})
+    assert _kept_with(acc_id) == ["mario.rossi@example.com"]
+
+
 # ── deleting a Microsoft account ─────────────────────────────────────
 
 def _token_file(usernames):
     with open(auth.TOKEN_PATH, "w", encoding="utf-8") as f:
-        f.write(json.dumps({"usernames": usernames}))
+        f.write(token_cache(usernames))
 
 
 def test_deleting_the_only_microsoft_account_removes_the_token_file(ms, account_db):
@@ -233,8 +399,58 @@ def test_deleting_one_of_two_removes_only_its_identity(ms, account_db):
     accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "{}")
     _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
     accounts.delete_account(gone)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_deleting_one_takes_its_tokens_out_of_the_other_s_copy_too(ms, account_db):
+    """Accounts saved before each kept only its own tokens: the second one
+    signed in holds the first one's as well."""
+    both = token_cache(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    gone = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", both)
+    stays = accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", both)
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    accounts.delete_account(gone)
+    assert _kept_with(stays) == ["anna.bianchi@example.com"]
+
+
+def test_a_token_read_in_progress_cannot_put_a_deleted_identity_back(ms, account_db):
+    """Reading the file, using it and writing it back is one step: the
+    removal waits for a read that has started, instead of being undone
+    by its write."""
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    removed = threading.Event()
+
+    def remove():
+        auth.forget_identity("mario.rossi@example.com", others_remain=True)
+        removed.set()
+
+    with auth._token_file_lock:                     # a get_token in progress
+        app, cache = auth._get_app()
+        worker = threading.Thread(target=remove)
+        worker.start()
+        assert not removed.wait(0.3), "the identity was removed in the middle of a read"
+        cache.has_state_changed = True
+        auth._save_cache(cache)                     # ...which writes what it read
+    worker.join(10)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_a_token_file_that_cannot_be_read_is_left_alone(ms, account_db):
+    gone = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", "not json")
+    accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "not json")
+    with open(auth.TOKEN_PATH, "w", encoding="utf-8") as f:
+        f.write("not json")
+    accounts.delete_account(gone)
     with open(auth.TOKEN_PATH, encoding="utf-8") as f:
-        assert json.load(f) == {"usernames": ["anna.bianchi@example.com"]}
+        assert f.read() == "not json"
+    assert [a["email"] for a in accounts.get_accounts()] == ["anna.bianchi@example.com"]
+
+
+def test_an_address_the_cache_does_not_hold_changes_nothing():
+    both = token_cache(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    assert auth.only_identity(both, "info@example.com") == both
+    assert auth.without_identity(both, "info@example.com") == both
+    assert identities(auth.only_identity(both, "ANNA.Bianchi@example.com")) == ["anna.bianchi@example.com"]
 
 
 def test_deleting_an_imap_account_leaves_the_microsoft_tokens(ms, account_db):

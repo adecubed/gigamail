@@ -120,16 +120,23 @@ def test_concurrent_requests_keep_their_microsoft_identity(fake_msal, monkeypatc
     _write_global_cache(["first@x.it", "second@x.it"])
     started = threading.Event()
     resume = threading.Event()
-    real_get_app = auth._get_app
+    real_lock = auth._token_file_lock
     results = {}
 
-    def get_app():
-        if threading.current_thread().name == "account-first":
-            started.set()
-            assert resume.wait(5)
-        return real_get_app()
+    class PausingLock:
+        """The token file is used by one request at a time, so the first
+        request is held where two can still overlap: after it has set its
+        identity, before its turn on the file."""
+        def __enter__(self):
+            if threading.current_thread().name == "account-first":
+                started.set()
+                assert resume.wait(5)
+            real_lock.acquire()
 
-    monkeypatch.setattr(auth, "_get_app", get_app)
+        def __exit__(self, *exc):
+            real_lock.release()
+
+    monkeypatch.setattr(auth, "_token_file_lock", PausingLock())
     monkeypatch.setattr(auth, "_save_cache", lambda cache: None)
 
     def first_request():

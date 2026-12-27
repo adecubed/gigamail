@@ -260,6 +260,26 @@ def delete_account(account_id: int):
         # Its tokens go with it (see auth.forget_identity).
         from . import auth as _auth
         _auth.forget_identity(gone[1] or '', others_remain=others > 0)
+        _strip_identity_from_other_accounts(gone[1] or '')
+
+
+def _strip_identity_from_other_accounts(email: str) -> None:
+    """Take a deleted account's tokens out of the copies the other
+    Microsoft accounts keep. Each account used to save the whole shared
+    token file, so an account signed in later held the earlier ones'
+    tokens too. Never raises."""
+    try:
+        from . import auth as _auth
+        for acc in get_accounts():
+            if acc.get('type') != 'microsoft':
+                continue
+            full = get_account_by_id(acc['id']) or {}
+            kept = (full.get('data') or {}).get('token_cache') or ''
+            cleaned = _auth.without_identity(kept, email)
+            if cleaned != kept:
+                update_microsoft_token(acc['id'], cleaned)
+    except Exception as e:
+        print(f'[ACCOUNTS] strip identity: {type(e).__name__}: {e}')
 def set_insecure_tls(account_id: int, on: bool) -> bool:
     """Accende o spegne l'eccezione TLS di un account IMAP (certificato
     self-signed). Ritorna False se l'account non e' IMAP."""
