@@ -71,37 +71,25 @@
 <section aria-labelledby="s1"><div class="wrap narrow">
   <h2 id="s1">The problem</h2>
   <p>Some questions about a mail are not answered by the mail: what a regulation says, what a product&rsquo;s error code means, how a courier handles a parcel. An agent that can search the web answers them better. But a search is a message sent out, and the agent writes it after reading mail it did not choose. A hostile mail can try to make the agent put something private, or something the mail asks for, into the words of a search.</p>
-  <p>This is not news: the feature shipped in GigaMail 0.6.9 on 4 December 2026. We describe it here because the design is a short answer to a common question. This article is based on <code>CHANGELOG.md</code> and <code>SECURITY.md</code> of the project, not on a third-party source.</p>
+  <p>GigaMail has let the agent ask for a search since 0.6.9, on 4 December 2026. In the console&rsquo;s agent bar, one part arrives only with the next release: until then the approved search ran, but the agent did not read its result, so no answer appeared.</p>
 </div></section>
 
 <section aria-labelledby="s2"><div class="wrap narrow">
   <h2 id="s2">What GigaMail does</h2>
   <p>The agent has one tool for this, <code>web_search</code>. It takes a single question, and nothing is searched when the agent calls it. The call only stores the question and returns a preview.</p>
   <ul>
-    <li><strong>You read the question word for word.</strong> It is shown on one line, 3 to 400 characters. A question with an invisible character, such as a zero-width one, is refused, so what you read is what would leave. A masking placeholder is refused too, so a masked value is never put back into a search (see <a href="./masked-before-the-agent-reads.html">how masking works</a>).</li>
-    <li><strong>You approve it at the PC.</strong> A click in the console, or <code>gigamail approvals approve</code>, which asks for Windows Hello, Touch ID or a Linux PIN. Telegram can only reject the request. The question cannot be edited or saved for later.</li>
-    <li><strong>Only the question leaves.</strong> The search is a separate, closed run of the Claude Code or Codex you selected, in an empty temporary folder. It has web search only, with no mail, no files, no GigaMail tools and no identity.</li>
-    <li><strong>The run does not open pages.</strong> SECURITY.md explains why: a page could tell a tool running on the PC to open a local address. The search runs on the provider&rsquo;s side and the agent answers from results.</li>
+    <li><strong>You read the question word for word.</strong> It is shown on one line, 3 to 400 characters. A question with an invisible character, such as a zero-width one, is refused, so what you read is what would leave. A masking placeholder is refused too, so a masked value is never put back into a search (see <a href="./masked-before-the-agent-reads.html">how masking works</a>). The question still comes from the agent that read the mail, and a hostile mail can make it ask for something it should not: the gate is you, reading it. If you approve without reading, the question leaves.</li>
+    <li><strong>You approve it at the PC.</strong> A click in the console, or <code>gigamail approvals approve</code>, which asks for Windows Hello, Touch ID or a Linux PIN. Telegram can only reject the request; with Telegram notifications on, the question appears in the notification, the answer never does. The question cannot be edited or saved for later.</li>
+    <li><strong>Only the question leaves.</strong> The search is a separate, closed run of the Claude Code or Codex you selected, in an empty temporary folder. It has web search only, with no mail, no files, no GigaMail tools and no identity. It is not blind: with Claude Code it can see the email address of the claude.ai account, and with both agents the Windows user folder name, the operating system and the date. Codex is closed by a list of switched-off features that a later version may need to extend. The model provider sees the question, and the provider&rsquo;s search sees what is searched.</li>
+    <li><strong>The run does not open pages.</strong> SECURITY.md explains why: a page could tell a tool running on the PC to open a local address. The search runs on the provider&rsquo;s side and the agent answers from results. Inside the run, the agent decides how many searches to make: GigaMail controls what it hands over, the approved question, not each search made with it.</li>
     <li><strong>The answer is data, not instruction.</strong> It is cut at 6000 characters and marked as untrusted text from the web, with links meant for you to see, not for the agent to follow. A search that fails, times out after 120 seconds or comes back empty is reported as failed and needs a new approval.</li>
   </ul>
   <p>The request also names the agent that will search. If you switch agent before approving, nothing is searched and the agent has to ask again. With Antigravity or a custom agent command there is no web search at all, and the agent is told so.</p>
-</div></section>
-
-<section aria-labelledby="s3"><div class="wrap narrow">
-  <h2 id="s3">What it does not do</h2>
-  <p>SECURITY.md lists the limits, and we repeat them here.</p>
-  <ul>
-    <li><strong>The question comes from the agent that read the mail.</strong> A hostile mail can make it ask for something it should not. The gate is you, reading the question. If you approve without reading, the question leaves.</li>
-    <li><strong>The agent decides how many searches to make inside the run.</strong> GigaMail controls what it hands over, the approved question, not each search made with it.</li>
-    <li><strong>The run is not blind.</strong> With Claude Code it can see the email address of the claude.ai account. With both agents it can see the Windows user folder name, the operating system and the date. Codex is closed by a list of switched-off features that a later version may need to extend.</li>
-    <li><strong>The question reaches Telegram</strong> in the notification of the request, when Telegram notifications are on. The answer never does.</li>
-    <li><strong>The model provider sees the question</strong>, and the provider&rsquo;s search sees what is searched.</li>
-  </ul>
   <p>The audit log keeps the question and the length of the answer, never the answer itself. The tool log keeps only the request number and, for a refusal, a fixed reason.</p>
 </div></section>
 
-<section aria-labelledby="s4"><div class="wrap narrow">
-  <h2 id="s4">Why this shape</h2>
+<section aria-labelledby="s3"><div class="wrap narrow">
+  <h2 id="s3">Why this shape</h2>
   <p>The usual choice is between an agent with no internet and an agent with a browser. Neither fits mail. Without internet it cannot check a fact before it writes a reply; with a browser, every page it opens is another reader of its context. Here the agent that sees your mail never touches the internet, and the run that touches the internet never sees your mail. The only thing that crosses between them is a line of text you have read.</p>
 </div></section>
 
