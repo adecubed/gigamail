@@ -353,7 +353,19 @@ def complete_login_status(flow: dict):
             name = signed_in_username(result).lower()
             if name:
                 _set_forgotten(forgotten_identities() - {name})
-        _save_cache(cache)
+            # The tokens of this sign-in, as this process holds them now.
+            # Taken here and not read back from the file later: another
+            # process (the watcher refreshing another account) can write
+            # the file in between from what it read before this sign-in,
+            # and the file would then hold the other account and not
+            # this one.
+            # Serializing marks the cache as saved, so the text is written
+            # here and not left to _save_cache.
+            own = cache.serialize()
+            result[_OWN_CACHE] = own
+            _write_token_file(own)
+        else:
+            _save_cache(cache)
 
     if 'access_token' in result:
         return result, LOGIN_DONE
@@ -367,6 +379,7 @@ def complete_login_status(flow: dict):
     return None, LOGIN_EXPIRED if error in _EXPIRED_ERRORS else LOGIN_FAILED
 
 
+_OWN_CACHE = 'gm_token_cache'    # in a completed sign-in's result: its own token cache
 _LAST_CHECK = 'gm_last_check'    # when the code was last checked (time.time)
 _DEFAULT_INTERVAL = 5
 
@@ -406,12 +419,14 @@ def _split_identities(cache_json: str, email: str, keep: bool) -> str:
     account's tokens must work offline too. The format is msal's own:
     sections of entries, each entry of an identity carrying its
     `home_account_id`; the Account entry carries the sign-in name.
-    Anything that cannot be read, or that holds no identity with that
-    name, comes back unchanged.
+    Asked to take an identity out, anything that cannot be read or that
+    does not hold it comes back unchanged. Asked for one identity alone,
+    the same cases give '': other accounts' tokens are never handed back
+    as this account's.
     """
     wanted = (email or '').strip().lower()
     if not cache_json or not wanted:
-        return cache_json or ''
+        return '' if keep else (cache_json or '')
     try:
         data = json.loads(cache_json)
         accounts = data.get('Account') or {}
@@ -420,7 +435,7 @@ def _split_identities(cache_json: str, email: str, keep: bool) -> str:
                 and str(entry.get('username', '')).strip().lower() == wanted}
         mine.discard(None)
         if not mine:
-            return cache_json
+            return '' if keep else cache_json
         for section, entries in data.items():
             if not isinstance(entries, dict):
                 continue
@@ -431,7 +446,7 @@ def _split_identities(cache_json: str, email: str, keep: bool) -> str:
         return json.dumps(data)
     except Exception as e:
         print(f"[AUTH] token cache not split: {type(e).__name__}: {e}")
-        return cache_json
+        return '' if keep else cache_json
 
 
 def only_identity(cache_json: str, email: str) -> str:
@@ -465,10 +480,13 @@ def signed_in_account(result: dict):
                   or claims.get('preferred_username') or 'microsoft_user')
     name = me.get('displayName') or claims.get('name') or 'Account Microsoft'
     username = signed_in_username(result, fallback=email_addr)
-    with _token_file_lock:
-        with open(TOKEN_PATH, 'r', encoding='utf-8') as f:
-            token_cache = only_identity(f.read(), username)
-    return name, email_addr, username, token_cache
+    own = result.get(_OWN_CACHE) if isinstance(result, dict) else None
+    if own is None:
+        # A result that does not carry its cache: the file, as before.
+        with _token_file_lock:
+            with open(TOKEN_PATH, 'r', encoding='utf-8') as f:
+                own = f.read()
+    return name, email_addr, username, only_identity(own, username)
 
 
 def forget_identities(names, others_remain: bool) -> None:
