@@ -211,15 +211,17 @@
     if (btn) btn.disabled = true;
     setStatus('obMsStatus', T('ob_ms_wait', ''), '');
     try {
-      const r = await api.completeLogin();
-      if (r && r.success) {
+      const step = MsLoginView.next(await api.completeLogin());
+      if (step.action === 'done') {
         setHidden('obMsPanel', true);
         setHidden('obMsStep1', false); setHidden('obMsStep2', true);
         await refreshAccounts();
         setStatus('obAccountStatus', '');
         showToast(T('ob_account_ok', 'Account collegato'), 'success');
       } else {
-        setStatus('obMsStatus', T('ob_ms_retry', 'Login non completato. Riprova.'), 'err');
+        // A code that is gone: show a new one, then say why.
+        if (step.action === 'restart') await msStart();
+        setStatus('obMsStatus', T(step.key, step.fallback), 'err');
       }
     } catch (e) { setStatus('obMsStatus', `${T('ob_err', 'Errore:')} ${e.message || e}`, 'err'); }
     if (btn) btn.disabled = false;

@@ -5,6 +5,7 @@ Gestisce login, token refresh, persistenza token in locale.
 
 import json
 import os
+import time
 from contextvars import ContextVar
 from typing import NamedTuple, Optional
 
@@ -206,46 +207,106 @@ def get_login_url() -> dict:
     }
 
 
-def complete_login(flow: dict) -> bool:
+# How an attempt to finish a device-code sign-in ended.
+LOGIN_DONE = 'done'          # signed in
+LOGIN_PENDING = 'pending'    # the code has not been entered (or approved) yet
+LOGIN_EXPIRED = 'expired'    # the code ran out: a new one is needed
+LOGIN_FAILED = 'failed'      # Microsoft refused it, or the request failed
+
+_PENDING_ERRORS = ('authorization_pending', 'slow_down')
+_EXPIRED_ERRORS = ('expired_token', 'code_expired')
+
+
+def login_flow_expired(flow: dict) -> bool:
+    """True when the device code of this flow has run out. A flow with no
+    expiry recorded is taken as still good: Microsoft says if it is not."""
+    expires_at = (flow or {}).get('expires_at')
+    if expires_at is None:
+        return False
+    try:
+        return float(expires_at) <= time.time()
+    except (TypeError, ValueError):
+        return True
+
+
+def complete_login_status(flow: dict):
+    """One non-blocking check of a device-code sign-in: (result, status).
+
+    result is msal's answer when status is LOGIN_DONE (it holds the access
+    token and the id token claims of the account that just signed in: the
+    caller uses those, and does not fetch a token with no context, which
+    with several accounts could belong to another identity); None otherwise.
+
+    One check and not msal's own polling loop: the user has already been
+    told to enter the code, and polling would hold the worker and hammer
+    Microsoft. LOGIN_PENDING means "ask again": the flow is still good.
     """
-    Completa il device flow DOPO che l'utente ha autorizzato nel browser.
-    NON deve bloccare: l'utente ha gia inserito il codice, quindi facciamo
-    un solo controllo non-bloccante invece del polling infinito di
-    acquire_token_by_device_flow (che altrimenti occupa il worker e martella
-    Microsoft con "Attempted too soon" -> 400 in loop).
-    """
-    import time
+    if login_flow_expired(flow):
+        return None, LOGIN_EXPIRED
     app, cache = _get_app()
 
-    # NON rimuovere expires_in/interval: MSAL li usa per il timing del polling.
-    # Rispetta l'intervallo minimo richiesto da Microsoft prima di interrogare.
+    # Keep expires_in/interval in the flow: msal times its polling on them.
+    # Wait the minimum interval Microsoft asks for before the check.
     try:
         interval = int(flow.get('interval', 5))
     except Exception:
         interval = 5
     time.sleep(min(interval, 5))
 
-    # exit_condition fa uscire dopo UN giro: se l'utente ha gia autorizzato
-    # il token c'e subito; altrimenti esce senza bloccare il backend.
+    # A copy goes to the library: whatever it does to it, the caller's
+    # flow is the one that is tried again.
     try:
         result = app.acquire_token_by_device_flow(
-            flow,
+            dict(flow),
             exit_condition=lambda f: True,
         )
     except Exception as e:
-        print(f"[AUTH] complete_login eccezione: {e}")
-        return False
+        print(f"[AUTH] complete_login: {type(e).__name__}: {e}")
+        return None, LOGIN_FAILED
 
     _save_cache(cache)
-    if 'access_token' not in result:
-        print(f"[AUTH] complete_login: token non ancora pronto — "
-              f"{result.get('error')} — {result.get('error_description')}")
-        return False
-    # Restituisce il risultato msal (truthy): contiene access_token e
-    # id_token_claims dell'account APPENA loggato — il chiamante li usa
-    # direttamente invece di ripescare un token senza contesto (che con
-    # piu' account potrebbe appartenere a un'identita' diversa).
-    return result
+    if 'access_token' in result:
+        return result, LOGIN_DONE
+    error = result.get('error')
+    if error in _PENDING_ERRORS:
+        return None, LOGIN_PENDING
+    print(f"[AUTH] complete_login: {error} - {result.get('error_description')}")
+    return None, LOGIN_EXPIRED if error in _EXPIRED_ERRORS else LOGIN_FAILED
+
+
+def complete_login(flow: dict):
+    """msal's result when the sign-in is done, False otherwise. See
+    complete_login_status for why it does not block."""
+    result, status = complete_login_status(flow)
+    return result if status == LOGIN_DONE else False
+
+
+def forget_identity(email: str, others_remain: bool) -> None:
+    """Drop a deleted Microsoft account from the shared token file.
+
+    Deleting an account left its tokens on disk: the file went on being
+    read at every start and at every "is someone signed in?", for an
+    account that was no longer there. With no Microsoft account left the
+    whole file goes; otherwise only the identity with this address, so the
+    other accounts keep theirs. Never raises: the account is deleted
+    whether or not its tokens could be removed.
+    """
+    try:
+        if not os.path.isfile(TOKEN_PATH):
+            return
+        if not others_remain:
+            os.remove(TOKEN_PATH)
+            return
+        wanted = (email or '').strip().lower()
+        if not wanted:
+            return
+        app, cache = _get_app()
+        for identity in app.get_accounts():
+            if str(identity.get('username', '')).strip().lower() == wanted:
+                app.remove_account(identity)
+        _save_cache(cache)
+    except Exception as e:
+        print(f"[AUTH] forget_identity: {type(e).__name__}: {e}")
 
 
 def is_logged_in() -> bool:

@@ -1,4 +1,6 @@
 """Account (lista, attivo, IMAP con verifica), identita' e file di conoscenza, login Microsoft."""
+import threading
+import time
 from typing import List, Optional
 
 from fastapi import APIRouter, HTTPException
@@ -264,7 +266,22 @@ def identity_files(account_id: int):
 
 # ── AUTH MICROSOFT (device flow: la console e' l'umano) ─────────────
 
+# The device-code sign-in in progress. Kept in memory and on disk: between
+# "start" and "I entered the code" the backend can be restarted (the
+# console replaces it each time it opens), and the code the user is
+# looking at must still be good.
 _login_flow: dict = {}
+_login_lock = threading.Lock()
+# When the last sign-in was completed (time.monotonic), for a second click
+# that arrives after the first one has already finished the job.
+_login_done_at: float = 0.0
+_JUST_DONE_SECONDS = 60
+
+
+def _forget_login_flow() -> None:
+    global _login_flow
+    _login_flow = {}
+    core_auth.clear_login_flow()
 
 
 @router.get("/auth/status")
@@ -277,32 +294,60 @@ def auth_login():
     global _login_flow
     data = core_auth.get_login_url()
     _login_flow = data["flow"]
+    core_auth.store_login_flow(_login_flow)
     return {"verification_uri": data["verification_uri"], "user_code": data["user_code"]}
+
+
+def _save_signed_in_account(result: dict) -> int:
+    """The account that just signed in: a new one, or the one already
+    there with that address, which gets the new tokens (signing in again
+    must not leave two copies of the same mailbox)."""
+    # Token and claims of the account that JUST signed in (multi-account safe).
+    claims = result.get("id_token_claims", {}) if isinstance(result, dict) else {}
+    import requests as _rq
+    me = _rq.get(
+        "https://graph.microsoft.com/v1.0/me",
+        headers={"Authorization": f"Bearer {result['access_token']}"}, timeout=15,
+    ).json()
+    email_addr = (me.get("mail") or me.get("userPrincipalName")
+                  or claims.get("preferred_username") or "microsoft_user")
+    name = me.get("displayName") or claims.get("name") or "Account Microsoft"
+    with open(core_auth.TOKEN_PATH, "r", encoding="utf-8") as f:
+        token_cache = f.read()
+    acc_id = core_accounts.find_microsoft_account(email_addr)
+    if acc_id is None:
+        acc_id = core_accounts.add_microsoft_account(name, email_addr, token_cache)
+    else:
+        core_accounts.update_microsoft_token(acc_id, token_cache)
+    core_accounts.set_active_account(acc_id)
+    return acc_id
 
 
 @router.post("/auth/complete")
 def auth_complete():
-    global _login_flow
-    if not _login_flow:
-        raise HTTPException(400, "Nessun login flow attivo")
-    result = core_auth.complete_login(_login_flow)
-    _login_flow = {}
-    if result:
-        # usa token e claims dell'account APPENA loggato (multi-account safe)
-        claims = result.get("id_token_claims", {}) if isinstance(result, dict) else {}
-        import requests as _rq
-        me = _rq.get(
-            "https://graph.microsoft.com/v1.0/me",
-            headers={"Authorization": f"Bearer {result['access_token']}"}, timeout=15,
-        ).json()
-        email_addr = (me.get("mail") or me.get("userPrincipalName")
-                      or claims.get("preferred_username") or "microsoft_user")
-        name = me.get("displayName") or claims.get("name") or "Account Microsoft"
-        with open(core_auth.TOKEN_PATH, "r", encoding="utf-8") as f:
-            token_cache = f.read()
-        acc_id = core_accounts.add_microsoft_account(name, email_addr, token_cache)
-        core_accounts.set_active_account(acc_id)
-    return {"success": bool(result)}
+    """Finish the sign-in the user has entered the code for.
+
+    Always answers {"success": bool}; when false, "reason" says what the
+    console should do: "pending" (the code is not in yet: the same code is
+    still good, ask again), "expired" or "no_flow" (start again with a new
+    code), "failed" (Microsoft refused it: start again).
+    """
+    global _login_done_at
+    with _login_lock:   # two clicks do not redeem the same code twice
+        flow = _login_flow or core_auth.load_login_flow()
+        if not flow:
+            if time.monotonic() - _login_done_at < _JUST_DONE_SECONDS and _login_done_at:
+                return {"success": True}
+            return {"success": False, "reason": "no_flow"}
+        result, status = core_auth.complete_login_status(flow)
+        if status == core_auth.LOGIN_PENDING:
+            return {"success": False, "reason": "pending"}
+        _forget_login_flow()
+        if status != core_auth.LOGIN_DONE:
+            return {"success": False, "reason": status}
+        _save_signed_in_account(result)
+        _login_done_at = time.monotonic()
+        return {"success": True}
 
 
 @router.post("/auth/logout")

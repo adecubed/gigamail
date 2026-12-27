@@ -241,6 +241,8 @@ def delete_account(account_id: int):
     NB: le mail indicizzate sono in mail_memory.db (DB separato): vedi
     mail_memory.delete_account_data() per quelle."""
     with sqlite3.connect(DB_PATH) as conn:
+        gone = conn.execute('SELECT type, email FROM accounts WHERE id=?',
+                            (account_id,)).fetchone()
         conn.execute('DELETE FROM accounts WHERE id=?', (account_id,))
         # Pulisci tabelle correlate (se esistono — try/except per migrazioni)
         for sql in (
@@ -252,6 +254,12 @@ def delete_account(account_id: int):
             except Exception:
                 pass
         conn.commit()
+        others = conn.execute(
+            "SELECT COUNT(*) FROM accounts WHERE type='microsoft'").fetchone()[0]
+    if gone and gone[0] == 'microsoft':
+        # Its tokens go with it (see auth.forget_identity).
+        from . import auth as _auth
+        _auth.forget_identity(gone[1] or '', others_remain=others > 0)
 def set_insecure_tls(account_id: int, on: bool) -> bool:
     """Accende o spegne l'eccezione TLS di un account IMAP (certificato
     self-signed). Ritorna False se l'account non e' IMAP."""
@@ -283,6 +291,18 @@ def update_demo_seed(account_id: int, seed_path: str, email: str = '') -> None:
             conn.execute('UPDATE accounts SET data_enc=? WHERE id=? AND type=?',
                          (data_enc, account_id, 'demo'))
         conn.commit()
+
+
+def find_microsoft_account(email: str) -> Optional[int]:
+    """The id of the Microsoft account with this address, or None."""
+    wanted = (email or '').strip().lower()
+    if not wanted:
+        return None
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT id FROM accounts WHERE type='microsoft' AND lower(email)=? ORDER BY id LIMIT 1",
+            (wanted,)).fetchone()
+    return row[0] if row else None
 
 
 def update_microsoft_token(account_id: int, token_cache: str):

@@ -161,7 +161,8 @@ function bindStaticEvents() {
     try { await api.logout(); await checkAuth(); } catch (e) { console.error('logout:', e); }
   });
 
-  on('btnStartLogin', 'click', async () => {
+  // Ask for a device code and show it. Also after a code that ran out.
+  const showMsLoginCode = async () => {
     try {
       const data  = await api.startLogin();
       const uri   = data.verification_uri || 'https://microsoft.com/devicelogin';
@@ -170,17 +171,27 @@ function bindStaticEvents() {
       setText('loginCode', data.user_code || '');
       setHidden('loginStep1', true); setHidden('loginStep2', false);
     } catch (e) { showToast(`${T('app_login_start_error', 'Errore avvio login')}: ${e}`); }
-  });
+  };
+  on('btnStartLogin', 'click', showMsLoginCode);
 
   on('btnCompleteLogin', 'click', async () => {
+    // The check takes a few seconds: say so, and take one click at a time.
+    const btn = byId('btnCompleteLogin');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    showToast(T('ob_ms_wait', 'Verifica in corso…'));
     try {
-      const result = await api.completeLogin();
-      if (result.success) {
+      const step = MsLoginView.next(await api.completeLogin());
+      if (step.action === 'done') {
         setHidden('loginOverlay', true);
         setHidden('loginStep1', false); setHidden('loginStep2', true);
         await loadAccounts(); await checkAuth();
-      } else { showToast(T('app_login_not_completed', 'Login non completato. Riprova.')); }
+      } else {
+        showToast(T(step.key, step.fallback));
+        if (step.action === 'restart') await showMsLoginCode();
+      }
     } catch (e) { showToast(`${T('error', 'Errore')}: ${e}`); }
+    if (btn) btn.disabled = false;
   });
 
   // Marketing → finestra nativa
