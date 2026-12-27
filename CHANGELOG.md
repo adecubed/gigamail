@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The app opens sooner and uses less memory.** While it starts, the
+  console now asks the backend whether it is ready ten times a second
+  instead of twice, and no longer waits for a slow "not yet" before
+  asking again: the window opens when the backend is up, not at the
+  check after that. The backend, the watcher and the MCP server
+  no longer load numpy and the Microsoft sign-in library when they
+  start: each is loaded the first time it is needed (semantic search, a
+  Microsoft sign-in or token refresh), so an install with no Microsoft
+  account never loads the second one.
 - **The desktop app times its own start.** Each time the console opens,
   one line goes to `mail/logs/startup.log` in the data folder, next to
   the backend log: how long from the start of the process to the main
