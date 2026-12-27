@@ -48,8 +48,10 @@ def _with_ms_context(a):
     con piu' account Microsoft configurati."""
     if a and a.get('type', 'microsoft') == 'microsoft':
         data = a.get('data') or {}
+        # The sign-in name, not always the mailbox address: it is what the
+        # tokens are filed under.
         ms_auth.set_current_account(
-            a.get('email', ''), a.get('id'), data.get('token_cache')
+            acc.microsoft_sign_in_name(a), a.get('id'), data.get('token_cache')
         )
     return a
 def _demo(a) -> bool:

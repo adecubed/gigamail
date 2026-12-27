@@ -64,6 +64,11 @@ class App:
     says to each check of the device code, in order."""
     answers: list = []
     flows_seen: list = []
+    adds_the_five_seconds = True
+    new_flow: dict = {}
+
+    def initiate_device_flow(self, scopes=None):
+        return dict(App.new_flow)
 
     def __init__(self, client_id, authority=None, token_cache=None):
         self.cache = token_cache
@@ -73,6 +78,9 @@ class App:
         answer = App.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
+        if answer.get("error") == "slow_down" and App.adds_the_five_seconds:
+            # As msal does (oauth2cli/oauth2.py, _obtain_token_by_device_flow).
+            flow["interval"] = flow.get("interval", 5) + 5
         if "access_token" in answer:
             self.cache.has_state_changed = True
         return answer
@@ -88,6 +96,10 @@ def ms(monkeypatch, tmp_path):
     """A fake msal, a token file and a login-flow file of this test's own,
     and no waiting."""
     App.answers, App.flows_seen = [], []
+    App.adds_the_five_seconds = True
+    App.new_flow = {"device_code": "dc", "user_code": "ABCD1234", "interval": 5,
+                    "expires_at": time.time() + 900,
+                    "verification_uri": "https://login.example.com/device"}
     monkeypatch.setattr(auth, "msal", Msal)
     monkeypatch.setattr(auth, "TOKEN_PATH", str(tmp_path / "token_cache.json"))
     monkeypatch.setattr(auth, "_token_path", lambda name=".token_cache.json": tmp_path / name)
@@ -161,7 +173,8 @@ def test_two_clicks_in_a_row_are_a_whole_interval_apart(ms):
 
 def test_slow_down_makes_the_next_checks_five_seconds_further_apart(ms):
     """RFC 8628: after "slow_down" the interval grows by five seconds, and
-    stays grown. The flow carries it, so it holds across clicks."""
+    stays grown. msal adds them to the flow it is given; the flow is kept,
+    so they hold across clicks, and nothing is added on top."""
     App.answers = [{"error": "slow_down"}, {"error": "slow_down"}, {"error": "authorization_pending"}]
     mine = flow()
     assert auth.complete_login_status(mine) == (None, auth.LOGIN_PENDING)
@@ -170,6 +183,16 @@ def test_slow_down_makes_the_next_checks_five_seconds_further_apart(ms):
     assert 9.5 < waits[-1] <= 10 and mine["interval"] == 15
     auth.complete_login_status(mine)
     assert 14.5 < waits[-1] <= 15 and mine["interval"] == 15
+
+
+def test_the_five_seconds_are_msal_s_to_add_not_added_twice(ms):
+    """With a library that did not add them, the interval stays as it was:
+    adding them here as well made it 5, 15, 25."""
+    App.adds_the_five_seconds = False
+    App.answers = [{"error": "slow_down"}]
+    mine = flow()
+    auth.complete_login_status(mine)
+    assert mine["interval"] == 5
 
 
 def test_a_flow_with_no_record_of_its_last_check_waits_a_whole_interval(ms):
@@ -181,11 +204,14 @@ def test_a_flow_with_no_record_of_its_last_check_waits_a_whole_interval(ms):
 
 
 def test_a_new_code_is_stamped_so_its_first_check_is_an_interval_away(ms, monkeypatch):
-    monkeypatch.setattr(App, "initiate_device_flow", lambda self, scopes=None: {
-        "device_code": "dc", "user_code": "ABCD1234", "interval": 5,
-        "verification_uri": "https://login.example.com/device"}, raising=False)
     issued = auth.get_login_url()["flow"]
     assert abs(issued["gm_last_check"] - time.time()) < 2
+
+
+def test_no_code_from_microsoft_is_an_error_not_an_empty_code(ms):
+    App.new_flow = {"error": "invalid_scope", "error_description": "The scope is not valid."}
+    with pytest.raises(auth.LoginUnavailable, match="The scope is not valid"):
+        auth.get_login_url()
 
 
 # ── POST /auth/complete ──────────────────────────────────────────────
@@ -196,9 +222,14 @@ def started(ms, monkeypatch):
     not done."""
     saved = Saved()
     monkeypatch.setattr(accounts_api, "_save_signed_in_account", lambda result: saved.append(result))
-    monkeypatch.setattr(auth, "get_login_url", lambda: {
-        "verification_uri": "https://login.example.com/device", "user_code": "ABCD1234",
-        "flow": flow()})
+    real_login_url = auth.get_login_url
+
+    def login_url():
+        data = real_login_url()
+        data["flow"]["gm_last_check"] = time.time() - 60     # as if shown a minute ago
+        return data
+
+    monkeypatch.setattr(auth, "get_login_url", login_url)
     started_as = accounts_api.auth_login()
     assert started_as["user_code"] == "ABCD1234"
     saved.flow_id = started_as["flow_id"]
@@ -280,6 +311,18 @@ def test_a_pending_check_keeps_what_it_learned_across_a_restart(started, ms, mon
     monkeypatch.setattr(accounts_api, "_login_flow", {})      # a new backend process
     kept = auth.load_login_flow()
     assert kept["interval"] == 10 and kept["gm_flow_id"] == started.flow_id
+
+
+def test_when_no_new_code_can_be_had_the_console_is_told_and_nothing_is_stored(started, ms):
+    """Microsoft refuses to issue a code (it answered invalid_scope): the
+    console must not be handed an empty code to show as "a new one"."""
+    from fastapi import HTTPException
+    before = auth.load_login_flow()
+    App.new_flow = {"error": "invalid_scope", "error_description": "The scope is not valid."}
+    with pytest.raises(HTTPException) as refused:
+        accounts_api.auth_login()
+    assert refused.value.status_code == 502 and "scope is not valid" in refused.value.detail
+    assert auth.load_login_flow() == before
 
 
 def test_with_nothing_started_the_console_is_told_to_start_again(ms):
@@ -377,6 +420,12 @@ def test_the_sign_in_name_tells_the_identity_when_the_mailbox_address_differs(ms
     acc_id = accounts_api._save_signed_in_account({
         "access_token": "tok", "id_token_claims": {"preferred_username": "mario.rossi@example.com"}})
     assert _kept_with(acc_id) == ["mario.rossi@example.com"]
+    saved = accounts.get_account_by_id(acc_id)
+    assert (saved["email"], saved["data"]["username"]) == ("info@example.com", "mario.rossi@example.com")
+    # signing in again as that name renews this account, whatever its address
+    again = accounts_api._save_signed_in_account({
+        "access_token": "tok", "id_token_claims": {"preferred_username": "mario.rossi@example.com"}})
+    assert again == acc_id and len(accounts.get_accounts()) == 1
 
 
 # ── deleting a Microsoft account ─────────────────────────────────────
@@ -421,7 +470,7 @@ def test_a_token_read_in_progress_cannot_put_a_deleted_identity_back(ms, account
     removed = threading.Event()
 
     def remove():
-        auth.forget_identity("mario.rossi@example.com", others_remain=True)
+        auth.forget_identities(["mario.rossi@example.com"], others_remain=True)
         removed.set()
 
     with auth._token_file_lock:                     # a get_token in progress
@@ -433,6 +482,137 @@ def test_a_token_read_in_progress_cannot_put_a_deleted_identity_back(ms, account
         auth._save_cache(cache)                     # ...which writes what it read
     worker.join(10)
     assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_another_process_that_read_the_file_before_cannot_put_the_identity_back(ms, account_db):
+    """The watcher and the MCP server write the same file from their own
+    process, where this one's lock means nothing. One of them read the
+    file, the account was deleted, and then it writes what it had read."""
+    gone = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", "{}")
+    accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "{}")
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    with open(auth.TOKEN_PATH, encoding="utf-8") as f:
+        read_before = f.read()
+    accounts.delete_account(gone)
+    other_process = Cache()
+    other_process.deserialize(read_before)
+    other_process.has_state_changed = True
+    auth._save_cache(other_process)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_it_holds_when_the_last_microsoft_account_was_deleted_too(ms, account_db):
+    gone = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", "{}")
+    _token_file(["mario.rossi@example.com"])
+    with open(auth.TOKEN_PATH, encoding="utf-8") as f:
+        read_before = f.read()
+    accounts.delete_account(gone)
+    auth._write_token_file(read_before)
+    assert _in_token_file() == []
+
+
+def test_a_deletion_that_lands_in_the_middle_of_a_write_is_not_undone(ms, monkeypatch):
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    with open(auth.TOKEN_PATH, encoding="utf-8") as f:
+        text = f.read()
+    real, calls = auth.forgotten_identities, []
+
+    def deleted_meanwhile():
+        calls.append(1)
+        if len(calls) == 2:       # between the write and the second look
+            auth._set_forgotten(["mario.rossi@example.com"])
+        return real()
+
+    monkeypatch.setattr(auth, "forgotten_identities", deleted_meanwhile)
+    auth._write_token_file(text)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_signing_in_again_takes_the_identity_off_the_forgotten_list(ms, account_db):
+    gone = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", "{}")
+    accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "{}")
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    accounts.delete_account(gone)
+    assert auth.forgotten_identities() == {"mario.rossi@example.com"}
+    App.answers = [{"access_token": "tok",
+                    "id_token_claims": {"preferred_username": "Mario.Rossi@example.com"}}]
+    assert auth.complete_login_status(flow())[1] == auth.LOGIN_DONE
+    assert auth.forgotten_identities() == frozenset()
+    auth._write_token_file(token_cache(["mario.rossi@example.com", "anna.bianchi@example.com"]))
+    assert _in_token_file() == ["anna.bianchi@example.com", "mario.rossi@example.com"]
+
+
+def test_an_account_whose_address_is_not_its_sign_in_name_loses_its_tokens_too(ms, account_db):
+    """A mailbox info@ signed in as mario.rossi@: the tokens are filed
+    under the sign-in name, which the account now keeps."""
+    gone = accounts.add_microsoft_account("Info", "info@example.com", "{}",
+                                          username="mario.rossi@example.com")
+    accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "{}")
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    accounts.delete_account(gone)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_one_saved_before_the_sign_in_name_was_kept_is_told_by_its_own_tokens(ms, account_db):
+    gone = accounts.add_microsoft_account("Info", "info@example.com",
+                                          token_cache(["mario.rossi@example.com"]))
+    accounts.add_microsoft_account("Anna", "anna.bianchi@example.com", "{}")
+    _token_file(["mario.rossi@example.com", "anna.bianchi@example.com"])
+    accounts.delete_account(gone)
+    assert _in_token_file() == ["anna.bianchi@example.com"]
+
+
+def test_deleting_a_duplicate_leaves_the_other_copy_signed_in(ms, account_db):
+    """The same mailbox added twice (the command line used to do that):
+    deleting one must not sign the other out."""
+    mine = token_cache(["mario.rossi@example.com"])
+    first = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", mine)
+    second = accounts.add_microsoft_account("Mario", "mario.rossi@example.com", mine)
+    _token_file(["mario.rossi@example.com"])
+    accounts.delete_account(second)
+    assert _in_token_file() == ["mario.rossi@example.com"]
+    assert _kept_with(first) == ["mario.rossi@example.com"]
+    assert auth.forgotten_identities() == frozenset()
+
+
+def test_new_tokens_keep_the_sign_in_name_saved_with_the_account(ms, account_db):
+    acc_id = accounts.add_microsoft_account("Info", "info@example.com", "{}",
+                                            username="mario.rossi@example.com")
+    accounts.update_microsoft_token(acc_id, token_cache(["mario.rossi@example.com"]))
+    assert accounts.get_account_by_id(acc_id)["data"]["username"] == "mario.rossi@example.com"
+
+
+def test_requests_look_the_tokens_up_by_the_sign_in_name(ms, account_db):
+    from gigamail.core import mail_router
+    acc_id = accounts.add_microsoft_account("Info", "info@example.com", "{}",
+                                            username="Mario.Rossi@example.com")
+    mail_router._with_ms_context(accounts.get_account_by_id(acc_id))
+    try:
+        assert auth._current.get().email == "mario.rossi@example.com"
+    finally:
+        auth.clear_current_account()
+
+
+def test_the_command_line_sign_in_renews_too_instead_of_adding_a_copy(ms, account_db, monkeypatch, capsys):
+    from gigamail import cli
+    monkeypatch.setattr("builtins.input", lambda prompt="": "")
+    monkeypatch.setattr(auth, "signed_in_account", lambda result: (
+        "Mario Rossi", "mario.rossi@example.com", "mario.rossi@example.com",
+        token_cache(["mario.rossi@example.com"])))
+    App.answers = [{"access_token": "tok"}, {"access_token": "tok"}]
+    monkeypatch.setattr(auth, "_seconds_until_next_check", lambda flow: 0)
+    assert cli.cmd_login(None) == 0
+    assert cli.cmd_login(None) == 0
+    assert [a["email"] for a in accounts.get_accounts()] == ["mario.rossi@example.com"]
+    out = capsys.readouterr().out
+    assert "aggiunto" in out and "aggiornato" in out
+
+
+def test_the_command_line_says_when_no_code_can_be_had(ms, capsys):
+    from gigamail import cli
+    App.new_flow = {"error": "invalid_scope", "error_description": "The scope is not valid."}
+    assert cli.cmd_login(None) == 1
+    assert "The scope is not valid" in capsys.readouterr().out
 
 
 def test_a_token_file_that_cannot_be_read_is_left_alone(ms, account_db):

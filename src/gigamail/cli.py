@@ -27,12 +27,14 @@ from gigamail.core import accounts as _core_accounts  # noqa: F401
 
 
 def cmd_login(_args) -> int:
-    import requests as _requests
-
     from gigamail.core import accounts as core_accounts
     from gigamail.core import auth
 
-    data = auth.get_login_url()
+    try:
+        data = auth.get_login_url()
+    except auth.LoginUnavailable as e:
+        print(f"Login non disponibile: {e}")
+        return 1
     print(f"\nApri: {data['verification_uri']}")
     print(f"Codice: {data['user_code']}")
     input("\nPremi INVIO dopo aver completato il login nel browser... ")
@@ -40,20 +42,13 @@ def cmd_login(_args) -> int:
     if not result:
         print("Login non riuscito.")
         return 1
-    me = _requests.get(
-        "https://graph.microsoft.com/v1.0/me",
-        headers={"Authorization": f"Bearer {result['access_token']}"},
-        timeout=15,
-    ).json()
-    claims = result.get("id_token_claims", {})
-    email_addr = (me.get("mail") or me.get("userPrincipalName")
-                  or claims.get("preferred_username") or "microsoft_user")
-    name = me.get("displayName") or claims.get("name") or "Account Microsoft"
-    with open(auth.TOKEN_PATH, "r", encoding="utf-8") as f:
-        token_cache = f.read()
-    acc_id = core_accounts.add_microsoft_account(name, email_addr, token_cache)
-    core_accounts.set_active_account(acc_id)
-    print(f"Account Microsoft aggiunto: {email_addr} (id={acc_id})")
+    # The same path as the console: signing in again renews the account
+    # that is already there instead of adding a second copy of it.
+    name, email_addr, username, token_cache = auth.signed_in_account(result)
+    known = core_accounts.find_microsoft_account(email_addr, username)
+    acc_id = core_accounts.save_microsoft_sign_in(name, email_addr, token_cache, username)
+    done = "aggiornato" if known is not None else "aggiunto"
+    print(f"Account Microsoft {done}: {email_addr} (id={acc_id})")
     return 0
 
 

@@ -116,7 +116,7 @@ def _microsoft_primary():
 
 def _select_microsoft(account):
     ms_auth.set_current_account(
-        account['email'], account['id'],
+        core_accounts.microsoft_sign_in_name(account), account['id'],
         (account.get('data') or {}).get('token_cache'))
 
 

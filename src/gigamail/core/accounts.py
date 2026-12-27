@@ -183,8 +183,10 @@ def get_account_by_id(account_id: int) -> Optional[Dict]:
             except Exception:
                 acc['data'] = {}
         return acc
-def add_microsoft_account(name: str, email: str, token_cache: str) -> int:
-    data = json.dumps({'token_cache': token_cache})
+def add_microsoft_account(name: str, email: str, token_cache: str, username: str = '') -> int:
+    """username: the name Microsoft signs this identity in with, when it
+    is not the mailbox address (see microsoft_names)."""
+    data = json.dumps({'token_cache': token_cache, **({'username': username} if username else {})})
     data_enc = _encrypt(data)
     with sqlite3.connect(DB_PATH) as conn:
         cur = conn.execute(
@@ -240,9 +242,8 @@ def delete_account(account_id: int):
     """Cancella account + dati correlati nello stesso DB (identity, caldav).
     NB: le mail indicizzate sono in mail_memory.db (DB separato): vedi
     mail_memory.delete_account_data() per quelle."""
+    gone = get_account_by_id(account_id)
     with sqlite3.connect(DB_PATH) as conn:
-        gone = conn.execute('SELECT type, email FROM accounts WHERE id=?',
-                            (account_id,)).fetchone()
         conn.execute('DELETE FROM accounts WHERE id=?', (account_id,))
         # Pulisci tabelle correlate (se esistono — try/except per migrazioni)
         for sql in (
@@ -254,13 +255,26 @@ def delete_account(account_id: int):
             except Exception:
                 pass
         conn.commit()
-        others = conn.execute(
-            "SELECT COUNT(*) FROM accounts WHERE type='microsoft'").fetchone()[0]
-    if gone and gone[0] == 'microsoft':
-        # Its tokens go with it (see auth.forget_identity).
+    if gone and gone.get('type') == 'microsoft':
+        _forget_microsoft_tokens(gone)
+
+
+def _forget_microsoft_tokens(gone: Dict) -> None:
+    """A deleted Microsoft account's tokens go with it: out of the shared
+    token file and out of the copies the other accounts keep. Not the
+    tokens of an identity another account still signs in with (the same
+    mailbox added twice): that account keeps its session. Never raises."""
+    try:
         from . import auth as _auth
-        _auth.forget_identity(gone[1] or '', others_remain=others > 0)
-        _strip_identity_from_other_accounts(gone[1] or '')
+        remaining = [get_account_by_id(a['id']) for a in get_accounts()
+                     if a.get('type') == 'microsoft']
+        still_used = set().union(*(microsoft_names(a) for a in remaining)) if remaining else set()
+        names = microsoft_names(gone) - still_used
+        _auth.forget_identities(names, others_remain=bool(remaining))
+        for name in names:
+            _strip_identity_from_other_accounts(name)
+    except Exception as e:
+        print(f'[ACCOUNTS] forget tokens: {type(e).__name__}: {e}')
 
 
 def _strip_identity_from_other_accounts(email: str) -> None:
@@ -313,20 +327,67 @@ def update_demo_seed(account_id: int, seed_path: str, email: str = '') -> None:
         conn.commit()
 
 
-def find_microsoft_account(email: str) -> Optional[int]:
-    """The id of the Microsoft account with this address, or None."""
-    wanted = (email or '').strip().lower()
+def microsoft_names(account: Optional[Dict]) -> set:
+    """The sign-in names a Microsoft account's tokens can be filed under,
+    lower case: its address, the sign-in name saved with it and, when the
+    copy of the tokens it keeps holds one identity only, that one's."""
+    if not account or account.get('type') != 'microsoft':
+        return set()
+    data = account.get('data') or {}
+    names = {str(account.get('email') or '').strip().lower(),
+             str(data.get('username') or '').strip().lower()}
+    from . import auth as _auth
+    held = _auth.identity_names(data.get('token_cache') or '')
+    if len(held) == 1:
+        names.add(held[0])
+    names.discard('')
+    return names
+
+
+def microsoft_sign_in_name(account: Optional[Dict]) -> str:
+    """The name to look this account's tokens up by: the sign-in name
+    saved with it, or its address when none was saved (the two are the
+    same for most accounts)."""
+    data = (account or {}).get('data') or {}
+    return str(data.get('username') or (account or {}).get('email') or '')
+
+
+def find_microsoft_account(email: str, username: str = '') -> Optional[int]:
+    """The id of the Microsoft account with this address, or signed in
+    with this name, or None."""
+    wanted = {str(email or '').strip().lower(), str(username or '').strip().lower()} - {''}
     if not wanted:
         return None
-    with sqlite3.connect(DB_PATH) as conn:
-        row = conn.execute(
-            "SELECT id FROM accounts WHERE type='microsoft' AND lower(email)=? ORDER BY id LIMIT 1",
-            (wanted,)).fetchone()
-    return row[0] if row else None
+    for listed in get_accounts():
+        if listed.get('type') != 'microsoft':
+            continue
+        if wanted & microsoft_names(get_account_by_id(listed['id'])):
+            return listed['id']
+    return None
 
 
-def update_microsoft_token(account_id: int, token_cache: str):
-    data = json.dumps({'token_cache': token_cache})
+def save_microsoft_sign_in(name: str, email: str, token_cache: str, username: str = '') -> int:
+    """The account that just signed in, made active: the one already
+    there with that address or sign-in name, which gets the new tokens,
+    or a new one. Signing in again, from the console or from the command
+    line, must not leave two copies of the same mailbox."""
+    acc_id = find_microsoft_account(email, username)
+    if acc_id is None:
+        acc_id = add_microsoft_account(name, email, token_cache, username)
+    else:
+        update_microsoft_token(acc_id, token_cache, username)
+    set_active_account(acc_id)
+    return acc_id
+
+
+def update_microsoft_token(account_id: int, token_cache: str, username: str = ''):
+    """Replace the tokens kept with a Microsoft account. What else is kept
+    with it (its sign-in name) stays; username, when given, replaces it."""
+    kept = dict((get_account_by_id(account_id) or {}).get('data') or {})
+    kept['token_cache'] = token_cache
+    if username:
+        kept['username'] = username
+    data = json.dumps(kept)
     data_enc = _encrypt(data)
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute('UPDATE accounts SET data_enc=? WHERE id=?', (data_enc, account_id))

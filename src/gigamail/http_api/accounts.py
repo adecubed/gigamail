@@ -298,7 +298,12 @@ def auth_status():
 def auth_login():
     global _login_flow, _login_done_id
     with _login_lock:
-        data = core_auth.get_login_url()
+        try:
+            data = core_auth.get_login_url()
+        except core_auth.LoginUnavailable as e:
+            # No code from Microsoft: the sign-in in progress, if any, is
+            # left as it is, and the console is told why.
+            raise HTTPException(status_code=502, detail=str(e)) from e
         flow = data["flow"]
         flow[_FLOW_ID] = secrets.token_urlsafe(12)
         _login_flow = flow
@@ -308,37 +313,10 @@ def auth_login():
                 "flow_id": flow[_FLOW_ID]}
 
 
-def _signed_in_username(claims: dict, email_addr: str) -> str:
-    """The name msal files this identity under: the sign-in name from the
-    id token, which is not always the mailbox address."""
-    return claims.get("preferred_username") or email_addr
-
-
 def _save_signed_in_account(result: dict) -> int:
-    """The account that just signed in: a new one, or the one already
-    there with that address, which gets the new tokens (signing in again
-    must not leave two copies of the same mailbox)."""
-    # Token and claims of the account that JUST signed in (multi-account safe).
-    claims = result.get("id_token_claims", {}) if isinstance(result, dict) else {}
-    import requests as _rq
-    me = _rq.get(
-        "https://graph.microsoft.com/v1.0/me",
-        headers={"Authorization": f"Bearer {result['access_token']}"}, timeout=15,
-    ).json()
-    email_addr = (me.get("mail") or me.get("userPrincipalName")
-                  or claims.get("preferred_username") or "microsoft_user")
-    name = me.get("displayName") or claims.get("name") or "Account Microsoft"
-    # The copy kept with the account holds this identity only, not the
-    # other Microsoft accounts' tokens that share the file.
-    with open(core_auth.TOKEN_PATH, "r", encoding="utf-8") as f:
-        token_cache = core_auth.only_identity(f.read(), _signed_in_username(claims, email_addr))
-    acc_id = core_accounts.find_microsoft_account(email_addr)
-    if acc_id is None:
-        acc_id = core_accounts.add_microsoft_account(name, email_addr, token_cache)
-    else:
-        core_accounts.update_microsoft_token(acc_id, token_cache)
-    core_accounts.set_active_account(acc_id)
-    return acc_id
+    """Save the account that just signed in (see core_accounts.save_microsoft_sign_in)."""
+    name, email_addr, username, token_cache = core_auth.signed_in_account(result)
+    return core_accounts.save_microsoft_sign_in(name, email_addr, token_cache, username)
 
 
 @router.post("/auth/complete")
