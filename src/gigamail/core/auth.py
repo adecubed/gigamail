@@ -5,6 +5,8 @@ Gestisce login, token refresh, persistenza token in locale.
 
 import json
 import os
+import threading
+import time
 from contextvars import ContextVar
 from typing import NamedTuple, Optional
 
@@ -59,6 +61,11 @@ SCOPES = [
 ]
 
 AUTHORITY = f'https://login.microsoftonline.com/{TENANT_ID}'
+
+
+class LoginUnavailable(Exception):
+    """Microsoft did not give a device code: a sign-in cannot be started
+    now. The message is Microsoft's reason."""
 
 
 class AuthRequired(Exception):
@@ -125,6 +132,14 @@ def _build_app(cache_json: str = ''):
     return app, cache
 
 
+# One at a time on the shared token file, within this process: read it,
+# use it, write it back. Without it a request that had read the file
+# before an account was deleted wrote the deleted identity back after.
+# (The watcher and the MCP server are other processes: for those see
+# _write_token_file.)
+_token_file_lock = threading.RLock()
+
+
 def _get_app():
     cache_json = ''
     if os.path.exists(TOKEN_PATH):
@@ -135,8 +150,64 @@ def _get_app():
 
 def _save_cache(cache):
     if cache.has_state_changed:
+        _write_token_file(cache.serialize())
+
+
+def _write_token_file(text: str) -> None:
+    """Write the shared token file, without the identities of deleted
+    accounts. Whoever writes it (this backend, the watcher, the MCP
+    server) may have read it before an account was deleted: the list of
+    forgotten sign-in names is read at the moment of writing, and once
+    more after, so a deletion that lands in between is not undone."""
+    seen = forgotten_identities()
+    with open(TOKEN_PATH, 'w') as f:
+        f.write(_without_identities(text, seen))
+    again = forgotten_identities()
+    if again != seen:
         with open(TOKEN_PATH, 'w') as f:
-            f.write(cache.serialize())
+            f.write(_without_identities(text, again))
+
+
+# Sign-in names of deleted Microsoft accounts. A name comes off the list
+# when that identity signs in again.
+def _forgotten_path() -> str:
+    return str(_token_path('.ms_forgotten.json'))
+
+
+def forgotten_identities() -> frozenset:
+    try:
+        with open(_forgotten_path(), 'r', encoding='utf-8') as f:
+            return frozenset(str(n).strip().lower() for n in json.load(f) if str(n).strip())
+    except FileNotFoundError:
+        return frozenset()
+    except Exception as e:
+        print(f"[AUTH] forgotten identities not read: {type(e).__name__}: {e}")
+        return frozenset()
+
+
+def _set_forgotten(names) -> None:
+    path = _forgotten_path()
+    names = sorted({str(n).strip().lower() for n in names if str(n).strip()})
+    if not names:
+        if os.path.exists(path):
+            os.remove(path)
+        return
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(names, f)
+
+
+def _without_identities(text: str, names) -> str:
+    for name in names:
+        text = without_identity(text, name)
+    return text
+
+
+def signed_in_username(result: dict, fallback: str = '') -> str:
+    """The name msal files an identity under, from the answer to a sign-in:
+    the sign-in name in the id token, which is not always the address of
+    the mailbox. Same order as msal's own."""
+    claims = (result or {}).get('id_token_claims') or {}
+    return str(claims.get('preferred_username') or claims.get('upn') or fallback or '').strip()
 
 
 def _match_account(app, context=None):
@@ -168,6 +239,11 @@ def get_token() -> str:
     """Access token valido per l'account del contesto corrente (o l'unico
     disponibile). Solo acquisizione silenziosa: mai flussi interattivi."""
     context = _current.get()
+    with _token_file_lock:
+        return _get_token(context)
+
+
+def _get_token(context) -> str:
     app, cache = _get_app()
     acct = _match_account(app, context)
     from_seed = False
@@ -198,6 +274,12 @@ def get_login_url() -> dict:
     """Ritorna url e user_code per il device flow — usato dalla console."""
     app, _ = _get_app()
     flow = app.initiate_device_flow(scopes=SCOPES)
+    if not flow.get('user_code') or not flow.get('device_code'):
+        # Microsoft answered with an error and no code: there is no
+        # sign-in to keep, and nothing to show.
+        raise LoginUnavailable(str(
+            flow.get('error_description') or flow.get('error') or 'no device code')[:300])
+    flow[_LAST_CHECK] = time.time()   # the first check is one interval from now
     return {
         'verification_uri': flow.get('verification_uri'),
         'user_code': flow.get('user_code'),
@@ -206,46 +288,235 @@ def get_login_url() -> dict:
     }
 
 
-def complete_login(flow: dict) -> bool:
-    """
-    Completa il device flow DOPO che l'utente ha autorizzato nel browser.
-    NON deve bloccare: l'utente ha gia inserito il codice, quindi facciamo
-    un solo controllo non-bloccante invece del polling infinito di
-    acquire_token_by_device_flow (che altrimenti occupa il worker e martella
-    Microsoft con "Attempted too soon" -> 400 in loop).
-    """
-    import time
-    app, cache = _get_app()
+# How an attempt to finish a device-code sign-in ended.
+LOGIN_DONE = 'done'          # signed in
+LOGIN_PENDING = 'pending'    # the code has not been entered (or approved) yet
+LOGIN_EXPIRED = 'expired'    # the code ran out: a new one is needed
+LOGIN_FAILED = 'failed'      # Microsoft refused it, or the request failed
 
-    # NON rimuovere expires_in/interval: MSAL li usa per il timing del polling.
-    # Rispetta l'intervallo minimo richiesto da Microsoft prima di interrogare.
-    try:
-        interval = int(flow.get('interval', 5))
-    except Exception:
-        interval = 5
-    time.sleep(min(interval, 5))
+_PENDING_ERRORS = ('authorization_pending', 'slow_down')
+_EXPIRED_ERRORS = ('expired_token', 'code_expired')
 
-    # exit_condition fa uscire dopo UN giro: se l'utente ha gia autorizzato
-    # il token c'e subito; altrimenti esce senza bloccare il backend.
+
+def login_flow_expired(flow: dict) -> bool:
+    """True when the device code of this flow has run out. A flow with no
+    expiry recorded is taken as still good: Microsoft says if it is not."""
+    expires_at = (flow or {}).get('expires_at')
+    if expires_at is None:
+        return False
     try:
-        result = app.acquire_token_by_device_flow(
-            flow,
-            exit_condition=lambda f: True,
-        )
+        return float(expires_at) <= time.time()
+    except (TypeError, ValueError):
+        return True
+
+
+def complete_login_status(flow: dict):
+    """One non-blocking check of a device-code sign-in: (result, status).
+
+    result is msal's answer when status is LOGIN_DONE (it holds the access
+    token and the id token claims of the account that just signed in: the
+    caller uses those, and does not fetch a token with no context, which
+    with several accounts could belong to another identity); None otherwise.
+
+    One check and not msal's own polling loop: the user has already been
+    told to enter the code, and polling would hold the worker and hammer
+    Microsoft. LOGIN_PENDING means "ask again": the flow is still good.
+
+    The flow is updated in place (when it was last checked, a longer
+    interval after "slow_down"): the caller keeps it and stores it.
+    """
+    if login_flow_expired(flow):
+        return None, LOGIN_EXPIRED
+
+    # Microsoft sets how often the code may be checked (RFC 8628: at least
+    # `interval` seconds apart, five more after each "slow_down"). The flow
+    # carries when it was last checked, so a click that comes later than
+    # that waits for nothing, and one that comes early waits only the rest.
+    wait = _seconds_until_next_check(flow)
+    if wait > 0:
+        time.sleep(wait)
+    flow[_LAST_CHECK] = time.time()
+
+    with _token_file_lock:
+        app, cache = _get_app()
+        try:
+            result = app.acquire_token_by_device_flow(
+                flow,
+                exit_condition=lambda f: True,   # one check, no polling loop
+            )
+        except Exception as e:
+            print(f"[AUTH] complete_login: {type(e).__name__}: {e}")
+            return None, LOGIN_FAILED
+        if 'access_token' in result:
+            # Signed in again: this identity is no longer one to keep out
+            # of the file (before the file is written, or it would be).
+            name = signed_in_username(result).lower()
+            if name:
+                _set_forgotten(forgotten_identities() - {name})
+        _save_cache(cache)
+
+    if 'access_token' in result:
+        return result, LOGIN_DONE
+    error = result.get('error')
+    # After "slow_down" the next checks are five seconds further apart
+    # (RFC 8628): msal itself adds them to flow["interval"], which is why
+    # the flow, and not a copy, is given to it and then stored.
+    if error in _PENDING_ERRORS:
+        return None, LOGIN_PENDING
+    print(f"[AUTH] complete_login: {error} - {result.get('error_description')}")
+    return None, LOGIN_EXPIRED if error in _EXPIRED_ERRORS else LOGIN_FAILED
+
+
+_LAST_CHECK = 'gm_last_check'    # when the code was last checked (time.time)
+_DEFAULT_INTERVAL = 5
+
+
+def _interval(flow: dict) -> int:
+    try:
+        return max(1, int(flow.get('interval', _DEFAULT_INTERVAL)))
+    except (TypeError, ValueError):
+        return _DEFAULT_INTERVAL
+
+
+def _seconds_until_next_check(flow: dict) -> float:
+    """How long before this flow's code may be checked again. A flow never
+    checked counts from when the code was issued (`gm_last_check` is set
+    then); one with no record at all waits a whole interval."""
+    interval = _interval(flow)
+    try:
+        last = float(flow[_LAST_CHECK])
+    except (KeyError, TypeError, ValueError):
+        return float(interval)
+    return max(0.0, min(float(interval), last + interval - time.time()))
+
+
+def complete_login(flow: dict):
+    """msal's result when the sign-in is done, False otherwise. See
+    complete_login_status for why it does not block."""
+    result, status = complete_login_status(flow)
+    return result if status == LOGIN_DONE else False
+
+
+def _split_identities(cache_json: str, email: str, keep: bool) -> str:
+    """The token cache with `email`'s identity alone (keep=True) or taken
+    out (keep=False).
+
+    Done on the saved text, not through the msal application: building
+    one asks Microsoft for its configuration, and removing a deleted
+    account's tokens must work offline too. The format is msal's own:
+    sections of entries, each entry of an identity carrying its
+    `home_account_id`; the Account entry carries the sign-in name.
+    Anything that cannot be read, or that holds no identity with that
+    name, comes back unchanged.
+    """
+    wanted = (email or '').strip().lower()
+    if not cache_json or not wanted:
+        return cache_json or ''
+    try:
+        data = json.loads(cache_json)
+        accounts = data.get('Account') or {}
+        mine = {entry.get('home_account_id') for entry in accounts.values()
+                if isinstance(entry, dict)
+                and str(entry.get('username', '')).strip().lower() == wanted}
+        mine.discard(None)
+        if not mine:
+            return cache_json
+        for section, entries in data.items():
+            if not isinstance(entries, dict):
+                continue
+            data[section] = {
+                key: entry for key, entry in entries.items()
+                if not (isinstance(entry, dict) and 'home_account_id' in entry)
+                or (entry['home_account_id'] in mine) == keep}
+        return json.dumps(data)
     except Exception as e:
-        print(f"[AUTH] complete_login eccezione: {e}")
-        return False
+        print(f"[AUTH] token cache not split: {type(e).__name__}: {e}")
+        return cache_json
 
-    _save_cache(cache)
-    if 'access_token' not in result:
-        print(f"[AUTH] complete_login: token non ancora pronto — "
-              f"{result.get('error')} — {result.get('error_description')}")
-        return False
-    # Restituisce il risultato msal (truthy): contiene access_token e
-    # id_token_claims dell'account APPENA loggato — il chiamante li usa
-    # direttamente invece di ripescare un token senza contesto (che con
-    # piu' account potrebbe appartenere a un'identita' diversa).
-    return result
+
+def only_identity(cache_json: str, email: str) -> str:
+    """This token cache with every identity but `email`'s taken out.
+
+    The copy kept with each account used to be the whole shared file: an
+    account signed in after another carried the other's tokens too, and
+    they stayed there after that other account was deleted.
+    """
+    return _split_identities(cache_json, email, keep=True)
+
+
+def without_identity(cache_json: str, email: str) -> str:
+    """This token cache with `email`'s identity taken out."""
+    return _split_identities(cache_json, email, keep=False)
+
+
+def signed_in_account(result: dict):
+    """(name, mailbox address, sign-in name, tokens) of the account a
+    sign-in just completed for, from msal's result: asked of Microsoft
+    with the token of that very sign-in, so with several accounts it
+    cannot be another identity's. The tokens are that identity's only,
+    not the other Microsoft accounts' that share the file."""
+    import requests
+    claims = result.get('id_token_claims', {}) if isinstance(result, dict) else {}
+    me = requests.get(
+        'https://graph.microsoft.com/v1.0/me',
+        headers={'Authorization': f"Bearer {result['access_token']}"}, timeout=15,
+    ).json()
+    email_addr = (me.get('mail') or me.get('userPrincipalName')
+                  or claims.get('preferred_username') or 'microsoft_user')
+    name = me.get('displayName') or claims.get('name') or 'Account Microsoft'
+    username = signed_in_username(result, fallback=email_addr)
+    with _token_file_lock:
+        with open(TOKEN_PATH, 'r', encoding='utf-8') as f:
+            token_cache = only_identity(f.read(), username)
+    return name, email_addr, username, token_cache
+
+
+def forget_identities(names, others_remain: bool) -> None:
+    """Drop a deleted Microsoft account from the shared token file.
+
+    `names` are the sign-in names it may be filed under (its address, and
+    the sign-in name when that differs). Deleting an account left its
+    tokens on disk: the file went on being read at every start and at
+    every "is someone signed in?", for an account that was no longer
+    there. With no Microsoft account left the whole file goes; otherwise
+    only these identities, so the other accounts keep theirs.
+
+    The names are first written to the list every writer of the file
+    honours (_write_token_file): the watcher and the MCP server are other
+    processes, and one that had read the file before the deletion would
+    otherwise write the identity back after it.
+
+    Never raises: the account is deleted whether or not its tokens could
+    be removed.
+    """
+    names = {str(n).strip().lower() for n in names if str(n or '').strip()}
+    try:
+        with _token_file_lock:
+            if names:
+                _set_forgotten(forgotten_identities() | names)
+            if not os.path.isfile(TOKEN_PATH):
+                return
+            if not others_remain:
+                os.remove(TOKEN_PATH)
+                return
+            with open(TOKEN_PATH, 'r') as f:
+                before = f.read()
+            after = _without_identities(before, names)
+            if after != before:
+                with open(TOKEN_PATH, 'w') as f:
+                    f.write(after)
+    except Exception as e:
+        print(f"[AUTH] forget_identities: {type(e).__name__}: {e}")
+
+
+def identity_names(cache_json: str) -> list:
+    """The sign-in names a saved token cache holds, lower case."""
+    try:
+        entries = (json.loads(cache_json or '{}').get('Account') or {}).values()
+        return sorted({str(e.get('username', '')).strip().lower()
+                       for e in entries if isinstance(e, dict) and e.get('username')})
+    except Exception:
+        return []
 
 
 def is_logged_in() -> bool:

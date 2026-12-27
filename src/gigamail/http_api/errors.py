@@ -24,7 +24,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from gigamail import policy
-from gigamail.core import calendar_router, data_paths
+from gigamail.core import auth as ms_auth
+from gigamail.core import calendar_router, data_paths, google_auth
 
 # How much of an exception's message is kept, in the log and in an answer.
 MAX_REASON_CHARS = 300
@@ -97,6 +98,33 @@ def install(app: FastAPI) -> None:
             "e Google. Collegane uno da + Account.",
             "No calendar connected: GigaMail reads Microsoft 365 and Google "
             "calendars. Connect one from + Account.")}, status_code=409)
+
+    # An account whose sign-in has run out (or was never finished) is not
+    # an internal error: say what to do, and keep the log to one line. It
+    # happens at every refresh until the user signs in again, and a stack
+    # each time buried everything else in the log.
+    def _sign_in_again(provider: str, it: str, en: str):
+        async def handler(request: Request, exc: Exception):
+            try:
+                log().warning("%s -> sign-in required (%s)", _route(request), provider)
+            except Exception:
+                pass
+            return JSONResponse({"detail": _say(it, en), "code": "sign_in_required",
+                                 "provider": provider}, status_code=409)
+        return handler
+
+    app.add_exception_handler(ms_auth.AuthRequired, _sign_in_again(
+        "microsoft",
+        "L'accesso a Microsoft di questo account è scaduto o non è stato completato: "
+        "accedi di nuovo da + Account.",
+        "The Microsoft sign-in of this account has expired or was not completed: "
+        "sign in again from + Account."))
+    app.add_exception_handler(google_auth.AuthRequired, _sign_in_again(
+        "google",
+        "L'accesso a Google di questo account è scaduto o non è stato completato: "
+        "accedi di nuovo da + Account.",
+        "The Google sign-in of this account has expired or was not completed: "
+        "sign in again from + Account."))
 
     @app.exception_handler(imaplib.IMAP4.error)
     async def _imap_error(request: Request, exc: Exception):

@@ -161,26 +161,48 @@ function bindStaticEvents() {
     try { await api.logout(); await checkAuth(); } catch (e) { console.error('logout:', e); }
   });
 
-  on('btnStartLogin', 'click', async () => {
+  // Ask for a device code and show it. Also after a code that ran out.
+  // Resolves true when a code is on screen, false when none could be had.
+  let msLoginFlowId = null;
+  const showMsLoginCode = async () => {
     try {
       const data  = await api.startLogin();
+      msLoginFlowId = data.flow_id || null;
       const uri   = data.verification_uri || 'https://microsoft.com/devicelogin';
       const urlEl = byId('loginUrl');
       if (urlEl) { urlEl.textContent = uri; urlEl.href = uri; }
       setText('loginCode', data.user_code || '');
       setHidden('loginStep1', true); setHidden('loginStep2', false);
-    } catch (e) { showToast(`${T('app_login_start_error', 'Errore avvio login')}: ${e}`); }
-  });
+      return true;
+    } catch (e) {
+      // No code to show: back to the first step, not the old code.
+      setHidden('loginStep1', false); setHidden('loginStep2', true);
+      showToast(`${T('app_login_start_error', 'Errore avvio login')}: ${e}`);
+      return false;
+    }
+  };
+  on('btnStartLogin', 'click', showMsLoginCode);
 
   on('btnCompleteLogin', 'click', async () => {
+    // The check takes a few seconds: say so, and take one click at a time.
+    const btn = byId('btnCompleteLogin');
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    showToast(T('ob_ms_wait', 'Verifica in corso…'));
     try {
-      const result = await api.completeLogin();
-      if (result.success) {
+      const step = MsLoginView.next(await api.completeLogin(msLoginFlowId));
+      if (step.action === 'done') {
         setHidden('loginOverlay', true);
         setHidden('loginStep1', false); setHidden('loginStep2', true);
         await loadAccounts(); await checkAuth();
-      } else { showToast(T('app_login_not_completed', 'Login non completato. Riprova.')); }
+      } else if (step.action === 'restart') {
+        // "Here is a new one" only once there is one.
+        if (await showMsLoginCode()) showToast(T(step.key, step.fallback));
+      } else {
+        showToast(T(step.key, step.fallback));
+      }
     } catch (e) { showToast(`${T('error', 'Errore')}: ${e}`); }
+    if (btn) btn.disabled = false;
   });
 
   // Marketing → finestra nativa

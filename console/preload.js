@@ -100,7 +100,8 @@ contextBridge.exposeInMainWorld('ademail', {
   // ---------------------------------------------------------------- AUTH
   getStatus:      () => apiJson(`${API}/auth/status`),
   startLogin:     () => apiJson(`${API}/auth/login`),
-  completeLogin:  () => apiJson(`${API}/auth/complete`, { method: 'POST' }),
+  // flowId: the id /auth/login gave with the code, so the answer is about that sign-in.
+  completeLogin:  (flowId) => apiJson(`${API}/auth/complete${flowId ? `?flow_id=${encodeURIComponent(flowId)}` : ''}`, { method: 'POST' }),
   logout:         () => apiJson(`${API}/auth/logout`, { method: 'POST' }),
 
   // ------------------------------------------------- GOOGLE (calendario/Drive)

@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Signing in to Microsoft 365 no longer gets stuck on a code that
+  nothing can complete.** Pressing "I've entered the code" a moment too
+  early threw the sign-in away, and so did a restart of the backend in
+  between: the console went on showing the code and answered "Nessun
+  login flow attivo". Now the same code stays good until it is used or
+  runs out, also across a restart; the button waits for one check at a
+  time and says it is checking; and when the code really is gone the
+  console says so and shows a new one.
+- **An account that has to sign in again says so.** When the Microsoft
+  or Google sign-in of an account had run out, every refresh answered
+  "Internal error (AuthRequired)" and wrote a full stack to the log. The
+  console is now told to sign in again from + Account, and the log gets
+  one line. Signing in again renews the account that is already there
+  instead of adding a second copy of it.
+- **Deleting a Microsoft account removes its sign-in too.** The tokens
+  stayed on disk after the account was gone, in the shared token file
+  and in the copy every other Microsoft account kept of it. They are
+  now taken out of both, and other Microsoft accounts keep theirs. From
+  now on each account keeps only its own tokens.
 - **The app opens sooner and uses less memory.** While it starts, the
   console now asks the backend whether it is ready ten times a second
   instead of twice, and no longer waits for a slow "not yet" before

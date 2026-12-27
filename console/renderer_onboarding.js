@@ -188,17 +188,26 @@
     }
   }
 
+  // Resolves true when a code is on screen, false when none could be had.
+  let msFlowId = null;
   async function msStart() {
     setStatus('obMsStatus', T('ob_ms_wait', ''), '');
     try {
       const data = await api.startLogin();
+      msFlowId = data.flow_id || null;
       const uri = data.verification_uri || 'https://microsoft.com/devicelogin';
       const link = $('obMsLink');
       if (link) { link.textContent = uri; link.dataset.href = uri; }
       setText('obMsCode', data.user_code || '');
       setHidden('obMsStep1', true); setHidden('obMsStep2', false);
       setStatus('obMsStatus', '');
-    } catch (e) { setStatus('obMsStatus', `${T('ob_err', 'Errore:')} ${e.message || e}`, 'err'); }
+      return true;
+    } catch (e) {
+      // No code to show: back to the first step, not the old code.
+      setHidden('obMsStep1', false); setHidden('obMsStep2', true);
+      setStatus('obMsStatus', `${T('ob_err', 'Errore:')} ${e.message || e}`, 'err');
+      return false;
+    }
   }
 
   function msOpen() {
@@ -211,15 +220,19 @@
     if (btn) btn.disabled = true;
     setStatus('obMsStatus', T('ob_ms_wait', ''), '');
     try {
-      const r = await api.completeLogin();
-      if (r && r.success) {
+      const step = MsLoginView.next(await api.completeLogin(msFlowId));
+      if (step.action === 'done') {
         setHidden('obMsPanel', true);
         setHidden('obMsStep1', false); setHidden('obMsStep2', true);
         await refreshAccounts();
         setStatus('obAccountStatus', '');
         showToast(T('ob_account_ok', 'Account collegato'), 'success');
       } else {
-        setStatus('obMsStatus', T('ob_ms_retry', 'Login non completato. Riprova.'), 'err');
+        // A code that is gone: "here is a new one" only once there is one
+        // (when none could be had, msStart has said why).
+        if (step.action !== 'restart' || await msStart()) {
+          setStatus('obMsStatus', T(step.key, step.fallback), 'err');
+        }
       }
     } catch (e) { setStatus('obMsStatus', `${T('ob_err', 'Errore:')} ${e.message || e}`, 'err'); }
     if (btn) btn.disabled = false;
