@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The desktop app times its own start.** Each time the console opens,
+  one line goes to `mail/logs/startup.log` in the data folder, next to
+  the backend log: how long from the start of the process to the main
+  window on screen, step by step, and whether the backend was already
+  running or had to be started. Only times, the app version and the
+  operating system: no account and no mail. The file stays under 64 KB.
 - **Security and maintenance: the desktop app moves to Electron
   44.13.3.** The app was built on Electron 44.1.1, from September. The
   update brings in the Chromium and Node.js security and stability
