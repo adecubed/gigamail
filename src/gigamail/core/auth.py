@@ -8,7 +8,6 @@ import os
 from contextvars import ContextVar
 from typing import NamedTuple, Optional
 
-import msal
 from dotenv import load_dotenv
 
 from .data_paths import token_path as _token_path
@@ -94,11 +93,31 @@ def clear_current_account():
     set_current_account('', None, None)
 
 
+def _msal():
+    """msal, loaded at the first Microsoft sign-in or token refresh and not
+    when this module is imported: the backend and the watcher start without
+    it, and an install with no Microsoft account never loads it. Kept in the
+    module's globals as `msal`, where tests replace it."""
+    lib = globals().get('msal')
+    if lib is None:
+        import msal as lib
+        globals()['msal'] = lib
+    return lib
+
+
+def __getattr__(name):
+    # `auth.msal` from outside still gives the library (and loads it).
+    if name == 'msal':
+        return _msal()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def _build_app(cache_json: str = ''):
-    cache = msal.SerializableTokenCache()
+    lib = _msal()
+    cache = lib.SerializableTokenCache()
     if cache_json:
         cache.deserialize(cache_json)
-    app = msal.PublicClientApplication(
+    app = lib.PublicClientApplication(
         CLIENT_ID,
         authority=AUTHORITY,
         token_cache=cache,
@@ -114,7 +133,7 @@ def _get_app():
     return _build_app(cache_json)
 
 
-def _save_cache(cache: msal.SerializableTokenCache):
+def _save_cache(cache):
     if cache.has_state_changed:
         with open(TOKEN_PATH, 'w') as f:
             f.write(cache.serialize())

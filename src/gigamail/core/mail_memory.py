@@ -16,11 +16,6 @@ import re
 import sqlite3
 import struct
 import threading
-
-try:
-    import numpy as np  # opzionale: solo per ricerca semantica (embeddings)
-except ImportError:
-    np = None
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
@@ -299,9 +294,29 @@ def _get_embeddings_batch(texts: List[str]) -> List[Optional[Tuple[bytes, int, s
     return results
 
 
+_NUMPY_UNSET = object()
+_numpy_lib = _NUMPY_UNSET
+
+
+def _numpy():
+    """numpy, or None when it is not installed. Optional, and used only by
+    semantic search (embeddings): loaded at the first vector, not when
+    this module is imported, so the backend and the watcher start without
+    it and an install that never searches by meaning never loads it."""
+    global _numpy_lib
+    if _numpy_lib is _NUMPY_UNSET:
+        try:
+            import numpy
+            _numpy_lib = numpy
+        except ImportError:
+            _numpy_lib = None
+    return _numpy_lib
+
+
 def _blob_to_vec(blob: bytes, dim: int) -> Optional[object]:
     """Deserializza blob bytes in array numpy."""
     try:
+        np = _numpy()
         vec = struct.unpack(f"{dim}f", blob)
         return np.array(vec, dtype=np.float32)
     except Exception:
@@ -311,6 +326,7 @@ def _blob_to_vec(blob: bytes, dim: int) -> Optional[object]:
 def _cosine_similarity(a: object, b: object) -> float:
     """Cosine similarity tra due vettori numpy."""
     try:
+        np = _numpy()
         dot = np.dot(a, b)
         norm = np.linalg.norm(a) * np.linalg.norm(b)
         return float(dot / norm) if norm > 0 else 0.0

@@ -14,6 +14,7 @@ const textMenu = require('./text_menu');
 const linuxSandbox = require('./linux_sandbox');
 const linuxRuntime = require('./linux_runtime');
 const startupTiming = require('./startup_timing');
+const backendWait = require('./backend_wait');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -619,23 +620,17 @@ function createWindow() {
 // il processo Python impiega qualche secondo a partire e la UI non fa retry
 // sul primo caricamento account.
 function waitForBackend(maxMs = 20000) {
-  const started = Date.now();
-  return new Promise((resolve) => {
-    const tryOnce = () => {
-      const req = http.get(`${API}/health`, { timeout: 1000, headers: { 'X-ADE-Token': API_TOKEN } }, (res) => {
-        if (res.statusCode === 200) { resolve(true); return; }
-        res.resume();
-        retry();
-      });
-      req.on('error', retry);
-      req.on('timeout', () => { req.destroy(); retry(); });
-    };
-    const retry = () => {
-      if (Date.now() - started > maxMs) { resolve(false); return; }
-      setTimeout(tryOnce, 500);
-    };
-    tryOnce();
+  // One question: 200 on /health is a yes, anything else a no. How often
+  // it is asked, and why the questions overlap: backend_wait.js.
+  const probe = () => new Promise((resolve) => {
+    const req = http.get(`${API}/health`, { timeout: 1000, headers: { 'X-ADE-Token': API_TOKEN } }, (res) => {
+      res.resume();
+      resolve(res.statusCode === 200);
+    });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => { req.destroy(); resolve(false); });
   });
+  return backendWait.waitForBackend(probe, { maxMs });
 }
 
 // Icona da sorgente: l'app installata la prende dall'exe / dal bundle, ma
