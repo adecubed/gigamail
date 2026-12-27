@@ -23,8 +23,9 @@ from gigamail.core import process_lock
 from gigamail.core import rules as rules_mod
 from gigamail.http_api import rules as rules_api
 
-pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"),
-                                reason="per-version runtime folders are the AppImage's")
+# Per-version folders are the AppImage's, but the code that names and ends
+# the old watcher asks each operating system in its own way (/proc, ps,
+# CIM): the same scenario runs on every platform CI has.
 
 OLD_STAMP = "311-1700000000000000000"
 
@@ -34,18 +35,25 @@ OLD_WATCHER = textwrap.dedent('''
     import os, sqlite3, sys, time
     if __name__ == "__main__" and sys.argv[1:2] == ["watch"]:
         db = os.environ["OLD_RULES_DB"]
-        print("old watcher up", flush=True)
+        beats = int(os.environ.get("OLD_BEATS", "0"))      # 0: for ever
+        done = 0
         while True:
-            with sqlite3.connect(db, timeout=10) as conn:
-                for key, value in (("watch_pid", str(os.getpid())), ("watch_interval", "60"),
-                                   ("watch_heartbeat", str(time.time())), ("watch_stamp", %r)):
-                    conn.execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", (key, value))
+            if not beats or done < beats:
+                with sqlite3.connect(db, timeout=10) as conn:
+                    for key, value in (("watch_pid", str(os.getpid())), ("watch_interval", "60"),
+                                       ("watch_heartbeat", str(time.time())), ("watch_stamp", %r)):
+                        conn.execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", (key, value))
+                done += 1
+                if done == 1:
+                    print("old watcher up", flush=True)
+            elif done == beats:
+                done += 1
+                print("old watcher stuck", flush=True)      # inside a tick: alive, silent
             time.sleep(0.2)
 ''') % OLD_STAMP
 
 
-@pytest.fixture()
-def updated(tmp_path, monkeypatch):
+def _old_version(tmp_path, monkeypatch, beats=0):
     """runtime/0.6.10 with its watcher running, runtime/0.7.0 being this
     test process, one rules.db for both."""
     old_src = tmp_path / "runtime" / "0.6.10" / "gigamail" / "src"
@@ -62,25 +70,50 @@ def updated(tmp_path, monkeypatch):
     rules_api._SPAWNED.clear()
     rules_api._SPAWNED_AT.clear()
 
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "GIGAMAIL", "ADE_"))}
+    env.update({"PYTHONPATH": str(old_src), "OLD_RULES_DB": str(db), "OLD_BEATS": str(beats)})
     old = subprocess.Popen(
         [sys.executable, "-u", "-m", "gigamail.cli", "watch", "--verbose", "--interval", "60"],
-        cwd=str(tmp_path), stdout=subprocess.PIPE, text=True,
-        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(old_src), "OLD_RULES_DB": str(db)})
+        cwd=str(tmp_path), stdout=subprocess.PIPE, text=True, env=env)
     assert old.stdout.readline().strip() == "old watcher up"
     # The old watcher is this test's child: once ended it stays a zombie
     # until the test collects it, and would look alive for the whole wait.
     real_alive = rules_api._pid_alive
     monkeypatch.setattr(rules_api, "_pid_alive",
                         lambda pid: old.poll() is None if pid == old.pid else real_alive(pid))
-    deadline = time.time() + 10
-    while not rules_api._watch_state()["running"] and time.time() < deadline:
-        time.sleep(0.05)
-    yield old
+    return old
+
+
+def _cleanup(old):
     old.kill()
     old.wait(20)
     rules_api._SPAWNED.clear()
     rules_api._SPAWNED_AT.clear()
     rules_mod.set_store(None)
+
+
+@pytest.fixture()
+def updated(tmp_path, monkeypatch):
+    """The old watcher, beating."""
+    old = _old_version(tmp_path, monkeypatch)
+    deadline = time.time() + 20
+    while not rules_api._watch_state()["running"] and time.time() < deadline:
+        time.sleep(0.05)
+    yield old
+    _cleanup(old)
+
+
+@pytest.fixture()
+def stuck(tmp_path, monkeypatch):
+    """The old watcher stuck inside a tick for longer than three
+    intervals: alive, and its last heartbeat 181 seconds old."""
+    old = _old_version(tmp_path, monkeypatch, beats=2)
+    assert old.stdout.readline().strip() == "old watcher stuck"
+    rules_mod.store().kv_set("watch_heartbeat", str(time.time() - 181))
+    assert rules_api._watch_state()["running"] is False        # what the store says
+    assert old.poll() is None                                  # what is true
+    yield old
+    _cleanup(old)
 
 
 class _New:
@@ -118,11 +151,10 @@ def test_the_old_watcher_is_seen_running_with_no_lock(updated):
     assert st["running"] is True and st["pid"] == updated.pid and st["code_stamp"] == OLD_STAMP
     assert process_lock.is_held(rules_api.WATCHER_ALIVE_LOCK) is False
     assert rules_api._is_watcher_process(updated.pid) is True
-    assert rules_api._legacy_watcher(st) == updated.pid
+    assert rules_api._legacy_watcher() == updated.pid
 
 
 def test_stop_ends_it_and_it_stays_stopped(updated, monkeypatch):
-    monkeypatch.setattr(rules_api, "_who", lambda: "test", raising=False)
     after = rules_api.watch_stop()
     assert _gone(updated), "the old watcher is still running after Stop"
     assert after["running"] is False
@@ -131,7 +163,6 @@ def test_stop_ends_it_and_it_stays_stopped(updated, monkeypatch):
 
 
 def test_stop_then_start_leaves_one_watcher(updated, monkeypatch):
-    monkeypatch.setattr(rules_api, "_who", lambda: "test", raising=False)
     started = _count_starts(monkeypatch)
     rules_api.watch_stop()
     rules_api.watch_start()
@@ -149,7 +180,6 @@ def test_the_guard_replaces_it_with_one_new_watcher(updated, monkeypatch):
 
 
 def test_start_alone_does_not_put_a_second_one_next_to_it(updated, monkeypatch):
-    monkeypatch.setattr(rules_api, "_who", lambda: "test", raising=False)
     started = _count_starts(monkeypatch)
     assert rules_api.watch_start()["running"] is True
     assert started == []
@@ -160,7 +190,6 @@ def test_when_it_cannot_be_named_nothing_is_ended_and_nothing_is_started(updated
     """Its command line cannot be read: it is not ended on its pid, and
     what the store says about it is kept, so that neither Start nor the
     guard starts a second watcher while it lives."""
-    monkeypatch.setattr(rules_api, "_who", lambda: "test", raising=False)
     monkeypatch.setattr(rules_api, "_process_command_line", lambda pid: "")
     ended = []
     monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
@@ -175,6 +204,42 @@ def test_when_it_cannot_be_named_nothing_is_ended_and_nothing_is_started(updated
     assert rules_api.watch_autostart() is None
     assert started == [] and ended == []
     assert updated.poll() is None
+
+
+# ── the same, when the old watcher has stopped beating ───────────────
+
+def test_a_stuck_old_watcher_is_still_named(stuck):
+    assert rules_api._legacy_watcher() == stuck.pid
+    assert rules_api._watcher_pid_to_end() == stuck.pid
+
+
+def test_the_guard_does_not_start_a_second_watcher_next_to_a_stuck_one(stuck, monkeypatch):
+    """181 seconds without a heartbeat: it looks dead, it is alive."""
+    started = _count_starts(monkeypatch)
+    assert rules_api.watch_autostart() == _New.pid
+    assert _gone(stuck), "the stuck old watcher runs next to the new one"
+    assert len(started) == 1
+
+
+def test_start_ends_a_stuck_one_before_starting(stuck, monkeypatch):
+    started = _count_starts(monkeypatch)
+    rules_api.watch_start()
+    assert _gone(stuck), "the stuck old watcher runs next to the new one"
+    assert len(started) == 1
+
+
+def test_stop_ends_a_stuck_one_too(stuck, monkeypatch):
+    rules_api.watch_stop()
+    assert _gone(stuck)
+    assert rules_api._legacy_watcher() == 0
+
+
+def test_a_stuck_one_that_cannot_be_ended_keeps_a_second_from_starting(stuck, monkeypatch):
+    monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: None)     # the kill misses
+    started = _count_starts(monkeypatch)
+    assert rules_api.watch_autostart() is None
+    assert started == []
+    assert stuck.poll() is None
 
 
 def test_a_program_that_is_not_a_watcher_is_never_named_as_one():

@@ -382,26 +382,38 @@ def _is_watcher_process(pid: int) -> bool:
     return "watch" in words[words.index("gigamail.cli") + 1:]
 
 
-def _legacy_watcher(st: dict) -> int:
-    """The pid of a running watcher that holds no lock: one from a version
+def _legacy_watcher() -> int:
+    """The pid of a live watcher that holds no lock: one from a version
     before the lock existed, still alive after an update. 0 when there is
-    none. On Windows and macOS an update replaces the code that watcher
+    none. Whatever its heartbeat says: one stuck in a tick stops beating
+    and is still there.
+
+    The pid is the one in the store, counted only when a process has it
+    and the operating system says that process is running `gigamail
+    watch`. On Windows and macOS an update replaces the code that watcher
     runs from, and it leaves at its next tick; an AppImage keeps each
     version in a folder of its own (linux_runtime.js), so there the old
     watcher sees no change and stays for good."""
     if process_lock.is_held(WATCHER_ALIVE_LOCK):
         return 0
-    return int(st["pid"]) if st.get("running") and st.get("pid") else 0
+    try:
+        from gigamail.core import rules as rules_mod
+        pid = int(rules_mod.store().kv_get("watch_pid", "0") or 0)
+    except Exception:
+        return 0
+    if not pid or pid == os.getpid() or not _pid_alive(pid):
+        return 0
+    return pid if _is_watcher_process(pid) else 0
 
 
-def _watcher_pid_to_end(st: Optional[dict] = None) -> int:
+def _watcher_pid_to_end() -> int:
     """The pid to end when the watcher must go, or 0 when no process can
     be named as the watcher.
 
     The holder of the lifetime lock, by the pid it wrote in the lock
     file: that process is alive and is a watcher. Failing that, a watcher
-    from before the lock existed (`st`, when given), and only when the
-    operating system says that pid is running `gigamail watch`.
+    from before the lock existed (_legacy_watcher), which is named only
+    when the operating system says that pid is running `gigamail watch`.
 
     Never the pid in the store by itself, however recent its heartbeat or
     its start: a watcher that dies leaves that number behind, the system
@@ -415,25 +427,23 @@ def _watcher_pid_to_end(st: Optional[dict] = None) -> int:
     holder = process_lock.holder_pid(WATCHER_ALIVE_LOCK)
     if holder:
         return holder if holder != os.getpid() else 0
-    legacy = _legacy_watcher(st) if st else 0
-    return legacy if legacy and legacy != os.getpid() and _is_watcher_process(legacy) else 0
+    return _legacy_watcher()
 
 
 def _stop_live_watcher() -> bool:
     """Before a watcher is started: no other one may be alive. One that is
     stuck inside a tick has stopped beating and looks dead, and after the
-    start grace nothing in the store says it is there; if it was started
-    by another process (the login start), this one holds no handle to end
-    it either. A live watcher holds a lock for its whole life, so that is
-    what is asked.
+    start grace nothing in the store says it is running; if it was
+    started by another process (the login start, an older version), this
+    one holds no handle to end it either.
 
-    When one is alive it is ended by the pid the holder of the lock wrote
-    in it: that process is alive and is the watcher. Never by the pid in
-    the store, which a dead watcher leaves behind and the system may have
-    given to another program since. False when a watcher is alive and
-    cannot be named or ended: no new watcher then, the guard tries again
-    in a minute."""
-    if not process_lock.is_held(WATCHER_ALIVE_LOCK):
+    A live watcher is the holder of the lifetime lock or, for one from
+    before the lock existed, the process the store names when the system
+    confirms it is a watcher (_watcher_pid_to_end). It is ended; False
+    when it is still there afterwards, or when the lock is held by a
+    process that cannot be named: no new watcher then, the guard tries
+    again in a minute."""
+    if not process_lock.is_held(WATCHER_ALIVE_LOCK) and not _legacy_watcher():
         return True
     pid = _watcher_pid_to_end()
     if pid:
@@ -443,9 +453,9 @@ def _stop_live_watcher() -> bool:
             policy.audit("watch", {"pid": pid}, "watch_stop_failed", detail=str(e)[:200])
             return False
         policy.audit("watch", {"pid": pid}, "watch_hung_stopped")
-    if process_lock.is_held(WATCHER_ALIVE_LOCK):
+    if process_lock.is_held(WATCHER_ALIVE_LOCK) or _legacy_watcher():
         policy.audit("watch", {"pid": pid}, "watch_still_alive",
-                     detail="a watcher holds the lock and could not be ended")
+                     detail="a watcher is alive and could not be ended")
         return False
     return True
 
@@ -509,7 +519,7 @@ def _watch_autostart_locked() -> Optional[int]:
         stamp = st.get("code_stamp") or ""
         if not stamp or stamp == code_stamp():
             return None
-        old = _watcher_pid_to_end(st)
+        old = _watcher_pid_to_end()
         if not old:
             # Running old code, holding no lock, and not a process the
             # system can name as a watcher: nothing is ended and nothing
@@ -602,13 +612,13 @@ def watch_stop():
         # the watcher's lock, or a watcher from before the lock existed
         # that the system names as one (_watcher_pid_to_end).
         st = _watch_state()
-        pid = _watcher_pid_to_end(st)
+        pid = _watcher_pid_to_end()
         if pid:
             try:
                 _stop_watch_process(pid)
             except Exception as e:
                 raise HTTPException(500, f"stop fallito: {e}") from e
-        elif _legacy_watcher(st):
+        elif st.get("running"):
             # A watcher is running and could not be named, so it was not
             # ended. What the store says about it stays as it is: wiped,
             # the console would show "stopped" until its next heartbeat

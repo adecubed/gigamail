@@ -301,8 +301,10 @@ def test_a_fresh_heartbeat_does_not_make_a_pid_the_watcher_s(store, monkeypatch)
         assert rules_api._watch_state()["running"] is True       # this is what it looks like
         ended = []
         monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
-        monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: 1 / 0)
+        started = []
+        monkeypatch.setattr(subprocess, "Popen", _only_watchers(started))
         assert rules_api.watch_autostart() is None      # the guard: old code, restart due
+        assert started == []
         rules_api.watch_stop()
         assert ended == []
         assert stranger.poll() is None
@@ -325,7 +327,7 @@ def test_a_watcher_from_before_the_lock_is_left_to_leave_by_itself(store, monkey
         "running": True, "pid": 5150, "code_stamp": "old", "active_rules": 1, "archive_accounts": 1})
     ended, started = [], []
     monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
-    monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(argv) or _Proc())
+    monkeypatch.setattr(subprocess, "Popen", _only_watchers(started))
     assert rules_api.watch_autostart() is None
     assert ended == [] and started == []
 
@@ -374,7 +376,7 @@ def test_the_restart_on_new_code_ends_the_holder_of_the_lock(store, monkeypatch,
             _end(live)
 
         monkeypatch.setattr(rules_api, "_stop_watch_process", stop)
-        monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(argv) or _Proc())
+        monkeypatch.setattr(subprocess, "Popen", _only_watchers(started))
         assert rules_api.watch_autostart() == _Proc.pid
         assert ended == [live.pid]
         assert len(started) == 1
@@ -398,12 +400,24 @@ def _a_watcher_is_due(monkeypatch):
         "running": False, "pid": None, "code_stamp": "", "active_rules": 1, "archive_accounts": 1})
     started = []
 
+    monkeypatch.setattr(subprocess, "Popen", _only_watchers(started))
+    return started
+
+
+def _is_watch_command(argv):
+    return isinstance(argv, (list, tuple)) and "gigamail.cli" in argv and "watch" in argv
+
+
+def _only_watchers(started, real=subprocess.Popen):
+    """A Popen that records the start of a watcher and lets every other
+    program through: on Windows the code under test also runs PowerShell,
+    to ask the system what a process is."""
     def popen(argv, **kw):
+        if not _is_watch_command(argv):
+            return real(argv, **kw)
         started.append((argv, kw.get("env") or {}))
         return _Proc()
-
-    monkeypatch.setattr(subprocess, "Popen", popen)
-    return started
+    return popen
 
 
 def test_the_login_start_and_the_backend_do_not_each_start_a_watcher(store, monkeypatch, tmp_path):

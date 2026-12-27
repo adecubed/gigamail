@@ -19,12 +19,19 @@ const LOCK_FILE = '.watcher-alive.lock';
 
 /** The pid written in the lock file, or 0 (no file, nothing readable). */
 function pidInLock(fs, appRoot) {
+  let fd = null;
   try {
-    const raw = fs.readFileSync(path.join(appRoot, LOCK_FILE));
-    const pid = parseInt(raw.subarray(1).toString('ascii').trim(), 10);
+    // From the second byte on: the first one is the byte the watcher has
+    // locked, and on Windows a read that touches it is refused.
+    fd = fs.openSync(path.join(appRoot, LOCK_FILE), 'r');
+    const buf = Buffer.alloc(32);
+    const n = fs.readSync(fd, buf, 0, buf.length, 1);
+    const pid = parseInt(buf.subarray(0, n).toString('ascii').trim(), 10);
     return Number.isInteger(pid) && pid > 0 ? pid : 0;
   } catch (_) {
     return 0;
+  } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch (_) { /* nothing to do */ } }
   }
 }
 

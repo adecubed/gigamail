@@ -26,6 +26,16 @@ test('no file, an empty one, or no pid in it: nobody', () => {
   assert.equal(wl.pidInLock(fs, root(Buffer.from('\u0000-5', 'latin1'))), 0);
 });
 
+test('the locked first byte is never read', () => {
+  const appRoot = root(Buffer.from('\u00004321', 'latin1'));
+  const positions = [];
+  const watching = { ...fs,
+    readFileSync: () => { throw new Error('the whole file was read'); },
+    readSync: (fd, buf, off, len, pos) => { positions.push(pos); return fs.readSync(fd, buf, off, len, pos); } };
+  assert.equal(wl.pidInLock(watching, appRoot), 4321);
+  assert.deepEqual(positions, [1]);
+});
+
 test('only the watch command is a watcher', () => {
   assert.equal(wl.isWatcherCommandLine(WATCH), true);
   assert.equal(wl.isWatcherCommandLine('/opt/GigaMail/python3 -u -m gigamail.cli watch --interval 45\n'), true);
