@@ -1631,13 +1631,16 @@ def cmd_watch(args) -> int:
     # says: the lock is this process's for as long as it lives, and a
     # second watcher finds it taken. (Two on the same rules draft and send
     # twice.)
+    # A lock that cannot be taken at all (its file cannot be written)
+    # stops the watcher too: without it nothing keeps a second one out.
     try:
         from gigamail.core import process_lock
         if not process_lock.hold_for_life("watcher-alive"):
             print("watcher not started: another watcher is running")
             return 0
     except OSError as e:
-        print(f"watcher lock not taken ({e}): starting without it")
+        print(f"watcher not started: its lock could not be taken ({e})")
+        return 1
     try:
         Watcher(interval=args.interval, verbose=args.verbose).run(once=args.once)
     except KeyboardInterrupt:

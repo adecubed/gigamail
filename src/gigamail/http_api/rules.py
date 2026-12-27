@@ -355,14 +355,18 @@ def _stop_live_watcher() -> bool:
     start grace nothing in the store says it is there; if it was started
     by another process (the login start), this one holds no handle to end
     it either. A live watcher holds a lock for its whole life, so that is
-    what is asked. When one is alive it is ended, by the pid it wrote;
-    False when it is still there afterwards: no new watcher then, the
-    guard tries again in a minute."""
+    what is asked.
+
+    When one is alive it is ended by the pid the holder of the lock wrote
+    in it: that process is alive and is the watcher. Never by the pid in
+    the store, which a dead watcher leaves behind and the system may have
+    given to another program since. False when a watcher is alive and
+    cannot be named or ended: no new watcher then, the guard tries again
+    in a minute."""
     if not process_lock.is_held(WATCHER_ALIVE_LOCK):
         return True
-    from gigamail.core import rules as rules_mod
-    pid = int(rules_mod.store().kv_get("watch_pid", "0") or 0)
-    if pid and _pid_alive(pid):
+    pid = process_lock.holder_pid(WATCHER_ALIVE_LOCK)
+    if pid and pid != os.getpid():
         try:
             _stop_watch_process(pid)
         except Exception as e:

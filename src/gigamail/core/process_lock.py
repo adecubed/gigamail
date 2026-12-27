@@ -6,15 +6,19 @@ login are separate processes on the same data folder. A threading lock
 means nothing between them: the backend and the login start both saw "no
 watcher running" in the same second, and each started one.
 
-The lock is a file in the data folder, locked with the operating system's
-own call (released by the system if the process dies, so a crash never
-leaves it taken). Hold it for the decision only, never across slow work.
+The lock is a file in the application folder, next to rules.db: what the
+locks protect is the watcher on those rules, so two processes that share
+the rules share the locks too, wherever each keeps its mail data. It is
+locked with the operating system's own call (released by the system if
+the process dies, so a crash never leaves it taken). Hold it for the
+decision only, never across slow work; a lock for the life of a process
+is hold_for_life.
 """
 import contextlib
 import os
 import time
 
-from .data_paths import data_root
+from .data_paths import app_root
 
 POLL_SECONDS = 0.05
 
@@ -24,7 +28,7 @@ class LockTimeout(Exception):
 
 
 def _lock_path(name: str) -> str:
-    folder = data_root()
+    folder = app_root()
     os.makedirs(folder, exist_ok=True)
     return os.path.join(str(folder), f".{name}.lock")
 
@@ -91,15 +95,40 @@ def hold_for_life(name: str) -> bool:
     path = _lock_path(name)
     if path in _LIFETIME:
         return True
-    handle = open(path, "a+b")
-    if os.name == "nt" and handle.seek(0, os.SEEK_END) == 0:
-        handle.write(b"\0")
+    handle = open(path, "r+b" if os.path.exists(path) else "w+b")
+    if handle.seek(0, os.SEEK_END) == 0:
+        handle.write(b"\0")      # the byte that is locked; the pid follows it
         handle.flush()
     if not _try_lock(handle):
         handle.close()
         return False
+    # Who holds it, written after the byte that is locked: whoever must
+    # end this process reads its pid from here, from the holder itself,
+    # and not from a number in a database that may by now belong to
+    # another program.
+    try:
+        handle.seek(1)
+        handle.truncate()
+        handle.write(str(os.getpid()).encode("ascii"))
+        handle.flush()
+    except OSError:
+        pass
     _LIFETIME[path] = handle
     return True
+
+
+def holder_pid(name: str) -> int:
+    """The pid of the process that holds the lock `name` for its life, or
+    0 when nobody holds it or the holder did not say. Only meaningful
+    while is_held(name): the file keeps the last holder's pid after it."""
+    if not is_held(name):
+        return 0
+    try:
+        with open(_lock_path(name), "rb") as f:
+            f.seek(1)
+            return int(f.read(32).decode("ascii", "ignore").strip() or 0)
+    except (OSError, ValueError):
+        return 0
 
 
 def is_held(name: str) -> bool:

@@ -19,7 +19,7 @@ from gigamail.watcher import process_state
 @pytest.fixture()
 def store(tmp_path, monkeypatch):
     rules_mod.set_store(rules_mod.RuleStore(tmp_path / "rules.db"))
-    monkeypatch.setattr(process_lock, "data_root", lambda: tmp_path)
+    monkeypatch.setattr(process_lock, "app_root", lambda: tmp_path)
     rules_api._SPAWNED.clear()
     rules_api._SPAWNED_AT.clear()
     yield rules_mod.store()
@@ -35,7 +35,7 @@ def _holder(folder, seconds):
     code = textwrap.dedent(f"""
         import sys, time
         from gigamail.core import process_lock
-        process_lock.data_root = lambda: {str(folder)!r}
+        process_lock.app_root = lambda: {str(folder)!r}
         with process_lock.held("watch-control"):
             print("held", flush=True)
             time.sleep({seconds})
@@ -90,7 +90,7 @@ def _live_watcher(folder):
     code = textwrap.dedent(f"""
         import time
         from gigamail.core import process_lock
-        process_lock.data_root = lambda: {str(folder)!r}
+        process_lock.app_root = lambda: {str(folder)!r}
         assert process_lock.hold_for_life("watcher-alive")
         print("alive", flush=True)
         time.sleep(120)
@@ -126,6 +126,7 @@ def test_a_stuck_watcher_from_another_process_is_ended_before_a_new_one_starts(s
     try:
         store.kv_set_many({"watch_pid": str(stuck.pid),
                            rules_api.STARTED_AT_KEY: str(time.time() - rules_api.WATCH_START_GRACE_SECONDS - 5)})
+        monkeypatch.setattr(rules_api, "_pid_alive", lambda pid: False)     # nothing in the store counts
         started = _a_watcher_is_due(monkeypatch)
         monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: _end(stuck) if pid == stuck.pid else None)
         assert rules_api.watch_autostart() == _Proc.pid
@@ -146,6 +147,88 @@ def test_when_the_live_one_cannot_be_ended_no_second_watcher_is_started(store, m
         assert started == []
     finally:
         _end(stuck)
+
+
+def test_the_one_ended_is_the_holder_of_the_lock_not_the_pid_in_the_store(store, monkeypatch, tmp_path):
+    """The store still names a watcher that died long ago, and the system
+    has since given that number to another program. The live watcher is
+    another process: that one is ended, the stranger is not touched."""
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    stuck = _live_watcher(tmp_path)
+    stranger = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    try:
+        store.kv_set("watch_pid", str(stranger.pid))
+        assert process_lock.holder_pid("watcher-alive") == stuck.pid
+        started = _a_watcher_is_due(monkeypatch)
+        asked = []
+
+        def stop(pid):
+            asked.append(pid)
+            if pid == stuck.pid:
+                _end(stuck)
+
+        monkeypatch.setattr(rules_api, "_stop_watch_process", stop)
+        assert rules_api.watch_autostart() == _Proc.pid
+        assert asked == [stuck.pid]
+        assert stranger.poll() is None, "another program was ended"
+        assert len(started) == 1
+    finally:
+        _end(stuck)
+        _end(stranger)
+
+
+def test_a_live_watcher_that_did_not_say_who_it_is_is_not_guessed(store, monkeypatch, tmp_path):
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    stuck = _live_watcher(tmp_path)
+    try:
+        store.kv_set("watch_pid", str(os.getpid()))
+        monkeypatch.setattr(process_lock, "holder_pid", lambda name: 0)
+        started = _a_watcher_is_due(monkeypatch)
+        monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: 1 / 0)
+        assert rules_api.watch_autostart() is None
+        assert started == []
+    finally:
+        _end(stuck)
+
+
+def test_nobody_holds_the_lock_nobody_is_named(store):
+    assert process_lock.holder_pid("watcher-alive") == 0
+    assert process_lock.hold_for_life("watcher-alive") is True
+    assert process_lock.holder_pid("watcher-alive") == os.getpid()
+
+
+def test_a_lock_that_cannot_be_taken_at_all_stops_the_watcher(store, monkeypatch, capsys):
+    """Its file cannot be written (a read-only folder): starting anyway
+    meant two watchers at once, nothing keeping the second out."""
+    import gigamail.watcher
+    ran = []
+
+    class W:
+        def __init__(self, interval=60, verbose=False):
+            pass
+
+        def run(self, once=False):
+            ran.append(1)
+
+    monkeypatch.setattr(gigamail.watcher, "Watcher", W)
+
+    def unwritable(name):
+        raise PermissionError("read-only file system")
+
+    monkeypatch.setattr(process_lock, "hold_for_life", unwritable)
+    assert cli.main(["watch"]) == 1
+    assert ran == []
+    assert "lock could not be taken" in capsys.readouterr().out
+
+
+def test_the_locks_live_next_to_the_rules_wherever_the_mail_data_is(store, monkeypatch, tmp_path):
+    """Two processes with different mail data folders and the same rules
+    must meet on the same lock."""
+    from gigamail.core import data_paths
+    monkeypatch.setattr(data_paths, "data_root", lambda: tmp_path / "somewhere-else")
+    assert os.path.dirname(process_lock._lock_path("watcher-alive")) == str(tmp_path)
+    monkeypatch.setenv("GIGAMAIL_DATA_DIR", str(tmp_path / "another"))
+    assert os.path.dirname(process_lock._lock_path("watcher-alive")) == str(tmp_path)
 
 
 def test_a_second_watcher_leaves_at_once_when_one_is_alive(store, monkeypatch, tmp_path, capsys):
