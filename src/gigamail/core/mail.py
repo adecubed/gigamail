@@ -1,7 +1,7 @@
 """
 mail.py — Lettura, invio e gestione mail via Microsoft Graph API.
 """
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import requests
 
@@ -254,12 +254,85 @@ def move_to_folder(message_id: str, folder_id: str) -> bool:
     res = requests.post(url, headers=_headers(), json={'destinationId': folder_id})
     return res.status_code == 201
 
-def list_folders() -> List[Dict]:
-    url = f'{GRAPH_URL}/me/mailFolders'
-    params = {'$top': 200, '$select': 'id,displayName,parentFolderId,childFolderCount,totalItemCount,unreadItemCount'}
+_FOLDER_FIELDS = 'id,displayName,parentFolderId,childFolderCount,totalItemCount,unreadItemCount'
+# How deep, and how many in all: a mailbox is a tree someone made by hand,
+# these only stop a walk that would never end.
+MAX_FOLDER_DEPTH = 8
+MAX_FOLDERS = 1000
+# Folders whose subfolders are not listed: what was thrown away or
+# filtered out is not a place to read mail from, or to index.
+_NOT_WALKED = ('deleteditems', 'junkemail')
+
+
+def _folder_page(url: str, params: Optional[dict]) -> tuple:
+    """One page of folders and the address of the next, if any."""
     res = requests.get(url, headers=_headers(), params=params)
     res.raise_for_status()
-    return res.json().get('value', [])
+    body = res.json()
+    return body.get('value', []), body.get('@odata.nextLink')
+
+
+def _folders_at(url: str) -> List[Dict]:
+    """Every folder at one level, following Graph's pages."""
+    found: List[Dict] = []
+    params: Optional[dict] = {'$top': 200, '$select': _FOLDER_FIELDS}
+    while url and len(found) < MAX_FOLDERS:
+        page, url = _folder_page(url, params)
+        found.extend(page)
+        params = None      # the next link carries its own query
+    return found
+
+
+def _not_walked_ids() -> set:
+    """The ids of the folders whose subfolders are left out. By their
+    well-known names: the display name follows the mailbox's language.
+    Best effort: when they cannot be asked, their subfolders are listed."""
+    ids = set()
+    for name in _NOT_WALKED:
+        try:
+            res = requests.get(f'{GRAPH_URL}/me/mailFolders/{name}',
+                               headers=_headers(), params={'$select': 'id'})
+            if res.status_code == 200:
+                ids.add(res.json().get('id'))
+        except Exception:
+            pass
+    ids.discard(None)
+    return ids
+
+
+def list_folders() -> List[Dict]:
+    """Every mail folder of the account, subfolders included.
+
+    Graph's /me/mailFolders gives the top level only: a folder made
+    inside another (most are made inside the inbox) was never listed, so
+    the console did not show it and the archive never read it. Each
+    subfolder comes right after its parent, with `depth` (0 at the top)
+    and `path`, the names from the top joined by " / ". displayName stays
+    the folder's own name.
+    """
+    top = _folders_at(f'{GRAPH_URL}/me/mailFolders')
+    if not any(f.get('childFolderCount') for f in top):
+        return [{**f, 'depth': 0, 'path': f.get('displayName') or ''} for f in top]
+    skip = _not_walked_ids()
+    out: List[Dict] = []
+
+    def walk(folders: List[Dict], depth: int, parent_path: str) -> None:
+        for f in folders:
+            if len(out) >= MAX_FOLDERS:
+                return
+            name = f.get('displayName') or ''
+            path = f'{parent_path} / {name}' if parent_path else name
+            out.append({**f, 'depth': depth, 'path': path})
+            if not f.get('childFolderCount') or f.get('id') in skip or depth + 1 >= MAX_FOLDER_DEPTH:
+                continue
+            try:
+                children = _folders_at(f"{GRAPH_URL}/me/mailFolders/{f['id']}/childFolders")
+            except requests.RequestException:
+                continue      # this branch is missing; the rest of the tree is still there
+            walk(children, depth + 1, path)
+
+    walk(top, 0, '')
+    return out
 
 def create_folder(name: str) -> Dict:
     url = f'{GRAPH_URL}/me/mailFolders'

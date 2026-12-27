@@ -243,11 +243,23 @@ function normalizeFolderName(folder) {
   return String(folder?.displayName || folder?.name || folder?.id || '').trim();
 }
 
+// What a folder is called in a list. A subfolder is shown with the names
+// above it ("Inbox / Clienti / Via Roma 10"): two subfolders can have the
+// same name under different parents. Microsoft accounts send `path` and
+// `depth` (core/mail.py list_folders); the others have neither.
+function folderLabel(folder) {
+  const path = String(folder?.path || '').trim();
+  return (Number(folder?.depth) > 0 && path) ? path : normalizeFolderName(folder);
+}
+
 function normalizeFolderToken(value) {
   return String(value || '').toLowerCase().replace(/[\s_-]+/g, '');
 }
 
 function isBuiltInFolder(folder) {
+  // A subfolder is never one of the built-in ones, whatever it is called
+  // ("Archive" inside the inbox is the user's own folder).
+  if (Number(folder?.depth) > 0) return false;
   const id = normalizeFolderToken(folder?.id || '');
   const name = normalizeFolderToken(normalizeFolderName(folder));
   const flags = String(folder?.flags || '').toLowerCase();
@@ -312,7 +324,7 @@ function renderCustomFolders() {
       </span>`;
   box.innerHTML = homeChip + folders.map(folder => {
     const id = String(folder.id || normalizeFolderName(folder));
-    const label = normalizeFolderName(folder) || id;
+    const label = folderLabel(folder) || id;
     const active = currentFolder === `custom:${id}` ? 'active' : '';
     const newCount = formatFolderNewCount(customFolderNewCounts.get(id) || 0);
     return `
@@ -419,7 +431,7 @@ function renderFolderOptions(folders) {
   }
   select.innerHTML = items.map(folder => {
     const id = String(folder.id || normalizeFolderName(folder));
-    const label = normalizeFolderName(folder) || id;
+    const label = folderLabel(folder) || id;
     return `<option value="${esc(id)}">${esc(label)}</option>`;
   }).join('');
   renderCustomFolders();

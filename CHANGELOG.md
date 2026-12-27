@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Subfolders of Microsoft accounts are there.** A folder made inside
+  another one (most are made inside the inbox) was never listed: the
+  console did not show it, your agent could not name it and the local
+  archive never read it. All levels are listed now, each subfolder
+  with the names above it ("Inbox / Clients / Via Roma 10"). What is
+  inside Deleted Items and Junk stays out.
 - **Signing in to Microsoft 365 no longer gets stuck on a code that
   nothing can complete.** Pressing "I've entered the code" a moment too
   early threw the sign-in away, and so did a restart of the backend in
