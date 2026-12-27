@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The watcher starts when you log in to the computer.** Until now it
+  started only when the console was opened: a computer switched on in
+  the morning answered nothing and archived nothing until someone
+  opened GigaMail. The installed app now adds an entry to what the
+  system starts at login (Windows: a login item; macOS: a LaunchAgent;
+  Linux: an autostart file). That entry opens no window: it starts the
+  watcher if rules or the archive are active and you have not stopped
+  it, and ends. It is on by default; the console says so once, and the
+  switch is in Automations, next to the watcher. New command behind it:
+  `gigamail watch-ensure`.
 - **A Microsoft sign-in keeps its own tokens even while the watcher is
   at work.** If the watcher refreshed another account's token at the
   very moment of a sign-in, the new account could be saved with that

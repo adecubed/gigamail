@@ -130,8 +130,13 @@ def should_yield(interval: int) -> str:
         other = int(rs.kv_get("watch_pid", "0") or 0)
         hb = float(rs.kv_get("watch_heartbeat", "0") or 0)
         stamp = rs.kv_get("watch_stamp", "") or ""
+        stopped = rs.kv_get("watch_user_stopped", "0") == "1"
     except Exception:
         return ""
+    if stopped:
+        # Stop was pressed and this process outlived it (it was still
+        # starting, or the kill missed it): it leaves by itself.
+        return "stopped by the user"
     if other and other != os.getpid() and pid_alive(other) \
             and hb and time.time() - hb < max(interval * 3, 90) \
             and stamp == mine:

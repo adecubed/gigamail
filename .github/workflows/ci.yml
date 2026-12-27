@@ -42,6 +42,12 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         python: ["3.10", "3.12", "3.13"]
+        # macOS once: what asks the operating system (which process is
+        # the watcher, the lock between processes) has a branch of its
+        # own there, and nobody on the project has a Mac to try it on.
+        include:
+          - os: macos-latest
+            python: "3.12"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,13 +66,20 @@ jobs:
         # on Windows only (see BROKEN_LIBGCRYPT in the tests).
         if: matrix.os == 'ubuntu-latest'
         run: gpg --version || sudo apt-get install -y gnupg
+      - name: Watcher across processes (macOS)
+        # Only what has a macOS branch of its own. The whole suite has
+        # never run on macOS: making it pass there is another job.
+        if: matrix.os == 'macos-latest'
+        run: pytest -q tests/test_watch_legacy_update.py tests/test_watch_processes.py tests/test_watch_ensure.py
       - name: Test suite
+        if: matrix.os != 'macos-latest'
         env:
           GIGAMAIL_REQUIRE_GNUPG: '1'
         run: pytest -q
         # I test DPAPI si auto-skippano su Linux; tutto il resto gira
         # su entrambi gli OS senza rete ne' credenziali.
       - name: Estensioni (extras/)
+        if: matrix.os != 'macos-latest'
         # Il core si prova da solo, senza estensioni installate. Poi ogni
         # estensione si installa accanto e si prova con la sua suite.
         run: |

@@ -15,6 +15,8 @@ const linuxSandbox = require('./linux_sandbox');
 const linuxRuntime = require('./linux_runtime');
 const startupTiming = require('./startup_timing');
 const backendWait = require('./backend_wait');
+const loginStart = require('./login_start');
+const watcherLock = require('./watcher_lock');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -35,6 +37,10 @@ if (SANDBOX_OFF) {
     app.exit(78);
   });
 }
+
+// Started by the operating system at login, to start the watcher: no
+// window, no backend, no single-instance lock (login_start.js).
+const LOGIN_START = loginStart.isLoginStart(process.argv);
 
 let mainWindow;
 // Finestre di composizione come figlie della principale: Windows le tiene
@@ -389,7 +395,8 @@ function realDir(dir) {
   try { return fs.realpathSync.native(dir); } catch (_) { return path.resolve(dir); }
 }
 
-function startPythonServer() {
+// Which Python runs GigaMail's code, and where that code is.
+function backendPython() {
   const backendRes = backendResources();
   // Packaged: python embedded in resources. Dev: venv del repo gigamail
   // (console/ sta accanto a src/ e .venv/). Il percorso cambia per
@@ -400,6 +407,101 @@ function startPythonServer() {
   const srcDir = app.isPackaged
     ? path.join(backendRes.src, 'gigamail', 'src')
     : path.join(__dirname, '..', 'src');
+  return { pythonPath, srcDir };
+}
+
+// The login start: `gigamail watch-ensure` starts the watcher when one is
+// due (rules or archive active, not stopped by the user) and none runs,
+// then this process quits. The watcher is its own detached process.
+const LOGIN_START_LIMIT_MS = 120000;
+function ensureWatcherAndQuit() {
+  let done = false;
+  const quit = (why) => {
+    if (done) return;
+    done = true;
+    console.log(`[GIGAMAIL] login start: ${why}`);
+    app.exit(0);
+  };
+  try {
+    const { pythonPath, srcDir } = backendPython();
+    if (!fs.existsSync(pythonPath)) { quit(`no Python at ${pythonPath}`); return; }
+    const child = spawn(pythonPath, ['-s', '-X', 'utf8', '-m', 'gigamail.cli', 'watch-ensure'], {
+      windowsHide: true,
+      stdio: 'ignore',
+      env: { ...process.env, PYTHONPATH: srcDir, PYTHONNOUSERSITE: '1' },
+    });
+    child.on('error', (e) => quit(`could not run Python: ${e.message}`));
+    child.on('exit', (code) => quit(`watch-ensure ended with ${code}`));
+    setTimeout(() => quit('watch-ensure did not end in time'), LOGIN_START_LIMIT_MS);
+  } catch (e) {
+    quit(e.message);
+  }
+}
+
+// What the operating system starts at login: the installed app, or the
+// AppImage file (process.execPath is inside its temporary mount).
+function loginStartExe() {
+  return (process.platform === 'linux' && process.env.APPIMAGE) || process.execPath;
+}
+
+// What login_start.js needs to know about this install.
+function loginStartTarget() {
+  return { platform: process.platform, app, fs, home: app.getPath('home'), env: process.env, exe: loginStartExe() };
+}
+const loginStartSupported = () => app.isPackaged && ['win32', 'darwin', 'linux'].includes(process.platform);
+
+// At every start: the login start as the saved choice says, without
+// undoing what the user did in the system's own settings (login_start.js,
+// sync). Only for an installed app: from the sources there is nothing
+// lasting to start.
+function syncLoginStart() {
+  if (!loginStartSupported()) return;
+  // Never in the way of the console opening: a data folder that cannot
+  // be written, a registry that cannot be read.
+  try {
+    const dataRoot = appPaths.dataRoot();
+    const before = loginStart.readSettings(fs, dataRoot);
+    const { settings, applied } = loginStart.sync(loginStartTarget(), before);
+    if (applied && !applied.ok) console.error(`[GIGAMAIL] login start not set: ${applied.error}`);
+    if (settings.registered !== before.registered) loginStart.writeSettings(fs, dataRoot, settings);
+  } catch (e) {
+    console.error(`[GIGAMAIL] login start not synced: ${e.message}`);
+  }
+}
+
+// The switch shows what the system has (state), not what was asked for.
+function loginStartState() {
+  const settings = loginStart.readSettings(fs, appPaths.dataRoot());
+  if (!loginStartSupported()) return { ...settings, supported: false, state: 'unknown', active: false };
+  const state = loginStart.status(loginStartTarget());
+  return { ...settings, supported: true, state, active: state === 'on' };
+}
+
+ipcMain.handle('login-start-get', () => loginStartState());
+ipcMain.handle('login-start-set', (_event, change) => {
+  const dataRoot = appPaths.dataRoot();
+  const now = loginStart.readSettings(fs, dataRoot);
+  let next = { ...now, noticed: change?.noticed === true ? true : now.noticed };
+  let error;
+  if (typeof change?.enabled === 'boolean' && loginStartSupported()) {
+    // The user's own switch: written to the system now, and kept as the
+    // choice only if the system took it.
+    const applied = loginStart.apply({ ...loginStartTarget(), enabled: change.enabled });
+    if (applied.ok) next = { ...next, enabled: change.enabled, registered: true };
+    else error = applied.error;
+  }
+  try {
+    loginStart.writeSettings(fs, dataRoot, next);
+  } catch (e) {
+    // The system has the entry (or not) as asked; only the note of the
+    // choice could not be kept. Say so, the switch still shows the truth.
+    error = error || e.message;
+  }
+  return { ...loginStartState(), error };
+});
+
+function startPythonServer() {
+  const { pythonPath, srcDir } = backendPython();
 
   // Riusa un backend sulla porta SOLO se e' davvero il nostro: 200 +
   // service "gigamail-console". Qualunque altra cosa in ascolto (una
@@ -652,7 +754,10 @@ let pendingUrl = OpenUrl.fromArgv(process.argv);
 const BRIDGE_TOKEN = crypto.randomBytes(24).toString('hex');
 let bridgeServer = null;
 
-if (!app.requestSingleInstanceLock()) {
+if (LOGIN_START) {
+  // No lock and no handlers: an open console must not be brought forward
+  // by this, and this must not answer for it.
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else if (!SANDBOX_OFF) {
   app.on('second-instance', (_event, argv) => {
@@ -883,7 +988,13 @@ ipcMain.on('open-approval-window', (_event, data) => {
 
 app.whenReady().then(async () => {
   if (SANDBOX_OFF) return;
+  if (LOGIN_START) {
+    if (process.platform === 'darwin' && app.dock) { try { app.dock.hide(); } catch {} }
+    ensureWatcherAndQuit();
+    return;
+  }
   startTimer.mark('app_ready');
+  syncLoginStart();
   if (DEV_ICON && process.platform === 'darwin' && app.dock) {
     try { app.dock.setIcon(path.join(__dirname, '..', 'docs', 'brand', 'gigamail-logo-1024.png')); } catch {}
   }
@@ -982,7 +1093,21 @@ function stopBackendSync() {
     try { process.kill(pid); } catch (_) { /* gone */ }
   }
 }
-app.on('before-quit', () => { if (updateDownloaded) stopBackendSync(); });
+// Windows, before an update is installed: the watcher too. One started at
+// login is nobody's child, so ending the backend's process tree leaves it
+// running from the python.exe the installer is about to replace. Named by
+// the pid in its lock file and by its command line (watcher_lock.js). On
+// macOS and Linux the files of a running process can be replaced, and the
+// new version's backend replaces the old watcher when it starts.
+function stopWatcherSync() {
+  if (process.platform !== 'win32') return;
+  try {
+    const pid = watcherLock.watcherPid({
+      fs, appRoot: appPaths.dataRoot(), commandLineOf, ownPid: process.pid });
+    if (pid) execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+  } catch (_) { /* gone, or not there */ }
+}
+app.on('before-quit', () => { if (updateDownloaded) { stopWatcherSync(); stopBackendSync(); } });
 
 ipcMain.on('mail-opened',  () => {});
 ipcMain.on('window-close',    () => mainWindow?.close());

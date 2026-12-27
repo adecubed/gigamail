@@ -65,6 +65,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getRequest:     (id)   => apiJson(`${API}/approvals/${encodeURIComponent(id)}`),
   openExternal:   (url) => ipcRenderer.invoke('open-external', url),  // whitelist nel main
   getAppVersion:  () => ipcRenderer.invoke('app-version'),  // for "what is new" after an update
+  // The watcher starts at login (login_start.js): the choice, and whether this install can.
+  getLoginStart:  () => ipcRenderer.invoke('login-start-get'),
+  setLoginStart:  (change) => ipcRenderer.invoke('login-start-set', change),
   onOpenMail:     (callback) => ipcRenderer.on('open-mail', (_, data) => callback(data)),
   onShowPending:  (callback) => ipcRenderer.on('show-pending-view', () => callback()),
   // today's board: the morning popup and a click on a reminder (main.js checkTasks)
