@@ -8,6 +8,7 @@ watcher and the MCP server paid for them in start time and in memory.
 import struct
 import subprocess
 import sys
+from unittest.mock import Mock
 
 import pytest
 
@@ -87,12 +88,12 @@ def test_asking_whether_someone_is_signed_in_does_not_load_msal(monkeypatch, tmp
     """The console asks /auth/status every 30 seconds, also on an install
     with IMAP accounts only: with no token file the answer is no, and
     msal stays unloaded."""
-    def boom():
-        raise AssertionError("msal was loaded to answer /auth/status")
-
+    loader = Mock()
     monkeypatch.setattr(auth, "TOKEN_PATH", str(tmp_path / "no_token_cache.json"))
-    monkeypatch.setattr(auth, "_msal", boom)
+    monkeypatch.setattr(auth, "_msal", loader)
     assert auth.is_logged_in() is False
 
     from gigamail.http_api import accounts as accounts_api
     assert accounts_api.auth_status() == {"logged_in": False}
+    # Not an exception raised by the loader: is_logged_in() swallows them.
+    loader.assert_not_called()
