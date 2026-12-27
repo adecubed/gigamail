@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>An email agent can search the web, but only a question you approved</title>
+    <link>https://gigamail.ai/blog/web-search-one-approved-question.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/web-search-one-approved-question.html</guid>
+    <pubDate>Sun, 27 Dec 2026 09:00:00 +0000</pubDate>
+    <description>GigaMail 0.6.9 lets the agent ask for an internet search. You read the exact question, you approve it at the PC, and a closed run with no mail and no files does the search. What leaves, and what does not.</description>
+  </item>
+  <item>
     <title>Two attacks on email assistants that contain no instruction</title>
     <link>https://gigamail.ai/blog/phantommail-hidden-fact-impostor-reply.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/phantommail-hidden-fact-impostor-reply.html</guid>
