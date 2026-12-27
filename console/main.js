@@ -443,31 +443,48 @@ function loginStartExe() {
   return (process.platform === 'linux' && process.env.APPIMAGE) || process.execPath;
 }
 
-// Register, or remove, the login start as the saved choice says. Only for
-// an installed app: from the sources there is nothing lasting to start.
-function applyLoginStart() {
-  if (!app.isPackaged) return { ok: false, error: 'not an installed app' };
-  const settings = loginStart.readSettings(fs, appPaths.dataRoot());
-  const out = loginStart.apply({
-    enabled: settings.enabled, platform: process.platform, app, fs,
-    home: app.getPath('home'), env: process.env, exe: loginStartExe(),
-  });
-  if (!out.ok) console.error(`[GIGAMAIL] login start not set: ${out.error}`);
-  return out;
+// What login_start.js needs to know about this install.
+function loginStartTarget() {
+  return { platform: process.platform, app, fs, home: app.getPath('home'), env: process.env, exe: loginStartExe() };
+}
+const loginStartSupported = () => app.isPackaged && ['win32', 'darwin', 'linux'].includes(process.platform);
+
+// At every start: the login start as the saved choice says, without
+// undoing what the user did in the system's own settings (login_start.js,
+// sync). Only for an installed app: from the sources there is nothing
+// lasting to start.
+function syncLoginStart() {
+  if (!loginStartSupported()) return;
+  const dataRoot = appPaths.dataRoot();
+  const before = loginStart.readSettings(fs, dataRoot);
+  const { settings, applied } = loginStart.sync(loginStartTarget(), before);
+  if (applied && !applied.ok) console.error(`[GIGAMAIL] login start not set: ${applied.error}`);
+  if (settings.registered !== before.registered) loginStart.writeSettings(fs, dataRoot, settings);
 }
 
-ipcMain.handle('login-start-get', () => ({
-  ...loginStart.readSettings(fs, appPaths.dataRoot()),
-  supported: app.isPackaged && ['win32', 'darwin', 'linux'].includes(process.platform),
-}));
+// The switch shows what the system has (state), not what was asked for.
+function loginStartState() {
+  const settings = loginStart.readSettings(fs, appPaths.dataRoot());
+  if (!loginStartSupported()) return { ...settings, supported: false, state: 'unknown', active: false };
+  const state = loginStart.status(loginStartTarget());
+  return { ...settings, supported: true, state, active: state === 'on' };
+}
+
+ipcMain.handle('login-start-get', () => loginStartState());
 ipcMain.handle('login-start-set', (_event, change) => {
-  const now = loginStart.readSettings(fs, appPaths.dataRoot());
-  const next = loginStart.writeSettings(fs, appPaths.dataRoot(), {
-    enabled: typeof change?.enabled === 'boolean' ? change.enabled : now.enabled,
-    noticed: change?.noticed === true ? true : now.noticed,
-  });
-  const applied = applyLoginStart();
-  return { ...next, applied: applied.ok, error: applied.ok ? undefined : applied.error };
+  const dataRoot = appPaths.dataRoot();
+  const now = loginStart.readSettings(fs, dataRoot);
+  let next = { ...now, noticed: change?.noticed === true ? true : now.noticed };
+  let error;
+  if (typeof change?.enabled === 'boolean' && loginStartSupported()) {
+    // The user's own switch: written to the system now, and kept as the
+    // choice only if the system took it.
+    const applied = loginStart.apply({ ...loginStartTarget(), enabled: change.enabled });
+    if (applied.ok) next = { ...next, enabled: change.enabled, registered: true };
+    else error = applied.error;
+  }
+  loginStart.writeSettings(fs, dataRoot, next);
+  return { ...loginStartState(), error };
 });
 
 function startPythonServer() {
@@ -964,7 +981,7 @@ app.whenReady().then(async () => {
     return;
   }
   startTimer.mark('app_ready');
-  applyLoginStart();
+  syncLoginStart();
   if (DEV_ICON && process.platform === 'darwin' && app.dock) {
     try { app.dock.setIcon(path.join(__dirname, '..', 'docs', 'brand', 'gigamail-logo-1024.png')); } catch {}
   }

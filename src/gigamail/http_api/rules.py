@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from gigamail import policy
-from gigamail.core import rule_requests
+from gigamail.core import process_lock, rule_requests
 
 from .common import _active_id, _who
 
@@ -261,12 +261,18 @@ def _spawn_watch(interval: int) -> int:
         kwargs["creationflags"] = 0x00000008 | 0x00000200  # DETACHED | NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
+    # SPAWNED_ENV: started by the guard or at login, not by hand. Such a
+    # watcher never lifts a Stop the user pressed (cli.cmd_watch).
     proc = subprocess.Popen(
         [_sys.executable, "-u", "-m", "gigamail.cli", "watch",
          "--verbose", "--interval", str(max(int(interval), 10))],
         stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-        env=dict(os.environ), **kwargs)
-    rules_mod.store().kv_set("watch_pid", str(proc.pid))
+        env={**os.environ, SPAWNED_ENV: "1"}, **kwargs)
+    # Written before the watcher's first heartbeat, which can be many
+    # seconds away: another process deciding in the meantime (the backend
+    # and the login start are two) must see that one is already starting.
+    rules_mod.store().kv_set_many({"watch_pid": str(proc.pid),
+                                   STARTED_AT_KEY: str(time.time())})
     _SPAWNED[proc.pid] = proc
     _SPAWNED_AT[proc.pid] = time.time()
     return proc.pid
@@ -287,13 +293,37 @@ def _forget_spawned(pid: int) -> None:
     _SPAWNED_AT.pop(pid, None)
 
 
+# Set in the environment of a watcher GigaMail starts by itself.
+SPAWNED_ENV = "GIGAMAIL_WATCH_SPAWNED"
+
+# kv: when the watcher whose pid is in watch_pid was started (time.time).
+STARTED_AT_KEY = "watch_started_at"
+
+
 def _still_starting() -> Optional[int]:
-    """The pid of a watcher started moments ago and still running."""
+    """The pid of a watcher started moments ago and still running: by
+    this process, or by another one (what it wrote when it started it)."""
     for pid, proc in _SPAWNED.items():
         if proc.poll() is None \
                 and time.time() - _SPAWNED_AT.get(pid, 0) < WATCH_START_GRACE_SECONDS:
             return pid
+    try:
+        from gigamail.core import rules as rules_mod
+        rs = rules_mod.store()
+        pid = int(rs.kv_get("watch_pid", "0") or 0)
+        started = float(rs.kv_get(STARTED_AT_KEY, "0") or 0)
+    except Exception:
+        return None
+    if pid and pid not in _SPAWNED and started \
+            and time.time() - started < WATCH_START_GRACE_SECONDS and _pid_alive(pid):
+        return pid
     return None
+
+
+# Starting, restarting and stopping the watcher is decided by one process
+# at a time: _WATCH_LOCK between this process's threads, this between
+# processes (core/process_lock.py).
+WATCH_PROCESS_LOCK = "watch-control"
 
 
 def _stop_left_behind() -> bool:
@@ -327,7 +357,7 @@ _WATCH_LOCK = threading.RLock()
 @router.post("/watch/start")
 def watch_start(interval: int = 60):
     from gigamail.core import rules as rules_mod
-    with _WATCH_LOCK:
+    with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
         rules_mod.store().kv_set(USER_STOPPED_KEY, "0")
         st = _watch_state()
         if st["running"]:
@@ -352,8 +382,11 @@ def watch_autostart() -> Optional[int]:
     process: before, only the button in Automations brought it back, and
     a mail a rule should have answered waited until someone noticed.
     Returns the new pid, or None when nothing was started."""
-    with _WATCH_LOCK:
-        return _watch_autostart_locked()
+    try:
+        with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
+            return _watch_autostart_locked()
+    except process_lock.LockTimeout:
+        return None     # another process is at it: its decision stands
 
 
 def _watch_autostart_locked() -> Optional[int]:
@@ -446,7 +479,10 @@ def _stop_watch_process(pid: int, wait: float = 10.0) -> None:
 @router.post("/watch/stop")
 def watch_stop():
     from gigamail.core import rules as rules_mod
-    with _WATCH_LOCK:
+    # The flag before anything else, and before waiting for the lock: a
+    # start being decided elsewhere reads it as soon as it gets there.
+    rules_mod.store().kv_set(USER_STOPPED_KEY, "1")
+    with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
         rs = rules_mod.store()
         rs.kv_set(USER_STOPPED_KEY, "1")   # first: the guard reads it before it starts anything
         pid = int(rs.kv_get("watch_pid", "0") or 0)

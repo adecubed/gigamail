@@ -1,0 +1,219 @@
+"""More than one process decides about the watcher: the console's backend,
+and now the one shot the app runs at login. What each must not do to the
+other: start a second watcher, or undo a Stop."""
+import os
+import subprocess
+import sys
+import textwrap
+import time
+
+import pytest
+
+from gigamail import cli
+from gigamail.core import process_lock
+from gigamail.core import rules as rules_mod
+from gigamail.http_api import rules as rules_api
+from gigamail.watcher import process_state
+
+
+@pytest.fixture()
+def store(tmp_path, monkeypatch):
+    rules_mod.set_store(rules_mod.RuleStore(tmp_path / "rules.db"))
+    monkeypatch.setattr(process_lock, "data_root", lambda: tmp_path)
+    rules_api._SPAWNED.clear()
+    rules_api._SPAWNED_AT.clear()
+    yield rules_mod.store()
+    rules_api._SPAWNED.clear()
+    rules_api._SPAWNED_AT.clear()
+    rules_mod.set_store(None)
+
+
+# ── the lock between processes ───────────────────────────────────────
+
+def _holder(folder, seconds):
+    """Another process that takes the lock, says so, and keeps it."""
+    code = textwrap.dedent(f"""
+        import sys, time
+        from gigamail.core import process_lock
+        process_lock.data_root = lambda: {str(folder)!r}
+        with process_lock.held("watch-control"):
+            print("held", flush=True)
+            time.sleep({seconds})
+    """)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    proc = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True, env=env)
+    assert proc.stdout.readline().strip() == "held"
+    return proc
+
+
+def test_what_one_process_holds_another_waits_for(store, tmp_path):
+    other = _holder(tmp_path, 1.0)
+    try:
+        started = time.monotonic()
+        with process_lock.held("watch-control", timeout=20):
+            waited = time.monotonic() - started
+        assert waited > 0.3, f"the lock was taken while another process held it ({waited:.2f}s)"
+    finally:
+        other.wait(20)
+
+
+def test_a_lock_kept_too_long_is_a_timeout_not_a_hang(store, tmp_path):
+    other = _holder(tmp_path, 3.0)
+    try:
+        with pytest.raises(process_lock.LockTimeout):
+            with process_lock.held("watch-control", timeout=0.3):
+                pass
+    finally:
+        other.kill()
+        other.wait(20)
+
+
+def test_a_process_that_dies_holding_the_lock_does_not_keep_it(store, tmp_path):
+    other = _holder(tmp_path, 60)
+    other.kill()
+    other.wait(20)
+    with process_lock.held("watch-control", timeout=10):
+        pass
+
+
+def test_the_same_lock_can_be_taken_again_after_it_is_released(store):
+    for _ in range(3):
+        with process_lock.held("watch-control", timeout=5):
+            pass
+
+
+# ── two processes, one watcher ───────────────────────────────────────
+
+class _Proc:
+    """A started watcher that has not beaten yet: this very process, so
+    its pid is alive."""
+    pid = os.getpid()
+
+    def poll(self):
+        return None
+
+
+def _a_watcher_is_due(monkeypatch):
+    monkeypatch.setattr(rules_api, "_watch_state", lambda: {
+        "running": False, "pid": None, "code_stamp": "", "active_rules": 1, "archive_accounts": 1})
+    started = []
+
+    def popen(argv, **kw):
+        started.append((argv, kw.get("env") or {}))
+        return _Proc()
+
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    return started
+
+
+def test_the_login_start_and_the_backend_do_not_each_start_a_watcher(store, monkeypatch, tmp_path):
+    """Both look in the same second, before the watcher has beaten once.
+    The second one is another process: it remembers nothing of the first,
+    and must find what the first wrote down."""
+    monkeypatch.setattr(rules_api, "app_root", lambda: tmp_path, raising=False)
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    started = _a_watcher_is_due(monkeypatch)
+    assert rules_api.watch_autostart() == _Proc.pid
+    rules_api._SPAWNED.clear()          # the other process
+    rules_api._SPAWNED_AT.clear()
+    assert rules_api.watch_autostart() is None
+    assert len(started) == 1
+
+
+def test_a_start_long_ago_with_no_heartbeat_does_not_block_a_new_one(store, monkeypatch, tmp_path):
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    started = _a_watcher_is_due(monkeypatch)
+    store.kv_set_many({"watch_pid": str(_Proc.pid),
+                       rules_api.STARTED_AT_KEY: str(time.time() - rules_api.WATCH_START_GRACE_SECONDS - 5)})
+    assert rules_api.watch_autostart() == _Proc.pid
+    assert len(started) == 1
+
+
+def test_a_recorded_start_whose_process_is_gone_does_not_block_either(store, monkeypatch, tmp_path):
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    started = _a_watcher_is_due(monkeypatch)
+    monkeypatch.setattr(rules_api, "_pid_alive", lambda pid: False)
+    store.kv_set_many({"watch_pid": "999999", rules_api.STARTED_AT_KEY: str(time.time())})
+    assert rules_api.watch_autostart() == _Proc.pid
+    assert len(started) == 1
+
+
+def test_while_another_process_decides_this_one_starts_nothing(store, monkeypatch, tmp_path):
+    other = _holder(tmp_path, 3.0)      # before Popen is replaced below
+    started = _a_watcher_is_due(monkeypatch)
+    real = process_lock.held
+    monkeypatch.setattr(process_lock, "held", lambda name, timeout=30.0: real(name, timeout=0.2))
+    try:
+        assert rules_api.watch_autostart() is None
+        assert started == []
+    finally:
+        other.kill()
+        other.wait(20)
+
+
+def test_a_spawned_watcher_is_told_it_was_not_started_by_hand(store, monkeypatch, tmp_path):
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    started = _a_watcher_is_due(monkeypatch)
+    rules_api.watch_autostart()
+    assert started[0][1].get("GIGAMAIL_WATCH_SPAWNED") == "1"
+
+
+# ── Stop holds ───────────────────────────────────────────────────────
+
+class _Watcher:
+    ran = 0
+
+    def __init__(self, interval=60, verbose=False):
+        pass
+
+    def run(self, once=False):
+        _Watcher.ran += 1
+
+
+@pytest.fixture()
+def watcher(monkeypatch):
+    import gigamail.watcher
+    _Watcher.ran = 0
+    monkeypatch.setattr(gigamail.watcher, "Watcher", _Watcher)
+    return _Watcher
+
+
+@pytest.fixture()
+def spawned(monkeypatch):
+    monkeypatch.setenv("GIGAMAIL_WATCH_SPAWNED", "1")
+
+
+def test_a_watcher_started_by_gigamail_never_lifts_a_stop_and_leaves(store, watcher, spawned, capsys):
+    """Stop pressed while the login start was bringing a watcher up: that
+    watcher used to clear the flag as it started, and ran."""
+    store.kv_set(rules_api.USER_STOPPED_KEY, "1")
+    assert cli.main(["watch"]) == 0
+    assert store.kv_get(rules_api.USER_STOPPED_KEY, "0") == "1"
+    assert watcher.ran == 0
+    assert "stopped by the user" in capsys.readouterr().out
+
+
+def test_one_started_by_gigamail_with_no_stop_in_place_runs(store, watcher, spawned):
+    assert cli.main(["watch"]) == 0
+    assert watcher.ran == 1
+
+
+def test_one_started_by_hand_lifts_the_stop_as_before(store, watcher, monkeypatch):
+    monkeypatch.delenv("GIGAMAIL_WATCH_SPAWNED", raising=False)
+    store.kv_set(rules_api.USER_STOPPED_KEY, "1")
+    assert cli.main(["watch"]) == 0
+    assert store.kv_get(rules_api.USER_STOPPED_KEY, "0") == "0"
+    assert watcher.ran == 1
+
+
+def test_a_running_watcher_that_outlived_a_stop_leaves_at_its_next_tick(store):
+    assert process_state.should_yield(60) == ""
+    store.kv_set(rules_api.USER_STOPPED_KEY, "1")
+    assert process_state.should_yield(60) == "stopped by the user"
+
+
+def test_the_login_start_starts_nothing_after_a_stop(store, monkeypatch):
+    started = _a_watcher_is_due(monkeypatch)
+    store.kv_set(rules_api.USER_STOPPED_KEY, "1")
+    assert cli.main(["watch-ensure"]) == 0
+    assert started == []

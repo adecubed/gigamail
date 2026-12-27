@@ -50,24 +50,30 @@
     let state;
     try { state = await bridge.getLoginStart(); } catch (_) { return; }
     if (!state || !state.supported) return;
-    $('watchLoginLabel').textContent = T(
+    const label = T(
       'Avvia il watcher quando accendo il computer (senza aprire la finestra)',
       'Start the watcher when I log in to the computer (no window opens)',
       '登录电脑时启动监视进程（不打开窗口）');
-    box.checked = state.enabled;
+    // The box shows what the system has, not what was asked for.
+    const show = (st) => {
+      box.checked = !!st.active;
+      $('watchLoginLabel').textContent = st.state === 'off_by_system'
+        ? label + T(' — disattivato dalle impostazioni di sistema', ' — switched off in the system settings', ' — 已在系统设置中关闭')
+        : label;
+    };
+    show(state);
     row.style.display = 'flex';
     box.addEventListener('change', async () => {
-      const wanted = box.checked;
       try {
-        const out = await bridge.setLoginStart({ enabled: wanted, noticed: true });
-        if (out && out.applied === false) {
-          box.checked = !wanted;
-          await bridge.setLoginStart({ enabled: !wanted });
-          toast(T('Non è stato possibile cambiarlo: ', 'It could not be changed: ', '无法更改：') + (out.error || ''), 'error');
+        const out = await bridge.setLoginStart({ enabled: box.checked, noticed: true });
+        show(out);
+        if (out.error) {
+          toast(T('Non è stato possibile cambiarlo: ', 'It could not be changed: ', '无法更改：') + out.error, 'error');
         }
-      } catch (e) { box.checked = !wanted; toast(e.message, 'error'); }
+      } catch (e) { show(state); toast(e.message, 'error'); }
     });
-    if (state.enabled && !state.noticed) {
+    // Said once, and only when it is true: the system really has the entry.
+    if (state.active && !state.noticed) {
       toast(T(
         'Da ora il watcher parte da solo quando accendi il computer, così regole e archivio lavorano anche a GigaMail chiuso. Si spegne da Automazioni → Watcher.',
         'From now on the watcher starts by itself when you log in to the computer, so rules and archive work with GigaMail closed too. Switch it off in Automations → Watcher.',

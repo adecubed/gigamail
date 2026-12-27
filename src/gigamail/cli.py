@@ -1612,11 +1612,19 @@ def cmd_watch_ensure(_args) -> int:
 
 def cmd_watch(args) -> int:
     from gigamail.watcher import Watcher
-    # Started by hand: an earlier Stop in the console no longer holds
-    # (only an explicit start clears it, never a heartbeat).
+    # Started by hand: an earlier Stop in the console no longer holds.
+    # Only an explicit start lifts it: never a heartbeat, and never a
+    # watcher the guard or the login start spawned (they set
+    # GIGAMAIL_WATCH_SPAWNED in its environment). One of
+    # those that finds the Stop in place, pressed while it was starting,
+    # leaves at once.
     try:
         from gigamail.core import rules as rules_mod
-        rules_mod.store().kv_set("watch_user_stopped", "0")
+        if os.environ.get("GIGAMAIL_WATCH_SPAWNED") != "1":
+            rules_mod.store().kv_set("watch_user_stopped", "0")
+        elif rules_mod.store().kv_get("watch_user_stopped", "0") == "1":
+            print("watcher not started: stopped by the user")
+            return 0
     except Exception:
         pass
     try:

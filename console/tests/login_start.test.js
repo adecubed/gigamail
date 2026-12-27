@@ -17,15 +17,15 @@ test('only the login argument makes a login start', () => {
 
 test('it is on until the user switches it off, and nobody has been told yet', () => {
   const dir = tmp();
-  assert.deepEqual(ls.readSettings(fs, dir), { enabled: true, noticed: false });
-  ls.writeSettings(fs, dir, { enabled: false, noticed: true });
-  assert.deepEqual(ls.readSettings(fs, dir), { enabled: false, noticed: true });
+  assert.deepEqual(ls.readSettings(fs, dir), { enabled: true, noticed: false, registered: false });
+  ls.writeSettings(fs, dir, { enabled: false, noticed: true, registered: true });
+  assert.deepEqual(ls.readSettings(fs, dir), { enabled: false, noticed: true, registered: true });
 });
 
 test('a broken settings file is the default, not an error', () => {
   const dir = tmp();
   fs.writeFileSync(ls.settingsFile(dir), '{not json');
-  assert.deepEqual(ls.readSettings(fs, dir), { enabled: true, noticed: false });
+  assert.deepEqual(ls.readSettings(fs, dir), { enabled: true, noticed: false, registered: false });
 });
 
 test('Windows: the login item carries the argument, on and off', () => {
@@ -93,4 +93,103 @@ test('a system it does not know, or a folder it cannot write, is reported and no
   const broken = { ...fs, mkdirSync: () => { throw new Error('read-only file system'); }, readFileSync: fs.readFileSync };
   const out = ls.apply({ enabled: true, platform: 'linux', fs: broken, home: tmp(), exe: '/x' });
   assert.deepEqual(out, { ok: false, error: 'read-only file system' });
+});
+
+// ── what the system has, and leaving it as the user set it ───────────
+
+const FRESH = { enabled: true, noticed: false, registered: false };
+const linuxTarget = (home) => ({ platform: 'linux', fs, home, env: {}, exe: '/opt/GigaMail/gigamail' });
+
+function winApp(item) {
+  const calls = [];
+  return { calls, getLoginItemSettings: () => item, setLoginItemSettings: (s) => calls.push(s) };
+}
+
+test('the first start after install registers the entry and remembers that it did', () => {
+  const home = tmp();
+  const out = ls.sync(linuxTarget(home), FRESH);
+  assert.equal(out.applied.ok, true);
+  assert.equal(out.settings.registered, true);
+  assert.equal(ls.status(linuxTarget(home)), 'on');
+});
+
+test('an entry the user deleted is not written back at the next start', () => {
+  const home = tmp();
+  const { settings } = ls.sync(linuxTarget(home), FRESH);
+  fs.unlinkSync(ls.linuxDesktopPath(home));
+  const again = ls.sync(linuxTarget(home), settings);
+  assert.equal(again.applied, null);
+  assert.equal(ls.status(linuxTarget(home)), 'off');
+});
+
+for (const line of ['Hidden=true', 'X-GNOME-Autostart-enabled=false']) {
+  test(`Linux: an entry switched off in the desktop settings (${line}) stays off`, () => {
+    const home = tmp();
+    const { settings } = ls.sync(linuxTarget(home), FRESH);
+    const file = ls.linuxDesktopPath(home);
+    const text = fs.readFileSync(file, 'utf-8').replace('X-GNOME-Autostart-enabled=true\n', '') + line + '\n';
+    fs.writeFileSync(file, text);
+    assert.equal(ls.status(linuxTarget(home)), 'off_by_system');
+    assert.equal(ls.sync(linuxTarget(home), settings).applied, null);
+    assert.equal(fs.readFileSync(file, 'utf-8'), text);
+  });
+}
+
+test('Windows: switched off in Task Manager, it is not switched back on', () => {
+  const app = winApp({ openAtLogin: true, executableWillLaunchAtLogin: false });
+  const target = { platform: 'win32', app, fs };
+  assert.equal(ls.status(target), 'off_by_system');
+  assert.equal(ls.sync(target, { ...FRESH, registered: true }).applied, null);
+  assert.deepEqual(app.calls, []);
+});
+
+test('Windows: on, off and first registration', () => {
+  assert.equal(ls.status({ platform: 'win32', app: winApp({ openAtLogin: true, executableWillLaunchAtLogin: true }) }), 'on');
+  assert.equal(ls.status({ platform: 'win32', app: winApp({ openAtLogin: false }) }), 'off');
+  const app = winApp({ openAtLogin: false });
+  const out = ls.sync({ platform: 'win32', app, fs }, FRESH);
+  assert.equal(out.settings.registered, true);
+  assert.deepEqual(app.calls, [{ openAtLogin: true, args: [ls.ARG] }]);
+  // registered before and gone now: the user removed it, it stays removed
+  const later = winApp({ openAtLogin: false });
+  assert.equal(ls.sync({ platform: 'win32', app: later, fs }, { ...FRESH, registered: true }).applied, null);
+  assert.deepEqual(later.calls, []);
+});
+
+test('a first registration that fails is not remembered as done', () => {
+  const broken = { ...fs, mkdirSync: () => { throw new Error('read-only file system'); } };
+  const out = ls.sync({ ...linuxTarget(tmp()), fs: broken }, FRESH);
+  assert.equal(out.applied.ok, false);
+  assert.equal(out.settings.registered, false);
+});
+
+test('switched off in the console: the entry goes, and is not asked for again', () => {
+  const home = tmp();
+  ls.sync(linuxTarget(home), FRESH);
+  const off = { enabled: false, noticed: true, registered: true };
+  assert.equal(ls.sync(linuxTarget(home), off).applied.ok, true);
+  assert.equal(ls.status(linuxTarget(home)), 'off');
+  assert.equal(ls.sync(linuxTarget(home), off).applied, null);
+});
+
+test('a new AppImage file: the entry that is still on follows it', () => {
+  const home = tmp();
+  const { settings } = ls.sync(linuxTarget(home), FRESH);
+  ls.sync({ ...linuxTarget(home), exe: '/home/mario/GigaMail-2.0.AppImage' }, settings);
+  assert.match(fs.readFileSync(ls.linuxDesktopPath(home), 'utf-8'), /Exec="\/home\/mario\/GigaMail-2\.0\.AppImage"/);
+});
+
+test('a state that cannot be read is unknown, not on', () => {
+  const app = { getLoginItemSettings: () => { throw new Error('no registry'); } };
+  assert.equal(ls.status({ platform: 'win32', app }), 'unknown');
+  assert.equal(ls.status({ platform: 'freebsd', fs, home: tmp() }), 'unknown');
+});
+
+test('the console shows what the system has and says it only when it is true', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf-8');
+  assert.match(main, /active: state === 'on'/);
+  assert.match(main, /if \(applied\.ok\) next = \{ \.\.\.next, enabled: change\.enabled, registered: true \}/);
+  const page = fs.readFileSync(path.join(__dirname, '..', 'renderer_automations.js'), 'utf-8');
+  assert.match(page, /box\.checked = !!st\.active/);
+  assert.match(page, /if \(state\.active && !state\.noticed\)/);
 });
