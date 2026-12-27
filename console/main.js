@@ -16,6 +16,7 @@ const linuxRuntime = require('./linux_runtime');
 const startupTiming = require('./startup_timing');
 const backendWait = require('./backend_wait');
 const loginStart = require('./login_start');
+const watcherLock = require('./watcher_lock');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -1092,7 +1093,21 @@ function stopBackendSync() {
     try { process.kill(pid); } catch (_) { /* gone */ }
   }
 }
-app.on('before-quit', () => { if (updateDownloaded) stopBackendSync(); });
+// Windows, before an update is installed: the watcher too. One started at
+// login is nobody's child, so ending the backend's process tree leaves it
+// running from the python.exe the installer is about to replace. Named by
+// the pid in its lock file and by its command line (watcher_lock.js). On
+// macOS and Linux the files of a running process can be replaced, and the
+// new version's backend replaces the old watcher when it starts.
+function stopWatcherSync() {
+  if (process.platform !== 'win32') return;
+  try {
+    const pid = watcherLock.watcherPid({
+      fs, appRoot: appPaths.dataRoot(), commandLineOf, ownPid: process.pid });
+    if (pid) execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+  } catch (_) { /* gone, or not there */ }
+}
+app.on('before-quit', () => { if (updateDownloaded) { stopWatcherSync(); stopBackendSync(); } });
 
 ipcMain.on('mail-opened',  () => {});
 ipcMain.on('window-close',    () => mainWindow?.close());
