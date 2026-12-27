@@ -56,6 +56,7 @@ class Cache:
         self.text = text
 
     def serialize(self):
+        self.has_state_changed = False       # as msal's does
         return self.text
 
 
@@ -65,6 +66,7 @@ class App:
     answers: list = []
     flows_seen: list = []
     adds_the_five_seconds = True
+    signs_in = ""      # the identity a completed sign-in adds to the cache
     new_flow: dict = {}
 
     def initiate_device_flow(self, scopes=None):
@@ -83,6 +85,8 @@ class App:
             flow["interval"] = flow.get("interval", 5) + 5
         if "access_token" in answer:
             self.cache.has_state_changed = True
+            if App.signs_in:
+                self.cache.text = token_cache(identities(self.cache.text or token_cache([])) + [App.signs_in])
         return answer
 
 
@@ -97,6 +101,7 @@ def ms(monkeypatch, tmp_path):
     and no waiting."""
     App.answers, App.flows_seen = [], []
     App.adds_the_five_seconds = True
+    App.signs_in = ""
     App.new_flow = {"device_code": "dc", "user_code": "ABCD1234", "interval": 5,
                     "expires_at": time.time() + 900,
                     "verification_uri": "https://login.example.com/device"}
@@ -144,8 +149,9 @@ def test_a_refusal_or_a_failed_request_is_failed(ms):
 
 def test_a_completed_sign_in_gives_the_result_and_the_old_call_still_works(ms):
     App.answers = [{"access_token": "tok"}, {"access_token": "tok"}, {"error": "authorization_pending"}]
-    assert auth.complete_login_status(flow()) == ({"access_token": "tok"}, auth.LOGIN_DONE)
-    assert auth.complete_login(flow()) == {"access_token": "tok"}
+    result, status = auth.complete_login_status(flow())
+    assert (result["access_token"], status) == ("tok", auth.LOGIN_DONE)
+    assert auth.complete_login(flow())["access_token"] == "tok"
     assert auth.complete_login(flow()) is False
 
 
@@ -428,6 +434,47 @@ def test_the_sign_in_name_tells_the_identity_when_the_mailbox_address_differs(ms
     assert again == acc_id and len(accounts.get_accounts()) == 1
 
 
+def test_the_watcher_writing_the_file_during_a_sign_in_does_not_change_whose_tokens_are_kept(
+        ms, account_db, monkeypatch):
+    """Anna is signed in. Mario signs in; between his tokens reaching the
+    file and his account being saved, another process (the watcher,
+    refreshing Anna's token) writes the file from what it had read before:
+    Anna only. Mario's account must keep Mario's tokens, not Anna's, so
+    that deleting Anna later leaves none of hers behind."""
+    anna = accounts.add_microsoft_account("Anna", "anna.bianchi@example.com",
+                                          token_cache(["anna.bianchi@example.com"]))
+    _token_file(["anna.bianchi@example.com"])
+    App.signs_in = "mario.rossi@example.com"
+    App.answers = [{"access_token": "tok",
+                    "id_token_claims": {"preferred_username": "mario.rossi@example.com"}}]
+    result, status = auth.complete_login_status(flow())
+    assert status == auth.LOGIN_DONE
+    assert _in_token_file() == ["anna.bianchi@example.com", "mario.rossi@example.com"]
+
+    _token_file(["anna.bianchi@example.com"])           # the other process's late write
+
+    class Answer:
+        def json(self):
+            return {"mail": "mario.rossi@example.com", "displayName": "Mario Rossi"}
+
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: Answer())
+    mario = accounts_api._save_signed_in_account(result)
+    assert _kept_with(mario) == ["mario.rossi@example.com"]
+
+    accounts.delete_account(anna)
+    assert _kept_with(mario) == ["mario.rossi@example.com"]
+
+
+def test_a_completed_sign_in_reaches_the_token_file(ms):
+    """Serializing the cache marks it as saved: the file must be written
+    all the same."""
+    App.signs_in = "mario.rossi@example.com"
+    App.answers = [{"access_token": "tok"}]
+    auth.complete_login_status(flow())
+    assert _in_token_file() == ["mario.rossi@example.com"]
+
+
 # ── deleting a Microsoft account ─────────────────────────────────────
 
 def _token_file(usernames):
@@ -626,9 +673,13 @@ def test_a_token_file_that_cannot_be_read_is_left_alone(ms, account_db):
     assert [a["email"] for a in accounts.get_accounts()] == ["anna.bianchi@example.com"]
 
 
-def test_an_address_the_cache_does_not_hold_changes_nothing():
+def test_an_address_the_cache_does_not_hold():
+    """Taking it out changes nothing. Asking for it alone gives nothing:
+    never the other accounts' tokens in its place."""
     both = token_cache(["mario.rossi@example.com", "anna.bianchi@example.com"])
-    assert auth.only_identity(both, "info@example.com") == both
+    assert auth.only_identity(both, "info@example.com") == ""
+    assert auth.only_identity("not json", "info@example.com") == ""
+    assert auth.only_identity(both, "") == ""
     assert auth.without_identity(both, "info@example.com") == both
     assert identities(auth.only_identity(both, "ANNA.Bianchi@example.com")) == ["anna.bianchi@example.com"]
 
