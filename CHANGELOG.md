@@ -12,6 +12,11 @@
   it, and ends. It is on by default; the console says so once, and the
   switch is in Automations, next to the watcher. New command behind it:
   `gigamail watch-ensure`.
+- **A Microsoft sign-in keeps its own tokens even while the watcher is
+  at work.** If the watcher refreshed another account's token at the
+  very moment of a sign-in, the new account could be saved with that
+  other account's tokens, which then outlived the other account's
+  deletion. The tokens are now taken from the sign-in itself.
 - **Signing in to Microsoft 365 no longer gets stuck on a code that
   nothing can complete.** Pressing "I've entered the code" a moment too
   early threw the sign-in away, and so did a restart of the backend in
