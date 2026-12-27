@@ -13,6 +13,13 @@ const { isExecutableName } = require('./attachment_guard');
 const textMenu = require('./text_menu');
 const linuxSandbox = require('./linux_sandbox');
 const linuxRuntime = require('./linux_runtime');
+const startupTiming = require('./startup_timing');
+
+// From the creation of the process to the main window on screen: one line
+// per start in mail/logs/startup.log (startup_timing.js).
+const startTimer = startupTiming.createTimer(
+  typeof process.getCreationTime === 'function' ? process.getCreationTime() : null);
+startTimer.mark('main_loaded');
 
 // Linux, packaged: never run without Chromium's sandbox (linux_sandbox.js).
 // The AppImage launcher adds --no-sandbox by itself where user namespaces
@@ -474,6 +481,7 @@ function startPythonServer() {
           || (await backendKnowsClicks() ? '' : "it does not know this console's click secret");
         if (!why) {
           console.log(`[GIGAMAIL] Backend console gia' attivo su porta ${API_PORT}`);
+          startTimer.setBackend('reused');
           resolve();
           return;
         }
@@ -481,9 +489,10 @@ function startPythonServer() {
         // new code): replace it, once. If it cannot be stopped the console
         // keeps the one that answers rather than not opening at all.
         console.log(`[GIGAMAIL] Backend on port ${API_PORT} is outdated (${why}): replacing it`);
-        if (await stopBackend(health.pid)) start();
+        if (await stopBackend(health.pid)) { startTimer.setBackend('replaced'); start(); }
         else {
           console.error('[GIGAMAIL] Outdated backend not stopped: using it as it is');
+          startTimer.setBackend('reused');
           resolve();
         }
       });
@@ -497,7 +506,8 @@ function startPythonServer() {
       const pid = backendPid();
       if (pid && isConsoleBackend(commandLineOf(pid))) {
         console.error(`[GIGAMAIL] Backend on port ${API_PORT} (pid ${pid}) does not answer: replacing it`);
-        if (!(await stopBackend(pid))) console.error('[GIGAMAIL] Hung backend not stopped');
+        if (await stopBackend(pid)) startTimer.setBackend('replaced');
+        else console.error('[GIGAMAIL] Hung backend not stopped');
       } else if (pid) {
         console.error(`[GIGAMAIL] Port ${API_PORT} held by pid ${pid}, not a GigaMail backend: left alone`);
       }
@@ -718,6 +728,36 @@ function ensureMainWindow(then) {
   if (then) mainWindow.webContents.once('did-finish-load', () => setTimeout(then, 300));
 }
 
+/** The main window this start opens: its marks, then the line in
+ *  startup.log. Written once the window has painted and its page has
+ *  loaded, or after five seconds with the marks there are. A start that
+ *  opens only a request's window writes nothing. */
+let startupTimed = false;
+function timeFirstMainWindow() {
+  if (startupTimed || !mainAlive()) return;
+  startupTimed = true;
+  startTimer.mark('window_created');
+  let written = false;
+  const write = () => {
+    if (written) return;
+    written = true;
+    const line = startupTiming.formatLine({
+      at: Date.now(), version: app.getVersion(), platform: process.platform,
+      backend: startTimer.backend, marks: startTimer.marks,
+    });
+    console.log(`[GIGAMAIL] startup: ${line}`);
+    startupTiming.append(startupTiming.logFile(appPaths.dataRoot()), line);
+  };
+  const has = (name) => startTimer.marks.some((m) => m.name === name);
+  const step = (name) => () => {
+    startTimer.mark(name);
+    if (has('window_painted') && has('page_loaded')) write();
+  };
+  mainWindow.once('ready-to-show', step('window_painted'));
+  mainWindow.webContents.once('did-finish-load', step('page_loaded'));
+  setTimeout(write, 5000).unref?.();
+}
+
 function handleOpenUrl(url) {
   const req = OpenUrl.parse(url);
   if (!req) return;
@@ -848,6 +888,7 @@ ipcMain.on('open-approval-window', (_event, data) => {
 
 app.whenReady().then(async () => {
   if (SANDBOX_OFF) return;
+  startTimer.mark('app_ready');
   if (DEV_ICON && process.platform === 'darwin' && app.dock) {
     try { app.dock.setIcon(path.join(__dirname, '..', 'docs', 'brand', 'gigamail-logo-1024.png')); } catch {}
   }
@@ -901,13 +942,16 @@ app.whenReady().then(async () => {
   });
 
   await backendChosen;
+  startTimer.mark('backend_chosen');
   const backendReady = await waitForBackend();
+  startTimer.mark('backend_ready');
   if (!backendReady) console.error('[GIGAMAIL] Backend non raggiungibile entro 20s — apro comunque la finestra');
   startBridge();
   consoleReady = true;
   const url = pendingUrl; pendingUrl = '';
   if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) { handleOpenUrl(url); closeSplash(); }
   else ensureMainWindow(url ? () => handleOpenUrl(url) : undefined);
+  timeFirstMainWindow();   // no main window (a request's window only): nothing to time
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) ensureMainWindow();
