@@ -1599,6 +1599,17 @@ def cmd_watch_running(_args) -> int:
     return 1
 
 
+def cmd_watch_ensure(_args) -> int:
+    """One shot, run by the app when the user logs in to the computer:
+    start the watcher if one is due (rules or the archive are active, and
+    nobody pressed Stop) and none is running; restart one that runs old
+    code. The same decision the console's backend takes every minute."""
+    from gigamail.http_api import rules as rules_api
+    pid = rules_api.watch_autostart()
+    print(f"watcher started (pid {pid})" if pid else "no watcher to start")
+    return 0
+
+
 def cmd_watch(args) -> int:
     from gigamail.watcher import Watcher
     # Started by hand: an earlier Stop in the console no longer holds
@@ -2427,6 +2438,10 @@ def main(argv=None) -> int:
                          help="secondi tra un giro e l'altro (default 60)")
     p_watch.add_argument("--verbose", action="store_true")
     p_watch.set_defaults(fn=cmd_watch)
+
+    sub.add_parser("watch-ensure",
+                   help="start the watcher if one is due and none runs, then exit"
+                   ).set_defaults(fn=cmd_watch_ensure)
 
     sub.add_parser("watch-running",
                    help="esce 0 se un watcher e' gia' attivo").set_defaults(
