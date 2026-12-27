@@ -204,3 +204,10 @@ test('settings that cannot be written never stop the console from opening', () =
   const broken = { ...fs, mkdirSync: () => {}, writeFileSync: () => { throw new Error('EACCES'); } };
   assert.throws(() => ls.writeSettings(broken, tmp(), { enabled: true }), /EACCES/);
 });
+
+test('Start and Stop of the watcher take one press at a time', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'renderer_automations.js'), 'utf-8');
+  assert.match(page, /if \(btn\.disabled\) return;\s*btn\.disabled = true;\s*try \{ await run\(\); \} finally \{ btn\.disabled = false; \}/);
+  assert.match(page, /once\('btnWatchStart'/);
+  assert.match(page, /once\('btnWatchStop'/);
+});

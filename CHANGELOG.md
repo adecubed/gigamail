@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The audit trail says who started the watcher.** A watcher started
+  at login was recorded as started by the backend; it now reads "login
+  start". Start and Stop in Automations take one press at a time: a
+  double click recorded two stops.
 - **The watcher starts when you log in to the computer.** Until now it
   started only when the console was opened: a computer switched on in
   the morning answered nothing and archived nothing until someone
