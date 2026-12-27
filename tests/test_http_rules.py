@@ -361,7 +361,10 @@ def test_stop_and_the_guard_cannot_overlap(client, monkeypatch):
     monkeypatch.setenv("ADE_MAIL_DRYRUN", "1")
     monkeypatch.setenv("GIGAMAIL_CONSENT_BACKEND", "allow")
     assert client.post("/rules", json=BODY, headers=H).status_code == 200
-    rules_mod.store().kv_set("watch_pid", "4242")
+    # A watcher another process started moments ago: a pid in the store
+    # with nothing to say it is a watcher is no longer ended.
+    import time
+    rules_mod.store().kv_set_many({"watch_pid": "4242", rules_api.STARTED_AT_KEY: str(time.time())})
     monkeypatch.setattr(rules_api, "_pid_alive", lambda pid: pid == 4242)
     guard_result = []
 

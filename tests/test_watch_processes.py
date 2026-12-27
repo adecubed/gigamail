@@ -255,6 +255,73 @@ def test_a_second_watcher_leaves_at_once_when_one_is_alive(store, monkeypatch, t
     assert process_lock.is_held("watcher-alive") is True      # and now this one holds it
 
 
+# ── Stop and the restart after an update end the watcher, nobody else ─
+
+def _stop(monkeypatch):
+    ended = []
+    monkeypatch.setattr(rules_api, "_stop_watch_process", lambda pid: ended.append(pid))
+    monkeypatch.setattr(rules_api, "_who", lambda: "test", raising=False)
+    rules_api.watch_stop()
+    return ended
+
+
+def test_stop_does_not_end_a_stranger_that_got_a_dead_watcher_s_pid(store, monkeypatch):
+    """The watcher died long ago; its number is still in the store and now
+    belongs to another program, which is alive."""
+    stranger = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    try:
+        store.kv_set("watch_pid", str(stranger.pid))
+        assert _stop(monkeypatch) == []
+        assert stranger.poll() is None
+        assert store.kv_get(rules_api.USER_STOPPED_KEY, "0") == "1"      # the Stop still holds
+    finally:
+        _end(stranger)
+
+
+def test_stop_ends_the_watcher_that_holds_the_lock_whatever_the_store_says(store, monkeypatch, tmp_path):
+    live = _live_watcher(tmp_path)
+    try:
+        store.kv_set("watch_pid", "999999")
+        assert _stop(monkeypatch) == [live.pid]
+    finally:
+        _end(live)
+
+
+def test_stop_ends_a_watcher_from_before_the_lock_while_it_is_beating(store, monkeypatch):
+    """After an update the old watcher holds no lock, but it is writing
+    its heartbeat: that pid is the watcher's."""
+    monkeypatch.setattr(rules_api, "_watch_state", lambda: {
+        "running": True, "pid": 5150, "code_stamp": "old", "active_rules": 1, "archive_accounts": 1})
+    assert _stop(monkeypatch) == [5150]
+
+
+def test_stop_ends_one_that_another_process_started_moments_ago(store, monkeypatch):
+    store.kv_set_many({"watch_pid": str(os.getpid()), rules_api.STARTED_AT_KEY: str(time.time())})
+    assert _stop(monkeypatch) == [os.getpid()]
+
+
+def test_the_restart_on_new_code_ends_the_holder_of_the_lock(store, monkeypatch, tmp_path):
+    monkeypatch.setattr("gigamail.core.data_paths.app_root", lambda: tmp_path)
+    live = _live_watcher(tmp_path)
+    try:
+        started = []
+        monkeypatch.setattr(rules_api, "_watch_state", lambda: {
+            "running": True, "pid": 999999, "code_stamp": "old-code", "active_rules": 1, "archive_accounts": 1})
+        ended = []
+
+        def stop(pid):
+            ended.append(pid)
+            _end(live)
+
+        monkeypatch.setattr(rules_api, "_stop_watch_process", stop)
+        monkeypatch.setattr(subprocess, "Popen", lambda argv, **kw: started.append(argv) or _Proc())
+        assert rules_api.watch_autostart() == _Proc.pid
+        assert ended == [live.pid]
+        assert len(started) == 1
+    finally:
+        _end(live)
+
+
 # ── two processes, one watcher ───────────────────────────────────────
 
 class _Proc:

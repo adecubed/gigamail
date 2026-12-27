@@ -349,6 +349,24 @@ def _stop_left_behind() -> bool:
 WATCHER_ALIVE_LOCK = "watcher-alive"
 
 
+def _watcher_pid_to_end(st: dict) -> int:
+    """The pid to end when the watcher must go, or 0 when there is none
+    that can be named safely. A pid alone is not a watcher: a dead one
+    leaves its number in the store and the system gives it to another
+    program. In order:
+      - the holder of the lifetime lock, by what it wrote in the lock;
+      - a watcher that holds no lock (one from before the lock existed,
+        still running after an update) but is beating right now;
+      - one started moments ago, that has not taken the lock yet.
+    """
+    holder = process_lock.holder_pid(WATCHER_ALIVE_LOCK)
+    if holder:
+        return holder if holder != os.getpid() else 0
+    if st.get("running") and st.get("pid"):
+        return int(st["pid"])
+    return int(_still_starting() or 0)
+
+
 def _stop_live_watcher() -> bool:
     """Before a watcher is started: no other one may be alive. One that is
     stuck inside a tick has stopped beating and looks dead, and after the
@@ -439,12 +457,14 @@ def _watch_autostart_locked() -> Optional[int]:
         stamp = st.get("code_stamp") or ""
         if not stamp or stamp == code_stamp():
             return None
+        old = _watcher_pid_to_end(st)
         try:
-            _stop_watch_process(int(st["pid"]))
+            if old:
+                _stop_watch_process(old)
         except Exception as e:
-            policy.audit("watch", {"pid": st["pid"]}, "watch_restart_failed", detail=str(e)[:200])
+            policy.audit("watch", {"pid": old}, "watch_restart_failed", detail=str(e)[:200])
             return None
-        _forget_spawned(int(st["pid"]))
+        _forget_spawned(old)
         rules_mod.store().kv_set("watch_heartbeat", "0")
         reason = "code changed"
     elif _still_starting():
@@ -522,8 +542,10 @@ def watch_stop():
     with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
         rs = rules_mod.store()
         rs.kv_set(USER_STOPPED_KEY, "1")   # first: the guard reads it before it starts anything
-        pid = int(rs.kv_get("watch_pid", "0") or 0)
-        if pid and _pid_alive(pid):
+        # Not the number in the store as it is: only a pid that is the
+        # watcher's beyond doubt (_watcher_pid_to_end).
+        pid = _watcher_pid_to_end(_watch_state())
+        if pid:
             try:
                 _stop_watch_process(pid)
             except Exception as e:
