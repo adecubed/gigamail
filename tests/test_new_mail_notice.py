@@ -204,6 +204,33 @@ def test_a_rule_on_a_folder_hides_that_folder_s_mail_only(world):
     assert [m["subject"] for m in new(st, rs)] == ["Nella posta in arrivo"]
 
 
+def test_moving_a_rule_to_another_folder_does_not_move_its_old_requests(world):
+    # The rule read "Clienti" and made a request for its mail 42. Moved to
+    # "Fornitori", the old request hid the new mail 42 of that folder.
+    st, rs = world
+    rule = rs.create(account_id=1, trigger_kind="folder", trigger_values=["Clienti"],
+                     reply_style="", doc_paths=[], mode="semi", hello_verified_at=time.time())
+    rs.record(rule, 1, "42", "anna.bianchi@example.com", "pending", request_id="req_abc123")
+    with rs._conn() as conn:
+        conn.execute("UPDATE rules SET trigger_values=? WHERE rule_id=?", ('["Fornitori"]', rule))
+    rs.record(rule, 1, "42", "anna.bianchi@example.com", "sent", request_id="req_abc123")   # sent later
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, folder="Fornitori", uid="42", subject="Nuova, nella cartella di adesso")
+    arrive(st, folder="Clienti", uid="42", subject="Quella della richiesta")
+    assert [m["subject"] for m in new(st, rs)] == ["Nuova, nella cartella di adesso"]
+
+
+def test_a_request_recorded_before_folders_were_kept_goes_by_its_rule(world):
+    st, rs = world
+    rule = rs.create(account_id=1, trigger_kind="folder", trigger_values=["Clienti"],
+                     reply_style="", doc_paths=[], mode="semi", hello_verified_at=time.time())
+    rs.record(rule, 1, "42", "anna.bianchi@example.com", "pending", request_id="req_abc123")
+    with rs._conn() as conn:
+        conn.execute("UPDATE handled SET folder=NULL")
+    assert rs.has_request_for(1, "42", folder="Clienti") is True
+    assert rs.has_request_for(1, "42", folder="INBOX") is False
+
+
 # ── the choice and the watcher's place are kept apart ────────────────
 
 def test_switching_off_during_a_round_is_not_undone_by_the_round(world, monkeypatch):
