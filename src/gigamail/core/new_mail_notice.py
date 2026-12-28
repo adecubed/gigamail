@@ -25,12 +25,19 @@ opens the mail in the console. More than three get one summary.
 import hashlib
 import json
 import re
+import threading
 import time
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
 
 MODES = ("off", "all", "replied")
 KV_KEY = "new_mail_notice"
+# Where the watcher has read up to, one key per account and apart from the
+# choice above: the backend writes the choice, the watcher writes these.
+# Kept in one value, the watcher saved what it had read at the start of
+# its round and brought back a choice the user had changed in the meantime.
+CURSOR_PREFIX = "new_mail_cursor_"
+_choice_lock = threading.Lock()
 # One notification per mail up to this many in a round; a summary beyond.
 SINGLE_LIMIT = 3
 # How many rows of the archive are looked at per account in one round.
@@ -85,20 +92,41 @@ def set_mode(account_id: int, mode: str, rs=None, st=None,
     if mode not in MODES:
         raise ValueError(f"unknown mode: {mode}")
     rs = rs or _rules().store()
-    data = _load(rs)
     key = str(int(account_id))
-    if mode == "off":
-        data.pop(key, None)
-    else:
+    with _choice_lock:
+        data = _load(rs)
+        if mode == "off":
+            if key not in data:
+                return mode
+            data.pop(key, None)
+            rs.kv_set(KV_KEY, json.dumps(data))
+            return mode
         entry = data.get(key) if isinstance(data.get(key), dict) else None
         if not entry or entry.get("mode") not in ("all", "replied"):
             st = st or _archive().store()
-            entry = {"since": float(now if now is not None else time.time()),
-                     "cursor": st.last_id()}
+            entry = {"since": float(now if now is not None else time.time())}
+            # Ids only grow: raising the cursor to the newest mail leaves
+            # behind everything already in the mailbox.
+            rs.kv_raise(CURSOR_PREFIX + key, st.last_id())
+        entry.pop("cursor", None)
         entry["mode"] = mode
         data[key] = entry
-    rs.kv_set(KV_KEY, json.dumps(data))
+        rs.kv_set(KV_KEY, json.dumps(data))
     return mode
+
+
+def _cursor(rs, key: str, entry: Dict[str, Any]) -> int:
+    """Where the watcher is for this account. A choice saved before the
+    cursor had a key of its own carries it inside."""
+    try:
+        own = int(rs.kv_get(CURSOR_PREFIX + key, "") or 0)
+    except ValueError:
+        own = 0
+    try:
+        carried = int(entry.get("cursor") or 0)
+    except (TypeError, ValueError):
+        carried = 0
+    return max(own, carried)
 
 
 def _rules():
@@ -139,6 +167,7 @@ def _spam(account_id: int, row: Dict[str, Any], filters) -> bool:
 def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
     """The mails to notify now, oldest first, and the cursors moved past
     everything looked at: a mail is considered once, whatever the answer.
+    The choice is only read here, never written.
 
     Each item: account_id, account_name, sender, subject, provider_id,
     folder, source."""
@@ -149,7 +178,6 @@ def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
         accounts = core_accounts
     data = _load(rs)
     found: List[Dict[str, Any]] = []
-    changed = False
     for key, entry in list(data.items()):
         mode = (entry or {}).get("mode")
         if mode not in ("all", "replied") or not str(key).isdigit():
@@ -157,16 +185,12 @@ def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
         account_id = int(key)
         account = accounts.get_account_by_id(account_id)
         if not account:
-            data.pop(key, None)      # the account was deleted
-            changed = True
-            continue
-        cursor = int(entry.get("cursor") or 0)
+            continue                 # the account was deleted
         since = float(entry.get("since") or 0)
-        rows = st.arrived_after(account_id, cursor, top=BATCH)
+        rows = st.arrived_after(account_id, _cursor(rs, key, entry), top=BATCH)
         if not rows:
             continue
-        entry["cursor"] = max(int(r["id"]) for r in rows)
-        changed = True
+        rs.kv_raise(CURSOR_PREFIX + key, max(int(r["id"]) for r in rows))
         own = _own_addresses(account)
         try:
             from gigamail.core import spam_filters
@@ -183,7 +207,10 @@ def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
                 continue
             if _spam(account_id, row, filters):
                 continue
-            if rs.has_request_for(account_id, str(row.get("provider_id") or "")):
+            # An IMAP number is the mail's only inside its folder.
+            in_folder = (row.get("folder") or "") if row.get("source") == "imap" else ""
+            if rs.has_request_for(account_id, str(row.get("provider_id") or ""),
+                                  folder=in_folder):
                 continue                    # a rule's request says it already
             if mode == "replied" and not (
                     st.wrote_to(account_id, own, sender) or rs.ever_replied_to(sender, account_id)):
@@ -197,8 +224,6 @@ def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
                 "folder": row.get("folder") or "",
                 "source": row.get("source") or "",
             })
-    if changed:
-        rs.kv_set(KV_KEY, json.dumps(data))
     return found
 
 

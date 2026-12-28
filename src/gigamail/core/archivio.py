@@ -762,11 +762,18 @@ class ArchiveStore:
         like = f"%{addr}%"
         marks = ",".join("?" for _ in own)
         with self._conn() as conn:
-            row = conn.execute(
-                f"SELECT 1 FROM messages WHERE account_id=? AND lower(from_addr) IN ({marks})"
-                " AND (lower(to_addrs) LIKE ? OR lower(cc_addrs) LIKE ?) LIMIT 1",
-                (int(account_id), *own, like, like)).fetchone()
-        return row is not None
+            rows = conn.execute(
+                f"SELECT to_addrs, cc_addrs FROM messages WHERE account_id=?"
+                f" AND lower(from_addr) IN ({marks})"
+                " AND (lower(to_addrs) LIKE ? OR lower(cc_addrs) LIKE ?)",
+                (int(account_id), *own, like, like))
+            # LIKE only narrows: "anna@example.com" is inside
+            # "joanna@example.com". The whole address has to be there.
+            for row in rows:
+                listed = f"{row['to_addrs'] or ''},{row['cc_addrs'] or ''}".lower()
+                if addr in {a.strip() for a in listed.split(",")}:
+                    return True
+        return False
 
     def with_address(self, account_id: int, address: str,
                      since_ts: float = 0.0, top: int = 50) -> List[Dict[str, Any]]:

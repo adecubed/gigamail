@@ -173,11 +173,86 @@ def test_a_mail_a_rule_looked_at_and_skipped_is_still_announced(world):
     assert [m["subject"] for m in new(st, rs)] == ["Fuori orario"]
 
 
-def test_a_deleted_account_is_forgotten(world):
+def test_a_deleted_account_announces_nothing(world):
     st, rs = world
     new_mail_notice.set_mode(9, "all", rs=rs, st=st)
+    arrive(st, account_id=9, uid="17")
     assert new(st, rs) == []
+
+
+def test_a_request_for_the_same_number_in_another_folder_does_not_hide_a_mail(world):
+    # IMAP numbers start again in every folder: a rule on the inbox made a
+    # request for its mail 42, and mail 42 of "Clienti" was never announced.
+    st, rs = world
+    rule = rs.create(account_id=1, trigger_kind="senders", trigger_values=["anna.bianchi@example.com"],
+                     reply_style="", doc_paths=[], mode="semi", hello_verified_at=time.time())
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, folder="INBOX", uid="42", subject="Nella posta in arrivo")
+    arrive(st, folder="Clienti", uid="42", subject="Un'altra mail")
+    rs.record(rule, 1, "42", "anna.bianchi@example.com", "pending", request_id="req_abc123")
+    assert [m["subject"] for m in new(st, rs)] == ["Un'altra mail"]
+
+
+def test_a_rule_on_a_folder_hides_that_folder_s_mail_only(world):
+    st, rs = world
+    rule = rs.create(account_id=1, trigger_kind="folder", trigger_values=["Clienti"],
+                     reply_style="", doc_paths=[], mode="semi", hello_verified_at=time.time())
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, folder="INBOX", uid="42", subject="Nella posta in arrivo")
+    arrive(st, folder="Clienti", uid="42", subject="Con la richiesta")
+    rs.record(rule, 1, "42", "anna.bianchi@example.com", "pending", request_id="req_abc123")
+    assert [m["subject"] for m in new(st, rs)] == ["Nella posta in arrivo"]
+
+
+# ── the choice and the watcher's place are kept apart ────────────────
+
+def test_switching_off_during_a_round_is_not_undone_by_the_round(world, monkeypatch):
+    # The watcher read the choice, the user switched the account off, the
+    # watcher saved what it had read: the account was on again.
+    st, rs = world
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, uid="30")
+    real = st.arrived_after
+
+    def while_the_round_runs(*a, **kw):
+        new_mail_notice.set_mode(1, "off", rs=rs, st=st)
+        return real(*a, **kw)
+    monkeypatch.setattr(st, "arrived_after", while_the_round_runs)
+    new(st, rs)
     assert new_mail_notice.modes(rs) == {}
+
+
+def test_changing_the_mode_during_a_round_is_kept(world, monkeypatch):
+    st, rs = world
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, uid="31")
+    real = st.arrived_after
+
+    def while_the_round_runs(*a, **kw):
+        new_mail_notice.set_mode(1, "replied", rs=rs, st=st)
+        return real(*a, **kw)
+    monkeypatch.setattr(st, "arrived_after", while_the_round_runs)
+    new(st, rs)
+    assert new_mail_notice.modes(rs) == {1: "replied"}
+
+
+def test_the_watcher_s_place_never_goes_back(world):
+    st, rs = world
+    rs.kv_raise("new_mail_cursor_1", 40)
+    rs.kv_raise("new_mail_cursor_1", 12)
+    assert rs.kv_get("new_mail_cursor_1") == "40"
+
+
+def test_a_choice_saved_with_its_place_inside_still_works(world):
+    # how the first version kept it: {"mode", "since", "cursor"} in one value
+    import json
+    st, rs = world
+    arrive(st, uid="32", subject="Già lì")
+    rs.kv_set(new_mail_notice.KV_KEY, json.dumps(
+        {"1": {"mode": "all", "since": time.time() - 60, "cursor": st.last_id()}}))
+    arrive(st, uid="33", subject="Nuova")
+    assert [m["subject"] for m in new(st, rs)] == ["Nuova"]
+    assert new(st, rs) == []
 
 
 # ── only people the user has written to ──────────────────────────────
@@ -190,6 +265,17 @@ def test_only_people_written_to_before(world):
     arrive(st, uid="21", sender="Anna Bianchi <anna.bianchi@example.com>", subject="Da Anna")
     arrive(st, uid="22", sender="Newsletter <news@example.com>", subject="Novità")
     assert [m["subject"] for m in new(st, rs)] == ["Da Anna"]
+
+
+def test_an_address_that_contains_another_is_not_that_address(world):
+    # written to joanna@…: mail from anna@… was announced as "someone I wrote to"
+    st, rs = world
+    arrive(st, folder="Sent Items", uid="25", sender=f"Mario Rossi <{ME}>",
+           to="joanna@example.com, luca.verdi@example.com", subject="Ciao")
+    new_mail_notice.set_mode(1, "replied", rs=rs, st=st)
+    arrive(st, uid="26", sender="Anna <anna@example.com>", subject="Da Anna")
+    arrive(st, uid="27", sender="Luca Verdi <luca.verdi@example.com>", subject="Da Luca")
+    assert [m["subject"] for m in new(st, rs)] == ["Da Luca"]
 
 
 def test_someone_who_only_wrote_to_the_user_does_not_count_as_written_to(world):

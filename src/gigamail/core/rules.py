@@ -492,6 +492,15 @@ class RuleStore:
             conn.execute("INSERT OR REPLACE INTO kv (key, value) VALUES (?,?)",
                          (key, str(value)))
 
+    def kv_raise(self, key: str, value: int) -> None:
+        """Set a number, never lowering it, in one statement: two processes
+        moving the same mark forward cannot take it back."""
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO kv (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE"
+                " SET value = CAST(MAX(CAST(kv.value AS INTEGER), CAST(excluded.value AS INTEGER)) AS TEXT)",
+                (key, str(int(value))))
+
     def kv_set_many(self, values: Dict[str, str]) -> None:
         """Several keys in one transaction: one commit, not one per key."""
         with self._conn() as conn:
@@ -564,17 +573,38 @@ class RuleStore:
                 (rule_id, lo, hi)).fetchone()
         return int(row["n"]) if row else 0
 
-    def has_request_for(self, account_id: int, message_id: str) -> bool:
+    def has_request_for(self, account_id: int, message_id: str,
+                        folder: str = "") -> bool:
         """Did a rule turn this mail into a request to approve, or answer
-        it? Such a mail already has its own notification."""
+        it? Such a mail already has its own notification.
+
+        `folder` is for IMAP, where a mail's number is its own only inside
+        its folder: number 42 of the inbox and number 42 of another folder
+        are two mails. The rule says which folder it reads; a row with no
+        rule behind it (a reply asked from an alert) is about the inbox."""
         if not message_id:
             return False
         with self._conn() as conn:
-            row = conn.execute(
-                "SELECT 1 FROM handled WHERE account_id=? AND message_id=?"
-                " AND (status='sent' OR COALESCE(request_id, '') <> '') LIMIT 1",
-                (int(account_id), str(message_id))).fetchone()
-        return row is not None
+            rows = conn.execute(
+                "SELECT h.rule_id, r.trigger_kind, r.trigger_values FROM handled h"
+                " LEFT JOIN rules r ON r.rule_id = h.rule_id"
+                " WHERE h.account_id=? AND h.message_id=?"
+                " AND (h.status='sent' OR COALESCE(h.request_id, '') <> '')",
+                (int(account_id), str(message_id))).fetchall()
+        if not folder:
+            return bool(rows)
+        wanted = folder.strip().casefold()
+        for row in rows:
+            read = "inbox"
+            if row["trigger_kind"] == "folder":
+                try:
+                    values = json.loads(row["trigger_values"] or "[]")
+                except ValueError:
+                    values = []
+                read = str(values[0]) if values else "inbox"
+            if read.strip().casefold() == wanted:
+                return True
+        return False
 
     def ever_replied_to(self, sender: str, account_id: int) -> bool:
         """Il mittente ha gia' ricevuto una risposta approvata (da qualunque

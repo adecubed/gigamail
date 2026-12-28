@@ -50,6 +50,8 @@
     let state;
     try { state = await api('/watch/new-mail'); } catch (_) { return; }   // an older backend
     if (!state || !Array.isArray(state.accounts) || !state.accounts.length) return;
+    // Called again on every refresh: not while the user is choosing.
+    if (rows.contains(document.activeElement)) return;
     $('watchNewMailTitle').textContent = T(
       'Avvisami quando arriva una mail (anche a GigaMail chiuso)',
       'Tell me when mail arrives (also with GigaMail closed)',
@@ -818,6 +820,7 @@
 
   async function refreshAll() {
     await Promise.all([refreshPending(), refreshRules(), refreshWatch(), refreshNotify(), fillAccounts(),
+      loadNewMailNotice(),   // an account added since: its row has to appear
       window.SpamFilterUI ? window.SpamFilterUI.refreshList() : null]);
   }
 
