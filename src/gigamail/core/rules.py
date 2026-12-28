@@ -564,6 +564,18 @@ class RuleStore:
                 (rule_id, lo, hi)).fetchone()
         return int(row["n"]) if row else 0
 
+    def has_request_for(self, account_id: int, message_id: str) -> bool:
+        """Did a rule turn this mail into a request to approve, or answer
+        it? Such a mail already has its own notification."""
+        if not message_id:
+            return False
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM handled WHERE account_id=? AND message_id=?"
+                " AND (status='sent' OR COALESCE(request_id, '') <> '') LIMIT 1",
+                (int(account_id), str(message_id))).fetchone()
+        return row is not None
+
     def ever_replied_to(self, sender: str, account_id: int) -> bool:
         """Il mittente ha gia' ricevuto una risposta approvata (da qualunque
         regola di questo account)? Serve a first_contact: il primo messaggio

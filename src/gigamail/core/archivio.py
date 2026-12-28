@@ -732,6 +732,42 @@ class ArchiveStore:
     def raw(self, riga: Dict[str, Any]) -> bytes:
         return gzip.decompress(Path(riga["raw_path"]).read_bytes())
 
+    def last_id(self) -> int:
+        """The id of the last message archived, 0 when there is none."""
+        with self._conn() as conn:
+            row = conn.execute("SELECT COALESCE(MAX(id), 0) FROM messages").fetchone()
+        return int(row[0] or 0)
+
+    def arrived_after(self, account_id: int, after_id: int,
+                      top: int = 200) -> List[Dict[str, Any]]:
+        """What was archived for an account after a given message id, in
+        the order it was archived: for whoever follows the archive as it
+        grows (new_mail_notice)."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT id, provider_id, folder, subject, from_name, from_addr,"
+                " date_ts, source, body_text FROM messages"
+                " WHERE account_id=? AND id>? ORDER BY id LIMIT ?",
+                (int(account_id), int(after_id), int(top))).fetchall()
+        return [dict(r) for r in rows]
+
+    def wrote_to(self, account_id: int, own_addresses, address: str) -> bool:
+        """Has the user of this account ever written to this address? By
+        the mail in the archive sent from one of the account's own
+        addresses, with that address among the recipients."""
+        addr = (address or "").strip().lower()
+        own = [str(a).strip().lower() for a in (own_addresses or []) if str(a).strip()]
+        if "@" not in addr or not own:
+            return False
+        like = f"%{addr}%"
+        marks = ",".join("?" for _ in own)
+        with self._conn() as conn:
+            row = conn.execute(
+                f"SELECT 1 FROM messages WHERE account_id=? AND lower(from_addr) IN ({marks})"
+                " AND (lower(to_addrs) LIKE ? OR lower(cc_addrs) LIKE ?) LIMIT 1",
+                (int(account_id), *own, like, like)).fetchone()
+        return row is not None
+
     def with_address(self, account_id: int, address: str,
                      since_ts: float = 0.0, top: int = 50) -> List[Dict[str, Any]]:
         """Mail exchanged with an address, in and out, newest first."""

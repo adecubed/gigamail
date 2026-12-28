@@ -235,6 +235,39 @@ def _pid_alive(pid: int) -> bool:
     from gigamail.watcher import pid_alive
     return pid_alive(pid)
 
+class NewMailNotice(BaseModel):
+    account_id: int
+    mode: str            # off | all | replied
+
+
+@router.get("/watch/new-mail")
+def watch_new_mail():
+    """What the watcher notifies when mail arrives, per account, and
+    whether the watcher is running: the console's own "new mail" notice
+    leaves an account to the watcher only while the watcher is there."""
+    from gigamail.core import accounts as core_accounts
+    from gigamail.core import new_mail_notice
+    chosen = new_mail_notice.modes()
+    listed = [{"id": a["id"], "name": a.get("name") or "", "email": a.get("email") or "",
+               "mode": chosen.get(int(a["id"]), "off")}
+              for a in core_accounts.get_accounts() if a.get("type") != "demo"]
+    return {"accounts": listed, "watcher_running": bool(_watch_state().get("running"))}
+
+
+@router.post("/watch/new-mail")
+def watch_new_mail_set(body: NewMailNotice):
+    from gigamail.core import accounts as core_accounts
+    from gigamail.core import new_mail_notice
+    if body.mode not in new_mail_notice.MODES:
+        raise HTTPException(400, f"unknown mode: {body.mode}")
+    if not core_accounts.get_account_by_id(body.account_id):
+        raise HTTPException(404, "account not found")
+    new_mail_notice.set_mode(body.account_id, body.mode)
+    policy.audit("watch", {"account_id": body.account_id}, "new_mail_notice",
+                 detail=f"{body.mode} ({_who()})")
+    return watch_new_mail()
+
+
 @router.get("/watch/status")
 def watch_status():
     from gigamail.core import archive_health

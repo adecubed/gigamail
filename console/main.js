@@ -18,6 +18,7 @@ const unreadWatch = require('./unread_watch');
 const backendWait = require('./backend_wait');
 const loginStart = require('./login_start');
 const watcherLock = require('./watcher_lock');
+const newMailCover = require('./new_mail_cover');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -223,6 +224,10 @@ async function checkNewMail() {
   try {
     const accounts = await apiGet('/accounts');
     if (!Array.isArray(accounts)) return;
+    // Accounts the watcher announces: the console stays quiet for those
+    // (new_mail_cover.js).
+    let covered = new Set();
+    try { covered = newMailCover.coveredByWatcher(await apiGet('/watch/new-mail')); } catch (_) { /* announce all */ }
     for (const acc of accounts) {
       const aid = acc.id;
       try {
@@ -231,7 +236,7 @@ async function checkNewMail() {
         const { count, fresh: newCount } = unreadWatch.step(lastUnreadCounts[aid], data);
 
         if (newCount > 0) {
-          showMailNotification(acc.name || acc.email || `Account ${aid}`, newCount);
+          if (!covered.has(Number(aid))) showMailNotification(acc.name || acc.email || `Account ${aid}`, newCount);
           try {
             const mails = await apiGet(`/mail?top=${newCount + 5}&skip=0&account_id=${aid}`);
             const newMails = Array.isArray(mails) ? mails.filter(m => !m.isRead) : [];

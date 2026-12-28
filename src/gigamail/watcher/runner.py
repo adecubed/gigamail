@@ -135,8 +135,25 @@ class Watcher:
         # spostamenti di questo giro compresi.
         stats["salvate"] = self.archivia_posta()
         self.heartbeat()
+        self.new_mail_notices()
         self.archive_sync_alerts()
         return stats
+
+    def new_mail_notices(self) -> int:
+        """Tell the user about the mail that just reached the archive, for
+        the accounts they chose (core/new_mail_notice.py). After the rules
+        and the archive in the tick: a mail a rule answered is known by
+        then, and the archive holds what arrived. A failure does not stop
+        the tick."""
+        from gigamail.core import new_mail_notice
+        try:
+            n = new_mail_notice.run()
+        except Exception as e:
+            _log(f"new mail notices: {type(e).__name__}: {e}", self.verbose)
+            return 0
+        if n:
+            _log(f"new mail notices: {n} shown", self.verbose)
+        return n
 
     def archive_sync_alerts(self) -> int:
         """Tell the user when an account stops syncing, and when it is

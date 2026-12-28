@@ -39,6 +39,47 @@
     console.log('[automations]', msg);
   }
 
+  // ------------------------------------------------- new mail notices
+  // Per account: what the watcher announces when mail arrives. The
+  // watcher is the one that is always there, so this works with the
+  // console closed too.
+  async function loadNewMailNotice() {
+    const box = $('watchNewMail');
+    const rows = $('watchNewMailRows');
+    if (!box || !rows) return;
+    let state;
+    try { state = await api('/watch/new-mail'); } catch (_) { return; }   // an older backend
+    if (!state || !Array.isArray(state.accounts) || !state.accounts.length) return;
+    $('watchNewMailTitle').textContent = T(
+      'Avvisami quando arriva una mail (anche a GigaMail chiuso)',
+      'Tell me when mail arrives (also with GigaMail closed)',
+      '新邮件到达时通知我（GigaMail 关闭时也通知）');
+    const options = [
+      ['off', T('No', 'No', '否')],
+      ['all', T('Tutte le mail, tranne lo spam', 'All mail, except spam', '所有邮件（垃圾邮件除外）')],
+      ['replied', T('Solo da chi ho già scritto', 'Only from people I have written to', '仅限我写过信的人')],
+    ];
+    rows.innerHTML = state.accounts.map(a => `
+      <label class="hint" style="display:flex;align-items:center;gap:8px;margin-top:6px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a.name || a.email || String(a.id))}</span>
+        <select data-new-mail-account="${esc(String(a.id))}">
+          ${options.map(([value, label]) => `<option value="${value}"${a.mode === value ? ' selected' : ''}>${esc(label)}</option>`).join('')}
+        </select>
+      </label>`).join('');
+    rows.querySelectorAll('select[data-new-mail-account]').forEach((select) => {
+      select.addEventListener('change', async () => {
+        const account_id = Number(select.dataset.newMailAccount);
+        const before = (state.accounts.find(a => Number(a.id) === account_id) || {}).mode || 'off';
+        try {
+          state = await api('/watch/new-mail', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ account_id, mode: select.value }) });
+        } catch (e) { select.value = before; toast(e.message, 'error'); }
+      });
+    });
+    box.style.display = 'block';
+  }
+
   // ------------------------------------------------- watcher at login
   // The switch next to the watcher, and, once, the notice that it is on:
   // the app adds itself to what the computer starts, and says so.
@@ -815,6 +856,7 @@
     $('ruleTriggerKind')?.addEventListener('change', onTriggerKindChange);
     $('ruleMode')?.addEventListener('change', onModeChange);
     bindLoginStart();
+    loadNewMailNotice();
     // One request per press: a second click while the first is still on
     // its way stopped the watcher twice (two lines in the audit trail).
     const once = (id, run) => $(id)?.addEventListener('click', async (event) => {

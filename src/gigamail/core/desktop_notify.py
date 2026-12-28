@@ -352,6 +352,10 @@ def _toast_tag(actions: Optional[List[Tuple[str, str]]]) -> str:
         m = re.search(r"(req_[0-9A-Za-z]+)", url)
         if m:
             return m.group(1)[:64]
+        # A new-mail notice: one toast per mail.
+        if url.startswith("gigamail://mail/"):
+            from . import new_mail_notice
+            return new_mail_notice.toast_tag(url)
         # The summary of a busy tick: a newer one replaces the older.
         if url == PENDING_URL:
             return "pending"

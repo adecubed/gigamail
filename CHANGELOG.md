@@ -29,6 +29,18 @@
   the notification counted them all once more. A check that gets no
   count now changes nothing, and only mail that really arrived is
   announced.
+- **The watcher tells you when mail arrives, also with GigaMail
+  closed.** Until now "new mail" was announced by the console, and only
+  while it was open. In Automations, in the watcher's card, each
+  account can now be set to: no notice (the default), all mail except
+  spam, or only mail from people you have written to. The notification
+  says who wrote and the subject, and its button opens that mail; more
+  than three in the same minute become one summary. Not announced:
+  junk, bin, sent and drafts, mail a spam filter matches, mail a rule
+  already turned into a request to approve (that has its own
+  notification), and what was already in the mailbox when you switched
+  the account on. For an account the watcher announces, the console
+  does not announce the same mail a second time.
 - **The audit trail says who started the watcher.** A watcher started
   at login was recorded as started by the backend; it now reads "login
   start". Start and Stop in Automations take one press at a time: a
