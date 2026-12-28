@@ -98,7 +98,7 @@ def world(tmp_path, monkeypatch, appointments_on):
         # the appointment reader asks for JSON, the drafts for prose
         return ACCEPTED if "riguarda un APPUNTAMENTO" in prompt else w["draft"]
     monkeypatch.setattr(agent_bridge, "run", run)
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: [])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: [])
     monkeypatch.setattr(video_call, "_cc", lambda aid: [])
     monkeypatch.setattr(video_call, "_firma", lambda aid: "Sales office")
     monkeypatch.setattr(video_call.telegram_channel, "channel", lambda: None)

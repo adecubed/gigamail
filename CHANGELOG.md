@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fix: a reply asked from an alert could answer an encrypted mail in
+  clear.** A reply you ask for from the "client replied" alert, from
+  Telegram or from the new-mail notification is sent as a new mail to
+  the sender, and that path did not carry the encryption: the answer to
+  an OpenPGP mail was prepared in clear. It is now sent encrypted, or
+  not at all, as a rule's reply is.
+- **Fix: those replies put in copy people who had nothing to do with
+  the mail.** They took the copies of every rule of the account, paused
+  rules and rules on other folders included. Only the active rules the
+  mail belongs to count now.
 - **GigaMail uses less memory when its window is closed.** The engine
   behind the console (about 130 MB) used to stay running after you
   closed the window. It now stops with it: a send or an approval in

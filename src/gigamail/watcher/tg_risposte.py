@@ -216,9 +216,36 @@ def _doc_paths(account_id: int) -> List[str]:
     return percorsi
 
 
-def _cc(account_id: int) -> List[str]:
-    from gigamail.core import video_call
-    return video_call._cc(account_id)
+def _cc(account_id: int, folder: Optional[str] = None,
+        message: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Who goes in copy. With no mail named (the confirmation of an
+    appointment): the copies of the account's rules, as before.
+
+    For a reply to one mail: only the copies of the rules that are active
+    and that this mail belongs to (the rule reads its folder, and the mail
+    is one the rule answers). A reply asked from a new-mail notice took
+    the copies of every rule of the account, paused ones and rules on
+    other folders included: people who had nothing to do with that mail."""
+    if message is None:
+        from gigamail.core import video_call
+        return video_call._cc(account_id)
+    from . import ingestion
+    wanted = str(folder or "inbox").strip().casefold()
+    seen: List[str] = []
+    for rule in rules_mod.store().active():
+        if int(rule.get("account_id") or 0) != int(account_id):
+            continue
+        try:
+            if str(ingestion.folder_of(rule)).strip().casefold() != wanted:
+                continue
+            if not ingestion.matches(rule, message):
+                continue
+        except Exception:
+            continue
+        for address in rule.get("cc") or []:
+            if address and address.lower() not in (v.lower() for v in seen):
+                seen.append(address)
+    return seen
 
 
 def rispondi(w, tg, chiave: str, istruzione: str,
@@ -252,7 +279,10 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     # One reply per mail: a confirmation drafted by the watcher or the
     # link mail from the video-call path may already be waiting. A second
     # draft for the same mail is how two confirmations got sent.
-    other = reply_guard.existing_reply(ctx["message_id"])
+    nostro = accounts.get_account_by_id(aid) or {}
+    # An IMAP number is a mail's own only inside its folder and its account.
+    in_folder = ctx["folder"] if nostro.get("type") == "imap" else ""
+    other = reply_guard.existing_reply(ctx["message_id"], account_id=aid, folder=in_folder)
     if other and other["state"] == reply_guard.PENDING:
         rid = other["request_id"]
         _say(tg, "Una risposta a questa mail e' gia' in attesa di approvazione "
@@ -291,21 +321,31 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     oggetto = " ".join(ctx["subject"].split())
     if not oggetto.lower().startswith("re:"):
         oggetto = f"Re: {oggetto}"
-    cc = _cc(aid)
+    cc = _cc(aid, folder=ctx["folder"], message=messaggio)
     corpo = signature.apply(aid, corpo)
     args = {"to": ctx["mittente"], "subject": oggetto, "body": corpo,
-            "account_id": aid, "cc": cc, "message_id": ctx["message_id"]}
-    nostro = accounts.get_account_by_id(aid) or {}
+            "account_id": aid, "cc": cc, "message_id": ctx["message_id"],
+            "folder": ctx["folder"]}
+    # A reply to a mail that arrived encrypted leaves encrypted, or not at
+    # all, as a rule's reply does (mail_router.reply_message). This request
+    # names its recipient, so it is sent as a new mail: the flag goes with
+    # it, or the answer to a secret would leave in clear.
+    encrypted = bool((messaggio.get("encryption") or {}).get("decrypted"))
+    if encrypted:
+        args["encrypt"] = True
     preview = {"from": nostro.get("email"), "to": ctx["mittente"], "cc": cc,
                "bcc": [], **policy.describe_recipients(ctx["mittente"], cc, None),
                "subject": oggetto, "body": corpo}
+    if encrypted:
+        preview["encrypted"] = True
     rid = policy.store().create("reply_mail", args, preview, ttl=_TTL_SECONDI)
     policy.audit("reply_mail", {"to": ctx["mittente"], "account_id": aid},
                  "approval_requested", detail="telegram")
     rs = rules_mod.store()
     rs.record(RULE_ID, aid, ctx["message_id"], ctx["mittente"],
-              "awaiting_approval", "", rid)
-    rs.kv_set(_KV_REQ + rid, json.dumps({"chiave": chiave, "istruzione": istruzione},
+              "awaiting_approval", "", rid, folder=ctx["folder"])
+    rs.kv_set(_KV_REQ + rid, json.dumps({"chiave": chiave, "istruzione": istruzione,
+                                         "auto": bool(auto and not istruzione)},
                                         ensure_ascii=False))
     from .telegram import approve_allowed
     chi = ctx.get("nome") or ctx["mittente"]
@@ -334,8 +374,11 @@ def rifai(w, tg, rid: str, feedback: str) -> bool:
     if rec and rec["status"] == policy.PENDING and not rec["expired"]:
         policy.store().reject(rid, by=f"telegram:{tg.chat_id}")
     precedente = ((rec or {}).get("args") or {}).get("body")
-    rispondi(w, tg, dato["chiave"], dato["istruzione"],
-             previous_body=precedente, feedback=feedback)
+    # A draft asked with no instruction is redone the same way: without
+    # this the old draft was rejected and no new one was written.
+    rispondi(w, tg, dato["chiave"], dato.get("istruzione") or "",
+             previous_body=precedente, feedback=feedback,
+             auto=bool(dato.get("auto")))
     return True
 
 

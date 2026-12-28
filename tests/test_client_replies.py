@@ -15,6 +15,7 @@ from gigamail.core import rules as rules_mod
 from gigamail.watcher import tg_risposte
 
 CHAT = 123456789
+REAL_CC = tg_risposte._cc          # the fixture below replaces it
 
 MAIL = {"id": "4100", "subject": "Re: Trilocale in Via Roma 10",
         "from": {"emailAddress": {"address": "anna.verdi@example.com",
@@ -62,7 +63,7 @@ def world(tmp_path, monkeypatch):
                         lambda **kw: dict(MAIL) if str(kw.get("message_id")) == "4100" else {})
     monkeypatch.setattr(agent_bridge, "run",
                         lambda prompt, **kw: w["prompts"].append(prompt) or w["draft"])
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: ["office@example.com"])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: ["office@example.com"])
     monkeypatch.setattr(desktop_notify, "notify",
                         lambda title, body, **kw: w["toasts"].append(
                             {"body": body, "actions": kw.get("actions")}) or True)
@@ -144,6 +145,92 @@ def test_a_reply_is_read_again_from_the_folder_of_the_mail(world, monkeypatch):
     assert tg_risposte.rispondi(None, world["tg"], key, "ok")
     assert asked == ["Clienti"]
     assert tg_risposte.contesto(tg_risposte.register_context(2, MAIL))["folder"] == "INBOX"
+
+
+def test_a_draft_with_no_instruction_can_be_edited(world):
+    # Draft, then Edit with a note: the old draft was rejected and no new
+    # one was written, because "no instruction" was not remembered.
+    key = tg_risposte.register_context(2, MAIL)
+    old = tg_risposte.rispondi(None, world["tg"], key, "", auto=True)
+    assert old and policy.store().revoke(old, by="cli:test edit") is not None
+    assert tg_risposte.queue_desktop_edit(old, "più breve")
+    assert tg_risposte.process_desktop_queue(None, None) == 1
+    new = [r["request_id"] for r in _requests() if r["request_id"] != old]
+    assert len(new) == 1
+    assert tg_risposte.AUTO_REPLY_STYLE in world["prompts"][-1]
+
+
+def test_a_reply_to_an_encrypted_mail_is_asked_encrypted(world, monkeypatch):
+    # The answer to a mail that arrived encrypted was prepared in clear.
+    monkeypatch.setattr(mail_router, "get_message",
+                        lambda **kw: dict(MAIL, encryption={"decrypted": True}))
+    key = tg_risposte.register_context(2, MAIL)
+    rec = policy.store().get(tg_risposte.rispondi(None, world["tg"], key, "ok"))
+    assert rec["args"]["encrypt"] is True and rec["preview"]["encrypted"] is True
+
+    sent = {}
+    monkeypatch.setattr(mail_router, "send_message", lambda **kw: sent.update(kw) or {"success": True})
+    from gigamail import server
+    monkeypatch.setattr(server, "_approved_mail_account", lambda a: 2)
+    server._exec_reply_mail(rec["args"])
+    assert sent["encrypt"] is True and sent["to"] == "anna.verdi@example.com"
+
+
+def test_a_reply_to_a_mail_in_clear_is_not_asked_encrypted(world, monkeypatch):
+    key = tg_risposte.register_context(2, MAIL)
+    rec = policy.store().get(tg_risposte.rispondi(None, world["tg"], key, "ok"))
+    assert "encrypt" not in rec["args"]
+    sent = {}
+    monkeypatch.setattr(mail_router, "send_message", lambda **kw: sent.update(kw) or {"success": True})
+    from gigamail import server
+    monkeypatch.setattr(server, "_approved_mail_account", lambda a: 2)
+    server._exec_reply_mail(rec["args"])
+    assert sent["encrypt"] is False
+
+
+def _rule(folder=None, senders=None, cc=None, account_id=2):
+    kind, values = ("folder", [folder]) if folder else ("senders", senders)
+    return rules_mod.store().create(
+        account_id=account_id, trigger_kind=kind, trigger_values=values, reply_style="",
+        doc_paths=[], mode="semi", hello_verified_at=1.0, cc=cc)
+
+
+def test_only_the_rules_this_mail_belongs_to_put_people_in_copy(world):
+    # A reply asked from a new-mail notice took the copies of every rule
+    # of the account: paused ones, other folders, other senders.
+    rs = rules_mod.store()
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    _rule(senders=["luca.neri@example.com"], cc=["altri@example.com"])
+    _rule(folder="Fornitori", cc=["acquisti@example.com"])
+    paused = _rule(senders=["anna.verdi@example.com"], cc=["vecchio@example.com"])
+    rs.pause(paused, "test")
+    _rule(senders=["anna.verdi@example.com"], cc=["altra-casella@example.com"], account_id=3)
+    assert REAL_CC(2, folder="INBOX", message=MAIL) == ["ufficio@example.com"]
+    assert REAL_CC(2, folder="Clienti", message=MAIL) == []
+
+
+def test_a_draft_for_the_same_number_elsewhere_does_not_block_a_reply(world):
+    # A draft waiting for Clienti/42 blocked the reply to INBOX/42, even
+    # on another account: the guard went by the number alone.
+    from gigamail.core import reply_guard
+    rs = rules_mod.store()
+    rid = policy.store().create("reply_mail", {"message_id": "42", "body": "x", "account_id": 2,
+                                               "folder": "Clienti"}, {}, ttl=600)
+    rs.record(tg_risposte.RULE_ID, 2, "42", "anna.verdi@example.com", "awaiting_approval", "", rid,
+              folder="Clienti")
+    assert reply_guard.existing_reply("42")["request_id"] == rid              # as before, by number
+    assert reply_guard.existing_reply("42", account_id=2, folder="Clienti")["request_id"] == rid
+    assert reply_guard.existing_reply("42", account_id=2, folder="INBOX") is None
+    assert reply_guard.existing_reply("42", account_id=3, folder="Clienti") is None
+
+
+def test_a_reply_the_agent_asked_for_elsewhere_does_not_block_either(world):
+    from gigamail.core import reply_guard
+    rid = policy.store().create("reply_mail", {"message_id": "42", "body": "x", "account_id": 2,
+                                               "folder": "Clienti"}, {}, ttl=600)
+    assert reply_guard.existing_reply("42", account_id=2, folder="Clienti")["request_id"] == rid
+    assert reply_guard.existing_reply("42", account_id=2, folder="INBOX") is None
+    assert reply_guard.existing_reply("42", account_id=3, folder="Clienti") is None
 
 
 def test_an_unknown_alert_queues_nothing():

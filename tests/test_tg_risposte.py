@@ -66,7 +66,7 @@ def world(monkeypatch):
     monkeypatch.setattr(agent_bridge, "run",
                         lambda prompt, **kw: w["prompt"].append(prompt) or w["bozza"])
     monkeypatch.setattr(telegram_channel, "channel", lambda: tg)
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: ["ufficio@agenzia.example"])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: ["ufficio@agenzia.example"])
     monkeypatch.setattr(policy, "notify_approval_requested",
                         lambda rid, tool, preview, **kw: tg.send(kw.get("message") or "",
                                                                  kw.get("buttons")) or True)
