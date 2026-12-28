@@ -144,12 +144,12 @@ AUTO_REPLY_STYLE = (
 
 
 def register_context(account_id: int, message: Dict[str, Any],
-                     folder: str = "INBOX", where: str = "") -> str:
+                     folder: str = "INBOX") -> str:
     """Remember which mail a reply belongs to; returns the key the Reply
     buttons (Telegram and desktop) carry. `folder` is where the mail is:
-    the inbox for the alerts, any folder for a new-mail notice. `where`
-    is for Microsoft, whose mail is read by its id alone: the name of the
-    folder the mail is in, which decides who goes in copy."""
+    the inbox for the alerts, any folder for a new-mail notice. A Microsoft
+    mail is read by its id alone; where it is, is asked to Graph when the
+    reply is drafted."""
     key = secrets.token_hex(4)
     f = message.get("from") or {}
     ea = f.get("emailAddress") if isinstance(f, dict) else None
@@ -157,7 +157,6 @@ def register_context(account_id: int, message: Dict[str, Any],
     ctx = {"account_id": int(account_id),
            "message_id": str(message.get("id") or ""),
            "folder": str(folder or "INBOX"),
-           "where": str(where or ""),
            "mittente": str(ea.get("address") or ""),
            "nome": str(ea.get("name") or "").strip().strip('"').strip(),
            "subject": str(message.get("subject") or "")}
@@ -235,8 +234,7 @@ def _doc_paths(account_id: int) -> List[str]:
 
 
 def _cc(account_id: int, folder: Optional[str] = None,
-        message: Optional[Dict[str, Any]] = None, where: str = "",
-        in_inbox: Optional[bool] = None) -> List[str]:
+        message: Optional[Dict[str, Any]] = None, belongs=None) -> List[str]:
     """Who goes in copy. With no mail named (the confirmation of an
     appointment): the copies of the account's rules, as before.
 
@@ -245,33 +243,28 @@ def _cc(account_id: int, folder: Optional[str] = None,
     took the copies of every rule of the account, paused ones and rules on
     other folders included: people who had nothing to do with that mail.
 
-    Where the mail is: `in_inbox` says whether it is in the inbox itself
-    (mail_router.in_inbox). In the inbox, the rules that read the inbox
-    count. Elsewhere, only a rule on that very folder: never a rule on
-    the inbox, whatever the folder is called ("Inbox" under another
-    folder, a folder named "Posta in arrivo"). A Microsoft mail outside
-    the alerts whose place could not be asked takes no copies."""
+    `belongs(rule_folder)` says whether the mail is in the folder a rule
+    reads (mail_router.folder_matcher): by path on IMAP, by id on
+    Microsoft, never by a name alone. A rule counts only on a plain yes;
+    when it cannot be told, nobody goes in copy. Without it, the folder
+    given is compared as a path."""
     if message is None:
         from gigamail.core import video_call
         return video_call._cc(account_id)
     from . import ingestion
-    if in_inbox is None:
-        if where:
-            return []
-        in_inbox = str(folder or "inbox").strip().casefold() == "inbox"
-    place = "inbox" if in_inbox else str(where or folder or "").strip().casefold()
+    if belongs is None:
+        mine = str(folder or "inbox").strip().casefold()
+
+        def belongs(rule_folder: str) -> bool:
+            return str(rule_folder or "inbox").strip().casefold() == mine
     seen: List[str] = []
     for rule in rules_mod.store().active():
         if int(rule.get("account_id") or 0) != int(account_id):
             continue
         try:
-            reads = str(ingestion.folder_of(rule)).strip().casefold()
-            if in_inbox:
-                same = reads == "inbox"
-            else:
-                same = (rule.get("trigger_kind") == "folder" and reads == place
-                        and reads != "inbox")
-            if not same or not ingestion.matches(rule, message):
+            if belongs(str(ingestion.folder_of(rule))) is not True:
+                continue
+            if not ingestion.matches(rule, message):
                 continue
         except Exception:
             continue
@@ -355,11 +348,11 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     if not oggetto.lower().startswith("re:"):
         oggetto = f"Re: {oggetto}"
     try:
-        inbox = mail_router.in_inbox(aid, ctx["message_id"], ctx["folder"])
+        belongs = mail_router.folder_matcher(aid, ctx["message_id"], ctx["folder"])
     except Exception:
-        inbox = None
-    cc = _cc(aid, folder=ctx["folder"], message=messaggio, where=ctx.get("where") or "",
-             in_inbox=inbox)
+        def belongs(rule_folder: str) -> None:      # cannot be told: nobody in copy
+            return None
+    cc = _cc(aid, folder=ctx["folder"], message=messaggio, belongs=belongs)
     corpo = signature.apply(aid, corpo)
     args = {"to": ctx["mittente"], "subject": oggetto, "body": corpo,
             "account_id": aid, "cc": cc, "message_id": ctx["message_id"],
@@ -463,7 +456,11 @@ def draft_confirmation(w, tg, account_id: int, row: Dict[str, Any],
         # mail IS the confirmation. Two confirmations for one appointment
         # went out when both were approved.
         return None
-    other = reply_guard.existing_reply(mid, account_id=account_id)
+    # The mail of an alert is in the inbox: on IMAP that is part of its
+    # name, or a draft for the same number of another folder stops this.
+    imap = (accounts.get_account_by_id(account_id) or {}).get("type") == "imap"
+    other = reply_guard.existing_reply(mid, account_id=account_id,
+                                       folder="INBOX" if imap else "")
     if other:
         _log(f"confirmation not drafted for {mid}: a reply is already "
              f"{other['state']} ({other['request_id'] or other['rule_id']})",

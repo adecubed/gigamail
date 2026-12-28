@@ -267,62 +267,84 @@ def test_two_drafts_for_the_same_number_keep_a_row_each(world, monkeypatch):
     assert approvals.requeue_with_note(first, "più breve") is True
 
 
-def test_a_microsoft_mail_outside_the_inbox_takes_no_copies_from_an_inbox_rule(world):
+def _microsoft(monkeypatch, parent, folders):
+    """A Microsoft account whose mail is in the folder with id `parent`;
+    `folders` maps what a rule names (an id or one of Graph's names) to
+    the id Graph answers."""
+    from gigamail.core import mail as ms_mail
+    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "microsoft"})
+    monkeypatch.setattr(ms_mail, "parent_folder_id", lambda mid: parent)
+    monkeypatch.setattr(ms_mail, "folder_id", lambda name: folders.get(name, ""))
+    return mail_router.folder_matcher(2, MAIL["id"], "INBOX")
+
+
+def test_a_microsoft_mail_takes_the_copies_of_the_rules_on_its_own_folder(world, monkeypatch):
     # Microsoft mail is read by its id, so its context said "INBOX" for
     # every folder: a mail in "Privata" took the copies of an inbox rule.
     _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Privata", in_inbox=False) == []
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Posta in arrivo", in_inbox=True) == ["ufficio@example.com"]
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="", in_inbox=None) == ["ufficio@example.com"]   # an alert
+    ids = {"inbox": "ID-INBOX", "archive": "ID-ARCHIVE"}
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-INBOX", ids)) == ["ufficio@example.com"]
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-PRIVATA", ids)) == []
 
 
-def test_a_folder_that_is_only_named_like_the_inbox_is_not_the_inbox(world):
-    # "Inbox" under another Microsoft folder, or an IMAP folder called
-    # "Posta in arrivo": the name was taken for the inbox itself.
+def test_a_microsoft_folder_that_shares_a_name_is_another_folder(world, monkeypatch):
+    # "Privata/Inbox" and "Privata/Archive" are not the inbox and the
+    # archive: Graph's own names point at one folder each, by id.
     _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox", in_inbox=False) == []
-    assert REAL_CC(2, folder="Posta in arrivo", message=MAIL, in_inbox=False) == []
-    assert REAL_CC(2, folder="Inbox", message=MAIL, in_inbox=False) == []
-    # a Microsoft mail whose place could not be asked: nobody in copy
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox", in_inbox=None) == []
+    _rule(folder="archive", cc=["archivio@example.com"])
+    ids = {"inbox": "ID-INBOX", "archive": "ID-ARCHIVE"}
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-PRIVATA-INBOX", ids)) == []
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-PRIVATA-ARCHIVE", ids)) == []
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-ARCHIVE", ids)) == ["archivio@example.com"]
 
 
-def test_a_rule_on_a_folder_puts_its_copies_on_that_folder_s_mail(world):
-    _rule(folder="Fornitori", cc=["acquisti@example.com"])
-    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
-    assert REAL_CC(2, folder="Fornitori", message=MAIL, in_inbox=False) == ["acquisti@example.com"]
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Fornitori", in_inbox=False) == ["acquisti@example.com"]
+def test_a_microsoft_rule_on_a_folder_chosen_by_id(world, monkeypatch):
+    _rule(folder="AAMkAD-fornitori", cc=["acquisti@example.com"])
+    ids = {"inbox": "ID-INBOX", "AAMkAD-fornitori": "AAMkAD-fornitori"}
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "AAMkAD-fornitori", ids)) == ["acquisti@example.com"]
+    assert REAL_CC(2, message=MAIL, belongs=_microsoft(monkeypatch, "ID-INBOX", ids)) == []
 
 
-def test_the_inbox_of_an_imap_account_is_inbox_and_nothing_else(monkeypatch):
-    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "imap"})
-    assert mail_router.in_inbox(2, "42", "INBOX") is True
-    assert mail_router.in_inbox(2, "42", "inbox") is True
-    assert mail_router.in_inbox(2, "42", "Posta in arrivo") is False
-    assert mail_router.in_inbox(2, "42", "Privata/Inbox") is False
-
-
-def test_the_inbox_of_a_microsoft_account_is_asked_by_id(monkeypatch):
+def test_when_microsoft_does_not_answer_nobody_goes_in_copy(world, monkeypatch):
     from gigamail.core import mail as ms_mail
-    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "microsoft"})
-    monkeypatch.setattr(ms_mail, "in_inbox", lambda mid: mid == "in-the-inbox")
-    assert mail_router.in_inbox(2, "in-the-inbox", "INBOX") is True
-    assert mail_router.in_inbox(2, "elsewhere", "INBOX") is False
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    belongs = _microsoft(monkeypatch, "ID-INBOX", {"inbox": "ID-INBOX"})
 
     def down(mid):
         raise RuntimeError("502")
-    monkeypatch.setattr(ms_mail, "in_inbox", down)
-    assert mail_router.in_inbox(2, "in-the-inbox", "INBOX") is None
-    monkeypatch.setattr(mail_router, "_account", lambda aid: None)
-    assert mail_router.in_inbox(9, "x", "INBOX") is None
+    monkeypatch.setattr(ms_mail, "parent_folder_id", down)
+    assert belongs("inbox") is None
+    assert REAL_CC(2, message=MAIL, belongs=belongs) == []
 
 
-def test_graph_tells_the_inbox_by_the_parent_folder(monkeypatch):
+def test_the_place_of_a_microsoft_mail_is_asked_once(world, monkeypatch):
+    from gigamail.core import mail as ms_mail
+    asked = []
+    belongs = _microsoft(monkeypatch, "ID-INBOX", {"inbox": "ID-INBOX", "archive": "ID-ARCHIVE"})
+    monkeypatch.setattr(ms_mail, "parent_folder_id", lambda mid: asked.append(mid) or "ID-INBOX")
+    assert belongs("inbox") is True and belongs("archive") is False and belongs("inbox") is True
+    assert asked == [MAIL["id"]]
+
+
+def test_an_imap_folder_is_the_same_by_its_path(world, monkeypatch):
+    # A folder called "Posta in arrivo" is not the inbox.
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    _rule(folder="Fornitori", cc=["acquisti@example.com"])
+    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "imap"})
+    def at(folder):
+        return mail_router.folder_matcher(2, "42", folder)
+    assert REAL_CC(2, message=MAIL, belongs=at("INBOX")) == ["ufficio@example.com"]
+    assert REAL_CC(2, message=MAIL, belongs=at("Posta in arrivo")) == []
+    assert REAL_CC(2, message=MAIL, belongs=at("Privata/Inbox")) == []
+    assert REAL_CC(2, message=MAIL, belongs=at("Fornitori")) == ["acquisti@example.com"]
+
+
+def test_graph_names_a_folder_by_its_id(monkeypatch):
     from gigamail.core import mail as ms_mail
 
     class Answer:
-        def __init__(self, data):
-            self.data = data
+        def __init__(self, data, status=200):
+            self.data, self.status_code = data, status
 
         def raise_for_status(self):
             return None
@@ -331,13 +353,29 @@ def test_graph_tells_the_inbox_by_the_parent_folder(monkeypatch):
             return self.data
 
     def get(url, **kw):
-        if url.endswith("/mailFolders/inbox"):
-            return Answer({"id": "INBOX-ID"})
-        return Answer({"parentFolderId": "INBOX-ID" if url.endswith("/m1") else "SUB-ID"})
+        if url.endswith("/mailFolders/archive"):
+            return Answer({"id": "ID-ARCHIVE"})
+        if "/mailFolders/" in url:
+            return Answer({}, 404)
+        return Answer({"parentFolderId": "ID-ARCHIVE"})
     monkeypatch.setattr(ms_mail, "_headers", lambda: {})
     monkeypatch.setattr(ms_mail.requests, "get", get)
-    assert ms_mail.in_inbox("m1") is True
-    assert ms_mail.in_inbox("m2") is False
+    assert ms_mail.parent_folder_id("m1") == "ID-ARCHIVE"
+    assert ms_mail.folder_id("archive") == "ID-ARCHIVE"
+    assert ms_mail.folder_id("no-such-folder") == ""
+
+
+def test_a_draft_for_the_same_number_of_another_folder_does_not_stop_a_confirmation(world, monkeypatch):
+    # A draft for Privata/80 stopped the confirmation for INBOX/80 of the
+    # same account.
+    monkeypatch.setattr("gigamail.core.accounts.get_account_by_id",
+                        lambda aid: {"id": aid, "type": "imap", "email": "mario.rossi@example.com"})
+    rs = rules_mod.store()
+    rid = policy.store().create("reply_mail", {"to": "anna.verdi@example.com", "message_id": MAIL["id"],
+                                               "account_id": 2, "folder": "Privata"}, {"body": "x"})
+    rs.record(tg_risposte.handled_id(2, "Privata"), 2, MAIL["id"], "anna.verdi@example.com",
+              "awaiting_approval", "", rid, folder="Privata")
+    assert tg_risposte.draft_confirmation(None, world["tg"], 2, {}, MAIL, FREE_TIME)
 
 
 def test_an_unknown_alert_queues_nothing():
