@@ -203,3 +203,34 @@ def test_the_secret_also_comes_from_the_environment_and_leaves_it(monkeypatch):
     monkeypatch.setenv(console_click.ENV_NAME, "short")
     assert console_click.read_from_env() == ""
     assert console_click.ENV_NAME not in os.environ
+
+
+# ── the backend goes with the console ────────────────────────────────
+
+class _Server:
+    should_exit = False
+
+
+def test_the_console_that_started_the_backend_can_ask_it_to_finish(client, monkeypatch):
+    import gigamail.http_api as api
+    server = _Server()
+    monkeypatch.setattr(api, "_server", server)
+    response = client.post("/console/stop", headers={"X-ADE-Human": SECRET})
+    assert response.status_code == 200 and response.json() == {"stopping": True}
+    assert server.should_exit is True
+
+
+def test_nobody_else_can_stop_the_backend(client, monkeypatch):
+    import gigamail.http_api as api
+    server = _Server()
+    monkeypatch.setattr(api, "_server", server)
+    assert client.post("/console/stop").status_code == 403
+    assert client.post("/console/stop", headers={"X-ADE-Human": "c" * 64}).status_code == 403
+    assert server.should_exit is False
+
+
+def test_a_backend_not_started_by_main_has_nothing_to_stop(client, monkeypatch):
+    import gigamail.http_api as api
+    monkeypatch.setattr(api, "_server", None)
+    response = client.post("/console/stop", headers={"X-ADE-Human": SECRET})
+    assert response.json() == {"stopping": False}

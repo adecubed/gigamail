@@ -17,7 +17,7 @@ Sicurezza:
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 # Letti all'import: i test fanno importlib.reload(http_api) per far
@@ -91,6 +91,31 @@ async def console_human(request: Request):
     the new console's clicks apart, and every send would ask Windows Hello."""
     from .console_click import is_console_click
     return {"known": is_console_click(request.headers)}
+
+
+# The server this process runs, once main() has made it: /console/stop
+# asks it to finish.
+_server = None
+
+
+@app.post("/console/stop")
+async def console_stop(request: Request):
+    """The console is closing: this backend goes with it. Kept running, it
+    held some 130 MB for nothing: every console start replaces it anyway,
+    and what has to go on with the console closed is the watcher's job.
+
+    Not killed: asked to finish. The server takes no new request, lets the
+    ones in flight end (a send, an approval being completed), and the
+    process exits when they and their threads are done. Only the console
+    that started this backend can ask."""
+    from .console_click import is_console_click
+    if not is_console_click(request.headers):
+        raise HTTPException(403, "only from the console")
+    if _server is None:
+        return {"stopping": False}
+    errors.log().info("backend stopping: the console closed")
+    _server.should_exit = True
+    return {"stopping": True}
 
 
 # Un router per dominio: stessi path di prima, nessun prefisso.
@@ -178,4 +203,6 @@ def main() -> None:
     except Exception as e:
         errors.log().warning("home launcher not written: %s: %s", type(e).__name__, e)
         print(f"[console] home launcher: not written: {type(e).__name__}: {e}", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
+    global _server
+    _server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning"))
+    _server.run()

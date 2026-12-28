@@ -71,7 +71,7 @@ test('the console never names itself', () => {
 
 test('before an update is installed on Windows the watcher goes, then the backend', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf-8');
-  assert.match(main, /app\.on\('before-quit', \(\) => \{ if \(updateDownloaded\) \{ stopWatcherSync\(\); stopBackendSync\(\); \} \}\);/);
+  assert.match(main, /if \(updateDownloaded\) \{ stopWatcherSync\(\); stopBackendSync\(\); return; \}/);
   const body = main.slice(main.indexOf('function stopWatcherSync()'), main.indexOf("app.on('before-quit'"));
   assert.match(body, /process\.platform !== 'win32'/);
   assert.match(body, /watcherLock\.watcherPid\(/);
