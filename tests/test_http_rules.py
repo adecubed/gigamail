@@ -385,6 +385,17 @@ def test_stop_and_the_guard_cannot_overlap(client, monkeypatch):
     assert guard_result == [None] and spawned == []
 
 
+@pytest.fixture(autouse=True)
+def _no_process_is_asked_what_it_is(monkeypatch):
+    """These tests name watchers by made-up pids (4242, 4343). On a CI
+    machine a real process can have that number: the code under test then
+    asks the system what it is (PowerShell on Windows), through the very
+    Popen these tests replace to count watcher starts. One run in a few
+    counted three starts instead of two."""
+    from gigamail.http_api import rules as rules_api
+    monkeypatch.setattr(rules_api, "_process_command_line", lambda pid: "")
+
+
 def _fake_spawn(monkeypatch, pid=4343):
     import subprocess
     spawned = []
