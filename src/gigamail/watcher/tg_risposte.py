@@ -118,16 +118,28 @@ class DesktopChannel:
         return True
 
 
-def register_context(account_id: int, message: Dict[str, Any]) -> str:
+# What the agent is told when the user asks for a reply and says nothing
+# about its content (the Draft button of the reply window).
+AUTO_REPLY_STYLE = (
+    "The user gave no instruction about the content: write the reply that "
+    "fits this mail best, short and to the point. Promise nothing that the "
+    "mail and the account's documents do not support, and where a decision "
+    "is the user's, say that an answer will follow. Write in the language "
+    "of the mail.")
+
+
+def register_context(account_id: int, message: Dict[str, Any],
+                     folder: str = "INBOX") -> str:
     """Remember which mail a reply belongs to; returns the key the Reply
-    buttons (Telegram and desktop) carry."""
+    buttons (Telegram and desktop) carry. `folder` is where the mail is:
+    the inbox for the alerts, any folder for a new-mail notice."""
     key = secrets.token_hex(4)
     f = message.get("from") or {}
     ea = f.get("emailAddress") if isinstance(f, dict) else None
     ea = ea if isinstance(ea, dict) else {}
     ctx = {"account_id": int(account_id),
            "message_id": str(message.get("id") or ""),
-           "folder": "INBOX",
+           "folder": str(folder or "INBOX"),
            "mittente": str(ea.get("address") or ""),
            "nome": str(ea.get("name") or "").strip().strip('"').strip(),
            "subject": str(message.get("subject") or "")}
@@ -212,16 +224,17 @@ def _cc(account_id: int) -> List[str]:
 def rispondi(w, tg, chiave: str, istruzione: str,
              previous_body: Optional[str] = None,
              feedback: Optional[str] = None,
-             announce: bool = True) -> Optional[str]:
+             announce: bool = True, auto: bool = False) -> Optional[str]:
     """Bozza dall'istruzione, poi richiesta di approvazione. Ritorna la
-    request_id, o None se non e' stato possibile prepararla (e lo dice)."""
+    request_id, o None se non e' stato possibile prepararla (e lo dice).
+    `auto`: the user asked for a reply without saying what to write."""
     ctx = contesto(chiave)
     if not ctx:
         _say(tg, "Questo avviso non si trova piu': non so a quale mail rispondere.",
              "This alert is no longer known: I don't know which mail to answer.")
         return None
     istruzione = (istruzione or "").strip()
-    if not istruzione:
+    if not istruzione and not auto:
         _say(tg, "Istruzione vuota: nessuna risposta preparata.",
              "Empty instruction: no reply prepared.")
         return None
@@ -249,8 +262,9 @@ def rispondi(w, tg, chiave: str, istruzione: str,
              "approve or edit that one instead of drafting another.")
         return None
     regola = {"rule_id": RULE_ID,
-              "reply_style": ("ISTRUZIONE DELL'UTENTE, da seguire alla lettera "
-                              f"nel contenuto: {istruzione}"),
+              "reply_style": (("ISTRUZIONE DELL'UTENTE, da seguire alla lettera "
+                               f"nel contenuto: {istruzione}") if istruzione
+                              else AUTO_REPLY_STYLE),
               "doc_paths": _doc_paths(aid)}
     if announce:
         _say(tg, "⏳ Scrivo la risposta…", "⏳ Writing the reply…")
@@ -389,12 +403,14 @@ def _queue(entry: Dict[str, Any]) -> None:
     rules_mod.store().kv_set(name, json.dumps(entry, ensure_ascii=False))
 
 
-def queue_desktop_reply(key: str, instruction: str) -> bool:
+def queue_desktop_reply(key: str, instruction: str, auto: bool = False) -> bool:
     """Reply button on the desktop alert: the watcher drafts it on its
-    next tick. False when the alert is unknown or the text is empty."""
-    if not contesto(key) or not (instruction or "").strip():
+    next tick. False when the alert is unknown, or the text is empty and
+    the user did not ask for a reply of the agent's own (`auto`)."""
+    instruction = (instruction or "").strip()
+    if not contesto(key) or not (instruction or auto):
         return False
-    _queue({"key": key, "instruction": instruction.strip()})
+    _queue({"key": key, "instruction": instruction, "auto": bool(auto and not instruction)})
     return True
 
 
@@ -424,6 +440,7 @@ def process_desktop_queue(w, tg) -> int:
         if entry.get("request_id"):
             rifai(w, channel, entry["request_id"], entry.get("feedback") or "")
         else:
-            rispondi(w, channel, entry.get("key") or "", entry.get("instruction") or "")
+            rispondi(w, channel, entry.get("key") or "", entry.get("instruction") or "",
+                     auto=bool(entry.get("auto")))
         done += 1
     return done

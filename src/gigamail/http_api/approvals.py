@@ -329,6 +329,8 @@ def alert_context(key: str):
 
 class AlertReply(BaseModel):
     instruction: str = ""
+    # "Draft": no instruction, the agent writes the reply it finds fitting.
+    auto: bool = False
 
 
 @router.post("/alerts/{key}/reply")
@@ -340,7 +342,8 @@ def alert_reply(key: str, req: AlertReply, request: Request = None):
     from . import console_click
     if not console_click.is_console_click(request.headers if request else {}):
         raise HTTPException(403, "only from the console")
-    if not tg_risposte.queue_desktop_reply(key, (req.instruction or "").strip()[:2000]):
+    if not tg_risposte.queue_desktop_reply(key, (req.instruction or "").strip()[:2000],
+                                           auto=bool(req.auto)):
         raise HTTPException(400, "avviso sconosciuto o istruzione vuota")
     policy.audit("reply_mail", {"alert": key}, "desktop_reply_queued", detail=_who())
     return {"success": True}

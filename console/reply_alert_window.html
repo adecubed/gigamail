@@ -26,6 +26,8 @@
   .status.ok{ color:#16a34a; } .status.err{ color:#dc2626; }
   .send-btn{ padding:8px 16px; border-radius:10px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; border:none; }
   .send-btn:disabled{ opacity:.6; cursor:default; }
+  .btn{ padding:8px 14px; border-radius:10px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--gm-line,#e6e6ec); background:transparent; color:inherit; }
+  .btn:disabled{ opacity:.5; cursor:default; }
 </style>
 <link rel="stylesheet" href="theme-popup.css"/>
 <link rel="stylesheet" href="theme-dark.css"/>
@@ -50,6 +52,7 @@
 </div>
 <div class="toolbar">
   <div class="status" id="status"></div>
+  <button class="btn" id="btnDraft" data-i18n="ra_draft" data-i18n-title="ra_draft_hint" title="L'agente scrive la risposta che ritiene adatta, senza indicazioni">Bozza automatica</button>
   <button class="send-btn" id="btnQueue" data-i18n="ra_queue">Prepara la risposta</button>
 </div>
 <script src="reply_alert_window_page.js"></script>

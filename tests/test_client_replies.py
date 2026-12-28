@@ -115,6 +115,37 @@ def test_a_reply_asked_from_telegram_carries_the_account_signature(world, accoun
     assert rec["preview"]["body"] == rec["args"]["body"]
 
 
+def test_draft_asks_for_a_reply_with_no_instruction(world):
+    # The Draft button of the reply window: the agent writes the reply it
+    # finds fitting. An empty instruction used to be refused.
+    key = tg_risposte.register_context(2, MAIL)
+    assert not tg_risposte.queue_desktop_reply(key, "  ")          # still refused without Draft
+    assert tg_risposte.queue_desktop_reply(key, "", auto=True)
+    assert tg_risposte.process_desktop_queue(None, None) == 1
+    [req] = _requests()
+    assert policy.store().get(req["request_id"])["args"]["to"] == "anna.verdi@example.com"
+    assert tg_risposte.AUTO_REPLY_STYLE in world["prompts"][-1]
+    assert "ISTRUZIONE DELL'UTENTE" not in world["prompts"][-1]
+
+
+def test_an_instruction_wins_over_draft(world):
+    key = tg_risposte.register_context(2, MAIL)
+    assert tg_risposte.queue_desktop_reply(key, "ok, va bene", auto=True)
+    assert tg_risposte.process_desktop_queue(None, None) == 1
+    assert "ok, va bene" in world["prompts"][-1]
+    assert tg_risposte.AUTO_REPLY_STYLE not in world["prompts"][-1]
+
+
+def test_a_reply_is_read_again_from_the_folder_of_the_mail(world, monkeypatch):
+    asked = []
+    monkeypatch.setattr(mail_router, "get_message",
+                        lambda **kw: asked.append(kw.get("folder")) or dict(MAIL))
+    key = tg_risposte.register_context(2, MAIL, folder="Clienti")
+    assert tg_risposte.rispondi(None, world["tg"], key, "ok")
+    assert asked == ["Clienti"]
+    assert tg_risposte.contesto(tg_risposte.register_context(2, MAIL))["folder"] == "INBOX"
+
+
 def test_an_unknown_alert_queues_nothing():
     assert not tg_risposte.queue_desktop_reply("deadbeef", "ok")
 

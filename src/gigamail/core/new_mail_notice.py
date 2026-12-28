@@ -19,8 +19,10 @@ rule already turned into a request (that one has its own notification);
 and mail that was already there when the account was switched on (or that
 the archive is still importing from the past).
 
-Up to three mails in one round get a notification each, with a button that
-opens the mail in the console. More than three get one summary.
+Up to three mails in one round get a notification each, with two buttons:
+Reply opens the small reply window (what to answer, or Draft for a reply
+of the agent's own; the watcher drafts it and sends it for approval), and
+Open shows the mail in the console. More than three get one summary.
 """
 import hashlib
 import json
@@ -45,6 +47,11 @@ BATCH = 200
 # A mail is "from now" when its date is at most this much before the moment
 # the account was switched on: the date is written by the sender's clock.
 DATE_SLACK_SECONDS = 6 * 3600
+# The Reply button carries a key that names the mail (watcher/tg_risposte).
+# The keys given out here are listed, with when, and dropped after a week:
+# a notification that old is no longer on screen.
+REPLY_KEYS = "new_mail_reply_keys"
+REPLY_KEY_SECONDS = 7 * 24 * 3600
 
 # Folders whose mail is not "incoming": by the words of their name, in the
 # languages mail servers name them in. Whole words, so that a folder of
@@ -219,6 +226,8 @@ def collect(rs=None, st=None, accounts=None) -> List[Dict[str, Any]]:
                 "account_id": account_id,
                 "account_name": account.get("name") or account.get("email") or str(account_id),
                 "sender": (row.get("from_name") or "").strip() or sender,
+                "sender_addr": sender,
+                "sender_name": (row.get("from_name") or "").strip(),
                 "subject": (row.get("subject") or "").strip(),
                 "provider_id": str(row.get("provider_id") or ""),
                 "folder": row.get("folder") or "",
@@ -249,7 +258,47 @@ def _it() -> bool:
     return policy.user_lang() == "it"
 
 
-def notify(items: List[Dict[str, Any]], notifier=None) -> int:
+def reply_key(item: Dict[str, Any], rs=None, register=None,
+              now: Optional[float] = None) -> str:
+    """The key of the Reply button for this mail, or "" when it cannot be
+    made. Old keys given out here are dropped on the way."""
+    try:
+        rs = rs or _rules().store()
+        if register is None:
+            from gigamail.watcher import tg_risposte
+            register = tg_risposte.register_context
+            prefix = tg_risposte._KV_CTX
+        else:
+            prefix = "tg_ctx_"
+        key = register(
+            int(item["account_id"]),
+            {"id": item["provider_id"], "subject": item.get("subject") or "",
+             "from": {"emailAddress": {"address": item.get("sender_addr") or "",
+                                       "name": item.get("sender_name") or ""}}},
+            folder=(item.get("folder") or "INBOX") if item.get("source") == "imap" else "INBOX")
+        now = float(now if now is not None else time.time())
+        try:
+            listed = json.loads(rs.kv_get(REPLY_KEYS, "") or "[]")
+        except ValueError:
+            listed = []
+        kept = []
+        for entry in listed if isinstance(listed, list) else []:
+            try:
+                old_key, at = str(entry[0]), float(entry[1])
+            except (TypeError, ValueError, IndexError):
+                continue
+            if at < now - REPLY_KEY_SECONDS:
+                rs.kv_delete(prefix + old_key)
+            else:
+                kept.append([old_key, at])
+        kept.append([key, now])
+        rs.kv_set(REPLY_KEYS, json.dumps(kept))
+        return key
+    except Exception:
+        return ""
+
+
+def notify(items: List[Dict[str, Any]], notifier=None, rs=None, register=None) -> int:
     """Show the notifications for these mails. Returns how many were shown."""
     if not items:
         return 0
@@ -258,12 +307,17 @@ def notify(items: List[Dict[str, Any]], notifier=None) -> int:
         notifier = desktop_notify.notify
     it = _it()
     open_label = "Apri" if it else "Open"
+    reply_label = "Rispondi" if it else "Reply"
     if len(items) <= SINGLE_LIMIT:
         shown = 0
         for item in items:
             subject = item["subject"] or ("(senza oggetto)" if it else "(no subject)")
+            actions = [(open_label, mail_url(item))]
+            key = reply_key(item, rs=rs, register=register) if item.get("sender_addr") else ""
+            if key:
+                actions.insert(0, (reply_label, f"gigamail://reply/{key}"))
             notifier(f"GigaMail — {item['account_name']}", f"{item['sender']}\n{subject}",
-                     actions=[(open_label, mail_url(item))], sticky=False)
+                     actions=actions, sticky=False)
             shown += 1
         return shown
     head = (f"{len(items)} nuove mail" if it else f"{len(items)} new mails")

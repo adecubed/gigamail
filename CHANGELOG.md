@@ -42,8 +42,11 @@
   while it was open. In Automations, in the watcher's card, each
   account can now be set to: no notice (the default), all mail except
   spam, or only mail from people you have written to. The notification
-  says who wrote and the subject, and its button opens that mail; more
-  than three in the same minute become one summary. Not announced:
+  says who wrote and the subject. Its Reply button opens a small window,
+  not the whole console: write what to answer, or press "Draft it for
+  me" for a reply of the agent's own; the watcher writes the draft and
+  proposes it for approval, like a rule's. Open shows the mail in the
+  console. More than three in the same minute become one summary. Not announced:
   junk, bin, sent and drafts, mail a spam filter matches, mail a rule
   already turned into a request to approve (that has its own
   notification), and what was already in the mailbox when you switched

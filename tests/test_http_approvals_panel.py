@@ -301,6 +301,9 @@ def test_the_reply_alert_popup_reads_the_context_and_queues_the_instruction(clie
         H = {console_click.HEADER: secret}
         assert client.post(f"/alerts/{key}/reply", json={"instruction": "ok"}).status_code == 403
         assert client.post(f"/alerts/{key}/reply", json={"instruction": " "}, headers=H).status_code == 400
+        # Draft: no instruction, a reply of the agent's own
+        assert client.post(f"/alerts/{key}/reply", json={"instruction": "", "auto": True},
+                           headers=H).status_code == 200
         assert client.post(f"/alerts/{key}/reply", json={"instruction": "ok, va bene"}, headers=H).status_code == 200
         assert rules_mod.store().kv_keys(tg_risposte._KV_DESKTOP)
     finally:
