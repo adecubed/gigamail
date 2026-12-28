@@ -30,6 +30,17 @@ const AccountsView = (() => {
     return { imapPort: port(imapPort), smtpPort: port(smtpPort) };
   }
 
+  /** Servers typed in the add-account form. Only a custom provider sends
+   *  them: the fields stay filled, hidden, after the user moves to a known
+   *  provider, and the backend lets a typed host win over the provider's.
+   *  Sent with "Yahoo" selected, they made GigaMail log in with the Yahoo
+   *  address and password on the server typed before. */
+  function customHosts(provider, imapHost, smtpHost) {
+    if (provider !== 'custom') return { imapHost: null, smtpHost: null };
+    const host = v => String(v == null ? '' : v).trim() || null;
+    return { imapHost: host(imapHost), smtpHost: host(smtpHost) };
+  }
+
   /** The known provider of an address, by its domain: "anna@yahoo.it"
    *  gives "yahoo". `providers` is the backend's list (/accounts/providers).
    *  Null when the domain is not one of theirs. */
@@ -47,7 +58,7 @@ const AccountsView = (() => {
     return notes.filter(n => typeof n === 'string' && n.trim()).join(' ');
   }
 
-  return { optionsHtml, activeOf, customPorts, providerForEmail, notesText };
+  return { optionsHtml, activeOf, customPorts, customHosts, providerForEmail, notesText };
 })();
 if (typeof window !== 'undefined') window.AccountsView = AccountsView;
 
@@ -81,8 +92,8 @@ async function saveImapAccount() {
   const email    = byId('imapEmail')?.value.trim() || '';
   const password = byId('imapPassword')?.value.trim() || '';
   const provider = byId('imapProvider')?.value || 'aruba';
-  const imapHost = byId('imapHost')?.value.trim() || null;
-  const smtpHost = byId('smtpHost')?.value.trim() || null;
+  const { imapHost, smtpHost } = AccountsView.customHosts(
+    provider, byId('imapHost')?.value, byId('smtpHost')?.value);
   const { imapPort, smtpPort } = AccountsView.customPorts(
     provider, byId('imapPort')?.value, byId('smtpPort')?.value);
   const status   = byId('imapStatus');
@@ -116,6 +127,8 @@ async function pickProviderFromEmail(emailId, selectId) {
   try {
     if (!imapProviderList) imapProviderList = await api.getProviders();
   } catch (e) { return; }
+  // The list took a moment to load: a provider picked meanwhile wins.
+  if (select.dataset.byUser) return;
   const key = AccountsView.providerForEmail(byId(emailId)?.value, imapProviderList);
   if (!key || select.value === key || ![...select.options].some(o => o.value === key)) return;
   select.value = key;
