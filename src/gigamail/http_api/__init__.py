@@ -114,6 +114,9 @@ async def console_stop(request: Request):
     if _server is None:
         return {"stopping": False}
     errors.log().info("backend stopping: the console closed")
+    # The guard starts nothing new from now; main() waits for what it is
+    # doing before the process exits.
+    rules.ask_watch_guard_to_stop()
     _server.should_exit = True
     return {"stopping": True}
 
@@ -206,3 +209,10 @@ def main() -> None:
     global _server
     _server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=PORT, log_level="warning"))
     _server.run()
+    # The requests in flight have ended. The guard's thread is a daemon one
+    # and its sweep sends mail: wait for it, or the process would exit in
+    # the middle of a send.
+    from .rules import stop_watch_guard
+    if not stop_watch_guard():
+        errors.log().warning("backend exiting with the approvals sweep still running")
+    errors.log().info("backend stopped")

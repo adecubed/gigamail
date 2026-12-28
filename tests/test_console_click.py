@@ -218,6 +218,9 @@ def test_the_console_that_started_the_backend_can_ask_it_to_finish(client, monke
     response = client.post("/console/stop", headers={"X-ADE-Human": SECRET})
     assert response.status_code == 200 and response.json() == {"stopping": True}
     assert server.should_exit is True
+    from gigamail.http_api import rules as rules_api
+    assert rules_api._guard_stop.is_set()      # no new sweep from now
+    rules_api._guard_stop.clear()
 
 
 def test_nobody_else_can_stop_the_backend(client, monkeypatch):
