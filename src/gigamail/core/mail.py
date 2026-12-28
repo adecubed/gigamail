@@ -24,6 +24,20 @@ def get_messages(folder: str = 'inbox', top: int = 20, skip: int = 0) -> List[Di
     return res.json().get('value', [])
 
 
+def in_inbox(message_id: str) -> bool:
+    """Is this message in the account's inbox itself? By the ids Graph
+    gives, not by a folder's name: a subfolder of another folder can be
+    called "Inbox" too."""
+    res = requests.get(f'{GRAPH_URL}/me/messages/{message_id}', headers=_headers(),
+                       params={'$select': 'parentFolderId'}, timeout=30)
+    res.raise_for_status()
+    parent = res.json().get('parentFolderId') or ''
+    res = requests.get(f'{GRAPH_URL}/me/mailFolders/inbox', headers=_headers(),
+                       params={'$select': 'id'}, timeout=30)
+    res.raise_for_status()
+    return bool(parent) and parent == (res.json().get('id') or '')
+
+
 def count_unread(folder: str = 'inbox', since_iso: str = '', cap: int = 99) -> int:
     """Unread mails received since `since_iso`, up to `cap`. Asks Graph for
     the ids only, filtered on its side: counting the badge used to download

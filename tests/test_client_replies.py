@@ -271,10 +271,73 @@ def test_a_microsoft_mail_outside_the_inbox_takes_no_copies_from_an_inbox_rule(w
     # Microsoft mail is read by its id, so its context said "INBOX" for
     # every folder: a mail in "Privata" took the copies of an inbox rule.
     _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Privata") == []
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Posta in arrivo") == ["ufficio@example.com"]
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox") == ["ufficio@example.com"]
-    assert REAL_CC(2, folder="INBOX", message=MAIL, where="") == ["ufficio@example.com"]   # an alert: the inbox
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Privata", in_inbox=False) == []
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Posta in arrivo", in_inbox=True) == ["ufficio@example.com"]
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="", in_inbox=None) == ["ufficio@example.com"]   # an alert
+
+
+def test_a_folder_that_is_only_named_like_the_inbox_is_not_the_inbox(world):
+    # "Inbox" under another Microsoft folder, or an IMAP folder called
+    # "Posta in arrivo": the name was taken for the inbox itself.
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox", in_inbox=False) == []
+    assert REAL_CC(2, folder="Posta in arrivo", message=MAIL, in_inbox=False) == []
+    assert REAL_CC(2, folder="Inbox", message=MAIL, in_inbox=False) == []
+    # a Microsoft mail whose place could not be asked: nobody in copy
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox", in_inbox=None) == []
+
+
+def test_a_rule_on_a_folder_puts_its_copies_on_that_folder_s_mail(world):
+    _rule(folder="Fornitori", cc=["acquisti@example.com"])
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    assert REAL_CC(2, folder="Fornitori", message=MAIL, in_inbox=False) == ["acquisti@example.com"]
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Fornitori", in_inbox=False) == ["acquisti@example.com"]
+
+
+def test_the_inbox_of_an_imap_account_is_inbox_and_nothing_else(monkeypatch):
+    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "imap"})
+    assert mail_router.in_inbox(2, "42", "INBOX") is True
+    assert mail_router.in_inbox(2, "42", "inbox") is True
+    assert mail_router.in_inbox(2, "42", "Posta in arrivo") is False
+    assert mail_router.in_inbox(2, "42", "Privata/Inbox") is False
+
+
+def test_the_inbox_of_a_microsoft_account_is_asked_by_id(monkeypatch):
+    from gigamail.core import mail as ms_mail
+    monkeypatch.setattr(mail_router, "_account", lambda aid: {"id": aid, "type": "microsoft"})
+    monkeypatch.setattr(ms_mail, "in_inbox", lambda mid: mid == "in-the-inbox")
+    assert mail_router.in_inbox(2, "in-the-inbox", "INBOX") is True
+    assert mail_router.in_inbox(2, "elsewhere", "INBOX") is False
+
+    def down(mid):
+        raise RuntimeError("502")
+    monkeypatch.setattr(ms_mail, "in_inbox", down)
+    assert mail_router.in_inbox(2, "in-the-inbox", "INBOX") is None
+    monkeypatch.setattr(mail_router, "_account", lambda aid: None)
+    assert mail_router.in_inbox(9, "x", "INBOX") is None
+
+
+def test_graph_tells_the_inbox_by_the_parent_folder(monkeypatch):
+    from gigamail.core import mail as ms_mail
+
+    class Answer:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.data
+
+    def get(url, **kw):
+        if url.endswith("/mailFolders/inbox"):
+            return Answer({"id": "INBOX-ID"})
+        return Answer({"parentFolderId": "INBOX-ID" if url.endswith("/m1") else "SUB-ID"})
+    monkeypatch.setattr(ms_mail, "_headers", lambda: {})
+    monkeypatch.setattr(ms_mail.requests, "get", get)
+    assert ms_mail.in_inbox("m1") is True
+    assert ms_mail.in_inbox("m2") is False
 
 
 def test_an_unknown_alert_queues_nothing():

@@ -177,6 +177,25 @@ def _sender_address(msg: Dict) -> str:
     return str(from_field)
 
 
+def in_inbox(account_id=None, message_id: str = '', folder: str = '') -> Optional[bool]:
+    """Is this mail in the inbox of its account? None when it cannot be
+    told (the account is gone, Microsoft did not answer).
+
+    IMAP: by the folder it was read from, and the inbox is INBOX, not a
+    folder that happens to be named like one. Microsoft: asked to Graph by
+    id, because a mail there is read without its folder and a subfolder
+    elsewhere can be called "Inbox"."""
+    a = _account(account_id)
+    if not a or _demo(a):
+        return None
+    if a.get('type', 'microsoft') == 'microsoft':
+        try:
+            return bool(ms_mail.in_inbox(message_id))
+        except Exception:
+            return None
+    return (folder or 'INBOX').strip().casefold() == 'inbox'
+
+
 def get_message(account_id=None, message_id: str = '', folder: str = '') -> Dict:
     """The message, with `key_change` ({address, fingerprint}) when its
     sender has a key waiting for the user's decision (see _read_message)."""

@@ -111,7 +111,13 @@ def process_message(w, rule: Dict[str, Any], message: Dict[str, Any],
     # once, video-call link) or a reply asked from Telegram may already
     # have answered this mail. The rule steps aside instead of adding a
     # third text for the human to approve.
-    other = reply_guard.existing_reply(message_id, exclude_rule=rule_id)
+    # The mail is named in full: an IMAP number repeats across folders and
+    # accounts, and a draft for number 70 of another folder, or of another
+    # account, made this rule skip its own mail 70.
+    from gigamail.core import accounts as _accounts
+    _imap = (_accounts.get_account_by_id(account_id) or {}).get("type") == "imap"
+    other = reply_guard.existing_reply(message_id, exclude_rule=rule_id, account_id=account_id,
+                                       folder=folder_of(rule) if _imap else "")
     if other:
         return _skip("already-answered:" + (other["rule_id"] or "agent"))
 

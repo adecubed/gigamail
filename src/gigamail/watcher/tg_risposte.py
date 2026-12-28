@@ -37,14 +37,6 @@ _KV_MSG = "tg_msg_"
 _KV_REQ = "tg_req_"
 _KV_DESKTOP = "desktop_reply_"
 
-# What a mail server calls the inbox, for a Microsoft folder known by the
-# name shown to the user. A name not listed here is no rule's inbox: the
-# reply then goes with nobody in copy, which is the safe side.
-_INBOX_NAMES = frozenset((
-    "inbox", "posta in arrivo", "boîte de réception", "posteingang",
-    "bandeja de entrada", "caixa de entrada", "postvak in", "收件箱", "受信トレイ"))
-
-
 def handled_id(account_id: int, folder: str = "INBOX") -> str:
     """The id under which a reply drafted here is recorded for a mail. The
     handled table is keyed by (rule, mail number), and a rule of the user's
@@ -243,27 +235,42 @@ def _doc_paths(account_id: int) -> List[str]:
 
 
 def _cc(account_id: int, folder: Optional[str] = None,
-        message: Optional[Dict[str, Any]] = None, where: str = "") -> List[str]:
+        message: Optional[Dict[str, Any]] = None, where: str = "",
+        in_inbox: Optional[bool] = None) -> List[str]:
     """Who goes in copy. With no mail named (the confirmation of an
     appointment): the copies of the account's rules, as before.
 
     For a reply to one mail: only the copies of the rules that are active
-    and that this mail belongs to (the rule reads its folder, and the mail
-    is one the rule answers). A reply asked from a new-mail notice took
-    the copies of every rule of the account, paused ones and rules on
-    other folders included: people who had nothing to do with that mail."""
+    and that this mail belongs to. A reply asked from a new-mail notice
+    took the copies of every rule of the account, paused ones and rules on
+    other folders included: people who had nothing to do with that mail.
+
+    Where the mail is: `in_inbox` says whether it is in the inbox itself
+    (mail_router.in_inbox). In the inbox, the rules that read the inbox
+    count. Elsewhere, only a rule on that very folder: never a rule on
+    the inbox, whatever the folder is called ("Inbox" under another
+    folder, a folder named "Posta in arrivo"). A Microsoft mail outside
+    the alerts whose place could not be asked takes no copies."""
     if message is None:
         from gigamail.core import video_call
         return video_call._cc(account_id)
     from . import ingestion
-    wanted = str(where or folder or "inbox").strip().casefold()
+    if in_inbox is None:
+        if where:
+            return []
+        in_inbox = str(folder or "inbox").strip().casefold() == "inbox"
+    place = "inbox" if in_inbox else str(where or folder or "").strip().casefold()
     seen: List[str] = []
     for rule in rules_mod.store().active():
         if int(rule.get("account_id") or 0) != int(account_id):
             continue
         try:
             reads = str(ingestion.folder_of(rule)).strip().casefold()
-            same = reads == wanted or (reads in _INBOX_NAMES and wanted in _INBOX_NAMES)
+            if in_inbox:
+                same = reads == "inbox"
+            else:
+                same = (rule.get("trigger_kind") == "folder" and reads == place
+                        and reads != "inbox")
             if not same or not ingestion.matches(rule, message):
                 continue
         except Exception:
@@ -347,7 +354,12 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     oggetto = " ".join(ctx["subject"].split())
     if not oggetto.lower().startswith("re:"):
         oggetto = f"Re: {oggetto}"
-    cc = _cc(aid, folder=ctx["folder"], message=messaggio, where=ctx.get("where") or "")
+    try:
+        inbox = mail_router.in_inbox(aid, ctx["message_id"], ctx["folder"])
+    except Exception:
+        inbox = None
+    cc = _cc(aid, folder=ctx["folder"], message=messaggio, where=ctx.get("where") or "",
+             in_inbox=inbox)
     corpo = signature.apply(aid, corpo)
     args = {"to": ctx["mittente"], "subject": oggetto, "body": corpo,
             "account_id": aid, "cc": cc, "message_id": ctx["message_id"],
@@ -451,7 +463,7 @@ def draft_confirmation(w, tg, account_id: int, row: Dict[str, Any],
         # mail IS the confirmation. Two confirmations for one appointment
         # went out when both were approved.
         return None
-    other = reply_guard.existing_reply(mid)
+    other = reply_guard.existing_reply(mid, account_id=account_id)
     if other:
         _log(f"confirmation not drafted for {mid}: a reply is already "
              f"{other['state']} ({other['request_id'] or other['rule_id']})",
