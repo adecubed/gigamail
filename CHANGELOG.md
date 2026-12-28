@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Connecting a mailbox is easier.** Fifteen more providers are ready
+  to pick, with nothing to look up: Virgilio, Yahoo, iCloud, Fastweb,
+  GMX, PEC Aruba, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho
+  Mail, GoDaddy, Namecheap Private Email and Proton Mail (through Proton
+  Mail Bridge on your computer, with the password Bridge shows). Type
+  the address and the provider is chosen for you from its domain. For a
+  server typed by hand, if the port does not answer GigaMail tries the
+  other usual one (993 and 143 for incoming mail, 465 and 587 for
+  outgoing), always encrypted, and tells you which one it used. The
+  sending server is now checked too when the account is added.
+- **An account that does not connect says why.** Instead of a technical
+  line cut in half, the message is in your language and says what to
+  do: a refused password (and when the provider wants an app password),
+  a server name that does not exist, a certificate that is not valid, or
+  a server that does not answer, which can also mean that the provider
+  offers no IMAP or only from its own network.
 - **Fix: Windows announced all the unread mail again.** When the mail
   server did not answer for a moment, the console read "no answer" as
   "nothing unread": at the next check every unread mail looked new and

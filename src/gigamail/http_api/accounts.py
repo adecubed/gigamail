@@ -75,26 +75,93 @@ def split_group(group_id: int):
     return {"success": True}
 
 
-# Provider IMAP noti: la console manda la chiave, qui si risolvono gli host.
-# Outlook/Microsoft 365 via IMAP usa SMTP 587 + STARTTLS (send_message lo
-# gestisce: 465 = SSL implicito, altro = STARTTLS).
+# Known IMAP providers: the console sends the key, the hosts are resolved
+# here. 465 is implicit TLS, any other SMTP port is STARTTLS (send_message).
+# Every entry was checked by connecting to its servers (no login). "domains"
+# lets the console pick the provider from the address the user types;
+# "app_password" marks the ones that refuse the account's normal password.
 IMAP_PROVIDERS = {
     "aruba":   {"name": "Aruba", "imap_host": "imaps.aruba.it", "imap_port": 993,
-                "smtp_host": "smtps.aruba.it", "smtp_port": 465},
+                "smtp_host": "smtps.aruba.it", "smtp_port": 465,
+                "domains": ["aruba.it"]},
     "gmail":   {"name": "Gmail", "imap_host": "imap.gmail.com", "imap_port": 993,
-                "smtp_host": "smtp.gmail.com", "smtp_port": 465},
+                "smtp_host": "smtp.gmail.com", "smtp_port": 465,
+                "domains": ["gmail.com", "googlemail.com"], "app_password": True},
     "outlook": {"name": "Outlook / Microsoft 365", "imap_host": "outlook.office365.com",
-                "imap_port": 993, "smtp_host": "smtp.office365.com", "smtp_port": 587},
+                "imap_port": 993, "smtp_host": "smtp.office365.com", "smtp_port": 587,
+                "domains": []},
     "libero":  {"name": "Libero", "imap_host": "imapmail.libero.it", "imap_port": 993,
-                "smtp_host": "smtp.libero.it", "smtp_port": 465},
+                "smtp_host": "smtp.libero.it", "smtp_port": 465,
+                "domains": ["libero.it", "inwind.it", "iol.it", "blu.it", "giallo.it"]},
+    "virgilio": {"name": "Virgilio", "imap_host": "in.virgilio.it", "imap_port": 993,
+                 "smtp_host": "out.virgilio.it", "smtp_port": 465,
+                 "domains": ["virgilio.it"]},
+    "yahoo":   {"name": "Yahoo", "imap_host": "imap.mail.yahoo.com", "imap_port": 993,
+                "smtp_host": "smtp.mail.yahoo.com", "smtp_port": 465,
+                "domains": ["yahoo.com", "yahoo.it", "ymail.com", "rocketmail.com"],
+                "app_password": True},
+    "icloud":  {"name": "iCloud", "imap_host": "imap.mail.me.com", "imap_port": 993,
+                "smtp_host": "smtp.mail.me.com", "smtp_port": 587,
+                "domains": ["icloud.com", "me.com", "mac.com"], "app_password": True},
+    "fastweb": {"name": "Fastweb", "imap_host": "imap.fastwebnet.it", "imap_port": 993,
+                "smtp_host": "smtp.fastwebnet.it", "smtp_port": 465,
+                "domains": ["fastwebnet.it"]},
+    "gmx":     {"name": "GMX", "imap_host": "imap.gmx.com", "imap_port": 993,
+                "smtp_host": "mail.gmx.com", "smtp_port": 587,
+                "domains": ["gmx.com"]},
+    "pec_aruba": {"name": "PEC Aruba", "imap_host": "imaps.pec.aruba.it", "imap_port": 993,
+                  "smtp_host": "smtps.pec.aruba.it", "smtp_port": 465,
+                  "domains": ["pec.it", "arubapec.it"]},
+    "aol":     {"name": "AOL", "imap_host": "imap.aol.com", "imap_port": 993,
+                "smtp_host": "smtp.aol.com", "smtp_port": 465,
+                "domains": ["aol.com", "verizon.net"], "app_password": True},
+    "att":     {"name": "AT&T", "imap_host": "imap.mail.att.net", "imap_port": 993,
+                "smtp_host": "smtp.mail.att.net", "smtp_port": 465,
+                "domains": ["att.net", "sbcglobal.net", "bellsouth.net"], "app_password": True},
+    "comcast": {"name": "Comcast / Xfinity", "imap_host": "imap.comcast.net", "imap_port": 993,
+                "smtp_host": "smtp.comcast.net", "smtp_port": 587,
+                "domains": ["comcast.net"]},
+    "fastmail": {"name": "Fastmail", "imap_host": "imap.fastmail.com", "imap_port": 993,
+                 "smtp_host": "smtp.fastmail.com", "smtp_port": 465,
+                 "domains": ["fastmail.com", "fastmail.fm"], "app_password": True},
+    "mailcom": {"name": "mail.com", "imap_host": "imap.mail.com", "imap_port": 993,
+                "smtp_host": "smtp.mail.com", "smtp_port": 587,
+                "domains": ["mail.com"]},
+    "zoho":    {"name": "Zoho Mail", "imap_host": "imap.zoho.com", "imap_port": 993,
+                "smtp_host": "smtp.zoho.com", "smtp_port": 465,
+                "domains": ["zoho.com", "zohomail.com"]},
+    # Hosting mailboxes live on the customer's own domain: no domain to
+    # recognise, the user picks them from the list.
+    "godaddy": {"name": "GoDaddy", "imap_host": "imap.secureserver.net", "imap_port": 993,
+                "smtp_host": "smtpout.secureserver.net", "smtp_port": 465,
+                "domains": []},
+    "namecheap": {"name": "Namecheap Private Email", "imap_host": "mail.privateemail.com",
+                  "imap_port": 993, "smtp_host": "mail.privateemail.com", "smtp_port": 465,
+                  "domains": []},
+    # Proton has no IMAP of its own: Proton Mail Bridge, running on this
+    # computer, offers it on these ports (its defaults) with its own password.
+    "proton":  {"name": "Proton Mail (Bridge)", "imap_host": "127.0.0.1", "imap_port": 1143,
+                "smtp_host": "127.0.0.1", "smtp_port": 1025,
+                "domains": ["proton.me", "protonmail.com", "pm.me"], "bridge": True},
 }
+
+
+def provider_for_email(email: str) -> Optional[str]:
+    """The known provider of an address, by its domain; None if unknown."""
+    domain = (email or "").rsplit("@", 1)[-1].strip().lower()
+    if not domain or "@" not in (email or ""):
+        return None
+    for key, p in IMAP_PROVIDERS.items():
+        if domain in p.get("domains", ()):
+            return key
+    return None
 
 
 @router.get("/accounts/providers")
 def imap_providers():
     out = [{"key": k, **v} for k, v in IMAP_PROVIDERS.items()]
     out.append({"key": "custom", "name": "Altro (manuale)", "imap_host": "",
-                "imap_port": 993, "smtp_host": "", "smtp_port": 465})
+                "imap_port": 993, "smtp_host": "", "smtp_port": 465, "domains": []})
     return out
 
 
@@ -107,6 +174,15 @@ class ImapAccountRequest(BaseModel):
     imap_port: Optional[int] = None
     smtp_host: Optional[str] = None
     smtp_port: Optional[int] = None
+
+
+def _say(it: str, en: str) -> str:
+    """A message for the person adding the account, in their language."""
+    try:
+        from gigamail import policy
+        return it if policy.user_lang() == "it" else en
+    except Exception:
+        return en
 
 
 def _resolve_imap_hosts(req: ImapAccountRequest) -> dict:
@@ -123,27 +199,162 @@ def _resolve_imap_hosts(req: ImapAccountRequest) -> dict:
         "smtp_port": int(req.smtp_port or base.get("smtp_port") or 465),
     }
     if not hosts["imap_host"] or not hosts["smtp_host"]:
-        raise HTTPException(400, "host IMAP e SMTP obbligatori (o scegli un provider)")
+        raise HTTPException(400, _say(
+            "Scrivi il server IMAP e il server SMTP, oppure scegli un provider dall'elenco.",
+            "Type the IMAP server and the SMTP server, or pick a provider from the list."))
     return hosts
 
 
-def _verify_imap_login(host: str, port: int, email: str, password: str) -> None:
-    """Prova il login IMAP prima di salvare: una password sbagliata deve
-    fallire qui, nell'onboarding, non alla prima sincronizzazione."""
+# The other usual port of each protocol. A server typed by hand is often
+# right with the wrong port (993 with implicit TLS, 143 with STARTTLS; 465
+# and 587 for sending): the other one is tried before giving up. Both are
+# encrypted before any login, so the password never travels in clear.
+_IMAP_PORTS = (993, 143)
+_SMTP_PORTS = (465, 587)
+SMTP_PROBE_TIMEOUT = 8
+# The person is waiting in front of the form, and two ports may be tried:
+# shorter than the sync's own wait.
+IMAP_CHECK_TIMEOUT = 6
+
+
+def _ports_to_try(port: int, usual: tuple, fallback: bool) -> list:
+    return [port] + ([p for p in usual if p != port] if fallback else [])
+
+
+def _imap_failure(e: Exception) -> str:
+    """auth | certificate | unknown_host | unreachable."""
     from gigamail.core import imap_client
+    if isinstance(e, imap_client.CertificatoNonValido):
+        return "certificate"
+    # _connect wraps the last error as "... (email@host:port): <error>": the
+    # address must not be read as the error.
+    low = (str(e) or e.__class__.__name__).rsplit("): ", 1)[-1].lower()
+    if any(w in low for w in ("authenticat", "login", "credential", "password")):
+        return "auth"
+    if any(w in low for w in ("getaddrinfo", "name or service not known",
+                              "nodename nor servname", "no address associated")):
+        return "unknown_host"
+    return "unreachable"
+
+
+def _bridge_error(kind: str) -> HTTPException:
+    if kind == "auth":
+        return HTTPException(400, _say(
+            "Proton Mail Bridge ha rifiutato la password. Serve quella che mostra Bridge "
+            "(nella sua finestra, alla voce della casella), non la password del tuo account Proton.",
+            "Proton Mail Bridge refused the password. It wants the one Bridge shows (in its "
+            "window, under the mailbox), not your Proton account's password."))
+    return HTTPException(400, _say(
+        "Proton Mail Bridge non risponde su questo computer. Proton si collega solo tramite Bridge: "
+        "installalo da proton.me/mail/bridge, aprilo ed entra con il tuo account, poi riprova. "
+        "Se in Bridge hai cambiato le porte, scegli «Personalizzato» e scrivile.",
+        "Proton Mail Bridge does not answer on this computer. Proton connects only through Bridge: "
+        "install it from proton.me/mail/bridge, open it and sign in, then try again. If you "
+        "changed the ports in Bridge, pick \"Custom\" and type them."))
+
+
+def _imap_error(kind: str, host: str, ports: list, app_password: bool,
+                e: Exception, bridge: bool = False) -> HTTPException:
+    if bridge and kind in ("auth", "unreachable"):
+        return _bridge_error(kind)
+    tried = _say(" e ", " and ").join(str(p) for p in ports)
+    if kind == "auth":
+        msg = _say(
+            f"Il server {host} ha risposto ma ha rifiutato email o password. Controlla di averle scritte giuste.",
+            f"The server {host} answered but refused the email or the password. Check that both are typed right.")
+        if app_password:
+            msg += _say(
+                " Questo provider non accetta la password normale: creane una «password per le app» "
+                "nelle impostazioni di sicurezza del tuo account e usa quella.",
+                " This provider does not take the normal password: create an \"app password\" in "
+                "your account's security settings and use that one.")
+        else:
+            msg += _say(
+                " Alcuni provider vogliono una «password per le app» al posto di quella normale, "
+                "o che l'accesso IMAP sia acceso nelle impostazioni della casella.",
+                " Some providers want an \"app password\" instead of the normal one, or IMAP "
+                "access switched on in the mailbox settings.")
+    elif kind == "unknown_host":
+        msg = _say(
+            f"Il server «{host}» non esiste. Controlla come è scritto: il nome giusto è nelle "
+            "istruzioni del tuo provider, alla voce «server IMAP» o «posta in arrivo».",
+            f"The server \"{host}\" does not exist. Check the spelling: the right name is in your "
+            "provider's instructions, under \"IMAP server\" or \"incoming mail\".")
+    elif kind == "certificate":
+        msg = _say(
+            f"Il server {host} ha un certificato di sicurezza non valido, quindi la password non è "
+            "stata inviata. Controlla il nome del server.",
+            f"The server {host} has a security certificate that is not valid, so the password was "
+            "not sent. Check the server's name.")
+    else:
+        msg = _say(
+            f"Non riesco a collegarmi a {host} (porta {tried}). Controlla il nome del server IMAP "
+            "nelle istruzioni del tuo provider. Se è giusto, il provider potrebbe non offrire IMAP "
+            "(solo POP3, che GigaMail non usa) o permetterlo solo dalla propria rete.",
+            f"Cannot connect to {host} (port {tried}). Check the IMAP server's name in your "
+            "provider's instructions. If it is right, the provider may not offer IMAP (only POP3, "
+            "which GigaMail does not use) or may allow it only from its own network.")
+    return HTTPException(400, msg)
+
+
+def _verify_imap_login(host: str, port: int, email: str, password: str,
+                       fallback: bool = False, app_password: bool = False,
+                       bridge: bool = False) -> int:
+    """Log in before saving: a wrong password must fail here, not at the
+    first sync. Returns the port that worked: with `fallback`, the other
+    usual port is tried when the given one does not answer."""
+    from gigamail.core import imap_client
+    tried: list = []
+    last: Optional[Exception] = None
+    for p in _ports_to_try(port, _IMAP_PORTS, fallback):
+        try:
+            conn = imap_client._connect(host, p, email, password, timeout=IMAP_CHECK_TIMEOUT)
+        except Exception as e:
+            kind = _imap_failure(e)
+            if kind != "unreachable":
+                # The server answered, or cannot exist: another port changes nothing.
+                raise _imap_error(kind, host, tried + [p], app_password, e, bridge) from e
+            tried.append(p)
+            last = e
+            continue
+        try:
+            conn.logout()
+        except Exception:
+            pass
+        return p
+    raise _imap_error("unreachable", host, tried, app_password, last, bridge) from last
+
+
+def _smtp_answers(host: str, port: int) -> bool:
+    """Does the sending server answer, encrypted, on this port? No login."""
+    import smtplib
+    import ssl
+    ctx = ssl.create_default_context()
     try:
-        conn = imap_client._connect(host, port, email, password)
-    except Exception as e:
-        msg = str(e) or e.__class__.__name__
-        low = msg.lower()
-        if "authenticat" in low or "login" in low or "credential" in low or "password" in low:
-            raise HTTPException(400, f"login rifiutato da {host}: controlla email e password "
-                                     f"(Gmail/Outlook richiedono una password per le app)") from e
-        raise HTTPException(400, f"impossibile raggiungere {host}:{port}: {msg}") from e
-    try:
-        conn.logout()
+        if int(port) == 465:
+            server = smtplib.SMTP_SSL(host, port, context=ctx, timeout=SMTP_PROBE_TIMEOUT)
+        else:
+            server = smtplib.SMTP(host, port, timeout=SMTP_PROBE_TIMEOUT)
+            server.starttls(context=ctx)
+        try:
+            server.quit()
+        except Exception:
+            pass
+        return True
     except Exception:
-        pass
+        return False
+
+
+def _is_local(host: str) -> bool:
+    return (host or "").strip().lower() in ("localhost", "127.0.0.1", "::1")
+
+
+def _working_smtp_port(host: str, port: int, fallback: bool) -> Optional[int]:
+    """The port the sending server answers on, or None if none does."""
+    for p in _ports_to_try(port, _SMTP_PORTS, fallback):
+        if _smtp_answers(host, p):
+            return p
+    return None
 
 
 @router.post("/accounts/imap")
@@ -151,15 +362,45 @@ def add_imap(req: ImapAccountRequest):
     name = (req.name or "").strip()
     email = (req.email or "").strip()
     if not name or not email or not req.password:
-        raise HTTPException(400, "nome, email e password obbligatori")
+        raise HTTPException(400, _say("Scrivi nome, email e password.",
+                                      "Type the name, the email and the password."))
     hosts = _resolve_imap_hosts(req)
-    _verify_imap_login(hosts["imap_host"], hosts["imap_port"], email, req.password)
+    preset = IMAP_PROVIDERS.get((req.provider or "").lower(), {})
+    # Ports are guessed only for a server typed by hand: a preset's are known.
+    by_hand = not preset or bool(req.imap_host)
+    notes = []
+    asked_imap, asked_smtp = hosts["imap_port"], hosts["smtp_port"]
+    hosts["imap_port"] = _verify_imap_login(
+        hosts["imap_host"], asked_imap, email, req.password,
+        fallback=by_hand, app_password=bool(preset.get("app_password")) and not req.imap_host,
+        bridge=bool(preset.get("bridge")) and not req.imap_host)
+    if hosts["imap_port"] != asked_imap:
+        notes.append(_say(
+            f"Posta in arrivo: la porta {asked_imap} non rispondeva, uso la {hosts['imap_port']}.",
+            f"Incoming mail: port {asked_imap} did not answer, using {hosts['imap_port']}."))
+    if not _is_local(hosts["smtp_host"]):
+        smtp_port = _working_smtp_port(hosts["smtp_host"], asked_smtp,
+                                       fallback=not preset or bool(req.smtp_host))
+        if smtp_port is None:
+            notes.append(_say(
+                f"Non ho potuto verificare il server di invio {hosts['smtp_host']} (porta {asked_smtp}): "
+                "la casella è collegata e la posta si legge, ma se l'invio non funziona "
+                "controlla server e porta SMTP.",
+                f"The sending server {hosts['smtp_host']} (port {asked_smtp}) could not be checked: "
+                "the mailbox is connected and mail can be read, but if sending fails check the "
+                "SMTP server and port."))
+        elif smtp_port != asked_smtp:
+            hosts["smtp_port"] = smtp_port
+            notes.append(_say(
+                f"Posta in uscita: la porta {asked_smtp} non rispondeva, uso la {smtp_port}.",
+                f"Outgoing mail: port {asked_smtp} did not answer, using {smtp_port}."))
     acc_id = core_accounts.add_imap_account(name, email, req.password, **hosts)
     # Il primo account diventa attivo: senza, la console resta senza
     # selezione finche' l'utente non ne sceglie uno a mano.
     if len(core_accounts.get_accounts()) == 1:
         core_accounts.set_active_account(acc_id)
-    return {"success": True, "account_id": acc_id}
+    return {"success": True, "account_id": acc_id, "imap_port": hosts["imap_port"],
+            "smtp_port": hosts["smtp_port"], "notes": notes}
 
 
 # ── IDENTITA + FILE DI CONOSCENZA ────────────────────────────────────

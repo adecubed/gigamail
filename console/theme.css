@@ -97,6 +97,9 @@ body { background: var(--gm-bg); color: var(--gm-ink); }
 .main-hint { color: var(--gm-muted); }
 
 /* stati: ambra = in attesa, verde = fatto */
+/* The add-account status carries whole sentences: let them wrap. */
+#imapStatus, #obImapStatus, #obAccountStatus { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; }
+#imapStatus { font-family: inherit; font-size: 12px; }
 .ob-status.warn { color: var(--gm-amber); }
 .ob-status.ok { color: var(--gm-green); }
 

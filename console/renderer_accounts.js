@@ -30,7 +30,24 @@ const AccountsView = (() => {
     return { imapPort: port(imapPort), smtpPort: port(smtpPort) };
   }
 
-  return { optionsHtml, activeOf, customPorts };
+  /** The known provider of an address, by its domain: "anna@yahoo.it"
+   *  gives "yahoo". `providers` is the backend's list (/accounts/providers).
+   *  Null when the domain is not one of theirs. */
+  function providerForEmail(email, providers) {
+    const at = String(email || '').trim().toLowerCase().split('@');
+    if (at.length !== 2 || !at[0] || !at[1]) return null;
+    const hit = (Array.isArray(providers) ? providers : [])
+      .find(p => Array.isArray(p.domains) && p.domains.includes(at[1]));
+    return hit ? hit.key : null;
+  }
+
+  /** What the backend had to change to connect (another port), as one text. */
+  function notesText(result) {
+    const notes = result && Array.isArray(result.notes) ? result.notes : [];
+    return notes.filter(n => typeof n === 'string' && n.trim()).join(' ');
+  }
+
+  return { optionsHtml, activeOf, customPorts, providerForEmail, notesText };
 })();
 if (typeof window !== 'undefined') window.AccountsView = AccountsView;
 
@@ -74,17 +91,35 @@ async function saveImapAccount() {
   try {
     const result = await api.addImapAccount(name, email, password, provider, imapHost, imapPort, smtpHost, smtpPort);
     if (result.success) {
-      if (status) status.textContent = '✓ ' + T('app_account_added', 'Account aggiunto');
+      const notes = AccountsView.notesText(result);
+      if (status) status.textContent = '✓ ' + T('app_account_added', 'Account aggiunto') + (notes ? '. ' + notes : '');
       activeAccountId = result.account_id;
+      // A note (another port was used) stays long enough to be read.
       setTimeout(async () => {
         setHidden('imapOverlay', true);
         await loadAccounts();
         await refreshCurrentFolder();
-      }, 800);
+      }, notes ? 5000 : 800);
     } else if (status) {
       status.textContent = `✕ ${T('error', 'Errore')}: ${result.detail || T('app_connection_failed', 'connessione fallita')}`;
     }
-  } catch (e) { if (status) status.textContent = `✕ ${String(e).slice(0, 80)}`; }
+  } catch (e) { if (status) status.textContent = `✕ ${String(e).slice(0, 400)}`; }
+}
+
+// The provider follows the address: typing "anna@yahoo.it" picks Yahoo, so
+// nobody has to look up servers and ports the app already knows. A provider
+// the user picked by hand is left alone.
+let imapProviderList = null;
+async function pickProviderFromEmail(emailId, selectId) {
+  const select = byId(selectId);
+  if (!select || select.dataset.byUser) return;
+  try {
+    if (!imapProviderList) imapProviderList = await api.getProviders();
+  } catch (e) { return; }
+  const key = AccountsView.providerForEmail(byId(emailId)?.value, imapProviderList);
+  if (!key || select.value === key || ![...select.options].some(o => o.value === key)) return;
+  select.value = key;
+  select.dispatchEvent(new Event('change'));
 }
 
 // ── ELIMINA ACCOUNT (tasto destro su select account) ──────────────────────────
@@ -197,6 +232,11 @@ function bindAccountEvents() {
     });
   }
 
+  [['imapEmail', 'imapProvider'], ['obImapEmail', 'obImapProvider']].forEach(([emailId, selectId]) => {
+    on(emailId, 'change', () => pickProviderFromEmail(emailId, selectId));
+    // isTrusted: a real choice, not the change this code dispatches.
+    on(selectId, 'change', (e) => { if (e.isTrusted) e.target.dataset.byUser = '1'; });
+  });
   on('imapProvider',    'change', (e) => {
     const custom = byId('imapCustomFields');
     if (custom) custom.style.display = e.target.value === 'custom' ? 'block' : 'none';

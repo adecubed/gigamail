@@ -71,3 +71,46 @@ test('customPorts: presets and invalid fields send no port', () => {
     assert.deepEqual({ ...p('custom', bad, bad) }, { imapPort: null, smtpPort: null }, String(bad));
   }
 });
+
+// ── connecting a mailbox: the provider from the address, notes ──
+
+const PROVIDERS = [
+  { key: 'yahoo', domains: ['yahoo.com', 'yahoo.it'] },
+  { key: 'icloud', domains: ['icloud.com', 'me.com'] },
+  { key: 'outlook', domains: [] },
+  { key: 'custom', domains: [] },
+];
+
+test('providerForEmail: the domain picks the provider, whatever the case', () => {
+  const w = load();
+  assert.equal(w.AccountsView.providerForEmail('Anna.Bianchi@Yahoo.IT ', PROVIDERS), 'yahoo');
+  assert.equal(w.AccountsView.providerForEmail('mario.rossi@me.com', PROVIDERS), 'icloud');
+});
+
+test('providerForEmail: an unknown domain or a half-typed address picks nothing', () => {
+  const w = load();
+  for (const email of ['mario.rossi@example.com', 'mario.rossi', 'mario@', '@yahoo.it', '', null, 'a@b@yahoo.it']) {
+    assert.equal(w.AccountsView.providerForEmail(email, PROVIDERS), null, String(email));
+  }
+  assert.equal(w.AccountsView.providerForEmail('anna@yahoo.it', null), null);
+});
+
+test('notesText: what the backend changed to connect, as one text', () => {
+  const w = load();
+  assert.equal(w.AccountsView.notesText({ notes: ['Port 993 did not answer, using 143.', '', 'Second.'] }),
+    'Port 993 did not answer, using 143. Second.');
+  assert.equal(w.AccountsView.notesText({ success: true }), '');
+  assert.equal(w.AccountsView.notesText(null), '');
+});
+
+test('both forms offer every provider the backend knows', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index_v2.html'), 'utf-8');
+  const py = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'gigamail', 'http_api', 'accounts.py'), 'utf-8');
+  const block = py.slice(py.indexOf('IMAP_PROVIDERS = {'), py.indexOf('def provider_for_email'));
+  const keys = [...block.matchAll(/^ {4}"([a-z_]+)":\s+\{"name"/gm)].map(m => m[1]);
+  assert.ok(keys.length >= 10, `providers found in accounts.py: ${keys}`);
+  for (const id of ['imapProvider', 'obImapProvider']) {
+    const select = html.slice(html.indexOf(`id="${id}"`), html.indexOf('</select>', html.indexOf(`id="${id}"`)));
+    for (const key of [...keys, 'custom']) assert.ok(select.includes(`value="${key}"`), `${id}: ${key}`);
+  }
+});

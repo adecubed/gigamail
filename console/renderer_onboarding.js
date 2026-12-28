@@ -183,7 +183,9 @@
     const hint = $('obImapHint');
     if (hint) {
       hint.textContent = p === 'gmail' ? T('ob_imap_hint_gmail', '')
-        : p === 'outlook' ? T('ob_imap_hint_outlook', '') : '';
+        : p === 'outlook' ? T('ob_imap_hint_outlook', '')
+        : p === 'proton' ? T('ob_imap_hint_proton', '')
+        : ['yahoo', 'icloud', 'aol', 'att', 'fastmail'].includes(p) ? T('ob_imap_hint_app_pw', '') : '';
       hint.style.display = hint.textContent ? '' : 'none';
     }
   }
@@ -262,7 +264,9 @@
       if (r && r.success) {
         setHidden('obImapPanel', true);
         await refreshAccounts();
-        setStatus('obAccountStatus', '');
+        // what had to be changed to connect (another port), if anything
+        const notes = window.AccountsView ? window.AccountsView.notesText(r) : '';
+        setStatus('obAccountStatus', notes, notes ? 'warn' : '');
         showToast(T('ob_account_ok', 'Account collegato'), 'success');
       } else {
         setStatus('obImapStatus', `${T('ob_err', 'Errore:')} ${(r && r.detail) || '?'}`, 'err');
