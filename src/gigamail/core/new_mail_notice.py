@@ -275,7 +275,10 @@ def reply_key(item: Dict[str, Any], rs=None, register=None,
             {"id": item["provider_id"], "subject": item.get("subject") or "",
              "from": {"emailAddress": {"address": item.get("sender_addr") or "",
                                        "name": item.get("sender_name") or ""}}},
-            folder=(item.get("folder") or "INBOX") if item.get("source") == "imap" else "INBOX")
+            folder=(item.get("folder") or "INBOX") if item.get("source") == "imap" else "INBOX",
+            # Microsoft: read by its id alone, but the folder it is in
+            # decides who goes in copy of the reply.
+            where="" if item.get("source") == "imap" else (item.get("folder") or ""))
         now = float(now if now is not None else time.time())
         try:
             listed = json.loads(rs.kv_get(REPLY_KEYS, "") or "[]")

@@ -501,7 +501,7 @@ def retry(w, tg, rid: str, feedback: str, rs) -> None:
         say(tg, f"{rid}: richiesta sconosciuta.", f"{rid}: unknown request.")
         return
     from . import after_appointment, tg_risposte
-    if row and row["rule_id"] == tg_risposte.RULE_ID and feedback:
+    if row and tg_risposte.is_ours(row["rule_id"]) and feedback:
         if tg_risposte.rifai(w, tg, rid, feedback):
             return
     if row and row["rule_id"] == after_appointment.RULE_ID and feedback:

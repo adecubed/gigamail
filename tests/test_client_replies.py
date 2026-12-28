@@ -78,7 +78,7 @@ def world(tmp_path, monkeypatch):
 
 def _requests():
     return [r for r in rules_mod.store().pending_requests()
-            if r["rule_id"] == tg_risposte.RULE_ID]
+            if tg_risposte.is_ours(r["rule_id"])]
 
 
 # ── the alert on the desktop ─────────────────────────────────────────
@@ -231,6 +231,50 @@ def test_a_reply_the_agent_asked_for_elsewhere_does_not_block_either(world):
     assert reply_guard.existing_reply("42", account_id=2, folder="Clienti")["request_id"] == rid
     assert reply_guard.existing_reply("42", account_id=2, folder="INBOX") is None
     assert reply_guard.existing_reply("42", account_id=3, folder="Clienti") is None
+
+
+def test_an_approved_reply_from_the_watcher_goes_out_encrypted(world, monkeypatch):
+    # The approval from the notification is executed by the watcher's own
+    # sender, not by the MCP server's: it did not carry the flag.
+    from gigamail.watcher import approvals
+    monkeypatch.setattr(mail_router, "get_message",
+                        lambda **kw: dict(MAIL, encryption={"decrypted": True}))
+    key = tg_risposte.register_context(2, MAIL)
+    rid = tg_risposte.rispondi(None, world["tg"], key, "ok")
+    assert policy.store().approve(rid, by="cli:test")
+    sent = {}
+    monkeypatch.setattr(mail_router, "send_message", lambda **kw: sent.update(kw) or {"success": True})
+    approvals._execute_reply(rid, policy.store().get(rid)["args"])
+    assert sent["encrypt"] is True and sent["to"] == "anna.verdi@example.com"
+
+
+def test_two_drafts_for_the_same_number_keep_a_row_each(world, monkeypatch):
+    # The second draft took the place of the first in the handled table:
+    # editing the first answered "requeued: false".
+    from gigamail.watcher import approvals
+    monkeypatch.setattr(mail_router, "get_message", lambda **kw: dict(MAIL, id="42"))
+    monkeypatch.setattr("gigamail.core.accounts.get_account_by_id",
+                        lambda aid: {"id": aid, "type": "imap", "email": "mario.rossi@example.com"})
+    mail = dict(MAIL, id="42")
+    first = tg_risposte.rispondi(None, world["tg"], tg_risposte.register_context(2, mail, folder="Clienti"), "ok")
+    second = tg_risposte.rispondi(None, world["tg"], tg_risposte.register_context(2, mail, folder="INBOX"), "ok")
+    third = tg_risposte.rispondi(None, world["tg"], tg_risposte.register_context(3, mail, folder="INBOX"), "ok")
+    assert first and second and third and len({first, second, third}) == 3
+    rs = rules_mod.store()
+    assert {rs.find_by_request(r)["folder"] for r in (first, second)} == {"Clienti", "INBOX"}
+    assert rs.find_by_request(third)["account_id"] == 3
+    assert policy.store().reject(first, by="cli:test edit")
+    assert approvals.requeue_with_note(first, "più breve") is True
+
+
+def test_a_microsoft_mail_outside_the_inbox_takes_no_copies_from_an_inbox_rule(world):
+    # Microsoft mail is read by its id, so its context said "INBOX" for
+    # every folder: a mail in "Privata" took the copies of an inbox rule.
+    _rule(senders=["anna.verdi@example.com"], cc=["ufficio@example.com"])
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Privata") == []
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Posta in arrivo") == ["ufficio@example.com"]
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="Inbox") == ["ufficio@example.com"]
+    assert REAL_CC(2, folder="INBOX", message=MAIL, where="") == ["ufficio@example.com"]   # an alert: the inbox
 
 
 def test_an_unknown_alert_queues_nothing():

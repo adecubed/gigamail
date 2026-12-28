@@ -37,6 +37,29 @@ _KV_MSG = "tg_msg_"
 _KV_REQ = "tg_req_"
 _KV_DESKTOP = "desktop_reply_"
 
+# What a mail server calls the inbox, for a Microsoft folder known by the
+# name shown to the user. A name not listed here is no rule's inbox: the
+# reply then goes with nobody in copy, which is the safe side.
+_INBOX_NAMES = frozenset((
+    "inbox", "posta in arrivo", "boîte de réception", "posteingang",
+    "bandeja de entrada", "caixa de entrada", "postvak in", "收件箱", "受信トレイ"))
+
+
+def handled_id(account_id: int, folder: str = "INBOX") -> str:
+    """The id under which a reply drafted here is recorded for a mail. The
+    handled table is keyed by (rule, mail number), and a rule of the user's
+    reads one folder of one account; this one answers mail of every
+    account and folder, where IMAP numbers repeat. With the bare RULE_ID
+    a second draft for number 42 of another folder took the place of the
+    first, which could then not be edited or told sent."""
+    return f"{RULE_ID}:{int(account_id)}:{str(folder or 'INBOX').strip().casefold()}"
+
+
+def is_ours(rule_id: str) -> bool:
+    """A handled row written here, scoped or from before the scope."""
+    rule_id = str(rule_id or "")
+    return rule_id == RULE_ID or rule_id.startswith(RULE_ID + ":")
+
 
 def _it(lang: str) -> bool:
     return (lang or "it") == "it"
@@ -129,10 +152,12 @@ AUTO_REPLY_STYLE = (
 
 
 def register_context(account_id: int, message: Dict[str, Any],
-                     folder: str = "INBOX") -> str:
+                     folder: str = "INBOX", where: str = "") -> str:
     """Remember which mail a reply belongs to; returns the key the Reply
     buttons (Telegram and desktop) carry. `folder` is where the mail is:
-    the inbox for the alerts, any folder for a new-mail notice."""
+    the inbox for the alerts, any folder for a new-mail notice. `where`
+    is for Microsoft, whose mail is read by its id alone: the name of the
+    folder the mail is in, which decides who goes in copy."""
     key = secrets.token_hex(4)
     f = message.get("from") or {}
     ea = f.get("emailAddress") if isinstance(f, dict) else None
@@ -140,6 +165,7 @@ def register_context(account_id: int, message: Dict[str, Any],
     ctx = {"account_id": int(account_id),
            "message_id": str(message.get("id") or ""),
            "folder": str(folder or "INBOX"),
+           "where": str(where or ""),
            "mittente": str(ea.get("address") or ""),
            "nome": str(ea.get("name") or "").strip().strip('"').strip(),
            "subject": str(message.get("subject") or "")}
@@ -217,7 +243,7 @@ def _doc_paths(account_id: int) -> List[str]:
 
 
 def _cc(account_id: int, folder: Optional[str] = None,
-        message: Optional[Dict[str, Any]] = None) -> List[str]:
+        message: Optional[Dict[str, Any]] = None, where: str = "") -> List[str]:
     """Who goes in copy. With no mail named (the confirmation of an
     appointment): the copies of the account's rules, as before.
 
@@ -230,15 +256,15 @@ def _cc(account_id: int, folder: Optional[str] = None,
         from gigamail.core import video_call
         return video_call._cc(account_id)
     from . import ingestion
-    wanted = str(folder or "inbox").strip().casefold()
+    wanted = str(where or folder or "inbox").strip().casefold()
     seen: List[str] = []
     for rule in rules_mod.store().active():
         if int(rule.get("account_id") or 0) != int(account_id):
             continue
         try:
-            if str(ingestion.folder_of(rule)).strip().casefold() != wanted:
-                continue
-            if not ingestion.matches(rule, message):
+            reads = str(ingestion.folder_of(rule)).strip().casefold()
+            same = reads == wanted or (reads in _INBOX_NAMES and wanted in _INBOX_NAMES)
+            if not same or not ingestion.matches(rule, message):
                 continue
         except Exception:
             continue
@@ -321,7 +347,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     oggetto = " ".join(ctx["subject"].split())
     if not oggetto.lower().startswith("re:"):
         oggetto = f"Re: {oggetto}"
-    cc = _cc(aid, folder=ctx["folder"], message=messaggio)
+    cc = _cc(aid, folder=ctx["folder"], message=messaggio, where=ctx.get("where") or "")
     corpo = signature.apply(aid, corpo)
     args = {"to": ctx["mittente"], "subject": oggetto, "body": corpo,
             "account_id": aid, "cc": cc, "message_id": ctx["message_id"],
@@ -342,7 +368,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     policy.audit("reply_mail", {"to": ctx["mittente"], "account_id": aid},
                  "approval_requested", detail="telegram")
     rs = rules_mod.store()
-    rs.record(RULE_ID, aid, ctx["message_id"], ctx["mittente"],
+    rs.record(handled_id(aid, ctx["folder"]), aid, ctx["message_id"], ctx["mittente"],
               "awaiting_approval", "", rid, folder=ctx["folder"])
     rs.kv_set(_KV_REQ + rid, json.dumps({"chiave": chiave, "istruzione": istruzione,
                                          "auto": bool(auto and not istruzione)},
@@ -416,7 +442,8 @@ def draft_confirmation(w, tg, account_id: int, row: Dict[str, Any],
     if not _confirmable(outcome, touched):
         return None
     mid = str(message.get("id") or "")
-    if mid and rules_mod.store().get_handled(RULE_ID, mid):
+    if mid and (rules_mod.store().get_handled(handled_id(account_id), mid)
+                or rules_mod.store().get_handled(RULE_ID, mid)):
         return None                      # already drafted for this mail
     video = outcome.get("video") or {}
     if video.get("stato") == "creata":

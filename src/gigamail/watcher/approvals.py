@@ -68,6 +68,10 @@ def _execute_reply(request_id: str, args: Dict[str, Any]) -> Any:
                 body=a["body"], auto_submitted=True,
                 cc=a.get("cc") or None,
                 attachments=attachments_mod.payload(a.get("attachments")),
+                # A reply to a mail that arrived encrypted, sent as a new
+                # mail because it names its recipient: encrypted, or not
+                # sent. server._exec_reply_mail does the same.
+                encrypt=bool(a.get("encrypt")),
             )
             if a.get("to") else
             mail_router.reply_message(
@@ -116,7 +120,7 @@ def requeue_with_note(request_id: str, note: str) -> bool:
             return False
         if row["rule_id"] == after_appointment.RULE_ID:
             return after_appointment.queue_edit(request_id, note)
-        if row["rule_id"] == tg_risposte.RULE_ID:
+        if tg_risposte.is_ours(row["rule_id"]):
             return tg_risposte.queue_desktop_edit(request_id, note)
         rs.request_retry(row["rule_id"], row["message_id"], note)
         return True

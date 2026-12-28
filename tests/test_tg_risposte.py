@@ -113,7 +113,7 @@ def test_rispondi_poi_istruzione_crea_la_bozza_in_approvazione(world):
     assert "ok va bene" in world["prompt"][-1]
     assert world["inviate"] == [], "niente parte senza approvazione"
     riga = rules_mod.store().find_by_request(pend[0]["request_id"])
-    assert riga["rule_id"] == tg_risposte.RULE_ID and riga["status"] == "awaiting_approval"
+    assert tg_risposte.is_ours(riga["rule_id"]) and riga["status"] == "awaiting_approval"
 
 
 def test_rispondere_al_messaggio_dell_avviso_basta(world):

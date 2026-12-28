@@ -354,6 +354,7 @@ def test_a_mail_s_notification_has_a_reply_button_that_names_the_mail(world):
     assert ctx["account_id"] == 1 and ctx["message_id"] == "5"
     assert ctx["mittente"] == "anna.bianchi@example.com" and ctx["nome"] == "Anna Bianchi"
     assert ctx["folder"] == "Clienti"          # where the watcher will read it again
+    assert ctx["where"] == ""
     assert ctx["subject"] == "Oggetto 5"
 
 
@@ -394,7 +395,9 @@ def test_reply_keys_older_than_a_week_are_dropped(world):
 def test_a_microsoft_mail_is_looked_for_by_its_id(world):
     from gigamail.watcher import tg_risposte
     [toast] = shown([item(9, sender_addr="anna.bianchi@example.com", source="graph", folder="AAMkAD")])
-    assert tg_risposte.contesto(toast["actions"][0][1].rsplit("/", 1)[1])["folder"] == "INBOX"
+    ctx = tg_risposte.contesto(toast["actions"][0][1].rsplit("/", 1)[1])
+    assert ctx["folder"] == "INBOX"
+    assert ctx["where"] == "AAMkAD"            # the folder it is in: decides the copies
 
 
 def test_more_than_three_get_one_summary(world):
