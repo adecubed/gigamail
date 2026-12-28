@@ -380,9 +380,30 @@ function renderCustomFolders() {
   });
 }
 
-async function refreshCustomFolderNewCounts() {
+// A folder whose list entry says it holds no unread mail has nothing to
+// count: its mail is not asked for. Microsoft folders carry that number
+// (unreadItemCount); a folder that does not say (IMAP) is asked as before.
+// With every subfolder listed, an account can have a hundred folders: one
+// request for each, at every refresh, to learn that all of them are empty.
+function folderSaysNoUnread(folder) {
+  return typeof folder?.unreadItemCount === 'number' && folder.unreadItemCount === 0;
+}
+
+// fresh: the folder list was loaded a moment ago (loadMailFolders). When
+// it was not, and the folders carry their unread number, the list is
+// asked again first: one request, and the numbers are current.
+async function refreshCustomFolderNewCounts({ fresh = false } = {}) {
   const requestId = ++customFolderCountsRequestId;
   const accountId = activeAccountId;
+  if (!fresh && accountId && getCustomFolders().some(f => typeof f?.unreadItemCount === 'number')) {
+    try {
+      const list = await api.getMailFolders(accountId);
+      if (requestId !== customFolderCountsRequestId || accountId !== activeAccountId) return;
+      if (Array.isArray(list)) mailFolderCache = list;
+    } catch (e) {
+      console.error('refreshCustomFolderNewCounts (folder list):', e);
+    }
+  }
   const folders = getCustomFolders();
   if (!folders.length || !accountId) {
     customFolderNewCounts = new Map();
@@ -396,6 +417,7 @@ async function refreshCustomFolderNewCounts() {
     folders.map(async (folder) => {
       const id = String(folder.id || normalizeFolderName(folder) || '').trim();
       if (!id) return;
+      if (folderSaysNoUnread(folder)) { nextCounts.set(id, 0); return; }
       try {
         const mails = await api.getFolderMail(id, 100, accountId);
         const count = Array.isArray(mails)
@@ -443,7 +465,7 @@ async function loadMailFolders(selectFirst = false) {
   try {
     const folders = await api.getMailFolders(activeAccountId);
     renderFolderOptions(folders);
-    refreshCustomFolderNewCounts().catch(e => console.error('refreshCustomFolderNewCounts:', e));
+    refreshCustomFolderNewCounts({ fresh: true }).catch(e => console.error('refreshCustomFolderNewCounts:', e));
     if (selectFirst && byId('moveFolderSelect') && byId('moveFolderSelect').options.length) {
       byId('moveFolderSelect').selectedIndex = 0;
     }

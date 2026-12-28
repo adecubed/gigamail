@@ -4,10 +4,10 @@
 
 - **Subfolders of Microsoft accounts are there.** A folder made inside
   another one (most are made inside the inbox) was never listed: the
-  console did not show it, your agent could not name it and the local
-  archive never read it. All levels are listed now, each subfolder
-  with the names above it ("Inbox / Clients / Via Roma 10"). What is
-  inside Deleted Items and Junk stays out.
+  console did not show it and your agent could not name it. All levels
+  are listed now, each subfolder with the names above it ("Inbox /
+  Clients / Via Roma 10"), also in the preview of a move you are asked
+  to approve. What is inside Deleted Items and Junk stays out.
 - **The watcher starts when you log in to the computer.** Until now it
   started only when the console was opened: a computer switched on in
   the morning answered nothing and archived nothing until someone

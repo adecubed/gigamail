@@ -137,3 +137,32 @@ def test_a_tree_deeper_than_the_limit_stops_and_does_not_loop(monkeypatch):
 
     monkeypatch.setattr(ms_mail.requests, "get", get)
     assert names(ms_mail.list_folders()) == [(0, "Dentro"), (1, "Dentro / Dentro"), (2, "Dentro / Dentro / Dentro")]
+
+
+# ── the name of a folder in the preview of a move ────────────────────
+
+def test_a_move_preview_names_a_subfolder_by_its_path(monkeypatch):
+    """Two subfolders with the same name under different parents: the
+    person approving the move (on Telegram, in a notification) must see
+    which one the mail goes to."""
+    from gigamail import server
+    folders = [
+        {"id": "c", "displayName": "Clienti", "depth": 0, "path": "Clienti"},
+        {"id": "cf", "displayName": "Fatture", "depth": 1, "path": "Clienti / Fatture"},
+        {"id": "s", "displayName": "Fornitori", "depth": 0, "path": "Fornitori"},
+        {"id": "sf", "displayName": "Fatture", "depth": 1, "path": "Fornitori / Fatture"},
+    ]
+    monkeypatch.setattr(server.mail_router, "list_folders", lambda account_id=None: folders)
+    assert server._folder_label(1, "cf") == "Clienti / Fatture"
+    assert server._folder_label(1, "sf") == "Fornitori / Fatture"
+    assert server._folder_label(1, "c") == "Clienti"
+    assert server._folder_label(1, "Fornitori / Fatture") == "Fornitori / Fatture"
+
+
+def test_a_folder_with_no_path_is_named_as_before(monkeypatch):
+    from gigamail import server
+    monkeypatch.setattr(server.mail_router, "list_folders", lambda account_id=None: [
+        {"id": "INBOX.Clienti", "displayName": "Clienti"}, {"name": "Archivio"}])
+    assert server._folder_label(1, "INBOX.Clienti") == "Clienti"
+    assert server._folder_label(1, "Archivio") == "Archivio"
+    assert server._folder_label(1, "unknown-id") == "unknown-id"
