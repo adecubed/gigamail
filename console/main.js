@@ -14,6 +14,7 @@ const textMenu = require('./text_menu');
 const linuxSandbox = require('./linux_sandbox');
 const linuxRuntime = require('./linux_runtime');
 const startupTiming = require('./startup_timing');
+const unreadWatch = require('./unread_watch');
 const backendWait = require('./backend_wait');
 const loginStart = require('./login_start');
 const watcherLock = require('./watcher_lock');
@@ -226,11 +227,10 @@ async function checkNewMail() {
       const aid = acc.id;
       try {
         const data = await apiGet(`/mail/unread_count?account_id=${aid}`);
-        const count = data?.count ?? 0;
-        const prev = lastUnreadCounts[aid];
+        // An answer with no count (mail server down) is not "zero unread".
+        const { count, fresh: newCount } = unreadWatch.step(lastUnreadCounts[aid], data);
 
-        if (prev !== undefined && count > prev) {
-          const newCount = count - prev;
+        if (newCount > 0) {
           showMailNotification(acc.name || acc.email || `Account ${aid}`, newCount);
           try {
             const mails = await apiGet(`/mail?top=${newCount + 5}&skip=0&account_id=${aid}`);

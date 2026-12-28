@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Fix: Windows announced all the unread mail again.** When the mail
+  server did not answer for a moment, the console read "no answer" as
+  "nothing unread": at the next check every unread mail looked new and
+  the notification counted them all once more. A check that gets no
+  count now changes nothing, and only mail that really arrived is
+  announced.
 - **The audit trail says who started the watcher.** A watcher started
   at login was recorded as started by the backend; it now reads "login
   start". Start and Stop in Automations take one press at a time: a
