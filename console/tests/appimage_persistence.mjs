@@ -1,15 +1,16 @@
 // appimage_persistence.mjs — does what the AppImage leaves behind survive it?
 //
 // An AppImage runs from a mount under /tmp that disappears when the app
-// quits. The backend outlives the window, and the agents' MCP configs point
-// at the backend's Python: they must not point into that mount. This test
+// quits. The agents' MCP configs point at the backend's Python, and they are
+// used with the app closed: they must not point into that mount. This test
 // starts the real AppImage on a fresh HOME and checks, in order:
 //   1. the runtime is copied to ~/.local/share/gigamail/runtime/current and
 //      the backend runs from there, not from the mount;
 //   2. "Connect Codex" (a console click) writes that stable path;
 //   3. console.json names the AppImage file, not the binary in the mount;
-//   4. after the app quits the mount is gone, the backend still answers, and
-//      the command in Codex's config starts the MCP server (initialize);
+//   4. after the app quits the mount is gone, the backend has stopped with
+//      it, and the command in Codex's config starts the MCP server
+//      (initialize);
 //   5. a second start of the AppImage finds everything still connected.
 //
 //   GIGAMAIL_APPIMAGE=dist/GigaMail-0.6.7-x86_64.AppImage xvfb-run -a node tests/appimage_persistence.mjs
@@ -163,8 +164,12 @@ async function main() {
   const gone = await waitUntil(() => mounts().filter((m) => mine.includes(m)).length === 0, 30000);
   check(!!gone, 'the AppImage mount is gone');
   if (!gone) for (const m of mine) console.log(`    still using ${m}:\n      ` + (holders(m).join('\n      ') || 'nobody visible'));
-  const h2 = await waitUntil(health, 10000);
-  check(!!h2 && h2.pid === a.h.pid, 'the backend still answers, same process');
+  // The backend goes with the console (backend_stop.js): asked to finish,
+  // it ends what it is doing and exits.
+  const stopped = await waitUntil(async () => { try { return !(await health()); } catch (_) { return true; } }, 30000);
+  check(!!stopped, 'the backend stopped with the console');
+  let alive = true; try { process.kill(a.h.pid, 0); } catch (_) { alive = false; }
+  check(!alive, `the backend's process is gone (pid ${a.h.pid})`);
   const cj2 = JSON.parse(fs.readFileSync(path.join(HOME, '.ade', 'console.json'), 'utf-8'));
   check(cj2.exe === APPIMAGE, 'console.json still names the AppImage after the window closed');
   const args = JSON.parse('[' + ((toml.match(/^args\s*=\s*\[(.*)\]\s*$/m) || [])[1] || '') + ']');

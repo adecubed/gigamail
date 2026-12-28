@@ -585,18 +585,30 @@ def _watch_autostart_locked(reason: str = "backend start") -> Optional[int]:
 WATCH_GUARD_SECONDS = 60
 
 
-def start_watch_guard(interval: int = WATCH_GUARD_SECONDS) -> None:
-    """A daemon thread of the backend: watch_autostart now and every
-    minute, and the sweep of approved requests nobody sent. Covers the
-    watcher dying at any time, an update landing while the backend keeps
-    running (the console reuses a live backend), and an approval that
-    an older backend recorded without executing it."""
-    import threading
+_guard_stop = threading.Event()
+_guard_thread: Optional[threading.Thread] = None
+# How long a backend that is closing waits for a sweep in progress: a send
+# to a slow mail server, with its own timeouts, ends well before this.
+GUARD_STOP_SECONDS = 300
 
+
+def start_watch_guard(interval: int = WATCH_GUARD_SECONDS) -> None:
+    """A thread of the backend: watch_autostart now and every minute, and
+    the sweep of approved requests nobody sent. Covers the watcher dying
+    while the console is open, an update landing while the backend runs,
+    and an approval that an older backend recorded without executing it.
+
+    The thread is a daemon one, and the sweep sends mail: a backend that
+    exits must stop it first (stop_watch_guard), or the process would end
+    in the middle of a send, leaving a request executed with no outcome
+    that nothing completes afterwards."""
+    global _guard_thread
     from gigamail import completion
 
+    _guard_stop.clear()
+
     def _loop():
-        while True:
+        while not _guard_stop.is_set():
             try:
                 pid = watch_autostart()
                 if pid:
@@ -605,16 +617,37 @@ def start_watch_guard(interval: int = WATCH_GUARD_SECONDS) -> None:
                 print(f"[console] watcher guard: {e}", flush=True)
             # Approved and never sent (an approval an older backend took,
             # or one lost half-way): completed here, not left for good.
-            try:
-                for rep in completion.complete_left_behind():
-                    print(f"[console] approved request {rep['request_id']} resumed:"
-                          f" {rep.get('outcome') or rep.get('status')}"
-                          f"{' ' + rep['error'] if rep.get('error') else ''}", flush=True)
-            except Exception as e:
-                print(f"[console] approvals sweep: {e}", flush=True)
-            time.sleep(interval)
+            # Not started by a backend that has been asked to stop: the
+            # watcher does the same sweep.
+            if not _guard_stop.is_set():
+                try:
+                    for rep in completion.complete_left_behind():
+                        print(f"[console] approved request {rep['request_id']} resumed:"
+                              f" {rep.get('outcome') or rep.get('status')}"
+                              f"{' ' + rep['error'] if rep.get('error') else ''}", flush=True)
+                except Exception as e:
+                    print(f"[console] approvals sweep: {e}", flush=True)
+            _guard_stop.wait(interval)
 
-    threading.Thread(target=_loop, name="watch-guard", daemon=True).start()
+    _guard_thread = threading.Thread(target=_loop, name="watch-guard", daemon=True)
+    _guard_thread.start()
+
+
+def ask_watch_guard_to_stop() -> None:
+    """No new round and no new sweep from now on. Does not wait."""
+    _guard_stop.set()
+
+
+def stop_watch_guard(timeout: Optional[float] = GUARD_STOP_SECONDS) -> bool:
+    """Stop the guard and wait for the round it is in, so that a send it
+    started is finished and recorded. True when the thread has ended (or
+    was never started)."""
+    _guard_stop.set()
+    thread = _guard_thread
+    if thread is None or thread is threading.current_thread():
+        return True
+    thread.join(timeout)
+    return not thread.is_alive()
 
 
 def _stop_watch_process(pid: int, wait: float = 10.0) -> None:

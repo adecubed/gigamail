@@ -171,6 +171,11 @@ class RuleStore:
             # tick is not a burst).
             if "received_ts" not in cols:
                 conn.execute("ALTER TABLE handled ADD COLUMN received_ts REAL")
+            # The folder the rule was reading when it met the mail: an IMAP
+            # number is a mail's own only inside its folder, and the rule's
+            # folder can be changed afterwards.
+            if "folder" not in cols:
+                conn.execute("ALTER TABLE handled ADD COLUMN folder TEXT")
             cols = {r[1] for r in conn.execute("PRAGMA table_info(rules)")}
             if "reply_to_body_address" not in cols:
                 conn.execute("ALTER TABLE rules ADD COLUMN"
@@ -413,22 +418,46 @@ class RuleStore:
             return False
         return True
 
+    @staticmethod
+    def _folder_read(trigger_kind, trigger_values) -> str:
+        """The folder a rule reads: its own for a folder rule, the inbox
+        for a rule on senders."""
+        if trigger_kind != "folder":
+            return "inbox"
+        try:
+            values = json.loads(trigger_values or "[]")
+        except (TypeError, ValueError):
+            values = []
+        return str(values[0]) if values else "inbox"
+
     def record(self, rule_id: str, account_id: int, message_id: str,
                sender: str, status: str, reason: str = "",
-               request_id: str = "", received_ts: Optional[float] = None) -> None:
+               request_id: str = "", received_ts: Optional[float] = None,
+               folder: Optional[str] = None) -> None:
+        """What a rule did with a mail. The folder is the one the rule
+        reads at this moment, kept from the first time the mail is
+        recorded: changing the rule's folder later does not move it."""
         with self._conn() as conn:
+            row = conn.execute(
+                "SELECT received_ts, folder FROM handled WHERE rule_id=? AND message_id=?",
+                (rule_id, str(message_id))).fetchone()
             if received_ts is None:
-                row = conn.execute(
-                    "SELECT received_ts FROM handled WHERE rule_id=? AND message_id=?",
-                    (rule_id, str(message_id))).fetchone()
                 received_ts = row["received_ts"] if row else None
+            if folder is None:
+                folder = row["folder"] if row else None
+            if folder is None:
+                rule = conn.execute(
+                    "SELECT trigger_kind, trigger_values FROM rules WHERE rule_id=?",
+                    (rule_id,)).fetchone()
+                if rule:
+                    folder = self._folder_read(rule["trigger_kind"], rule["trigger_values"])
             conn.execute(
                 "INSERT OR REPLACE INTO handled (rule_id, account_id,"
-                " message_id, sender, status, reason, request_id, ts, received_ts)"
-                " VALUES (?,?,?,?,?,?,?,?,?)",
+                " message_id, sender, status, reason, request_id, ts, received_ts, folder)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?)",
                 (rule_id, int(account_id), str(message_id),
                  (sender or "").lower(), status, reason or None,
-                 request_id or None, time.time(), received_ts))
+                 request_id or None, time.time(), received_ts, folder))
 
     def set_status(self, rule_id: str, message_id: str, status: str,
                    reason: str = "") -> None:
@@ -580,13 +609,15 @@ class RuleStore:
 
         `folder` is for IMAP, where a mail's number is its own only inside
         its folder: number 42 of the inbox and number 42 of another folder
-        are two mails. The rule says which folder it reads; a row with no
-        rule behind it (a reply asked from an alert) is about the inbox."""
+        are two mails. The folder is the one written with the request. A
+        row from before it was written goes by the folder its rule reads
+        now, and one with no rule behind it (a reply asked from an alert)
+        is about the inbox."""
         if not message_id:
             return False
         with self._conn() as conn:
             rows = conn.execute(
-                "SELECT h.rule_id, r.trigger_kind, r.trigger_values FROM handled h"
+                "SELECT h.folder, r.trigger_kind, r.trigger_values FROM handled h"
                 " LEFT JOIN rules r ON r.rule_id = h.rule_id"
                 " WHERE h.account_id=? AND h.message_id=?"
                 " AND (h.status='sent' OR COALESCE(h.request_id, '') <> '')",
@@ -595,13 +626,7 @@ class RuleStore:
             return bool(rows)
         wanted = folder.strip().casefold()
         for row in rows:
-            read = "inbox"
-            if row["trigger_kind"] == "folder":
-                try:
-                    values = json.loads(row["trigger_values"] or "[]")
-                except ValueError:
-                    values = []
-                read = str(values[0]) if values else "inbox"
+            read = row["folder"] or self._folder_read(row["trigger_kind"], row["trigger_values"])
             if read.strip().casefold() == wanted:
                 return True
         return False

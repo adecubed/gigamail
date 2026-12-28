@@ -539,7 +539,7 @@ function startPythonServer() {
       '-X', 'utf8', '-c', entry,
     ], {
       windowsHide: true,
-      detached: true,   // il backend sopravvive alla chiusura dell'app
+      detached: true,   // not tied to this process: it ends when asked (backend_stop.js)
       env: {
         ...process.env,
         PYTHONPATH: srcDir,
@@ -755,6 +755,7 @@ if (DEV_ICON) {
 // on the scheme in HKLM for the toasts, forwards the URL to the bridge
 // below when the console runs, and starts it with --open-url when not.
 const OpenUrl = require('./open_url');
+const backendStop = require('./backend_stop');
 let pendingUrl = OpenUrl.fromArgv(process.argv);
 const BRIDGE_TOKEN = crypto.randomBytes(24).toString('hex');
 let bridgeServer = null;
@@ -1078,8 +1079,7 @@ app.on('window-all-closed', () => {
     const info = { exe: appPaths.launcherPath(), args: app.isPackaged ? [] : [path.resolve(process.argv[1] || '.')] };
     fs.writeFileSync(path.join(appPaths.dataRoot(), 'console.json'), JSON.stringify(info), { mode: 0o600 });
   } catch (_) { /* best effort */ }
-  // Il backend NON viene killato: resta in background cosi' il prossimo
-  // avvio dell'app e' istantaneo (il check /health pre-spawn lo riusa).
+  // The backend is asked to stop on the way out (before-quit, below).
   if (process.platform !== 'darwin') app.quit();
 });
 
@@ -1112,7 +1112,18 @@ function stopWatcherSync() {
     if (pid) execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
   } catch (_) { /* gone, or not there */ }
 }
-app.on('before-quit', () => { if (updateDownloaded) { stopWatcherSync(); stopBackendSync(); } });
+// Any other quit: the backend is asked to finish and goes with the console
+// (backend_stop.js). The quit waits for the answer, a second and a half at
+// most, then goes on.
+let backendStopAsked = false;
+app.on('before-quit', (event) => {
+  if (updateDownloaded) { stopWatcherSync(); stopBackendSync(); return; }
+  if (!backendStop.shouldAsk({ consoleReady, updateDownloaded, asked: backendStopAsked })) return;
+  backendStopAsked = true;
+  event.preventDefault();
+  backendStop.ask({ http, api: API, headers: { 'X-ADE-Token': API_TOKEN, 'X-ADE-Human': HUMAN_SECRET } })
+    .then(() => app.quit());
+});
 
 ipcMain.on('mail-opened',  () => {});
 ipcMain.on('window-close',    () => mainWindow?.close());

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **GigaMail uses less memory when its window is closed.** The engine
+  behind the console (about 130 MB) used to stay running after you
+  closed the window. It now stops with it: a send or an approval in
+  progress is finished first. What has to go on with the window closed
+  is done by the watcher, which also completes a request that was
+  approved and never sent. One thing changes: with the window closed,
+  a watcher that stops for any reason is started again at the next
+  login or the next time you open GigaMail, not within a minute.
 - **Fix: Add account could log in on the wrong server.** If you typed
   the servers of a custom provider and then chose a known one from the
   list, the hidden fields were still sent and won: GigaMail tried the
