@@ -114,3 +114,80 @@ test('both forms offer every provider the backend knows', () => {
     for (const key of [...keys, 'custom']) assert.ok(select.includes(`value="${key}"`), `${id}: ${key}`);
   }
 });
+
+// ── the add-account form: what it sends, and who picks the provider ──
+
+test('customHosts: a known provider sends no server, whatever the hidden fields hold', () => {
+  const w = load();
+  assert.deepEqual({ ...w.AccountsView.customHosts('yahoo', 'imap.example.com', 'smtp.example.com') },
+    { imapHost: null, smtpHost: null });
+  assert.deepEqual({ ...w.AccountsView.customHosts('custom', ' imap.example.com ', 'smtp.example.com') },
+    { imapHost: 'imap.example.com', smtpHost: 'smtp.example.com' });
+  assert.deepEqual({ ...w.AccountsView.customHosts('custom', '', null) }, { imapHost: null, smtpHost: null });
+});
+
+function form(providersAnswer) {
+  const dom = new JSDOM(`<!DOCTYPE html><body><select id="accountSelect"></select>
+    <input id="imapName" value="Work"><input id="imapEmail" value="anna@yahoo.it">
+    <input id="imapPassword" value="secret">
+    <select id="imapProvider"><option value="aruba">Aruba</option><option value="yahoo">Yahoo</option>
+      <option value="gmail">Gmail</option><option value="custom">Custom</option></select>
+    <input id="imapHost" value="imap.example.com"><input id="imapPort" value="143">
+    <input id="smtpHost" value="smtp.example.com"><input id="smtpPort" value="587">
+    <div id="imapStatus"></div></body>`, { runScripts: 'outside-only' });
+  const ctx = dom.getInternalVMContext();
+  vm.runInContext(`
+    function esc(v){ return String(v==null?'':v); }
+    function T(k, it){ return it; }
+    function byId(id){ return document.getElementById(id); }
+    function setHidden(){}
+    async function refreshCurrentFolder(){}
+    var activeAccountId = null, activeGroup = null, mailFolderCache = [];
+    var sent = [];
+    var api = {
+      addImapAccount: (...args) => { sent.push(args); return Promise.resolve({ success: false, detail: 'stop here' }); },
+      getProviders: () => window.__providers(),
+    };
+  `, ctx);
+  dom.window.__providers = providersAnswer;
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'renderer_accounts.js'), 'utf-8'), ctx);
+  return { w: dom.window, run: (code) => vm.runInContext(code, ctx) };
+}
+
+test('servers typed for a custom provider are not sent once a known one is selected', async () => {
+  const { w, run } = form(() => Promise.resolve(PROVIDERS));
+  w.document.getElementById('imapProvider').value = 'yahoo';
+  await run('saveImapAccount()');
+  const [, email, , provider, imapHost, imapPort, smtpHost, smtpPort] = JSON.parse(run('JSON.stringify(sent[0])'));
+  assert.equal(email, 'anna@yahoo.it');
+  assert.equal(provider, 'yahoo');
+  // the Yahoo address and password must go to Yahoo, not to the server typed before
+  assert.deepEqual([imapHost, imapPort, smtpHost, smtpPort], [null, null, null, null]);
+});
+
+test('a custom provider still sends its servers and ports', async () => {
+  const { w, run } = form(() => Promise.resolve(PROVIDERS));
+  w.document.getElementById('imapProvider').value = 'custom';
+  await run('saveImapAccount()');
+  assert.deepEqual(JSON.parse(run('JSON.stringify(sent[0])')).slice(3),
+    ['custom', 'imap.example.com', 143, 'smtp.example.com', 587]);
+});
+
+test('the address picks the provider when the user has not chosen one', async () => {
+  const { w, run } = form(() => Promise.resolve(PROVIDERS));
+  await run(`pickProviderFromEmail('imapEmail', 'imapProvider')`);
+  assert.equal(w.document.getElementById('imapProvider').value, 'yahoo');
+});
+
+test('a provider chosen while the list was loading is not overwritten', async () => {
+  let answer;
+  const { w, run } = form(() => new Promise((resolve) => { answer = resolve; }));
+  const select = w.document.getElementById('imapProvider');
+  const picking = run(`pickProviderFromEmail('imapEmail', 'imapProvider')`);
+  // the list is still on its way: the user picks Gmail by hand
+  select.value = 'gmail';
+  select.dataset.byUser = '1';
+  answer(PROVIDERS);
+  await picking;
+  assert.equal(select.value, 'gmail');
+});

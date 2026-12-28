@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fix: Add account could log in on the wrong server.** If you typed
+  the servers of a custom provider and then chose a known one from the
+  list, the hidden fields were still sent and won: GigaMail tried the
+  address and password of the new provider on the server typed before.
+  The servers and ports are now sent only when "Custom" is selected.
 - **Connecting a mailbox is easier.** Fifteen more providers are ready
   to pick, with nothing to look up: Virgilio, Yahoo, iCloud, Fastweb,
   GMX, PEC Aruba, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho
