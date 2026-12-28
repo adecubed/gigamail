@@ -902,9 +902,12 @@ def _folder_label(account_id, folder_ref: str) -> str:
     if not ref:
         return ""
     try:
+        # The path when there is one ("Clienti / Fatture"): two subfolders
+        # can have the same name under different parents, and the person
+        # approving a move must see which one it is.
         for f in mail_router.list_folders(account_id=account_id) or []:
-            if ref in (f.get("id"), f.get("displayName"), f.get("name")):
-                return f.get("displayName") or f.get("name") or ref
+            if ref in (f.get("id"), f.get("path"), f.get("displayName"), f.get("name")):
+                return f.get("path") or f.get("displayName") or f.get("name") or ref
     except Exception:
         pass
     return ref
