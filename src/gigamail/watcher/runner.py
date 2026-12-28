@@ -95,6 +95,8 @@ class Watcher:
         self.board_reminders()
         stats["executed"] = self.execute_approved()
         self.heartbeat()
+        stats["executed"] += self.left_behind()
+        self.heartbeat()
         stats["processed"] += self.process_retries()
         self.heartbeat()
         stats["appointments"] = self.sweep_appointments()
@@ -138,6 +140,25 @@ class Watcher:
         self.new_mail_notices()
         self.archive_sync_alerts()
         return stats
+
+    def left_behind(self) -> int:
+        """Requests approved and never executed (an approval lost half-way,
+        or taken by a process that ended before sending): completed here.
+        The backend did this every minute while it stayed running after
+        the console closed; it now stops with the console, and the watcher
+        is the process that is always there. A failure does not stop the
+        tick."""
+        from gigamail import completion
+        try:
+            reports = completion.complete_left_behind()
+        except Exception as e:
+            _log(f"approvals sweep: {type(e).__name__}: {e}", self.verbose)
+            return 0
+        for rep in reports:
+            _log(f"approved request {rep.get('request_id')} resumed:"
+                 f" {rep.get('outcome') or rep.get('status')}"
+                 f"{' ' + rep['error'] if rep.get('error') else ''}", self.verbose)
+        return len(reports)
 
     def new_mail_notices(self) -> int:
         """Tell the user about the mail that just reached the archive, for
