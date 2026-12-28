@@ -489,22 +489,25 @@ def watch_start(interval: int = 60):
                 "last_tick_age_seconds": None, "active_rules": st["active_rules"]}
 
 
-def watch_autostart() -> Optional[int]:
+def watch_autostart(reason: str = "backend start") -> Optional[int]:
     """A watcher that should be running, and is not, is started; one that
     runs OLD code (its code stamp differs from the sources on disk: an
     update, a git pull) is stopped and started again, so the new code
     runs without anyone pressing Stop and Start. The watcher is its own
     process: before, only the button in Automations brought it back, and
     a mail a rule should have answered waited until someone noticed.
-    Returns the new pid, or None when nothing was started."""
+    Returns the new pid, or None when nothing was started.
+
+    reason is who asked, for the audit trail: the backend's guard, or the
+    login start (cli.cmd_watch_ensure)."""
     try:
         with _WATCH_LOCK, process_lock.held(WATCH_PROCESS_LOCK):
-            return _watch_autostart_locked()
+            return _watch_autostart_locked(reason)
     except process_lock.LockTimeout:
         return None     # another process is at it: its decision stands
 
 
-def _watch_autostart_locked() -> Optional[int]:
+def _watch_autostart_locked(reason: str = "backend start") -> Optional[int]:
     from gigamail.core import rules as rules_mod
     from gigamail.core.code_stamp import code_stamp
     st = _watch_state()
@@ -514,7 +517,6 @@ def _watch_autostart_locked() -> Optional[int]:
         return None
     if rules_mod.store().kv_get(USER_STOPPED_KEY, "0") == "1":
         return None    # stopped on purpose: Start is the user's to press
-    reason = "backend start"
     if st["running"]:
         stamp = st.get("code_stamp") or ""
         if not stamp or stamp == code_stamp():

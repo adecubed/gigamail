@@ -815,11 +815,19 @@
     $('ruleTriggerKind')?.addEventListener('change', onTriggerKindChange);
     $('ruleMode')?.addEventListener('change', onModeChange);
     bindLoginStart();
-    $('btnWatchStart')?.addEventListener('click', async () => {
+    // One request per press: a second click while the first is still on
+    // its way stopped the watcher twice (two lines in the audit trail).
+    const once = (id, run) => $(id)?.addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try { await run(); } finally { btn.disabled = false; }
+    });
+    once('btnWatchStart', async () => {
       try { await api('/watch/start', { method: 'POST' }); } catch (e) { toast(e.message, 'error'); }
       setTimeout(refreshWatch, 1500);
     });
-    $('btnWatchStop')?.addEventListener('click', async () => {
+    once('btnWatchStop', async () => {
       try { await api('/watch/stop', { method: 'POST' }); } catch (e) { toast(e.message, 'error'); }
       refreshWatch();
     });

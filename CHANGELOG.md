@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The audit trail says who started the watcher.** A watcher started
+  at login was recorded as started by the backend; it now reads "login
+  start". Start and Stop in Automations take one press at a time: a
+  double click recorded two stops.
 - **Subfolders of Microsoft accounts are there.** A folder made inside
   another one (most are made inside the inbox) was never listed: the
   console did not show it and your agent could not name it. All levels

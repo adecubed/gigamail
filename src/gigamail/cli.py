@@ -1605,7 +1605,7 @@ def cmd_watch_ensure(_args) -> int:
     nobody pressed Stop) and none is running; restart one that runs old
     code. The same decision the console's backend takes every minute."""
     from gigamail.http_api import rules as rules_api
-    pid = rules_api.watch_autostart()
+    pid = rules_api.watch_autostart(reason="login start")
     print(f"watcher started (pid {pid})" if pid else "no watcher to start")
     return 0
 
