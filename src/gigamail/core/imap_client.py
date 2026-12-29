@@ -1652,8 +1652,10 @@ def peek_raw(
         raise ValueError(f"message_id non valido per IMAP: '{message_id}'")
     conn = _connect(imap_host, imap_port, email_addr, password)
     try:
-        requested = (folder or "INBOX").strip()
-        if not _select_exact_readonly(conn, requested):
+        requested = folder or "INBOX"
+        # A name with a space before or after it is not tidied up: with
+        # "Clients" and "Clients " both there, that would open the other one.
+        if requested != requested.strip() or not _select_exact_readonly(conn, requested):
             raise ValueError(f"Cartella IMAP non trovata: '{requested}'")
         _, msg_data = _uid_fetch(conn, clean_id, "(BODY.PEEK[])")
         if not msg_data or msg_data[0] is None:

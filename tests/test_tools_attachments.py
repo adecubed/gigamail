@@ -751,8 +751,18 @@ def test_a_folder_that_is_not_there_is_not_taken_for_one_with_a_similar_name(
     opened "Clients-2025" and the mail with the same UID in it was saved."""
     seen = _imap(monkeypatch, ["Clients-2025", "Sent Items"], mime([("invoice.pdf", PDF)]))
     with pytest.raises(ValueError, match="non trovata"):
-        _peek(asked if asked != "Clients-2025 " else "Clients-2025x")
+        _peek(asked)
     assert not any(step[0] in ("select", "fetch") for step in seen if isinstance(step, tuple))
+
+
+@pytest.mark.parametrize("asked", ["Clients-2025 ", " Clients-2025", "Clients-2025\t"])
+def test_a_name_with_a_space_around_it_never_opens_the_folder_without_it(monkeypatch, asked):
+    """Also when a folder with exactly that spaced name exists."""
+    seen = _imap(monkeypatch, ["Clients-2025", "Clients-2025 "],
+                 mime([("invoice.pdf", PDF)]))
+    with pytest.raises(ValueError, match="non trovata"):
+        _peek(asked)
+    assert not any(isinstance(step, tuple) for step in seen)
 
 
 def test_the_inbox_is_the_inbox_in_any_case(monkeypatch):
