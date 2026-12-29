@@ -296,6 +296,23 @@ def test_a_draft_for_the_same_number_elsewhere_does_not_make_a_rule_skip(world, 
     assert rs.get_handled("rule-y", "71")["reason"].startswith("already-answered:")
 
 
+def test_a_rule_that_gets_no_draft_audits_the_kind_of_error_only(world, monkeypatch):
+    rule = {"rule_id": "rule-z", "account_id": 2, "mode": "semi", "trigger_kind": "sender",
+            "trigger_values": ["anna.verdi@example.com"], "daily_cap": 10,
+            "cooldown_hours": 0, "first_contact": "semi"}
+    monkeypatch.setattr(mail_router, "get_message_headers", lambda **kw: {})
+    audited = []
+    monkeypatch.setattr(policy, "audit",
+                        lambda tool, args, outcome, **kw: audited.append((outcome, kw.get("detail"))))
+
+    def _failed(*a, **kw):
+        raise agent_bridge.AgentUnavailable(MAIL["body_text"], kind="agent_failed")
+    monkeypatch.setattr(pipeline.drafting, "draft_reply", _failed)
+    assert pipeline.process_message(watcher_mod.Watcher(interval=60), rule, MAIL) == "retry"
+    assert ("draft_failed", "attempt 1: agent_failed") in audited
+    assert MAIL["body_text"] not in str(audited)
+
+
 def test_a_rejected_draft_does_not_block_the_rule(world, monkeypatch):
     rs = rules_mod.store()
     rid = policy.store().create("reply_mail", {"to": "anna.verdi@example.com"},

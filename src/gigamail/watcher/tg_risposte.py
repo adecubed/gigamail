@@ -276,10 +276,11 @@ def _cc(account_id: int, folder: Optional[str] = None,
 
 def _log_not_drafted(ctx: Dict[str, Any], reason: str) -> None:
     """Why a reply was not drafted, in watch.log too: the user is told with
-    a notification, and once that is gone nothing else says it. Never the
-    text of the mail."""
+    a notification, and once that is gone nothing else says it. `reason` is
+    always GigaMail's own words, never an error's text: that can quote the
+    mail (drafting.failure_kind)."""
     _log(f"reply not drafted for {ctx['message_id']} (account {ctx['account_id']}): "
-         f"{' '.join(reason.split())[:300]}", True)
+         f"{reason}", True)
 
 
 def rispondi(w, tg, chiave: str, istruzione: str,
@@ -338,7 +339,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
         corpo = drafting.draft_reply(regola, aid, messaggio, feedback=feedback,
                                      previous_body=previous_body)
     except drafting.MailConOrdini as e:
-        _log_not_drafted(ctx, ", ".join(e.reasons))
+        _log_not_drafted(ctx, drafting.failure_kind(e))
         if e.reasons == ["mask_failed"]:
             _say(tg, "⚠️ Questa casella maschera i dati personali per l'agente e "
                      "la mascheratura non e' riuscita: nessuna bozza, rispondi tu.",
@@ -351,7 +352,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
              "from the PC to be safe.")
         return None
     except agent_bridge.AgentUnavailable as e:
-        _log_not_drafted(ctx, str(e))
+        _log_not_drafted(ctx, drafting.failure_kind(e))
         _say(tg, f"⚠️ Non riesco a scrivere la bozza: {str(e)[:200]}",
              f"⚠️ I can't write the draft: {str(e)[:200]}")
         return None

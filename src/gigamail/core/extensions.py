@@ -66,6 +66,8 @@ class ExtensionError(AgentUnavailable):
     frattempo qualcuno la installa) e poi avvisa l'umano; nessuna bozza
     parte senza il controllo che l'utente ha acceso."""
 
+    kind = "extension_not_loaded"
+
 
 @dataclass
 class DraftCheck:

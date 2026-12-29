@@ -54,24 +54,39 @@ def _say(it: str, en: str) -> str:
 class AgentUnavailable(Exception):
     """The agent could not give an answer. `category` is a machine-readable
     kind of failure, set on every failure of a web run (a key of _WEB_MSG,
-    through _web_error); None for the mail run, which raises it as always."""
+    through _web_error); None for the mail run, which raises it as always.
 
-    def __init__(self, *args, category: Optional[str] = None):
+    `kind` is one fixed word for the logs. The message can quote what the
+    agent printed, and with it the mail: it is for the user, never for a
+    log."""
+
+    kind = "agent_error"
+
+    def __init__(self, *args, category: Optional[str] = None,
+                 kind: Optional[str] = None):
         super().__init__(*args)
         self.category = category
+        if kind:
+            self.kind = kind
 
 
 class AgentCancelled(AgentUnavailable):
     """The user pressed Stop in the console: the agent's process was ended."""
 
+    kind = "cancelled"
+
 
 class AgentTimeout(AgentUnavailable):
     """The run reached its time limit and the agent's process was ended."""
+
+    kind = "timeout"
 
 
 class AgentLoginRequired(AgentUnavailable):
     """Claude Code has no valid claude.ai login: the console offers the
     sign-in (claude_login_start) instead of showing the CLI's raw error."""
+
+    kind = "login_required"
 
 
 # Runs started with a run_id, so that the console's Stop can end them. The
@@ -599,12 +614,14 @@ def _antigravity_answer(stdout: str) -> str:
         if isinstance(event, dict) and event.get("event") == "result" and isinstance(event.get("result"), dict):
             result = event["result"]
     if result is None:
-        raise AgentUnavailable(f"Antigravity returned no result: {(stdout or '')[:400]}")
+        raise AgentUnavailable(f"Antigravity returned no result: {(stdout or '')[:400]}",
+                               kind="no_result")
     if result.get("status") != "SUCCESS":
         err = result.get("error")
         if isinstance(err, dict):
             err = err.get("message") or json.dumps(err, ensure_ascii=False)
-        raise AgentUnavailable(f"Antigravity: {result.get('status')} {str(err or '')[:400]}".strip())
+        raise AgentUnavailable(f"Antigravity: {result.get('status')} {str(err or '')[:400]}".strip(),
+                               kind="agent_failed")
     response = result.get("response")
     return response.strip() if isinstance(response, str) else ""
 
@@ -1006,7 +1023,7 @@ def _launch_and_read(cfg, cmd, spec, da_stdin, out_file, timeout, run_id,
                 f"comando in {_config_path()} (es. {example}).",
                 f"Agent not found ('{exe}'). Install Claude Code, the Codex / ChatGPT app or Antigravity, "
                 f"pick the agent in the console (Automations), or set the "
-                f"command in {_config_path()} (e.g. {example})."))
+                f"command in {_config_path()} (e.g. {example})."), kind="not_found")
     if cwd is None:
         cwd = spec["cwd"]() if spec and spec.get("cwd") else None
     try:
@@ -1067,12 +1084,14 @@ def _launch_and_read(cfg, cmd, spec, da_stdin, out_file, timeout, run_id,
         # corpo della mail a un cliente.
         raise AgentUnavailable(_say(
             f"Agente terminato con errore ({returncode}): {_error_excerpt(err or out)}",
-            f"Agent ended with an error ({returncode}): {_error_excerpt(err or out)}"))
+            f"Agent ended with an error ({returncode}): {_error_excerpt(err or out)}"),
+            kind="agent_failed")
     if spec and spec.get("answer"):
         out = spec["answer"](out)
     if _non_collegato(out):
         raise AgentUnavailable(_say(f"Agente non collegato: {out[:200]}",
-                                    f"Agent not signed in: {out[:200]}"))
+                                    f"Agent not signed in: {out[:200]}"),
+                               kind="login_required")
     return out
 
 

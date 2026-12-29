@@ -10,7 +10,12 @@
 - **When a reply asked from a notification cannot be drafted, the
   watcher's log says why.** The reason (the agent has to sign in again,
   the mail is gone, ...) was only in a notification. It is now in
-  `watch.log` too.
+  `watch.log` too, as a fixed word.
+- **Fix: an error of the agent could leave a piece of a mail in the
+  logs.** When the agent failed, the audit log and `watch.log` kept what
+  it had printed, which can quote the mail it was reading. They now keep
+  only the kind of error; the full message still reaches you in the
+  notification.
 - **The agent can save a mail's attachments into a folder of your PC.**
   Ask it, for example, "save the attachments of this mail in
   C:\Documents\Invoices": it prepares a request that shows the mail, each

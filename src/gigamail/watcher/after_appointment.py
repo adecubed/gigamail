@@ -559,14 +559,14 @@ def _prepare(w, tg, row: Dict[str, Any], feedback: Optional[str] = None,
         body = (agent_bridge.run(prompt, timeout=drafting._DRAFT_TIMEOUT_SECONDS)
                 or "").strip()
         if not body:
-            raise agent_bridge.AgentUnavailable("empty draft")
+            raise agent_bridge.AgentUnavailable("empty draft", kind="empty_draft")
         body = drafting.restore_draft(body, prompt)
     except Exception as e:
         # Retried later, not on every tick: an agent that is down must not
         # cost one process a minute.
         st.outcome_update(row["key"], followup_state="due",
                           followup_due=time.time() + _RETRY_SECONDS)
-        _log(f"follow-up for {_who(row)} postponed: {e}", True)
+        _log(f"follow-up for {_who(row)} postponed: {drafting.failure_kind(e)}", True)
         return False
     body = body[:drafting._DRAFT_CHARS_MAX]
     aid = int(row["account_id"])

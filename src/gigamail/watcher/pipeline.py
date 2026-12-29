@@ -242,7 +242,7 @@ def process_message(w, rule: Dict[str, Any], message: Dict[str, Any],
         attempt = tentativi_falliti + 1
         policy.audit("watch_rule", {"rule_id": rule_id,
                                     "message_id": message_id}, "draft_failed",
-                     detail=f"attempt {attempt}: {str(e)[:160]}")
+                     detail=f"attempt {attempt}: {drafting.failure_kind(e)}")
         if attempt < drafting._DRAFT_ATTEMPTS:
             rs.request_retry(rule_id, message_id, retry_feedback or "")
             rs.set_status(rule_id, message_id, "retry", f"draft-attempt:{attempt}")
@@ -284,7 +284,8 @@ def process_message(w, rule: Dict[str, Any], message: Dict[str, Any],
                 rule, account_id, full, feedback=esito.feedback,
                 previous_body=body, allow_unchecked=(mode == "semi"))
         except (drafting.MailConOrdini, agent_bridge.AgentUnavailable) as e:
-            logger.info("riscrittura per %s non riuscita: %s", ext.name, e)
+            logger.info("riscrittura per %s non riuscita: %s", ext.name,
+                        drafting.failure_kind(e))
         secondo = _respinta(corretta) if corretta else primo
         if not secondo:
             policy.audit("watch_rule", {"rule_id": rule_id,
