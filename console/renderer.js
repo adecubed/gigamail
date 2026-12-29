@@ -194,7 +194,7 @@ function bindStaticEvents() {
       if (step.action === 'done') {
         setHidden('loginOverlay', true);
         setHidden('loginStep1', false); setHidden('loginStep2', true);
-        await loadAccounts(); await checkAuth();
+        await showSignedInAccount();
       } else if (step.action === 'restart') {
         // "Here is a new one" only once there is one.
         if (await showMsLoginCode()) showToast(T(step.key, step.fallback));
