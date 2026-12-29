@@ -21,23 +21,18 @@
   #notes[hidden], .open{ display:none; }
 
   /* with what is new, or the welcome of a first install */
-  .with-notes{ align-items:stretch; justify-content:flex-start; gap:0; padding:26px 32px 22px; }
+  .with-notes{ position:relative; align-items:stretch; justify-content:flex-start; gap:0; padding:26px 32px 22px; }
   .with-notes img{ width:44px; height:44px; }
-  .with-notes #notes{ flex:1; min-height:0; overflow-y:auto; margin-top:12px; }
+  .with-notes #notes{ flex:1; min-height:0; overflow-y:auto; }
   h1{ font-size:21px; font-weight:700; letter-spacing:-.3px; }
-  ul{ margin:14px 0 0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45; }
-  li::marker{ color:#e0457b; }
-  .links{ margin-top:16px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; }
+  .links{ margin-top:26px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; }
   .links a{ color:inherit; font-weight:700; -webkit-app-region:no-drag; }
   .links .star::before{ content:'\2605' / ''; display:inline-block; margin-right:5px; color:#d99100; font-size:15px; line-height:1; }
-  /* what is new: the title beside the logo, the notes on two columns */
-  .update{ position:relative; }
-  .update #notes{ margin-top:0; }
-  .update h1{ position:absolute; top:26px; left:90px; line-height:44px; }
-  .update ul{ list-style:none; margin-top:20px; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:16px 28px; font-size:13px; line-height:1.4; }
-  .update li{ padding-left:14px; border-left:3px solid #e0457b; }
-  .update li b{ display:block; font-size:14px; }
-  .update .links{ margin-top:26px; }
+  /* the title beside the logo, the notes on two columns */
+  .with-notes h1{ position:absolute; top:26px; left:90px; line-height:44px; }
+  .with-notes ul{ list-style:none; margin-top:20px; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:16px 28px; font-size:13px; line-height:1.4; }
+  .with-notes li{ padding-left:14px; border-left:3px solid #e0457b; }
+  .with-notes li b{ display:block; font-size:14px; }
   .with-notes .start{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 18px; margin-top:16px; }
   .with-notes .msg{ font-size:13px; }
   .with-notes .bar{ width:100%; }

@@ -13,6 +13,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g,
 const PKG = JSON.parse(read('package.json'));
 const wn = require('../whats_new');
 const startNotes = require('../start_notes');
+const appPaths = require('../app_paths');
 
 const NEW = '9.9.9';
 wn.NOTES[NEW] = {
@@ -42,7 +43,7 @@ test('an update shows what is new, a first install the welcome', () => {
 
 test('shown once per version, across starts', (t) => {
   const dataRoot = path.join(tmp(t), 'data');
-  const start = (version) => startNotes.forThisStart({ dataRoot, version, Database: null });
+  const start = (version) => startNotes.forThisStart({ dataRoot, mailRoot: path.join(dataRoot, 'mail'), version, Database: null });
   assert.equal(start(NEW), 'welcome');
   assert.equal(start(NEW), 'welcome', 'not shown yet, not marked yet');
   assert.equal(startNotes.markSeen(dataRoot, NEW), true);
@@ -60,15 +61,32 @@ test('the accounts are counted read-only, and a file that cannot be read is not 
     calls.push(options);
     return { prepare: () => ({ get }), close: () => calls.push('closed') };
   };
-  assert.equal(startNotes.countAccounts(dataRoot, db(() => ({ n: 2 }))), 0, 'no file: no account');
+  assert.equal(startNotes.countAccounts(path.join(dataRoot, 'mail'), db(() => ({ n: 2 }))), 0, 'no file: no account');
   assert.deepEqual(calls, []);
-  fs.writeFileSync(path.join(dataRoot, '.accounts.db'), '');
-  assert.equal(startNotes.countAccounts(dataRoot, db(() => ({ n: 2 }))), 2);
+  // where the backend keeps it: core/data_paths.data_root(), core/accounts.DB_PATH
+  fs.mkdirSync(path.join(dataRoot, 'mail'));
+  fs.writeFileSync(path.join(dataRoot, 'mail', '.accounts.db'), '');
+  assert.equal(startNotes.countAccounts(path.join(dataRoot, 'mail'), db(() => ({ n: 2 }))), 2);
   assert.deepEqual(calls, [{ readonly: true, fileMustExist: true }, 'closed']);
   const broken = db(() => { throw new Error('locked'); });
-  assert.equal(startNotes.countAccounts(dataRoot, broken), null);
-  assert.equal(startNotes.forThisStart({ dataRoot, version: NEW, Database: broken }), '');
+  assert.equal(startNotes.countAccounts(path.join(dataRoot, 'mail'), broken), null);
+  assert.equal(startNotes.forThisStart({ dataRoot, mailRoot: path.join(dataRoot, 'mail'), version: NEW, Database: broken }), '');
   assert.equal(startNotes.readSeen(dataRoot), '', 'asked again at the next start');
+});
+
+test('someone with a mailbox who updates sees what is new, not the welcome', (t) => {
+  const dataRoot = tmp(t);
+  const Database = function Database() { return { prepare: () => ({ get: () => ({ n: 4 }) }), close: () => {} }; };
+  fs.mkdirSync(path.join(dataRoot, 'mail'));
+  fs.writeFileSync(path.join(dataRoot, 'mail', '.accounts.db'), '');
+  assert.equal(startNotes.forThisStart({ dataRoot, mailRoot: path.join(dataRoot, 'mail'), version: NEW, Database }), 'update');
+});
+
+test('the mail folder moves with its variable, as for the backend', () => {
+  assert.equal(appPaths.mailRoot({ GIGAMAIL_ROOT: 'R' }), path.join('R', 'mail'));
+  assert.equal(appPaths.mailRoot({ GIGAMAIL_ROOT: 'R', ADE_MAIL_DATA_DIR: 'old' }), 'old');
+  assert.equal(appPaths.mailRoot({ GIGAMAIL_DATA_DIR: 'new', ADE_MAIL_DATA_DIR: 'old' }), 'new');
+  assert.match(read('main.js'), /forThisStart\(\{ dataRoot: appPaths\.dataRoot\(\), mailRoot: appPaths\.mailRoot\(\)/);
 });
 
 // ── the window ──────────────────────────────────────────────────────────
@@ -84,14 +102,13 @@ function splash(query, { lang = null } = {}) {
   vm.runInContext(read('splash.js'), dom.getInternalVMContext());
   return { w, d: w.document, state, $: (id) => w.document.getElementById(id) };
 }
-const items = (d) => [...d.querySelectorAll('#lines li')].map((li) => li.textContent);
 const pairs = (d) => [...d.querySelectorAll('#lines li')].map((li) => [li.querySelector('b').textContent, li.lastChild.textContent]);
 
 test('after an update: the notes, and a button that works once GigaMail is ready', async () => {
   const { d, state, $ } = splash(`lang=en&notes=update&v=${NEW}&os=win32`, { lang: 'it' });
   assert.equal($('title').textContent, 'Novità in GigaMail 9.9.9', 'the language chosen in the console');
   assert.deepEqual(pairs(d), [['Prima', 'novità.'], ['Solo', 'Windows.']], 'a title and a line each');
-  assert.equal(d.body.classList.contains('update'), true);
+
   assert.equal($('open').textContent, 'Apri GigaMail');
   assert.equal($('open').disabled, true);
   $('open').click();
@@ -140,8 +157,7 @@ test('a backend that does not answer in time: the console can be opened, and not
 test('a first install: what GigaMail does, in the language of the system', () => {
   const { d, $ } = splash(`lang=zh&notes=welcome&v=${NEW}&os=linux`);
   assert.equal($('title').textContent, '欢迎使用 GigaMail');
-  assert.deepEqual(items(d), wn.WELCOME.zh);
-  assert.equal(d.body.classList.contains('update'), false);
+  assert.deepEqual(pairs(d), wn.WELCOME.zh);
   assert.equal(d.querySelectorAll('#links a').length, 0);
 });
 
@@ -191,10 +207,6 @@ test('the texts shipped are short and come in the three languages', () => {
     for (const list of Object.values(byLang)) {
       assert.equal(list.length, n, `${name}: the same lines in every language`);
       for (const entry of list) {
-        if (name === 'welcome') {
-          assert.ok(entry.trim() && entry.length <= 110 && !entry.includes('\n'), `one short line: ${entry}`);
-          continue;
-        }
         // each fits on one line of its column
         for (const note of Array.isArray(entry) ? [entry] : [entry.windows, entry.other]) {
           assert.equal(note.length, 2, `${name}: a title and a line`);

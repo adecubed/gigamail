@@ -28,8 +28,8 @@ function markSeen(dataRoot, version) {
 
 /** How many mailboxes are connected; null when the file is there but
  *  cannot be read. `Database` is better-sqlite3. */
-function countAccounts(dataRoot, Database) {
-  const file = path.join(dataRoot, '.accounts.db');
+function countAccounts(mailRoot, Database) {
+  const file = path.join(mailRoot, '.accounts.db');
   if (!fs.existsSync(file)) return 0;
   let db = null;
   try {
@@ -50,10 +50,10 @@ function decide({ version, seen, accounts }) {
 }
 
 /** The notes for this start: 'update', 'welcome' or ''. */
-function forThisStart({ dataRoot, version, Database }) {
+function forThisStart({ dataRoot, mailRoot, version, Database }) {
   const seen = readSeen(dataRoot);
   if (seen === version) return '';
-  const what = decide({ version, seen, accounts: countAccounts(dataRoot, Database) });
+  const what = decide({ version, seen, accounts: countAccounts(mailRoot, Database) });
   if (what === 'mark') markSeen(dataRoot, version);
   return what === 'update' || what === 'welcome' ? what : '';
 }
