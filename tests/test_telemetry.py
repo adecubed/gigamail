@@ -81,6 +81,8 @@ def server(tmp_path, monkeypatch):
     monkeypatch.setattr(t, "_version", lambda: "0.6.10")
     monkeypatch.setattr(t, "TIMEOUT", 2)
     monkeypatch.setattr(t, "_notify", lambda notice: None)
+    # no thread from the console's backend either: it would outlive its test
+    monkeypatch.setattr(t, "_started", True)
     yield srv
     srv.close()
 
@@ -190,11 +192,25 @@ def test_an_error_from_the_server_is_not_a_ping(server):
 
 def test_start_returns_at_once_while_the_server_is_slow(server, monkeypatch):
     monkeypatch.setattr(t, "_started", False)
-    monkeypatch.setattr(t, "maybe_ping", lambda now=None: time.sleep(5))
-    monkeypatch.setattr(t, "maybe_notify", lambda: False)
+    answered = threading.Event()
+
+    def slow_ping(now=None):
+        answered.wait(30)
+        raise SystemExit        # ends the thread
+    monkeypatch.setattr(t, "maybe_ping", slow_ping)
+    before = set(threading.enumerate())
     began = time.monotonic()
     t.start()
-    assert time.monotonic() - began < 1
+    took = time.monotonic() - began
+    mine = [th for th in threading.enumerate()
+            if th not in before and th.name == "gigamail-telemetry"]
+    answered.set()
+    assert took < 1
+    # Left running, it woke up seconds later inside another test, with the
+    # real functions back, and sent that test's notification.
+    assert len(mine) == 1
+    mine[0].join(5)
+    assert not mine[0].is_alive()
 
 
 def test_start_does_nothing_when_the_variable_switches_it_off(server, monkeypatch):
