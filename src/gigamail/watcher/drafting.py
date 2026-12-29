@@ -342,6 +342,16 @@ class MailConOrdini(Exception):
         super().__init__(", ".join(self.reasons) or "istruzioni all'assistente")
 
 
+def failure_kind(e: BaseException) -> str:
+    """Why a draft was not written, in fixed words: what the logs keep. The
+    message of an agent's error can quote its output, and that the mail."""
+    if isinstance(e, MailConOrdini):
+        return ", ".join(e.reasons)      # stable codes, see injection_guard
+    if isinstance(e, agent_bridge.AgentUnavailable):
+        return e.kind
+    return type(e).__name__
+
+
 def draft_reply(rule: Dict[str, Any], account_id: int,
                 message: Dict[str, Any],
                 feedback: Optional[str] = None,
@@ -380,7 +390,7 @@ def draft_reply(rule: Dict[str, Any], account_id: int,
     out = agent_bridge.run(prompt, timeout=_DRAFT_TIMEOUT_SECONDS)
     out = (out or "").strip()
     if not out:
-        raise agent_bridge.AgentUnavailable("bozza vuota")
+        raise agent_bridge.AgentUnavailable("bozza vuota", kind="empty_draft")
     return restore_draft(out, prompt)[:_DRAFT_CHARS_MAX]
 
 

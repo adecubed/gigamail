@@ -269,6 +269,18 @@ def test_the_follow_up_comes_seven_days_later_from_the_notes(world):
     assert after.tick(None, now=datetime(2026, 9, 29, 11, 0)) == 0   # once
 
 
+def test_a_postponed_follow_up_logs_the_kind_of_error_only(world, monkeypatch, capsys):
+    key = _showed_up(world)
+
+    def _down(prompt, **kw):
+        raise agent_bridge.AgentTimeout("the agent printed a piece of the mail")
+    monkeypatch.setattr(agent_bridge, "run", _down)
+    after.tick(None, now=datetime(2026, 9, 29, 10, 1))
+    out = capsys.readouterr().out
+    assert "postponed: timeout\n" in out and "piece of the mail" not in out
+    assert _outcome(key)["followup_state"] == "due"
+
+
 def test_no_follow_up_when_you_already_wrote_to_each_other(world):
     key = _showed_up(world)
     archivio.store().salva(2, _mime(

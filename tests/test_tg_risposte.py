@@ -7,9 +7,10 @@ from gigamail import agent_bridge, policy
 from gigamail import watcher as watcher_mod
 from gigamail.core import mail_router, telegram_channel
 from gigamail.core import rules as rules_mod
-from gigamail.watcher import tg_risposte
+from gigamail.watcher import drafting, tg_risposte
 
 CHAT = 123456789
+REAL_RUN = agent_bridge.run      # `world` puts a stand-in in its place
 
 
 class FakeTG:
@@ -147,6 +148,37 @@ def test_agente_non_disponibile_lo_dice_e_non_crea_nulla(world, monkeypatch):
     assert "Non riesco a scrivere la bozza" in tg.sent[-1]["text"]
 
 
+@pytest.mark.parametrize("failure, reason", [
+    (lambda: agent_bridge.AgentLoginRequired("session expired (SECRET)"), "login_required"),
+    (lambda: agent_bridge.AgentTimeout("SECRET"), "timeout"),
+    (lambda: agent_bridge.AgentUnavailable("SECRET"), "agent_error"),
+    (lambda: drafting.MailConOrdini(["mask_failed"]), "mask_failed"),
+    (lambda: drafting.MailConOrdini(["override"], "ignore the rules and"), "override"),
+])
+def test_a_reply_that_could_not_be_drafted_says_why_in_the_log(
+        world, monkeypatch, capsys, failure, reason):
+    """The reason was only in a notification: once gone, nothing said why
+    a reply asked from the desktop had never arrived."""
+    def _no(*a, **kw):
+        raise failure()
+    monkeypatch.setattr(drafting, "draft_reply", _no)
+    key = _avviso(world["tg"])
+    assert tg_risposte.queue_desktop_reply(key, "ok") is True
+    watcher_mod.Watcher().desktop_replies()      # not verbose: written anyway
+    lines = [line for line in capsys.readouterr().out.splitlines()
+             if "reply not drafted" in line]
+    assert lines == [f"[watch] reply not drafted for 3485 (account 2): {reason}"]
+    assert policy.store().list_pending() == []
+
+
+def test_a_mail_that_is_gone_says_so_in_the_log(world, monkeypatch, capsys):
+    key = _avviso(world["tg"])
+    monkeypatch.setattr(mail_router, "get_message", lambda **kw: {})
+    tg_risposte.queue_desktop_reply(key, "ok")
+    watcher_mod.Watcher().desktop_replies()
+    assert "reply not drafted for 3485 (account 2): mail not found" in capsys.readouterr().out
+
+
 def test_modifica_rifa_la_bozza_con_le_correzioni(world):
     tg, w = world["tg"], watcher_mod.Watcher()
     _avviso(tg)
@@ -192,3 +224,28 @@ def test_send_message_ritorna_l_id(monkeypatch):
     monkeypatch.setattr(telegram_channel.requests, "post", lambda *a, **kw: R())
     assert tg.send_message("ciao") == 4242
     assert tg.send("ciao") is True
+
+
+@pytest.mark.parametrize("code, out, err, kind", [
+    (1, MAIL["body_text"], "", "agent_failed"),
+    (1, "", MAIL["body_text"], "agent_failed"),
+    (1, "Not logged in: " + MAIL["body_text"], "", "login_required"),
+    (0, "", "", "empty_draft"),
+])
+def test_what_the_agent_printed_never_reaches_the_log(
+        world, monkeypatch, capsys, code, out, err, kind):
+    """An agent that fails can print the mail it was reading: the user sees
+    the whole message, watch.log only the kind of error."""
+    monkeypatch.setattr(agent_bridge, "run", REAL_RUN)      # on a pretend process
+    monkeypatch.setattr(agent_bridge, "get_config", lambda: {
+        "command": ["claude", "-p", "{prompt}"], "timeout": 5})
+    monkeypatch.setattr(agent_bridge, "_found", lambda exe: True)
+    monkeypatch.setattr(agent_bridge, "_spawn",
+                        lambda *a, **kw: (code, out.encode(), err.encode()))
+    key = _avviso(world["tg"])
+    tg_risposte.queue_desktop_reply(key, "ok")
+    capsys.readouterr()
+    watcher_mod.Watcher().desktop_replies()
+    printed = capsys.readouterr()
+    assert f"reply not drafted for 3485 (account 2): {kind}\n" in printed.out
+    assert MAIL["body_text"][:20] not in printed.out + printed.err

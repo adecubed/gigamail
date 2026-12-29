@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Fix: the audit log kept a full copy of every attachment you sent
+  from the console.** The file was written whole into
+  `agent_audit.jsonl`: megabytes for each send, and a copy of the
+  document left on disk. The log now has the name, the type and the
+  size. What older versions already wrote there is not removed.
+- **When a reply asked from a notification cannot be drafted, the
+  watcher's log says why.** The reason (the agent has to sign in again,
+  the mail is gone, ...) was only in a notification. It is now in
+  `watch.log` too, as a fixed word.
+- **Fix: an error of the agent could leave a piece of a mail in the
+  logs.** When the agent failed, the audit log and `watch.log` kept what
+  it had printed, which can quote the mail it was reading. They now keep
+  only the kind of error; the full message still reaches you in the
+  notification.
 - **The agent can save a mail's attachments into a folder of your PC.**
   Ask it, for example, "save the attachments of this mail in
   C:\Documents\Invoices": it prepares a request that shows the mail, each
