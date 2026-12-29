@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.6.11 — 2026-12-29
 
 - **Fix: the audit log kept a full copy of every attachment you sent
   from the console.** The file was written whole into

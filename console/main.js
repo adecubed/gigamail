@@ -813,7 +813,7 @@ function splashLang() {
 function showSplash() {
   if (consoleReady || (splashWindow && !splashWindow.isDestroyed())) return;
   splashWindow = new BrowserWindow({
-    ...({ update: { width: 560, height: 500 }, welcome: { width: 560, height: 400 } }[splashNotes] || { width: 360, height: 220 }), center: true, frame: false, resizable: false,
+    ...({ update: { width: 720, height: 470 }, welcome: { width: 560, height: 400 } }[splashNotes] || { width: 360, height: 220 }), center: true, frame: false, resizable: false,
     maximizable: false, fullscreenable: false, backgroundColor: '#EBF2FA',
     title: 'GigaMail', show: false,
     webPreferences: {
