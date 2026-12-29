@@ -17,6 +17,12 @@ function dataRoot(env = process.env, platform = process.platform, home = os.home
   return path.join(home, '.ade');
 }
 
+/** Where the mail data is, accounts included: as core/data_paths.data_root(). */
+function mailRoot(env = process.env, platform = process.platform, home = os.homedir()) {
+  const override = (env.GIGAMAIL_DATA_DIR || env.ADE_MAIL_DATA_DIR || '').trim();
+  return override || path.join(dataRoot(env, platform, home), 'mail');
+}
+
 /** The interpreter that runs the backend.
  *  Packaged: the Python shipped in resources/python (embeddable on Windows,
  *  python-build-standalone on macOS, see prepare-python.*). Development:
@@ -53,4 +59,4 @@ function launcherPath(env = process.env, execPath = process.execPath, platform =
   return execPath;
 }
 
-module.exports = { dataRoot, pythonPath, autoUpdateSupported, launcherPath };
+module.exports = { dataRoot, mailRoot, pythonPath, autoUpdateSupported, launcherPath };

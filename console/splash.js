@@ -42,17 +42,14 @@
   const wn = window.GMWhatsNew;
   const version = query.get('v') || '';
   document.body.classList.add('with-notes');
-  document.body.classList.toggle('update', kind === 'update');
   $('notes').hidden = false;
   $('title').textContent = t[kind].replace('{v}', version);
   const lines = kind === 'update' ? wn.notesFor(version, lang, query.get('os') === 'win32') : wn.welcomeFor(lang);
   lines.forEach((line) => {
     const li = document.createElement('li');
-    if (Array.isArray(line)) {
-      const title = document.createElement('b');
-      title.textContent = line[0];
-      li.append(title, line[1]);
-    } else li.textContent = line;
+    const title = document.createElement('b');
+    title.textContent = line[0];
+    li.append(title, line[1]);
     $('lines').append(li);
   });
   if (kind === 'update') {

@@ -813,7 +813,7 @@ function splashLang() {
 function showSplash() {
   if (consoleReady || (splashWindow && !splashWindow.isDestroyed())) return;
   splashWindow = new BrowserWindow({
-    ...({ update: { width: 720, height: 470 }, welcome: { width: 560, height: 400 } }[splashNotes] || { width: 360, height: 220 }), center: true, frame: false, resizable: false,
+    ...(splashNotes ? { width: 720, height: 470 } : { width: 360, height: 220 }), center: true, frame: false, resizable: false,
     maximizable: false, fullscreenable: false, backgroundColor: '#EBF2FA',
     title: 'GigaMail', show: false,
     webPreferences: {
@@ -1044,7 +1044,7 @@ app.whenReady().then(async () => {
   // window says that GigaMail is starting: no splash there.
   const opensOnlyARequest = !!pendingUrl && !OpenUrl.needsMainWindow(OpenUrl.parse(pendingUrl));
   // Opened to see a mail or a request, the notes wait for the next start.
-  if (!pendingUrl) splashNotes = startNotes.forThisStart({ dataRoot: appPaths.dataRoot(), version: app.getVersion(), Database });
+  if (!pendingUrl) splashNotes = startNotes.forThisStart({ dataRoot: appPaths.dataRoot(), mailRoot: appPaths.mailRoot(), version: app.getVersion(), Database });
   if (splashNotes) showSplash();
   else if (!opensOnlyARequest) setTimeout(showSplash, SPLASH_DELAY_MS);
 
