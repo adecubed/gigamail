@@ -194,8 +194,11 @@ def _mask_on(monkeypatch, fail=False):
     def apply(aid, text):
         if fail:
             raise RuntimeError("masker down")
-        return SimpleNamespace(text=text.replace("notary", "[WORD_1a2b3c4d]"),
-                               hidden=True, invented=False, unmatched=[])
+        # like the real masker, it works on the text it is given: an
+        # address cut in two, or split by a line break, is not found
+        text = text.replace("notary", "[WORD_1a2b3c4d]")
+        text = text.replace("luca.verdi@example.com", "[EMAIL_5e6f7a8b]")
+        return SimpleNamespace(text=text, hidden=True, invented=False, unmatched=[])
     monkeypatch.setattr(attachment_mask, "enabled", lambda aid: True)
     monkeypatch.setattr(attachment_mask, "apply", apply)
 
@@ -212,19 +215,67 @@ def test_on_a_masking_account_the_agent_gets_the_subject_masked(world, monkeypat
     assert f"Mail: {SUBJECT}" in stored
 
 
-def test_a_pending_request_read_again_is_masked_too(world, monkeypatch):
+def test_a_pending_request_read_again_does_not_repeat_the_subject(world, monkeypatch):
     _mask_on(monkeypatch)
     rid = _ask(world)["request_id"]
     out = tools_attachments.save_attachments(request_id=rid)
-    assert out["status"] == "awaiting_approval"
+    assert out["status"] == "awaiting_approval" and out["masked"] is True
     assert "notary" not in json.dumps(out)
+    assert out["preview"]["body"].split("\n")[0] == "Mail: " + tools_attachments.WITHHELD
+    assert "• invoice.pdf" in out["preview"]["body"]
+
+
+LONG = ("Documents for the notary, as agreed on the phone this morning, to be "
+        "forwarded in copy to luca.verdi@example.com before the end of the week")
+
+
+def _folded(subject):
+    """The mail as a server gives it: a long subject folded over several
+    lines, here with the address on a line after the first."""
+    raw = mime([("invoice.pdf", PDF)], subject="SUBJECT-PLACEHOLDER")
+    head, addr = subject.split("luca.verdi@example.com")
+    folded = (head.rstrip() + "\r\n luca.verdi@example.com" + addr).encode()
+    assert raw.count(b"SUBJECT-PLACEHOLDER") == 1
+    return raw.replace(b"SUBJECT-PLACEHOLDER", folded)
+
+
+def test_a_long_subject_folded_over_lines_is_masked_whole(world, monkeypatch):
+    world.box.folders["INBOX"]["7"] = _folded(LONG)
+    _mask_on(monkeypatch)
+    out = _ask(world)
+
+    told = json.dumps(out)
+    assert "luca.verdi" not in told and "notary" not in told
+    first, second = out["preview"]["body"].split("\n")[:2]
+    assert first.startswith("Mail: Documents for the [WORD_1a2b3c4d]")
+    assert "[EMAIL_5e6f7a8b]" in first
+    assert second == f"From: {SENDER}"
+    again = tools_attachments.save_attachments(request_id=out["request_id"])
+    assert "luca.verdi" not in json.dumps(again) and "notary" not in json.dumps(again)
+
+
+def test_a_folded_subject_is_one_line_for_the_user_too(world):
+    world.box.folders["INBOX"]["7"] = _folded(LONG)
+    out = _ask(world)
+    lines = out["preview"]["body"].split("\n")
+    assert lines[0] == "Mail: " + LONG and lines[1] == f"From: {SENDER}"
+
+
+def test_an_address_past_the_cut_of_a_very_long_subject_is_not_left_in_half(
+        world, monkeypatch):
+    """The subject is masked whole, then cut: never cut, then masked."""
+    subject = "x" * 190 + " luca.verdi@example.com"
+    world.box.folders["INBOX"]["7"] = mime([("invoice.pdf", PDF)], subject=subject)
+    _mask_on(monkeypatch)
+    out = _ask(world)
+    assert "luca" not in json.dumps(out)
 
 
 def test_a_masking_that_fails_gives_no_subject_never_the_clear_one(world, monkeypatch):
     _mask_on(monkeypatch, fail=True)
     out = _ask(world)
     assert "notary" not in json.dumps(out)
-    assert out["preview"]["body"].split("\n")[0] == "Mail: "
+    assert out["preview"]["body"].split("\n")[0] == "Mail: " + tools_attachments.WITHHELD
 
 
 def test_without_masking_the_agent_reads_the_preview_as_it_is(world):
@@ -655,19 +706,20 @@ def test_on_microsoft_an_attachment_renamed_since_the_request_is_not_saved(world
 
 # --- the IMAP read -----------------------------------------------------------
 
-def test_the_imap_read_is_read_only_and_from_exactly_that_folder(monkeypatch):
-    raw = mime([("invoice.pdf", PDF)])
+def _imap(monkeypatch, folders, raw):
+    """A fake server with the given folders; `seen` records what is asked."""
     seen = []
 
     class Conn:
+        def list(self):
+            return "OK", [f'(\\HasNoChildren) "/" "{name}"'.encode() for name in folders]
+
         def select(self, mailbox, readonly=False):
             seen.append(("select", mailbox, readonly))
-            return "OK", [b"1"]
+            return ("OK" if mailbox.strip('"') in folders + ["INBOX"] else "NO"), [b"1"]
 
     monkeypatch.undo()
     monkeypatch.setattr(imap_client, "_connect", lambda *a, **kw: Conn())
-    monkeypatch.setattr(imap_client, "_resolve_folder_strict",
-                        lambda conn, folder: folder if folder == "Clients" else None)
     monkeypatch.setattr(imap_client, "_close_conn_safely", lambda conn: seen.append("closed"))
 
     def fetch(conn, uid, query):
@@ -675,14 +727,46 @@ def test_the_imap_read_is_read_only_and_from_exactly_that_folder(monkeypatch):
         return "OK", [(b"7 (BODY[] {10}", raw)]
 
     monkeypatch.setattr(imap_client, "_uid_fetch", fetch)
+    return seen
 
-    got = imap_client.peek_raw("imap.example.com", 993, "anna.bianchi@example.com", "x",
-                               "7", folder="Clients")
-    assert got == raw
-    assert seen == [("select", '"Clients"', True), ("fetch", "7", "(BODY.PEEK[])"), "closed"]
-    with pytest.raises(ValueError):
-        imap_client.peek_raw("imap.example.com", 993, "anna.bianchi@example.com", "x",
-                             "7", folder="Other")
+
+def _peek(folder):
+    return imap_client.peek_raw("imap.example.com", 993, "anna.bianchi@example.com", "x",
+                                "93", folder=folder)
+
+
+def test_the_imap_read_is_read_only_and_from_exactly_that_folder(monkeypatch):
+    raw = mime([("invoice.pdf", PDF)])
+    seen = _imap(monkeypatch, ["Clients", "Clients-2025"], raw)
+
+    assert _peek("Clients") == raw
+    assert seen == [("select", '"Clients"', True), ("fetch", "93", "(BODY.PEEK[])"), "closed"]
+
+
+@pytest.mark.parametrize("asked", ["Clients", "clients-2025", "Clients-2025 ", "2025",
+                                   "Clients-2025/Old", "sent"])
+def test_a_folder_that_is_not_there_is_not_taken_for_one_with_a_similar_name(
+        monkeypatch, asked):
+    """Asked "Clients" with only "Clients-2025" there, the old resolver
+    opened "Clients-2025" and the mail with the same UID in it was saved."""
+    seen = _imap(monkeypatch, ["Clients-2025", "Sent Items"], mime([("invoice.pdf", PDF)]))
+    with pytest.raises(ValueError, match="non trovata"):
+        _peek(asked if asked != "Clients-2025 " else "Clients-2025x")
+    assert not any(step[0] in ("select", "fetch") for step in seen if isinstance(step, tuple))
+
+
+def test_the_inbox_is_the_inbox_in_any_case(monkeypatch):
+    seen = _imap(monkeypatch, ["Clients"], mime([("invoice.pdf", PDF)]))
+    _peek("inbox")
+    _peek("")
+    assert [s for s in seen if s[0] == "select"] == [("select", '"INBOX"', True)] * 2
+
+
+def test_a_server_that_lists_nothing_is_asked_for_that_name_only(monkeypatch):
+    seen = _imap(monkeypatch, [], mime([("invoice.pdf", PDF)]))
+    with pytest.raises(ValueError, match="non trovata"):
+        _peek("Clients")
+    assert [s for s in seen if isinstance(s, tuple)] == [("select", '"Clients"', True)]
 
 
 def test_the_attachments_listed_are_the_ones_read_message_lists():

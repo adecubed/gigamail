@@ -178,6 +178,7 @@ def _fmt_size(size: Any, it: bool) -> str:
 
 
 _MAIL = "Mail: "
+WITHHELD = "(not repeated here: this account masks what agents read)"
 
 
 def _preview(args: Dict[str, Any], subject: str, sender: str) -> Dict[str, Any]:
@@ -189,6 +190,9 @@ def _preview(args: Dict[str, Any], subject: str, sender: str) -> Dict[str, Any]:
     files = args.get("files") or []
     folder = show(str(args.get("destination") or ""))
     no_subject = "(senza oggetto)" if it else "(no subject)"
+    # One line each, whatever the mail holds: the agent's copy of the mail's
+    # line is replaced whole (_agent_copy).
+    subject, sender = _one_line(subject), _one_line(sender)
     lines = [_MAIL + show(subject or no_subject)[:200]]
     if sender:
         lines.append(("Da: " if it else "From: ") + show(sender)[:200])
@@ -236,23 +240,34 @@ def _preview(args: Dict[str, Any], subject: str, sender: str) -> Dict[str, Any]:
     return {"action": TOOL, "subject": title, "body": "\n".join(lines)}
 
 
-def _for_agent(result: Any, account_id: Any) -> Any:
+def _one_line(text: Any) -> str:
+    """A header value on one line: a long subject arrives folded over
+    several, and the preview gives the mail exactly one."""
+    return " ".join(str(text or "").split())
+
+
+def _agent_copy(result: Any, account_id: Any, masked_preview: Any = None) -> Any:
     """A result as the agent may read it. The preview is written for the
-    user and names the mail by its subject: on an account that masks what
-    agents read, the agent's copy carries the subject masked, as
-    read_message gives it (a masking that fails gives none)."""
+    user and names the mail by its subject. On an account that masks what
+    agents read the agent never gets that line as stored: at the request
+    it gets `masked_preview`, built from the whole subject masked before
+    anything else is done to it (as read_message gives it, and none when
+    the masking fails); on a later call, when the subject is no longer at
+    hand, the line says only that it is withheld."""
     if not isinstance(result, dict) or not isinstance(result.get("preview"), dict):
         return result
-    aid = server._mask_account(account_id)
-    if not attachment_mask.enabled(aid):
+    if not attachment_mask.enabled(server._mask_account(account_id)):
         return result
-    preview = dict(result["preview"])
-    lines = str(preview.get("body") or "").split("\n")
-    if lines and lines[0].startswith(_MAIL):
-        lines[0] = _MAIL + server._masked_subject(aid, lines[0][len(_MAIL):])
-    preview["body"] = "\n".join(lines)
     out = dict(result)
-    out["preview"] = preview
+    if masked_preview is not None:
+        out["preview"] = masked_preview
+    else:
+        preview = dict(result["preview"])
+        lines = str(preview.get("body") or "").split("\n")
+        if lines and lines[0].startswith(_MAIL):
+            lines[0] = _MAIL + WITHHELD
+        preview["body"] = "\n".join(lines)
+        out["preview"] = preview
     out["masked"] = True
     return out
 
@@ -437,4 +452,10 @@ def save_attachments(
         pr = record.get("provider_result")
         if isinstance(pr, dict) and pr.get("saved"):
             return _results(record)
-    return _for_agent(result, stored.get("account_id"))
+    masked_preview = None
+    if not request_id and attachment_mask.enabled(server._mask_account(stored.get("account_id"))):
+        # the whole subject is masked first; cutting and joining come after
+        masked = server._masked_subject(stored.get("account_id"), subject)
+        # a masking that failed gives no subject: say so, not "(no subject)"
+        masked_preview = _preview(args, masked or (WITHHELD if subject else ""), sender)
+    return _agent_copy(result, stored.get("account_id"), masked_preview)

@@ -594,14 +594,18 @@ PC. They are files someone else sent, so:
   since the request is not saved and nothing takes its place: not an
   inline image of the same name, not the same message id in another
   folder, not the archive's copy. On IMAP only the folder named in the
-  request is read (the inbox when none is named).
+  request is read (the inbox when none is named), opened read-only by
+  exactly that name: a folder that is not there is an error, never a
+  folder with a similar name.
 - **A saving that is not whole is a failure.** When some approved files
   could not be saved, the request is recorded as failed, and the console,
   the command line, the audit log and the agent's result name the files
   that are missing and why; the ones that were saved stay where they are.
 - **Masking holds.** The approval names the mail by its subject. On an
   account that masks what agents read, the copy of the preview the agent
-  gets carries the subject masked, as `read_message` gives it; the subject
+  gets carries the subject masked, as `read_message` gives it: the whole
+  subject is masked first, then put on one line and cut, and when the
+  agent asks about the request again the subject is not repeated; the subject
   and the sender are not kept in the request's arguments or in the audit
   log.
 - **Approved only at the PC**, with a click in the console or

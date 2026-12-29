@@ -1615,6 +1615,26 @@ def attachment_parts(msg) -> List[Tuple[Any, str, bytes]]:
     return out
 
 
+def _select_exact_readonly(conn, folder: str) -> bool:
+    """Opens read-only the folder with exactly that name, or returns False.
+    No alias, no other spelling, no folder whose name merely holds the one
+    asked for (the resolvers above take "Clients" for "Clients-2025"): the
+    same UID in another folder is another mail. Only the inbox is taken in
+    any case, as IMAP itself does."""
+    name = "INBOX" if folder.upper() == "INBOX" else folder
+    if name != "INBOX":
+        listed = _list_folders(conn)
+        # A server whose LIST gave nothing is asked directly, by this name only.
+        if listed and name not in listed:
+            return False
+    quoted = name.replace(chr(92), chr(92) * 2).replace('"', chr(92) + '"')
+    try:
+        status, _ = conn.select(f'"{quoted}"', readonly=True)
+    except imaplib.IMAP4.error:
+        return False
+    return status == "OK"
+
+
 def peek_raw(
     imap_host: str,
     imap_port: int,
@@ -1625,23 +1645,16 @@ def peek_raw(
 ) -> bytes:
     """The whole mail with that UID in exactly that folder, decrypted when
     it is encrypted, read without marking it as read (the folder is opened
-    read-only and the fetch is BODY.PEEK[]). No other folder is tried: the
-    same UID in another folder is another mail."""
+    read-only and the fetch is BODY.PEEK[]). The folder is the one with
+    exactly that name (_select_exact_readonly), and no other is tried."""
     clean_id = "".join(c for c in str(message_id) if c.isdigit())
     if not clean_id:
         raise ValueError(f"message_id non valido per IMAP: '{message_id}'")
     conn = _connect(imap_host, imap_port, email_addr, password)
     try:
         requested = (folder or "INBOX").strip()
-        if requested.upper() == "INBOX":
-            resolved = _resolve_folder(conn, requested)
-        else:
-            resolved = _resolve_folder_strict(conn, requested)
-        if not resolved:
-            raise ValueError(f"Cartella IMAP non trovata: '{folder}'")
-        select_status, _ = conn.select(f'"{resolved}"', readonly=True)
-        if select_status != "OK":
-            raise ValueError(f"Impossibile aprire la cartella IMAP: '{resolved}'")
+        if not _select_exact_readonly(conn, requested):
+            raise ValueError(f"Cartella IMAP non trovata: '{requested}'")
         _, msg_data = _uid_fetch(conn, clean_id, "(BODY.PEEK[])")
         if not msg_data or msg_data[0] is None:
             raise ValueError(f"Messaggio IMAP non trovato per id: '{message_id}'")
