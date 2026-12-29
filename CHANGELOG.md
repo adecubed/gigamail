@@ -113,6 +113,16 @@
   console is now told to sign in again from + Account, and the log gets
   one line. Signing in again renews the account that is already there
   instead of adding a second copy of it.
+- **Fix: after signing in to Microsoft 365 again, the mail did not
+  appear.** The sign-in had worked, but the console went on showing the
+  list it had before, until you changed folder or refreshed. The inbox
+  and the calendar of that account are now loaded as soon as the sign-in
+  is done.
+- **Fix: the mail of one account could show up under another.** With a
+  slow mailbox, going to another account before the list had loaded let
+  the late answer replace the list of the account you had moved to. An
+  answer that belongs to an account or a folder you have left is now
+  thrown away, search results included.
 - **Deleting a Microsoft account removes its sign-in too.** The tokens
   stayed on disk after the account was gone, in the shared token file
   and in the copy every other Microsoft account kept of it. They are

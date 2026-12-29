@@ -203,6 +203,38 @@ async function deleteCurrentAccount(accountId) {
   });
 })();
 
+/** Another account is about to be shown: back to its inbox, and nothing
+ *  kept of the mail and the folders of the one on screen. */
+function forgetShownMail() {
+  if (typeof dropPendingSearch === 'function') dropPendingSearch();   // its results are of that account
+  customFolderCountsRequestId += 1;
+  customFolderNewCounts = new Map();
+  mailFolderCache = [];
+  currentFolder = 'inbox';
+  currentFolderLabel = 'inbox';
+  renderCustomFolders();
+  selectedMailId = null;
+  currentMailIndex = -1;
+  currentMailList = [];
+  updateVoiceContext?.(null, -1);
+  document.querySelectorAll('.mail-item').forEach(el => el.classList.remove('selected'));
+}
+
+/** A sign-in was just completed: show the mail and the calendar of that
+ *  account, which the backend has made the active one. The list used to
+ *  stay as it was, as if the sign-in had failed: checkAuth loads the mail
+ *  only the first time, so it is told to do it again (and it tries every
+ *  30 seconds until the mail loads). */
+async function showSignedInAccount() {
+  leaveGroup();
+  forgetShownMail();
+  resetMailDetail();   // now, not once the mail has loaded: it may not load
+  setFolderActive('btnShowInbox');
+  setFolderTitle(currentFolder, currentFolderLabel);
+  bootstrappedMail = false;
+  await checkAuth();
+}
+
 // ── Binding del selettore account e della modale IMAP ────────────────────────
 function bindAccountEvents() {
   on('accountSelect', 'change', async (e) => {
@@ -212,17 +244,7 @@ function bindAccountEvents() {
       leaveGroup();   // one account picked: back to the single view
       await api.switchAccount(id);
       activeAccountId = id;
-      customFolderCountsRequestId += 1;
-      customFolderNewCounts = new Map();
-      mailFolderCache = [];
-      currentFolder = 'inbox';
-      currentFolderLabel = 'inbox';
-      renderCustomFolders();
-      selectedMailId = null;
-      currentMailIndex = -1;
-      currentMailList = [];
-      updateVoiceContext?.(null, -1);
-      document.querySelectorAll('.mail-item').forEach(el => el.classList.remove('selected'));
+      forgetShownMail();
       resetMailDetail();
       await loadMailFolders(false);
       await refreshCurrentFolder();
