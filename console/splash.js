@@ -6,17 +6,17 @@
 // With ?notes=update or ?notes=welcome (start_notes.js) it is larger and
 // also says what is new, or what GigaMail does. Then it does not go away by
 // itself: on a fast computer the notes would last a second. The button works
-// once GigaMail is ready.
+// once GigaMail is ready, or has taken too long.
 (function () {
   const TEXTS = {
     it: { msg: 'GigaMail si sta avviando…', slow: 'Il primo avvio dopo un\'installazione o un aggiornamento può richiedere qualche secondo in più.',
-      update: 'Novità in GigaMail {v}', welcome: 'Ti diamo il benvenuto in GigaMail', ready: 'GigaMail è pronto.', open: 'Apri GigaMail',
+      update: 'Novità in GigaMail {v}', welcome: 'Ti diamo il benvenuto in GigaMail', ready: 'GigaMail è pronto.', late: 'GigaMail ci sta mettendo più del solito.', anyway: 'Puoi aprirlo lo stesso: la posta potrebbe comparire tra poco.', open: 'Apri GigaMail',
       all: 'Tutte le modifiche', write: 'Scrivici', star: 'Metti una stella su GitHub' },
     en: { msg: 'GigaMail is getting ready…', slow: 'The first start after an install or an update can take a few more seconds.',
-      update: 'New in GigaMail {v}', welcome: 'Welcome to GigaMail', ready: 'GigaMail is ready.', open: 'Open GigaMail',
+      update: 'New in GigaMail {v}', welcome: 'Welcome to GigaMail', ready: 'GigaMail is ready.', late: 'GigaMail is taking longer than usual.', anyway: 'You can open it anyway: your mail may show up in a moment.', open: 'Open GigaMail',
       all: 'All the changes', write: 'Write to us', star: 'Star it on GitHub' },
     zh: { msg: 'GigaMail 正在启动…', slow: '安装或更新后的首次启动可能需要多几秒钟。',
-      update: 'GigaMail {v} 的新功能', welcome: '欢迎使用 GigaMail', ready: 'GigaMail 已就绪。', open: '打开 GigaMail',
+      update: 'GigaMail {v} 的新功能', welcome: '欢迎使用 GigaMail', ready: 'GigaMail 已就绪。', late: 'GigaMail 的启动时间比平时长。', anyway: '您仍可打开它，邮件可能稍后显示。', open: '打开 GigaMail',
       all: '全部改动', write: '联系我们', star: '在 GitHub 上加星' },
   };
   const has = (l) => Object.prototype.hasOwnProperty.call(TEXTS, l);
@@ -58,11 +58,12 @@
   const button = $('open');
   button.textContent = t.open;
   button.addEventListener('click', () => { button.disabled = true; window.startAPI.open(); });
-  window.startAPI.ready().then(() => {
+  window.startAPI.ready().then((up) => {
     clearTimeout(slow);
-    document.body.classList.add('ready');
-    $('msg').textContent = t.ready;
-    $('sub').textContent = '';
+    // The wait has a limit: past it the console opens anyway, not ready yet.
+    document.body.classList.toggle('ready', up === true);
+    $('msg').textContent = up === true ? t.ready : t.late;
+    $('sub').textContent = up === true ? '' : t.anyway;
     button.disabled = false;
     button.focus();
   });

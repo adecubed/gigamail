@@ -103,6 +103,21 @@ test('after an update: the notes, and a button that works once GigaMail is ready
   assert.equal(state.opened, 1);
 });
 
+test('a backend that does not answer in time: the console can be opened, and nothing says it is ready', async () => {
+  for (const [lang, ready] of [['it', 'pronto'], ['en', 'is ready'], ['zh', '已就绪']]) {
+    const { d, state, $ } = splash(`lang=${lang}&notes=update&v=${NEW}&os=win32`);
+    const waiting = $('msg').textContent;
+    state.ready(false);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.ok(!$('msg').textContent.includes(ready), lang);
+    assert.notEqual($('msg').textContent, waiting);
+    assert.ok($('sub').textContent, 'it says the console can be opened all the same');
+    assert.equal(d.body.classList.contains('ready'), false);
+    $('open').click();
+    assert.equal(state.opened, 1);
+  }
+});
+
 test('a first install: what GigaMail does, in the language of the system', () => {
   const { d, $ } = splash(`lang=zh&notes=welcome&v=${NEW}&os=linux`);
   assert.equal($('title').textContent, '欢迎使用 GigaMail');
@@ -184,6 +199,7 @@ test('the main process: notes only on a plain start, marked once on screen, cons
   assert.match(main, /else if \(!url && splashNotes && splashAlive\(\)\)/);
   // the button is answered only from that window, and only once ready
   assert.match(main, /ipcMain\.on\('start-notes-open', \(event\) => \{ if \(fromSplash\(event\) && consoleReady\) openFromNotes\(\); \}\)/);
+  assert.match(main, /tellNotesReady\(backendReady\)/, 'the wait that ran out is not a yes');
   // a page that breaks does not leave the console closed
   assert.match(main, /once\('did-fail-load', giveUp\)/);
   assert.match(main, /once\('render-process-gone', giveUp\)/);

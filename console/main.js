@@ -1098,7 +1098,7 @@ app.whenReady().then(async () => {
   if (!backendReady) console.error('[GIGAMAIL] Backend non raggiungibile entro 20s — apro comunque la finestra');
   startBridge();
   consoleReady = true;
-  tellNotesReady(true);
+  tellNotesReady(backendReady);   // false: the button works, but nobody is told it is ready
   const url = pendingUrl; pendingUrl = '';
   if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) { handleOpenUrl(url); closeSplash(); }
   else if (!url && splashNotes && splashAlive()) { /* its button opens the console */ }
