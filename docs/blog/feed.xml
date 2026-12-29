@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>A mail says &quot;install the attachment&quot;: the program never reaches the agent</title>
+    <link>https://gigamail.ai/blog/programs-never-reach-the-agent.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/programs-never-reach-the-agent.html</guid>
+    <pubDate>Tue, 29 Dec 2026 09:00:00 +0000</pubDate>
+    <description>GigaMail 0.6.7 does not hand an executable attachment to the agent: no download, a warning after the mail, a note in the archive, and release only to a person.</description>
+  </item>
+  <item>
     <title>An email agent can search the web, but only a question you approved</title>
     <link>https://gigamail.ai/blog/web-search-one-approved-question.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/web-search-one-approved-question.html</guid>
