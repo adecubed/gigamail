@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Fix: a reply asked from an alert could answer an encrypted mail in
+  clear.** A reply you ask for from the "client replied" alert, from
+  Telegram or from the new-mail notification is sent as a new mail to
+  the sender, and that path did not carry the encryption: the answer to
+  an OpenPGP mail was prepared in clear. It is now sent encrypted, or
+  not at all, as a rule's reply is.
+- **Fix: those replies put in copy people who had nothing to do with
+  the mail.** They took the copies of every rule of the account, paused
+  rules and rules on other folders included. Only the active rules the
+  mail belongs to count now.
 - **GigaMail uses less memory when its window is closed.** The engine
   behind the console (about 130 MB) used to stay running after you
   closed the window. It now stops with it: a send or an approval in
@@ -42,8 +52,11 @@
   while it was open. In Automations, in the watcher's card, each
   account can now be set to: no notice (the default), all mail except
   spam, or only mail from people you have written to. The notification
-  says who wrote and the subject, and its button opens that mail; more
-  than three in the same minute become one summary. Not announced:
+  says who wrote and the subject. Its Reply button opens a small window,
+  not the whole console: write what to answer, or press "Draft it for
+  me" for a reply of the agent's own; the watcher writes the draft and
+  proposes it for approval, like a rule's. Open shows the mail in the
+  console. More than three in the same minute become one summary. Not announced:
   junk, bin, sent and drafts, mail a spam filter matches, mail a rule
   already turned into a request to approve (that has its own
   notification), and what was already in the mailbox when you switched

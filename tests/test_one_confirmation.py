@@ -98,7 +98,7 @@ def world(tmp_path, monkeypatch, appointments_on):
         # the appointment reader asks for JSON, the drafts for prose
         return ACCEPTED if "riguarda un APPUNTAMENTO" in prompt else w["draft"]
     monkeypatch.setattr(agent_bridge, "run", run)
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: [])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: [])
     monkeypatch.setattr(video_call, "_cc", lambda aid: [])
     monkeypatch.setattr(video_call, "_firma", lambda aid: "Sales office")
     monkeypatch.setattr(video_call.telegram_channel, "channel", lambda: None)
@@ -254,6 +254,46 @@ def test_a_rule_skips_a_mail_another_path_already_answered(world, monkeypatch):
     row = rs.get_handled("rule-x", MAIL["id"])
     assert row["reason"] == "already-answered:" + video_call.RULE_ID
     assert len(_pending()) == 1
+
+
+def test_a_draft_for_the_same_number_elsewhere_does_not_make_a_rule_skip(world, monkeypatch):
+    # A draft from a notification for Privata/70 of account 1 made a rule
+    # on Fornitori/70 of account 2 skip its own mail: by the number alone.
+    from gigamail.core import accounts as core_accounts
+    rs = rules_mod.store()
+    rid = policy.store().create("reply_mail", {"to": "anna.verdi@example.com", "message_id": "70",
+                                               "account_id": 1, "folder": "Privata"}, {"body": "x"})
+    rs.record(tg_risposte.handled_id(1, "Privata"), 1, "70", "anna.verdi@example.com",
+              "awaiting_approval", "", rid, folder="Privata")
+    monkeypatch.setattr(core_accounts, "get_account_by_id", lambda aid: {"id": aid, "type": "imap"})
+    rule = {"rule_id": "rule-y", "account_id": 2, "mode": "semi", "trigger_kind": "folder",
+            "trigger_values": ["Fornitori"], "daily_cap": 10, "cooldown_hours": 0,
+            "first_contact": "semi"}
+    reached = []
+
+    class Past(Exception):
+        pass
+
+    def barriers(**kw):
+        reached.append(1)
+        raise Past()
+    monkeypatch.setattr(mail_router, "get_message_headers", barriers)
+    w = watcher_mod.Watcher(interval=60)
+    try:
+        outcome = pipeline.process_message(w, rule, dict(MAIL, id="70"))
+    except Past:
+        outcome = "past the guard"
+    row = rs.get_handled("rule-y", "70") or {}
+    assert not str(row.get("reason") or "").startswith("already-answered")
+    assert reached or outcome != "skipped"
+
+    # the same number in the rule's own folder and account still stops it
+    rid2 = policy.store().create("reply_mail", {"to": "anna.verdi@example.com", "message_id": "71",
+                                                "account_id": 2, "folder": "Fornitori"}, {"body": "x"})
+    rs.record(tg_risposte.handled_id(2, "Fornitori"), 2, "71", "anna.verdi@example.com",
+              "awaiting_approval", "", rid2, folder="Fornitori")
+    assert pipeline.process_message(w, rule, dict(MAIL, id="71")) == "skipped"
+    assert rs.get_handled("rule-y", "71")["reason"].startswith("already-answered:")
 
 
 def test_a_rejected_draft_does_not_block_the_rule(world, monkeypatch):

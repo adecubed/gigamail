@@ -95,9 +95,33 @@ def mail_to_since(address: str, since_ts: float) -> Optional[Dict[str, Any]]:
     return pending
 
 
-def existing_reply(message_id: str,
-                   exclude_rule: str = "") -> Optional[Dict[str, Any]]:
+def _same_folder(a: str, b: str) -> bool:
+    return str(a or "inbox").strip().casefold() == str(b or "inbox").strip().casefold()
+
+
+def _row_folder(row: Dict[str, Any]) -> str:
+    """The folder a handled row is about: the one written with it, or the
+    one its rule reads, or the inbox."""
+    if row.get("folder"):
+        return str(row["folder"])
+    try:
+        rule = rules_mod.store().get(row.get("rule_id") or "")
+    except Exception:
+        rule = None
+    if rule and rule.get("trigger_kind") == "folder" and rule.get("trigger_values"):
+        return str(rule["trigger_values"][0])
+    return "inbox"
+
+
+def existing_reply(message_id: str, exclude_rule: str = "",
+                   account_id: Optional[int] = None,
+                   folder: str = "") -> Optional[Dict[str, Any]]:
     """The reply already drafted for this mail, if there is one.
+
+    `account_id` and `folder` name the mail fully, for IMAP: its number is
+    its own only inside one folder of one account, and a draft waiting for
+    number 42 of another folder, or of another account, is about another
+    mail. Without them the number alone decides, as before.
 
     Returns {"state": PENDING | SENT, "request_id", "rule_id"}, or None
     when nothing was drafted or every earlier draft was rejected, expired
@@ -114,6 +138,10 @@ def existing_reply(message_id: str,
         rows = []
     for row in rows:
         if exclude_rule and row.get("rule_id") == exclude_rule:
+            continue
+        if account_id is not None and int(row.get("account_id") or 0) != int(account_id):
+            continue
+        if folder and not _same_folder(_row_folder(row), folder):
             continue
         found = {"request_id": row.get("request_id") or "",
                  "rule_id": row.get("rule_id") or ""}
@@ -134,9 +162,16 @@ def existing_reply(message_id: str,
         for rec in policy.store().list_pending():
             if rec.get("tool") != _TOOL:
                 continue
-            if str((rec.get("args") or {}).get("message_id") or "") == mid:
-                return {"state": PENDING, "request_id": rec["request_id"],
-                        "rule_id": ""}
+            args = rec.get("args") or {}
+            if str(args.get("message_id") or "") != mid:
+                continue
+            if (account_id is not None and args.get("account_id") is not None
+                    and int(args.get("account_id") or 0) != int(account_id)):
+                continue
+            if folder and not _same_folder(args.get("folder") or "", folder):
+                continue
+            return {"state": PENDING, "request_id": rec["request_id"],
+                    "rule_id": ""}
     except Exception as e:  # pragma: no cover - store unavailable
         logger.debug("pending approvals not read: %s", e)
     return None

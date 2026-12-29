@@ -177,6 +177,43 @@ def _sender_address(msg: Dict) -> str:
     return str(from_field)
 
 
+def folder_matcher(account_id=None, message_id: str = '', folder: str = ''):
+    """A function that says whether this mail is in a folder a rule reads:
+    f(rule_folder) -> True, False, or None when it cannot be told (the
+    account is gone, Microsoft did not answer).
+
+    IMAP: the mail is in the folder it was read from, and two folders are
+    the same when their paths are (the inbox is INBOX, not a folder that is
+    named like one). Microsoft: by ids asked to Graph, the message's parent
+    folder against the rule's folder. Names do not decide there: a
+    subfolder elsewhere can be called "Inbox" or "Archive", and Graph's own
+    names ("inbox", "archive") mean the same folder in every language."""
+    a = _account(account_id)
+    if not a or _demo(a):
+        return lambda rule_folder: None
+    if a.get('type', 'microsoft') != 'microsoft':
+        mine = (folder or 'INBOX').strip().casefold()
+        return lambda rule_folder: (rule_folder or 'INBOX').strip().casefold() == mine
+    known: Dict[str, Optional[str]] = {}
+
+    def ask(key: str, fetch) -> Optional[str]:
+        if key not in known:
+            try:
+                known[key] = fetch()
+            except Exception:
+                known[key] = None
+        return known[key]
+
+    def same(rule_folder: str) -> Optional[bool]:
+        parent = ask('', lambda: ms_mail.parent_folder_id(message_id))
+        wanted = (rule_folder or 'inbox').strip()
+        there = ask('f:' + wanted, lambda: ms_mail.folder_id(wanted))
+        if parent is None or there is None:
+            return None
+        return bool(parent) and parent == there
+    return same
+
+
 def get_message(account_id=None, message_id: str = '', folder: str = '') -> Dict:
     """The message, with `key_change` ({address, fingerprint}) when its
     sender has a key waiting for the user's decision (see _read_message)."""

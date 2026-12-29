@@ -29,16 +29,20 @@ async function load(data) {
   } catch (e) {
     say(T('ra_missing', "Questo avviso non si trova più: non so a quale mail rispondere."), 'err');
     $('btnQueue').disabled = true;
+    $('btnDraft').disabled = true;
     $('instruction').disabled = true;
   }
 }
 
-async function queue() {
+// auto: the Draft button, a reply of the agent's own with no instruction.
+async function queue(auto = false) {
   const instruction = $('instruction').value.trim();
-  if (!instruction) { $('instruction').focus(); return; }
+  if (!instruction && !auto) { $('instruction').focus(); return; }
   $('btnQueue').disabled = true;
+  $('btnDraft').disabled = true;
   try {
-    await api(`/alerts/${encodeURIComponent(key)}/reply`, { method: 'POST', body: JSON.stringify({ instruction }) });
+    await api(`/alerts/${encodeURIComponent(key)}/reply`, {
+      method: 'POST', body: JSON.stringify({ instruction, auto: auto && !instruction }) });
     say(T('ra_queued', 'Ok: entro un paio di minuti l\'agente scrive la bozza e te la propone da approvare.'), 'ok');
     $('instruction').disabled = true;
     const delay = (window.GM_CLOSE_DELAY != null) ? window.GM_CLOSE_DELAY : 2000;
@@ -46,11 +50,13 @@ async function queue() {
   } catch (e) {
     say(e.message || String(e), 'err');
     $('btnQueue').disabled = false;
+    $('btnDraft').disabled = false;
   }
 }
 
-$('btnQueue').addEventListener('click', queue);
-$('instruction').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) queue(); });
+$('btnQueue').addEventListener('click', () => queue(false));
+$('btnDraft').addEventListener('click', () => queue(true));
+$('instruction').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) queue(false); });
 $('btnClose').addEventListener('click', () => window.replyAlertWindowAPI.close());
 $('btnMin').addEventListener('click', () => window.replyAlertWindowAPI.minimize());
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.replyAlertWindowAPI.close(); });

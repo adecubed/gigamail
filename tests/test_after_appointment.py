@@ -91,7 +91,7 @@ def world(tmp_path, monkeypatch):
                         lambda **kw: list(w["events"]))
     monkeypatch.setattr(agent_bridge, "run",
                         lambda prompt, **kw: w["prompts"].append(prompt) or w["draft"])
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: ["office@example.com"])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: ["office@example.com"])
     monkeypatch.setattr(tg_risposte, "_doc_paths", lambda aid: [])
     monkeypatch.setattr(policy, "notify_approval_requested",
                         lambda rid, tool, preview, **kw: tg.send(

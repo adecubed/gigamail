@@ -340,7 +340,62 @@ def test_up_to_three_mails_get_a_notification_each_with_who_and_what(world):
     assert len(out) == 3
     assert out[0]["title"] == "GigaMail — Agenzia"
     assert out[0]["body"] == "Mittente 1\nOggetto 1"
-    assert out[0]["actions"][0][1] == "gigamail://mail/1/1?folder=INBOX"
+    assert out[0]["actions"][-1][1] == "gigamail://mail/1/1?folder=INBOX"
+
+
+def test_a_mail_s_notification_has_a_reply_button_that_names_the_mail(world):
+    from gigamail.watcher import tg_risposte
+    st, rs = world
+    [toast] = shown([item(5, sender_addr="anna.bianchi@example.com", sender_name="Anna Bianchi",
+                          folder="Clienti")])
+    label, url = toast["actions"][0]
+    assert label in ("Rispondi", "Reply") and url.startswith("gigamail://reply/")
+    ctx = tg_risposte.contesto(url.rsplit("/", 1)[1])
+    assert ctx["account_id"] == 1 and ctx["message_id"] == "5"
+    assert ctx["mittente"] == "anna.bianchi@example.com" and ctx["nome"] == "Anna Bianchi"
+    assert ctx["folder"] == "Clienti"          # where the watcher will read it again
+    assert ctx["subject"] == "Oggetto 5"
+
+
+def test_what_the_watcher_found_carries_the_sender_s_address(world):
+    st, rs = world
+    new_mail_notice.set_mode(1, "all", rs=rs, st=st)
+    arrive(st, uid="50")
+    [found] = new(st, rs)
+    assert found["sender_addr"] == "anna.bianchi@example.com" and found["sender_name"] == "Anna Bianchi"
+
+
+def test_a_mail_with_no_sender_address_has_only_open(world):
+    [toast] = shown([item(6)])
+    assert [a[1] for a in toast["actions"]] == ["gigamail://mail/1/6?folder=INBOX"]
+
+
+def test_a_notification_is_shown_even_when_the_reply_button_cannot_be_made(world):
+    def broken(*a, **kw):
+        raise RuntimeError("store locked")
+    out = []
+    new_mail_notice.notify([item(7, sender_addr="anna.bianchi@example.com")], register=broken,
+                           notifier=lambda title, body, actions=None, sticky=True: out.append(actions))
+    assert [a[1] for a in out[0]] == ["gigamail://mail/1/7?folder=INBOX"]
+
+
+def test_reply_keys_older_than_a_week_are_dropped(world):
+    from gigamail.watcher import tg_risposte
+    st, rs = world
+    it = item(8, sender_addr="anna.bianchi@example.com")
+    old = new_mail_notice.reply_key(it, rs=rs, now=1_000_000.0)
+    fresh = new_mail_notice.reply_key(it, rs=rs, now=1_000_000.0 + 6 * 24 * 3600)
+    assert tg_risposte.contesto(old) and tg_risposte.contesto(fresh)
+    newest = new_mail_notice.reply_key(it, rs=rs, now=1_000_000.0 + 8 * 24 * 3600)
+    assert tg_risposte.contesto(old) is None
+    assert tg_risposte.contesto(fresh) and tg_risposte.contesto(newest)
+
+
+def test_a_microsoft_mail_is_looked_for_by_its_id(world):
+    from gigamail.watcher import tg_risposte
+    [toast] = shown([item(9, sender_addr="anna.bianchi@example.com", source="graph", folder="AAMkAD")])
+    ctx = tg_risposte.contesto(toast["actions"][0][1].rsplit("/", 1)[1])
+    assert ctx["folder"] == "INBOX"            # read by id: where it is, Graph says
 
 
 def test_more_than_three_get_one_summary(world):

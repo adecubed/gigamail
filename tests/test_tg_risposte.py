@@ -66,7 +66,7 @@ def world(monkeypatch):
     monkeypatch.setattr(agent_bridge, "run",
                         lambda prompt, **kw: w["prompt"].append(prompt) or w["bozza"])
     monkeypatch.setattr(telegram_channel, "channel", lambda: tg)
-    monkeypatch.setattr(tg_risposte, "_cc", lambda aid: ["ufficio@agenzia.example"])
+    monkeypatch.setattr(tg_risposte, "_cc", lambda aid, **kw: ["ufficio@agenzia.example"])
     monkeypatch.setattr(policy, "notify_approval_requested",
                         lambda rid, tool, preview, **kw: tg.send(kw.get("message") or "",
                                                                  kw.get("buttons")) or True)
@@ -113,7 +113,7 @@ def test_rispondi_poi_istruzione_crea_la_bozza_in_approvazione(world):
     assert "ok va bene" in world["prompt"][-1]
     assert world["inviate"] == [], "niente parte senza approvazione"
     riga = rules_mod.store().find_by_request(pend[0]["request_id"])
-    assert riga["rule_id"] == tg_risposte.RULE_ID and riga["status"] == "awaiting_approval"
+    assert tg_risposte.is_ours(riga["rule_id"]) and riga["status"] == "awaiting_approval"
 
 
 def test_rispondere_al_messaggio_dell_avviso_basta(world):
