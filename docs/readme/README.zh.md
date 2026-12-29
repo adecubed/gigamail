@@ -58,19 +58,33 @@
   </picture>
 </p>
 
+## 0.6.11 新功能
+
+<table>
+  <tr><th align="left" valign="top">监视程序</th><td>关闭 GigaMail 也能通知你新邮件，约占 70 MB 内存。账户由你选择。</td></tr>
+  <tr><th align="left" valign="top">从通知直接回复</th><td>在 Windows 上：写几个字，或让代理起草，无需打开控制台。</td></tr>
+  <tr><th align="left" valign="top">待读</th><td>一个按钮，只显示你还没读的邮件。</td></tr>
+  <tr><th align="left" valign="top">一句话保存附件</th><td>"把这封邮件的附件保存到桌面"：代理准备好，你先看到每个文件和文件夹，再批准。</td></tr>
+  <tr><th align="left" valign="top">把文件交给代理</th><td>拖到代理栏，或用回形针添加。</td></tr>
+  <tr><th align="left" valign="top">完整的对话</th><td>写回复时，就在下方显示。</td></tr>
+  <tr><th align="left" valign="top">归档搜索</th><td>在你的电脑上搜索全部邮件，包括服务器上已不存在的。</td></tr>
+  <tr><th align="left" valign="top">新增 18 家服务商</th><td>Yahoo、iCloud、Alice、TIM、PEC Aruba、Fastmail 等：输入地址，服务器已预先填好。</td></tr>
+</table>
+
 ## 现在能做什么
 
 <table>
-  <tr><th align="left" valign="top">账户</th><td>Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba 和 Libero，服务器已预先填好；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。</td></tr>
-  <tr><th align="left" valign="top">控制台</th><td>仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。</td></tr>
-  <tr><th align="left" valign="top">你的代理</th><td>控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。24 个读取工具，6 个安全写入工具，18 个需要你批准的工具。</td></tr>
+  <tr><th align="left" valign="top">账户</th><td>Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba、Libero 以及另外十七家，服务器已预先填好（Virgilio、Alice、TIM、Tin.it、Fastweb、PEC Aruba、Yahoo、iCloud、GMX、AOL、AT&T、Comcast / Xfinity、Fastmail、mail.com、Zoho Mail、GoDaddy、Namecheap）；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。</td></tr>
+  <tr><th align="left" valign="top">控制台</th><td>仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；"待读"按钮只显示文件夹中的未读邮件；写回复时，下方就能看到整个会话；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。</td></tr>
+  <tr><th align="left" valign="top">你的代理</th><td>控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail；任何通过 stdio 或 HTTP 连接的 MCP 客户端。24 个读取工具，6 个安全写入工具，19 个需要你批准的工具。</td></tr>
+  <tr><th align="left" valign="top">关闭 GigaMail 也能知道新邮件</th><td>一个小小的监视程序随电脑启动，在你于"自动化"中选定的账户有新邮件时通知你。在 Windows 上，点通知上的"回复"会打开一个小窗口：写几个字，或让代理起草。</td></tr>
   <tr><th align="left" valign="top">批准</th><td>发送、回复、移动、删除，以及日历和 Drive 的改动都会等你：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。请求按你看到的样子冻结；你可以直接修改文字、附加文件，或者点"保存"稍后再决定。等待过的回复会显示这段时间里会话中新到的邮件。在 Windows 通知里一步批准。"等你处理"上有计数。</td></tr>
   <tr><th align="left" valign="top">如实的结果</th><td>只送达部分收件人的发送会说明谁被拒收；失败的请求会用文字说明原因；已批准却没发出的请求会被重新执行。</td></tr>
   <tr><th align="left" valign="top">回复规则</th><td>你选定的发件人来信，会得到一份等你批准的草稿，或一封自动发出的回复，带有效期和每日上限。规则会跟进它开启的会话，绝不给同一个人写两次，可以暂停、编辑和续期。代理可以提出规则，由你决定。</td></tr>
   <tr><th align="left" valign="top">像你本人写的回复</th><td>每个账户一个身份，也可以从你的网站生成；知识文件（价目表、条款、产品说明）按内容检索；发件人记忆和联系人备注；草稿会从你的修改中学习，只提议你日历中空闲、且在工作时间内的时段。</td></tr>
   <tr><th align="left" valign="top">日历、Drive、会议</th><td>Microsoft 或 Google 日历；Google Drive，只能看到 GigaMail 自己创建的文件；Zoom 会议。</td></tr>
-  <tr><th align="left" valign="top">归档与搜索</th><td>每个账户的每封邮件和附件都保存在你的电脑上，即使服务器已删除，也能离线搜索；Outlook 历史邮件一次性导入；搜索同时结合服务商和本地索引。</td></tr>
-  <tr><th align="left" valign="top">代理能触及的范围，由你批准</th><td>搜索你电脑上的文件（只读、15 秒、排除系统文件夹）和联网搜索：任何事情发生之前，你都能先看到搜索词。</td></tr>
+  <tr><th align="left" valign="top">归档与搜索</th><td>每个账户的每封邮件和附件都保存在你的电脑上，即使服务器已删除，也能离线搜索；Outlook 历史邮件一次性导入；搜索同时结合服务商和本地索引，也可以一键只搜归档。</td></tr>
+  <tr><th align="left" valign="top">代理能触及的范围，由你批准</th><td>搜索你电脑上的文件（只读、15 秒、排除系统文件夹）和联网搜索：任何事情发生之前，你都能先看到搜索词。它还能把邮件的附件保存到你电脑的文件夹：你会先看到每个文件和目标文件夹。</td></tr>
   <tr><th align="left" valign="top">脱敏</th><td>按账户设置，默认关闭：税号、增值税号、IBAN、银行卡、邮箱、电话、地址、公司名称以及美国和欧盟的各类识别号，都会以占位符的形式交给代理。扫描的表单会生成一份遮盖了字段的副本。在你批准之前，真实值会被还原。</td></tr>
   <tr><th align="left" valign="top">加密邮件（测试版）</th><td>OpenPGP 端到端加密，主题也加密，可与 GigaMail、Thunderbird 和 Delta Chat 互通；密钥自动交换；密钥备份与恢复；对方密钥变更时会等你决定。</td></tr>
   <tr><th align="left" valign="top">待办（测试版）</th><td>当日看板：今天要做、进行中、待回复、已完成。卡片用平常的话写，也可以在 Telegram 里用 <code>/todo</code> 添加；一封邮件点一下就变成卡片；卡片上有"问代理"。</td></tr>
@@ -166,7 +180,7 @@
 | --- | --- |
 | Microsoft 365、Outlook | Microsoft Graph，用 Microsoft 登录；或 IMAP 和 SMTP 加应用专用密码 |
 | Gmail、Google Workspace | IMAP 和 SMTP 加应用专用密码 |
-| Aruba、Libero | IMAP 和 SMTP 加密码，服务器已预先填好 |
+| Aruba、Libero、Virgilio、Alice、TIM、Tin.it、Fastweb、PEC Aruba、Yahoo、iCloud、GMX、AOL、AT&T、Comcast / Xfinity、Fastmail、mail.com、Zoho Mail、GoDaddy、Namecheap | IMAP 和 SMTP，服务器已预先填好；部分服务商需要应用专用密码 |
 | Proton Mail | Proton Bridge，IMAP 和 SMTP 使用 STARTTLS |
 | 其他任何邮箱 | IMAP 和 SMTP，填入你的服务器地址 |
 
@@ -250,7 +264,7 @@ OpenClaw 和 Hermes：[INTEGRATIONS.md](../../INTEGRATIONS.md)。在常开的服
 
 ## 文档
 
-- [指南](../guide.zh.md)：全部功能、48 个工具、回复规则与扩展
+- [指南](../guide.zh.md)：全部功能、49 个工具、回复规则与扩展
 - [SECURITY.md](../../SECURITY.md)：威胁模型以及如何报告问题
 - [INTEGRATIONS.md](../../INTEGRATIONS.md)：OpenClaw、Hermes 等客户端
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md)：连接 Google 日历和云端硬盘

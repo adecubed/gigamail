@@ -64,19 +64,33 @@ option) any later version. See the LICENSE file for details.
   </p>
 </div>
 
+## New in 0.6.11
+
+<table>
+  <tr><th align="left" valign="top">Watcher</th><td>Tells you about new mail even with GigaMail closed, in about 70 MB of RAM. You choose the accounts.</td></tr>
+  <tr><th align="left" valign="top">Reply from the notification</th><td>On Windows: write a few words or ask your agent for a draft, without opening the console.</td></tr>
+  <tr><th align="left" valign="top">To read</th><td>One button shows only the mail you have not read yet.</td></tr>
+  <tr><th align="left" valign="top">Save attachments by asking</th><td>"Save the attachments of this mail on the desktop": the agent prepares it, you see each file and the folder, and approve.</td></tr>
+  <tr><th align="left" valign="top">Give files to your agent</th><td>Drop them in the agent bar, or use the paperclip.</td></tr>
+  <tr><th align="left" valign="top">The whole conversation</th><td>Under the reply while you write it.</td></tr>
+  <tr><th align="left" valign="top">Archive search</th><td>Search all your mail on your PC, also what the server no longer has.</td></tr>
+  <tr><th align="left" valign="top">18 more providers</th><td>Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail and others: type the address, the servers are already filled in.</td></tr>
+</table>
+
 ## What works today
 
 <table>
-  <tr><th align="left" valign="top">Accounts</th><td>Microsoft 365 and Outlook (Microsoft Graph, or IMAP with an app password); Gmail and Google Workspace (IMAP with an app password); Aruba and Libero with the servers already filled in; Proton Mail through Proton Bridge (STARTTLS); any other IMAP and SMTP server.</td></tr>
-  <tr><th align="left" valign="top">The console</th><td>A dashboard with a card per account (unread, sent today, latest mail) and your calendar; drag one account onto another to read both as one list, Split to undo; a compact mode that stays on top; day and night themes; print a mail; addresses suggested in To, CC and BCC.</td></tr>
-  <tr><th align="left" valign="top">Your agent</th><td>Claude Code, Codex or Google Antigravity in the console's agent bar, with the open mail already attached and any file you add; plugins for Claude Code, Codex, Hermes and OpenClaw; OpenBot, which starts GigaMail with one Connect in the settings (from the next release); any MCP client over stdio or HTTP. 24 read tools, 6 safe writes, 18 that need your approval.</td></tr>
+  <tr><th align="left" valign="top">Accounts</th><td>Microsoft 365 and Outlook (Microsoft Graph, or IMAP with an app password); Gmail and Google Workspace (IMAP with an app password); Aruba, Libero and seventeen more with the servers already filled in (Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap); Proton Mail through Proton Bridge (STARTTLS); any other IMAP and SMTP server.</td></tr>
+  <tr><th align="left" valign="top">The console</th><td>A dashboard with a card per account (unread, sent today, latest mail) and your calendar; drag one account onto another to read both as one list, Split to undo; To read, which shows only the unread mail of a folder; the whole conversation under the reply you are writing; a compact mode that stays on top; day and night themes; print a mail; addresses suggested in To, CC and BCC.</td></tr>
+  <tr><th align="left" valign="top">Your agent</th><td>Claude Code, Codex or Google Antigravity in the console's agent bar, with the open mail already attached and any file you add; plugins for Claude Code, Codex, Hermes and OpenClaw; OpenBot, which starts GigaMail with one Connect in the settings; any MCP client over stdio or HTTP. 24 read tools, 6 safe writes, 19 that need your approval.</td></tr>
+  <tr><th align="left" valign="top">New mail, also with GigaMail closed</th><td>A small watcher starts with the computer and tells you when mail arrives, for the accounts you choose in Automations. On Windows, Reply on the notification opens a small window: write a few words, or ask for a draft.</td></tr>
   <tr><th align="left" valign="top">Approvals</th><td>Send, reply, move, delete, calendar and Drive changes wait for you: Windows Hello, Touch ID, a PIN on Linux, or Telegram. The request is frozen as you saw it; you can correct the text in place, attach a file, or Save and decide later. A reply that waited shows the mails that arrived in the thread since. One-step approval from the Windows notification. Counters on "Waiting for you".</td></tr>
   <tr><th align="left" valign="top">Honest outcomes</th><td>A send that reached only some recipients says who was refused; a failed request says why, in words; approved requests that never went out are resumed.</td></tr>
   <tr><th align="left" valign="top">Reply rules</th><td>Mail from senders you choose gets a draft for your OK, or a reply sent by itself, with an expiry and a daily cap. A rule follows the conversations it opened, never writes twice to the same person, and can be paused, edited and renewed. The agent can propose rules; you decide.</td></tr>
   <tr><th align="left" valign="top">Replies that sound like you</th><td>An identity per account, also built from your website; knowledge files (price lists, terms, product sheets) searched by what they say; sender memory and contact notes; drafts that learn from your edits and only propose times free in your calendar, inside your office hours.</td></tr>
   <tr><th align="left" valign="top">Calendar, Drive, meetings</th><td>Microsoft or Google calendar; Google Drive, seeing only the files GigaMail created; Zoom meetings.</td></tr>
-  <tr><th align="left" valign="top">Archive and search</th><td>Every mail and attachment of every account kept on your PC, searchable offline even after the server drops it; Outlook's history imported once; search that combines the provider and the local index.</td></tr>
-  <tr><th align="left" valign="top">The agent's reach, when you approve</th><td>A search of your PC's files (read-only, 15 seconds, system folders excluded) and an internet search: you see the words before anything happens.</td></tr>
+  <tr><th align="left" valign="top">Archive and search</th><td>Every mail and attachment of every account kept on your PC, searchable offline even after the server drops it; Outlook's history imported once; search that combines the provider and the local index, or the archive alone with one button.</td></tr>
+  <tr><th align="left" valign="top">The agent's reach, when you approve</th><td>A search of your PC's files (read-only, 15 seconds, system folders excluded) and an internet search: you see the words before anything happens. It can also save a mail's attachments into a folder of your PC: you see each file and the folder first.</td></tr>
   <tr><th align="left" valign="top">Masking</th><td>Per account, off by default: tax codes, VAT numbers, IBANs, cards, emails, phones, addresses, company names and US and EU identifiers reach the agent as placeholders. Scanned forms get a copy with their fields covered. The real values come back before you approve.</td></tr>
   <tr><th align="left" valign="top">Encrypted mail (beta)</th><td>OpenPGP end to end, subject included, with GigaMail, Thunderbird and Delta Chat; keys exchanged by themselves; key backup and restore; a changed key waits for your decision.</td></tr>
   <tr><th align="left" valign="top">To do (beta)</th><td>A board of the day: To do today, In progress, To answer, Done. Cards written in plain words, also from Telegram with <code>/todo</code>; a mail becomes a card in one click; "Ask the agent" on a card.</td></tr>
@@ -172,7 +186,7 @@ The full window opens on a dashboard: a card for every account, with its unread 
 | --- | --- |
 | Microsoft 365, Outlook | Microsoft Graph, signed in with Microsoft; or IMAP and SMTP with an app password |
 | Gmail, Google Workspace | IMAP and SMTP with an app password |
-| Aruba, Libero | IMAP and SMTP with the password, servers already filled in |
+| Aruba, Libero, Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap | IMAP and SMTP, servers already filled in; some of them want an app password |
 | Proton Mail | Proton Bridge, IMAP and SMTP with STARTTLS |
 | Any other | IMAP and SMTP, with the servers you type in |
 

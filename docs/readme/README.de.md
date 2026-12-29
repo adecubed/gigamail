@@ -58,19 +58,33 @@
   </picture>
 </p>
 
+## Neu in 0.6.11
+
+<table>
+  <tr><th align="left" valign="top">Watcher</th><td>Meldet neue Mails auch, wenn GigaMail geschlossen ist, mit etwa 70 MB RAM. Die Konten wählst du aus.</td></tr>
+  <tr><th align="left" valign="top">Aus der Benachrichtigung antworten</th><td>Unter Windows: Schreib ein paar Worte oder lass deinen Agenten einen Entwurf vorbereiten, ohne die Konsole zu öffnen.</td></tr>
+  <tr><th align="left" valign="top">To read</th><td>Eine Schaltfläche zeigt nur die Mails, die du noch nicht gelesen hast.</td></tr>
+  <tr><th align="left" valign="top">Anhänge auf Zuruf speichern</th><td>„Speichere die Anhänge dieser Mail auf dem Desktop“: Der Agent bereitet es vor, du siehst jede Datei und den Ordner und gibst es frei.</td></tr>
+  <tr><th align="left" valign="top">Dateien für deinen Agenten</th><td>Zieh sie in die Agentenleiste oder nimm die Büroklammer.</td></tr>
+  <tr><th align="left" valign="top">Die ganze Unterhaltung</th><td>Unter der Antwort, während du sie schreibst.</td></tr>
+  <tr><th align="left" valign="top">Suche im Archiv</th><td>Durchsuche alle deine Mails auf deinem PC, auch die, die der Server nicht mehr hat.</td></tr>
+  <tr><th align="left" valign="top">18 weitere Anbieter</th><td>Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail und andere: Gib die Adresse ein, die Server sind schon eingetragen.</td></tr>
+</table>
+
 ## Was heute funktioniert
 
 <table>
-  <tr><th align="left" valign="top">Konten</th><td>Microsoft 365 und Outlook (Microsoft Graph oder IMAP mit einem App-Passwort); Gmail und Google Workspace (IMAP mit einem App-Passwort); Aruba und Libero mit bereits eingetragenen Servern; Proton Mail über Proton Bridge (STARTTLS); jeder andere IMAP- und SMTP-Server.</td></tr>
-  <tr><th align="left" valign="top">Die Konsole</th><td>Ein Dashboard mit einer Karte pro Konto (ungelesen, heute gesendet, neueste Mail) und deinem Kalender; zieh ein Konto auf ein anderes, um beide als eine Liste zu lesen, Trennen macht es rückgängig; ein Kompaktmodus, der im Vordergrund bleibt; helles und dunkles Design; Mails drucken; Adressvorschläge in An, CC und BCC.</td></tr>
-  <tr><th align="left" valign="top">Dein Agent</th><td>Claude Code, Codex oder Google Antigravity in der Agentenleiste der Konsole, mit der geöffneten Mail schon angehängt und allen Dateien, die du hinzufügst; Plugins für Claude Code, Codex, Hermes und OpenClaw; OpenBot, das GigaMail mit einem einzigen Verbinden in den Einstellungen startet (ab der nächsten Version); jeder MCP-Client über stdio oder HTTP. 24 Lese-Tools, 6 sichere Schreib-Tools, 18, die deine Freigabe brauchen.</td></tr>
+  <tr><th align="left" valign="top">Konten</th><td>Microsoft 365 und Outlook (Microsoft Graph oder IMAP mit einem App-Passwort); Gmail und Google Workspace (IMAP mit einem App-Passwort); Aruba, Libero und siebzehn weitere mit bereits eingetragenen Servern (Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap); Proton Mail über Proton Bridge (STARTTLS); jeder andere IMAP- und SMTP-Server.</td></tr>
+  <tr><th align="left" valign="top">Die Konsole</th><td>Ein Dashboard mit einer Karte pro Konto (ungelesen, heute gesendet, neueste Mail) und deinem Kalender; zieh ein Konto auf ein anderes, um beide als eine Liste zu lesen, Trennen macht es rückgängig; eine Schaltfläche, die nur die ungelesenen Mails eines Ordners zeigt; die ganze Unterhaltung unter der Antwort, die du gerade schreibst; ein Kompaktmodus, der im Vordergrund bleibt; helles und dunkles Design; Mails drucken; Adressvorschläge in An, CC und BCC.</td></tr>
+  <tr><th align="left" valign="top">Dein Agent</th><td>Claude Code, Codex oder Google Antigravity in der Agentenleiste der Konsole, mit der geöffneten Mail schon angehängt und allen Dateien, die du hinzufügst; Plugins für Claude Code, Codex, Hermes und OpenClaw; OpenBot, das GigaMail mit einem einzigen Verbinden in den Einstellungen startet; jeder MCP-Client über stdio oder HTTP. 24 Lese-Tools, 6 sichere Schreib-Tools, 19, die deine Freigabe brauchen.</td></tr>
+  <tr><th align="left" valign="top">Neue Mails, auch wenn GigaMail geschlossen ist</th><td>Ein kleiner Hintergrunddienst startet mit dem Computer und meldet neue Mails für die Konten, die du in den Automatisierungen auswählst. Unter Windows öffnet Antworten in der Benachrichtigung ein kleines Fenster: Schreib ein paar Worte oder lass dir einen Entwurf vorbereiten.</td></tr>
   <tr><th align="left" valign="top">Freigaben</th><td>Senden, Antworten, Verschieben, Löschen sowie Änderungen an Kalender und Drive warten auf dich: Windows Hello, Touch ID, eine PIN unter Linux oder Telegram. Die Anfrage bleibt so eingefroren, wie du sie gesehen hast; du kannst den Text direkt korrigieren, eine Datei anhängen oder Speichern und später entscheiden. Eine Antwort, die gewartet hat, zeigt dir die Mails, die inzwischen in der Unterhaltung angekommen sind. Freigabe in einem Schritt aus der Windows-Benachrichtigung. Zähler bei „Wartet auf dich".</td></tr>
   <tr><th align="left" valign="top">Ehrliche Ergebnisse</th><td>Ein Versand, der nur einige Empfänger erreicht hat, sagt, wer abgelehnt wurde; eine fehlgeschlagene Anfrage sagt in Worten, warum; freigegebene Anfragen, die nie rausgingen, werden wieder aufgenommen.</td></tr>
   <tr><th align="left" valign="top">Antwortregeln</th><td>Mails von Absendern, die du auswählst, bekommen einen Entwurf zur Freigabe oder eine Antwort, die von selbst rausgeht, mit Ablaufdatum und Tageslimit. Eine Regel folgt den Unterhaltungen, die sie begonnen hat, schreibt nie zweimal an dieselbe Person und lässt sich pausieren, bearbeiten und verlängern. Der Agent kann Regeln vorschlagen; du entscheidest.</td></tr>
   <tr><th align="left" valign="top">Antworten, die nach dir klingen</th><td>Eine Identität pro Konto, auch aus deiner Website erstellt; Wissensdateien (Preislisten, Bedingungen, Produktblätter), die nach ihrem Inhalt durchsucht werden; Absendergedächtnis und Kontaktnotizen; Entwürfe, die aus deinen Korrekturen lernen und nur freie Termine in deinem Kalender vorschlagen, innerhalb deiner Arbeitszeiten.</td></tr>
   <tr><th align="left" valign="top">Kalender, Drive, Meetings</th><td>Microsoft- oder Google-Kalender; Google Drive, das nur die Dateien sieht, die GigaMail erstellt hat; Zoom-Meetings.</td></tr>
-  <tr><th align="left" valign="top">Archiv und Suche</th><td>Jede Mail und jeder Anhang jedes Kontos auf deinem PC, offline durchsuchbar, auch nachdem der Server sie gelöscht hat; der Outlook-Verlauf einmal importiert; eine Suche, die Anbieter und lokalen Index verbindet.</td></tr>
-  <tr><th align="left" valign="top">Wie weit der Agent reicht, wenn du zustimmst</th><td>Eine Suche in den Dateien deines PCs (nur lesen, 15 Sekunden, Systemordner ausgeschlossen) und eine Internetsuche: Du siehst die Worte, bevor etwas passiert.</td></tr>
+  <tr><th align="left" valign="top">Archiv und Suche</th><td>Jede Mail und jeder Anhang jedes Kontos auf deinem PC, offline durchsuchbar, auch nachdem der Server sie gelöscht hat; der Outlook-Verlauf einmal importiert; eine Suche, die Anbieter und lokalen Index verbindet, oder mit einer Schaltfläche nur das Archiv.</td></tr>
+  <tr><th align="left" valign="top">Wie weit der Agent reicht, wenn du zustimmst</th><td>Eine Suche in den Dateien deines PCs (nur lesen, 15 Sekunden, Systemordner ausgeschlossen) und eine Internetsuche: Du siehst die Worte, bevor etwas passiert. Er kann auch die Anhänge einer Mail in einem Ordner deines PCs speichern: Du siehst vorher jede Datei und den Ordner.</td></tr>
   <tr><th align="left" valign="top">Maskierung</th><td>Pro Konto, standardmäßig aus: Steuernummern, USt-IdNr., IBANs, Karten, E-Mail-Adressen, Telefonnummern, Anschriften, Firmennamen sowie US- und EU-Kennungen erreichen den Agenten als Platzhalter. Gescannte Formulare bekommen eine Kopie mit abgedeckten Feldern. Die echten Werte kommen zurück, bevor du freigibst.</td></tr>
   <tr><th align="left" valign="top">Verschlüsselte Mail (Beta)</th><td>OpenPGP Ende zu Ende, Betreff inklusive, mit GigaMail, Thunderbird und Delta Chat; Schlüssel, die sich von selbst austauschen; Sichern und Wiederherstellen des Schlüssels; ein geänderter Schlüssel wartet auf deine Entscheidung.</td></tr>
   <tr><th align="left" valign="top">To-do (Beta)</th><td>Ein Board für den Tag: Heute zu tun, In Arbeit, Zu beantworten, Erledigt. Karten in normalen Worten, auch aus Telegram mit <code>/todo</code>; eine Mail wird mit einem Klick zur Karte; „Agent fragen" auf einer Karte.</td></tr>
@@ -166,7 +180,7 @@ Das volle Fenster öffnet sich mit einem Dashboard: eine Karte pro Konto, mit de
 | --- | --- |
 | Microsoft 365, Outlook | Microsoft Graph mit Microsoft-Anmeldung; oder IMAP und SMTP mit einem App-Passwort |
 | Gmail, Google Workspace | IMAP und SMTP mit einem App-Passwort |
-| Aruba, Libero | IMAP und SMTP mit dem Passwort, Server schon eingetragen |
+| Aruba, Libero, Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap | IMAP und SMTP, Server schon eingetragen; einige verlangen ein App-Passwort |
 | Proton Mail | Proton Bridge, IMAP und SMTP mit STARTTLS |
 | Jedes andere | IMAP und SMTP, mit den Servern, die du einträgst |
 
@@ -250,7 +264,7 @@ Das vollständige Bedrohungsmodell steht in [SECURITY.md](../../SECURITY.md).
 
 ## Dokumentation
 
-- [Handbuch](../../docs/guide.md): alle Funktionen, die 48 Tools, Antwortregeln und Erweiterungen (Englisch)
+- [Handbuch](../../docs/guide.md): alle Funktionen, die 49 Tools, Antwortregeln und Erweiterungen (Englisch)
 - [SECURITY.md](../../SECURITY.md): das Bedrohungsmodell und wie man ein Problem meldet
 - [INTEGRATIONS.md](../../INTEGRATIONS.md): OpenClaw, Hermes und andere Clients
 - [GOOGLE_SETUP.md](../../GOOGLE_SETUP.md): Google Kalender und Drive verbinden

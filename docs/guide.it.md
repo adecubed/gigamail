@@ -22,6 +22,22 @@ Tutto quello che fa GigaMail, nel dettaglio. La versione breve è nel [README](r
   su un'altra per leggere le due caselle in un'unica lista; ogni mail
   resta del suo account, quindi le risposte partono dall'indirizzo giusto,
   e «Separa» torna indietro. L'agente continua a vedere account separati
+- **Le nuove mail, anche con GigaMail chiuso**: il watcher parte quando
+  accedi al computer e può avvisarti delle nuove mail. In Automazioni ogni
+  account si imposta su nessun avviso (di partenza), tutte le mail tranne lo
+  spam, o solo le persone a cui hai scritto. Su Windows la notifica ha il
+  pulsante Rispondi: una piccola finestra dove scrivi due parole o fai
+  preparare la bozza
+- **Da leggere** (console): un pulsante sopra l'elenco mostra solo le mail
+  non lette della cartella in cui sei
+- **La conversazione sotto la risposta** (console): la finestra di risposta
+  mostra la mail a cui rispondi e, dall'archivio, le altre della stessa
+  conversazione
+- **Cercare solo nell'archivio** (console): un pulsante nella casella di
+  ricerca cerca nell'archivio di GigaMail, ogni cartella e tutto lo storico
+- **Allegati, nei due sensi**: dai i file all'agente con la graffetta o
+  trascinandoli sulla sua barra; chiedigli di salvare gli allegati di una
+  mail in una cartella e, dal PC, approvi i file esatti e la cartella
 - **File di conoscenza**: collega listini, condizioni, schede prodotto a un
   account — l'agente li legge per rispondere alle mail. Il tuo agente non
   deve sapere tutto: le informazioni che gli servono viaggiano con l'account
@@ -163,6 +179,10 @@ Usi **Codex**? Il repository è un plugin Codex: registra il server MCP
 codex plugin marketplace add adecubed/gigamail
 codex plugin add gigamail@gigamail
 ```
+
+Usi **OpenBot** con l'app desktop? Nelle impostazioni, sotto OpenBot, premi
+Connetti: scrive un solo comando, `~/.gigamail/bin/gigamail-server`, che avvia
+il server dell'app installata.
 
 Usi **OpenClaw** o **Hermes**? Configurazioni verificate in
 [INTEGRATIONS.md](../INTEGRATIONS.md).

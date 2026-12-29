@@ -22,6 +22,21 @@ Everything GigaMail does, in detail. The short version is the [README](../README
   another to read both mailboxes as one list; every mail keeps its
   account, so replies leave from the right address, and "Split" undoes
   it. The agent keeps seeing separate accounts
+- **New mail, also with GigaMail closed**: the watcher starts when you log
+  in to the computer and can announce new mail. In Automations each account
+  is set to no notice (the default), all mail except spam, or only people
+  you have written to. On Windows the notification has a Reply button: a
+  small window where you write a few words or ask for a draft
+- **To read** (console): a button above the mail list shows only the unread
+  mail of the folder you are in
+- **The conversation under your reply** (console): the reply window shows
+  the mail you answer and, from the archive, the others of the same
+  conversation
+- **Search the archive alone** (console): a button in the search box looks
+  in GigaMail's own archive, every folder and the whole history
+- **Attachments, both ways**: give the agent files with the paperclip or by
+  dropping them on its bar; ask it to save a mail's attachments into a
+  folder and, at the PC, you approve the exact files and the folder
 - **Knowledge files**: attach your price lists, terms, product sheets to an
   account — the agent reads them to answer mail. Your agent doesn't need to
   know everything: the account carries its own knowledge
@@ -168,6 +183,10 @@ as above).
 Want GigaMail on a server that is always on, used from Codex or Claude
 Code on your PC? See [REMOTE_SERVER.md](../REMOTE_SERVER.md) (first step, for
 developers).
+
+Using **OpenBot** with the desktop app? In the settings, under OpenBot,
+press Connect: it writes one command, `~/.gigamail/bin/gigamail-server`,
+that starts the server of the installed app.
 
 Using **OpenClaw** or **Hermes**? Verified configs in
 [INTEGRATIONS.md](../INTEGRATIONS.md).
