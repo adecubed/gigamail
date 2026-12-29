@@ -72,6 +72,7 @@ def _execute_reply(request_id: str, args: Dict[str, Any]) -> Any:
                 # mail because it names its recipient: encrypted, or not
                 # sent. server._exec_reply_mail does the same.
                 encrypt=bool(a.get("encrypt")),
+                answers_id=a.get("message_id") or "",
             )
             if a.get("to") else
             mail_router.reply_message(

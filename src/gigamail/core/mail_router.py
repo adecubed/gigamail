@@ -306,6 +306,7 @@ def send_message(
     bcc: list = None,
     auto_submitted: bool = False,
     encrypt: bool = False,
+    answers_id: str = '',
 ) -> Dict:
     """Invia, e con gli appuntamenti accesi (`gigamail extensions enable
     appointments`) porta in agenda quelli di cui la mail parla.
@@ -316,7 +317,11 @@ def send_message(
     appuntamento proposto per mail non compariva da nessuna parte.
 
     Il calendario non puo' far fallire un invio: la lettura gira in un
-    thread a perdere e qualunque errore resta nel log."""
+    thread a perdere e qualunque errore resta nel log.
+
+    `answers_id` names the mail this one answers when it is sent as a new
+    mail, without reply_to_id: it does not change what is sent, it only
+    keeps the answered mail from being taken for the client's reply."""
     esito = _send_backend(
         account_id=account_id, to=to, subject=subject, body=body,
         reply_to_id=reply_to_id, attachments=attachments, cc=cc, bcc=bcc,
@@ -338,7 +343,8 @@ def send_message(
                 video = appointments.parla_di_video(body)
                 for indirizzo in appointments.destinatari_da_seguire(
                         str(to or '')):
-                    appointments.segui(int(aid), subject, indirizzo)
+                    appointments.segui(int(aid), subject, indirizzo,
+                                       str(answers_id or reply_to_id or ''))
                     if video:
                         appointments.segna_video(int(aid), subject, indirizzo)
                 appointments.dalla_mail_async(int(aid), subject, body,

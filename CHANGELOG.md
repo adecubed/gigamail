@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fix: answering a mail within a few minutes brought a second alert for
+  it.** With the appointments on, your answer puts the conversation under
+  watch, and the mail you had just answered was then announced as the
+  client's reply. It is now recognised as the one you answered; what the
+  client writes next is still announced.
 - **The agent can save a mail's attachments into a folder of your PC.**
   Ask it, for example, "save the attachments of this mail in
   C:\Documents\Invoices": it prepares a request that shows the mail, each

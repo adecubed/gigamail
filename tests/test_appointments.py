@@ -785,7 +785,7 @@ def test_risposta_da_regola_mette_il_thread_in_ascolto(monkeypatch, appointments
                         lambda: (set(), {"interno.example"}))
     mail_router.send_message(account_id=2, to="info@interno.example",
                              subject="Re: y", body="ciao")
-    assert seguiti == [(2, "Re: x", "c@example.com")]
+    assert seguiti == [(2, "Re: x", "c@example.com", "")]
 
 
 def test_risposta_dellagente_mette_il_thread_in_ascolto(monkeypatch, appointments_on):
@@ -808,7 +808,7 @@ def test_risposta_dellagente_mette_il_thread_in_ascolto(monkeypatch, appointment
                         lambda: (set(), {"interno.example"}))
     mail_router.send_message(account_id=2, to="info@interno.example",
                              subject="I: x", body="per conoscenza")
-    assert seguiti == [(2, "Re: x", "c@example.com")]
+    assert seguiti == [(2, "Re: x", "c@example.com", "3460")]
 
 
 def test_invio_fallito_non_mette_in_ascolto(monkeypatch):

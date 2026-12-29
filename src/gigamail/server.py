@@ -1304,7 +1304,8 @@ def _exec_reply_mail(a: dict):
             attachments=_attachments_payload(a.get("attachments")),
             cc=a.get("cc"), auto_submitted=True,
             # set by the watcher when the mail answered arrived encrypted
-            encrypt=bool(a.get("encrypt")))
+            encrypt=bool(a.get("encrypt")),
+            answers_id=a.get("message_id") or "")
     return mail_router.reply_message(
         account_id=_approved_mail_account(a), message_id=a["message_id"],
         body=a["body"], attachments=_attachments_payload(a.get("attachments")),
