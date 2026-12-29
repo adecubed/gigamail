@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://gigamail.ai/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/zh.html"/>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/it.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/zh.html"/>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/zh.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/zh.html"/>
@@ -56,14 +56,14 @@
   </url>
   <url>
     <loc>https://gigamail.ai/mcp-map.html</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/mcp-map.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/mcp-map-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/mcp-map.html"/>
   </url>
   <url>
     <loc>https://gigamail.ai/mcp-map-it.html</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/mcp-map.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/mcp-map-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/mcp-map.html"/>
@@ -84,14 +84,14 @@
   </url>
   <url>
     <loc>https://gigamail.ai/changelog.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/changelog-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/changelog.html"/>
   </url>
   <url>
     <loc>https://gigamail.ai/changelog-it.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/changelog-it.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://gigamail.ai/changelog.html"/>
@@ -150,7 +150,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/security.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/security.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/security-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/security-zh.html"/>
@@ -158,7 +158,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/security-it.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/security.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/security-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/security-zh.html"/>
@@ -166,7 +166,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/security-zh.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/security.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/security-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/security-zh.html"/>
@@ -174,7 +174,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/features.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/features.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/features-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/features-zh.html"/>
@@ -182,7 +182,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/features-it.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/features.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/features-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/features-zh.html"/>
@@ -190,7 +190,7 @@
   </url>
   <url>
     <loc>https://gigamail.ai/features-zh.html</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://gigamail.ai/features.html"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://gigamail.ai/features-it.html"/>
     <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://gigamail.ai/features-zh.html"/>
