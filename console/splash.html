@@ -11,19 +11,50 @@
     background:#EBF2FA; color:#1f2430; -webkit-app-region:drag; user-select:none;
     border:2px solid rgba(0,0,0,0.85); border-radius:8px; -webkit-font-smoothing:antialiased; }
   img{ width:64px; height:64px; }
+  .start{ display:contents; }
   .msg{ font-size:15px; font-weight:600; }
   .sub{ font-size:12px; opacity:.65; min-height:1em; text-align:center; padding:0 24px; }
   .bar{ width:140px; height:3px; border-radius:2px; background:rgba(0,0,0,.08); overflow:hidden; }
   .bar::after{ content:''; display:block; width:40%; height:100%; background:#e0457b; border-radius:2px;
     animation:slide 1.2s ease-in-out infinite; }
   @keyframes slide{ from{ transform:translateX(-100%); } to{ transform:translateX(250%); } }
+  #notes[hidden], .open{ display:none; }
+
+  /* with what is new, or the welcome of a first install */
+  .with-notes{ align-items:stretch; justify-content:flex-start; gap:0; padding:26px 32px 22px; }
+  .with-notes img{ width:44px; height:44px; }
+  .with-notes #notes{ flex:1; min-height:0; overflow-y:auto; margin-top:12px; }
+  h1{ font-size:21px; font-weight:700; letter-spacing:-.3px; }
+  ul{ margin:14px 0 0; padding-left:20px; display:flex; flex-direction:column; gap:10px; font-size:14px; line-height:1.45; }
+  li::marker{ color:#e0457b; }
+  .links{ margin-top:16px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; }
+  .links a{ color:inherit; -webkit-app-region:no-drag; }
+  .with-notes .start{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 18px; margin-top:16px; }
+  .with-notes .msg{ font-size:13px; }
+  .with-notes .bar{ width:100%; }
+  .with-notes .sub{ padding:0; text-align:left; font-size:11.5px; grid-column:1; min-height:2.8em; }
+  .with-notes .open{ display:block; grid-column:2; grid-row:1 / span 3; -webkit-app-region:no-drag; border:none; border-radius:10px;
+    padding:11px 20px; font:inherit; font-size:14px; font-weight:700; background:#b8265a; color:#fff; cursor:pointer; }
+  .with-notes .open:disabled{ background:rgba(0,0,0,.12); color:rgba(0,0,0,.55); cursor:default; }
+  .with-notes .open:focus-visible{ outline:2px solid #1f2430; outline-offset:2px; }
+  .ready .bar{ visibility:hidden; }
+  @media (prefers-reduced-motion:reduce){ .bar::after{ animation:none; width:100%; } }
 </style>
 </head>
 <body>
   <img src="gigamail-mark.png" alt=""/>
-  <div class="msg" id="msg">GigaMail is getting ready…</div>
-  <div class="bar"></div>
-  <div class="sub" id="sub"></div>
+  <div id="notes" hidden>
+    <h1 id="title"></h1>
+    <ul id="lines"></ul>
+    <div class="links" id="links"></div>
+  </div>
+  <div class="start">
+    <div class="msg" id="msg" role="status">GigaMail is getting ready…</div>
+    <div class="bar"></div>
+    <div class="sub" id="sub"></div>
+    <button class="open" id="open" type="button" disabled></button>
+  </div>
+  <script src="whats_new.js"></script>
   <script src="splash.js"></script>
 </body>
 </html>

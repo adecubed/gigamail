@@ -14,7 +14,7 @@ test('a startup window is scheduled before the wait for the backend', () => {
   assert.ok(schedule > 0, 'splash scheduled');
   assert.ok(schedule < ready.indexOf('await backendChosen'), 'before the backend is awaited');
   // not when a notification button opens only the request's window
-  assert.match(ready, /if \(!opensOnlyARequest\) setTimeout\(showSplash/);
+  assert.match(ready, /else if \(!opensOnlyARequest\) setTimeout\(showSplash/);
 });
 
 test('the startup window goes once the console is on screen, never before it', () => {
@@ -33,5 +33,5 @@ test('the startup window speaks the system language and has no Node access', () 
   for (const l of ['it', 'en', 'zh']) assert.match(js, new RegExp(`${l}: \\{ msg:`));
   const show = src.slice(src.indexOf('function showSplash'), src.indexOf('function closeSplash'));
   assert.match(show, /nodeIntegration: false/);
-  assert.match(show, /query: \{ lang: splashLang\(\) \}/);
+  assert.match(show, /const query = \{ lang: splashLang\(\) \}/);
 });

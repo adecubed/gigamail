@@ -17,6 +17,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import WebSocket from 'ws';
+import { pressOpen } from './welcome_window.mjs';
 
 const EXE = process.env.GIGAMAIL_EXE;
 const PORT = 9555;                       // debugger
@@ -154,13 +155,15 @@ async function main() {
   });
   let exitInfo = '';
   child.on('exit', (code, signal) => { exitInfo = `processo uscito: code=${code} signal=${signal}`; });
-  let cdp;
+  let cdp; let welcomed = false;
   try {
     const page = await waitUntil(async () => {
       const t = (await getJson(`http://127.0.0.1:${PORT}/json`)).body;
+      if (await pressOpen(t)) welcomed = true;
       return t.find((x) => x.type === 'page' && x.url.includes('index_v2')) || null;
     }, 60000);
     check(!!page, 'finestra principale aperta (CDP raggiungibile)');
+    check(welcomed, 'first start: the welcome was shown and its button opened the console');
     if (!page) throw new Error('nessuna finestra');
     cdp = new Cdp(page.webSocketDebuggerUrl); await cdp.open();
 

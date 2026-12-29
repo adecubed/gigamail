@@ -1,131 +1,178 @@
-// What is new, shown once at the first start after an update (whats_new.js).
+// What the startup window says at the first start after an install or an
+// update (whats_new.js, start_notes.js, splash.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { JSDOM } = require('jsdom');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'whats_new.js'), 'utf8');
-const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+const ROOT = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const PKG = JSON.parse(read('package.json'));
+const wn = require('../whats_new');
+const startNotes = require('../start_notes');
 
-function page({ lang = 'it', seen = null } = {}) {
-  const dom = new JSDOM('<!DOCTYPE html><body></body>', { runScripts: 'outside-only', url: 'http://localhost/' });
-  const w = dom.window;
-  w.localStorage.setItem('ade_lang', lang);
-  if (seen) w.localStorage.setItem('gm-whats-new-seen', seen);
-  const opened = [];
-  w.electronAPI = { openExternal: (url) => { opened.push(url); } };
-  vm.runInContext(SRC, dom.getInternalVMContext());
-  const wn = w.GMWhatsNew;
-  wn.NOTES['9.9.9'] = {
-    it: ['Prima novità.', 'Seconda novità.'],
-    en: ['First thing.', 'Second thing.'],
-  };
-  return { w, d: w.document, wn, opened };
-}
-const numbers = (v) => String(v).split('.').map(Number);
-const newer = (a, b) => {
-  const [x, y] = [numbers(a), numbers(b)];
-  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
-  return true;
+const NEW = '9.9.9';
+wn.NOTES[NEW] = {
+  it: ['Prima novità.', { windows: 'Solo Windows.', other: 'Altri sistemi.' }],
+  en: ['First thing.', { windows: 'Windows only.', other: 'Other systems.' }],
+};
+const shipped = () => Object.entries(wn.NOTES).filter(([v]) => v !== NEW);
+const tmp = (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gm-notes-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
 };
 
-test('after an update the notes of the new version are shown, once', async () => {
-  const { w, d, wn } = page({ seen: '9.9.8' });
-  const what = await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [{ id: 1 }] });
-  assert.equal(what, 'show');
-  assert.equal(d.getElementById('whatsNewTitle').textContent, 'Novità in GigaMail 9.9.9');
-  assert.deepEqual([...d.querySelectorAll('.wn-list li')].map((li) => li.textContent),
-    ['Prima novità.', 'Seconda novità.']);
-  assert.equal(w.localStorage.getItem('gm-whats-new-seen'), '9.9.9');
-
-  wn.close();
-  assert.equal(d.getElementById('whatsNewOverlay'), null);
-  assert.equal(await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [{ id: 1 }] }), 'none');
-  assert.equal(d.getElementById('whatsNewOverlay'), null, 'the next start shows nothing');
+// ── when ────────────────────────────────────────────────────────────────
+test('an update shows what is new, a first install the welcome', () => {
+  const d = (o) => startNotes.decide({ version: NEW, seen: '', accounts: 0, ...o });
+  assert.equal(d({ seen: '9.9.8', accounts: 1 }), 'update');
+  assert.equal(d({ accounts: 1 }), 'update', 'updated from a version that kept no record');
+  assert.equal(d({ seen: '9.9.8' }), 'update', 'no mailbox left, but not a first install');
+  assert.equal(d({}), 'welcome');
+  assert.equal(d({ version: '1.2.3' }), 'welcome', 'the welcome needs no notes');
+  assert.equal(d({ version: '1.2.3', accounts: 1 }), 'mark', 'no notes: nothing to show');
+  assert.equal(d({ seen: NEW, accounts: 1 }), 'none');
+  assert.equal(d({ accounts: null }), 'none', 'accounts not readable: asked at the next start');
+  assert.equal(d({ version: '' }), 'none');
 });
 
-test('a first install shows nothing and is not asked again after the first account', async () => {
-  const { w, d, wn } = page();
-  assert.equal(await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [] }), 'mark');
-  assert.equal(d.getElementById('whatsNewOverlay'), null);
-  assert.equal(w.localStorage.getItem('gm-whats-new-seen'), '9.9.9');
-  assert.equal(await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [{ id: 1 }] }), 'none');
+test('shown once per version, across starts', (t) => {
+  const dataRoot = path.join(tmp(t), 'data');
+  const start = (version) => startNotes.forThisStart({ dataRoot, version, Database: null });
+  assert.equal(start(NEW), 'welcome');
+  assert.equal(start(NEW), 'welcome', 'not shown yet, not marked yet');
+  assert.equal(startNotes.markSeen(dataRoot, NEW), true);
+  assert.equal(start(NEW), '');
+  assert.equal(start('9.9.10'), '', 'a version with no notes');
+  assert.equal(startNotes.readSeen(dataRoot), '9.9.10', 'and it is remembered');
+  fs.writeFileSync(startNotes.seenFile(dataRoot), 'not json');
+  assert.equal(startNotes.readSeen(dataRoot), '');
 });
 
-test('someone who updates from a version older than this window sees it', async () => {
-  const { d, wn } = page();   // never marked, but already using GigaMail
-  assert.equal(await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [{ id: 1 }] }), 'show');
-  assert.ok(d.getElementById('whatsNewOverlay'));
+test('the accounts are counted read-only, and a file that cannot be read is not a first install', (t) => {
+  const dataRoot = tmp(t);
+  const calls = [];
+  const db = (get) => function Database(file, options) {
+    calls.push(options);
+    return { prepare: () => ({ get }), close: () => calls.push('closed') };
+  };
+  assert.equal(startNotes.countAccounts(dataRoot, db(() => ({ n: 2 }))), 0, 'no file: no account');
+  assert.deepEqual(calls, []);
+  fs.writeFileSync(path.join(dataRoot, '.accounts.db'), '');
+  assert.equal(startNotes.countAccounts(dataRoot, db(() => ({ n: 2 }))), 2);
+  assert.deepEqual(calls, [{ readonly: true, fileMustExist: true }, 'closed']);
+  const broken = db(() => { throw new Error('locked'); });
+  assert.equal(startNotes.countAccounts(dataRoot, broken), null);
+  assert.equal(startNotes.forThisStart({ dataRoot, version: NEW, Database: broken }), '');
+  assert.equal(startNotes.readSeen(dataRoot), '', 'asked again at the next start');
 });
 
-test('a version with no notes shows nothing, and is marked so the next one compares to it', async () => {
-  const { w, d, wn } = page({ seen: '9.9.9' });
-  assert.equal(await wn.start({ getVersion: async () => '9.9.10', getAccounts: async () => [{ id: 1 }] }), 'mark');
-  assert.equal(d.getElementById('whatsNewOverlay'), null);
-  assert.equal(w.localStorage.getItem('gm-whats-new-seen'), '9.9.10');
+// ── the window ──────────────────────────────────────────────────────────
+function splash(query, { lang = null } = {}) {
+  const html = read('splash.html').replace(/<script[^>]*><\/script>/g, '');
+  const dom = new JSDOM(html, { runScripts: 'outside-only', url: `http://localhost/splash.html?${query}` });
+  const w = dom.window;
+  if (lang) w.localStorage.setItem('ade_lang', lang);
+  const state = { opened: 0 };
+  const ready = new Promise((resolve) => { state.ready = resolve; });
+  w.startAPI = { ready: () => ready, open: () => { state.opened += 1; } };
+  w.GMWhatsNew = wn;
+  vm.runInContext(read('splash.js'), dom.getInternalVMContext());
+  return { w, d: w.document, state, $: (id) => w.document.getElementById(id) };
+}
+const items = (d) => [...d.querySelectorAll('#lines li')].map((li) => li.textContent);
+
+test('after an update: the notes, and a button that works once GigaMail is ready', async () => {
+  const { d, state, $ } = splash(`lang=en&notes=update&v=${NEW}&os=win32`, { lang: 'it' });
+  assert.equal($('title').textContent, 'Novità in GigaMail 9.9.9', 'the language chosen in the console');
+  assert.deepEqual(items(d), ['Prima novità.', 'Solo Windows.']);
+  assert.equal($('open').textContent, 'Apri GigaMail');
+  assert.equal($('open').disabled, true);
+  $('open').click();
+  assert.equal(state.opened, 0, 'not before it is ready');
+  state.ready(true);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal($('msg').textContent, 'GigaMail è pronto.');
+  assert.equal(state.opened, 0, 'it does not go away by itself');
+  $('open').click();
+  $('open').click();
+  assert.equal(state.opened, 1);
 });
 
-test('a backend not ready, or no version, leaves it for the next start', async () => {
-  const { w, wn } = page({ seen: '9.9.8' });
-  const down = async () => { throw new Error('backend starting'); };
-  assert.equal(await wn.start({ getVersion: async () => '9.9.9', getAccounts: down }), 'none');
-  assert.equal(await wn.start({ getVersion: down, getAccounts: async () => [{ id: 1 }] }), 'none');
-  assert.equal(await wn.start({ getVersion: async () => '', getAccounts: async () => [{ id: 1 }] }), 'none');
-  assert.equal(w.localStorage.getItem('gm-whats-new-seen'), '9.9.8', 'not marked: asked again');
+test('a backend that does not answer in time: the console can be opened, and nothing says it is ready', async () => {
+  for (const [lang, ready] of [['it', 'pronto'], ['en', 'is ready'], ['zh', '已就绪']]) {
+    const { d, state, $ } = splash(`lang=${lang}&notes=update&v=${NEW}&os=win32`);
+    const waiting = $('msg').textContent;
+    state.ready(false);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.ok(!$('msg').textContent.includes(ready), lang);
+    assert.notEqual($('msg').textContent, waiting);
+    assert.ok($('sub').textContent, 'it says the console can be opened all the same');
+    assert.equal(d.body.classList.contains('ready'), false);
+    $('open').click();
+    assert.equal(state.opened, 1);
+  }
 });
 
-test('the notes follow the language, with English when a language has none', () => {
-  const { wn } = page();
-  assert.deepEqual([...wn.notesFor('9.9.9', 'en')], ['First thing.', 'Second thing.']);
-  assert.deepEqual([...wn.notesFor('9.9.9', 'zh')], ['First thing.', 'Second thing.']);
-  assert.deepEqual([...wn.notesFor('1.2.3', 'it')], []);
-  wn.NOTES['9.9.9'].it = ['1', '2', '3', '4', '5', '6', '7'];
-  assert.equal(wn.notesFor('9.9.9', 'it').length, 5, 'never more than five lines');
+test('a first install: what GigaMail does, in the language of the system', () => {
+  const { d, $ } = splash(`lang=zh&notes=welcome&v=${NEW}&os=linux`);
+  assert.equal($('title').textContent, '欢迎使用 GigaMail');
+  assert.deepEqual(items(d), wn.WELCOME.zh);
+  assert.equal(d.querySelectorAll('#links a').length, 0);
 });
 
-test('the three links open outside the console, only on a click', async () => {
-  const { d, wn, opened } = page({ seen: '9.9.8' });
-  await wn.start({ getVersion: async () => '9.9.9', getAccounts: async () => [{ id: 1 }] });
-  assert.deepEqual(opened, [], 'nothing opens by itself');
-  const links = [...d.querySelectorAll('.wn-link')];
-  assert.deepEqual(links.map((a) => a.textContent),
-    ['guardale tutte qui', 'founder@adecubed.com', 'Metti una stella su GitHub']);
-  links.forEach((a) => a.click());
-  assert.deepEqual(opened, [
+test('any other start: the small window, with no notes', () => {
+  for (const q of ['lang=it', 'lang=it&notes=constructor']) {
+    const { d, $ } = splash(q);
+    assert.equal($('notes').hidden, true);
+    assert.equal(d.body.classList.contains('with-notes'), false);
+    assert.equal($('msg').textContent, 'GigaMail si sta avviando…');
+  }
+  assert.equal(splash('lang=constructor').$('msg').textContent, 'GigaMail is getting ready…');
+});
+
+test('the notes are drawn as text, and the links go to the system browser', (t) => {
+  const it = wn.NOTES[NEW].it;
+  t.after(() => { wn.NOTES[NEW].it = it; });
+  wn.NOTES[NEW].it = ['<img src=x onerror="alert(1)"> <b>bold</b>'];
+  const { d } = splash(`lang=it&notes=update&v=${NEW}&os=win32`);
+  assert.equal(d.querySelectorAll('#lines img, #lines b').length, 0);
+  const links = [...d.querySelectorAll('#links a')];
+  assert.deepEqual(links.map((a) => a.href), [
     'https://github.com/adecubed/gigamail/blob/main/CHANGELOG.md',
     'mailto:founder@adecubed.com?subject=GigaMail%209.9.9',
     'https://github.com/adecubed/gigamail',
   ]);
-  assert.match(d.querySelector('.modal-body').textContent, /Ci sono altre modifiche: guardale tutte qui\./);
+  assert.ok(links.every((a) => a.target === '_blank'), 'refused as a window, opened outside (hardenWindow)');
 });
 
-test('the window is built as text and closes from its button, its X and outside it', async () => {
-  const { d, wn } = page({ seen: '9.9.8' });
-  wn.NOTES['9.9.9'].it = ['<img src=x onerror="alert(1)"> <b>bold</b>'];
-  for (const how of ['.modal-ftr button', '.modal-hdr button', '#whatsNewOverlay']) {
-    assert.equal(wn.show('9.9.9', 'it'), true);
-    assert.equal(d.querySelectorAll('.wn-list img, .wn-list b').length, 0);
-    assert.equal(wn.show('9.9.9', 'it'), false, 'never two at once');
-    d.querySelector(how).click();
-    assert.equal(d.getElementById('whatsNewOverlay'), null, how);
-  }
+// ── the texts ───────────────────────────────────────────────────────────
+test('the notes follow the language and the system', () => {
+  assert.deepEqual(wn.notesFor(NEW, 'en', true), ['First thing.', 'Windows only.']);
+  assert.deepEqual(wn.notesFor(NEW, 'zh', false), ['First thing.', 'Other systems.'], 'English when a language has none');
+  assert.deepEqual(wn.notesFor('1.2.3', 'it', true), []);
+  assert.deepEqual(wn.notesFor('constructor', 'it', true), []);
 });
 
-test('the notes shipped are short and come in the three languages', () => {
-  const { wn } = page();
-  delete wn.NOTES['9.9.9'];
-  for (const [version, byLang] of Object.entries(wn.NOTES)) {
-    assert.match(version, /^\d+\.\d+\.\d+$/);
-    const lines = Object.values(byLang);
-    if (!lines.length) continue;   // a release with nothing to show
-    assert.deepEqual(Object.keys(byLang).sort(), ['en', 'it', 'zh'], version);
+test('the texts shipped are short and come in the three languages', () => {
+  const sets = [...shipped(), ['welcome', wn.WELCOME]];
+  for (const [name, byLang] of sets) {
+    if (name !== 'welcome') assert.match(name, /^\d+\.\d+\.\d+$/);
+    if (!Object.keys(byLang).length) continue;   // a release with nothing to show
+    assert.deepEqual(Object.keys(byLang).sort(), ['en', 'it', 'zh'], name);
     const n = byLang.en.length;
-    assert.ok(n >= 1 && n <= wn.MAX_LINES, `${version}: one to five lines`);
-    for (const list of lines) {
-      assert.equal(list.length, n, `${version}: the same lines in every language`);
-      for (const line of list) assert.ok(line.trim() && line.length <= 110 && !line.includes('\n'), `${version}: one short line: ${line}`);
+    assert.ok(n >= 1 && n <= wn.MAX_LINES, `${name}: one to five lines`);
+    for (const list of Object.values(byLang)) {
+      assert.equal(list.length, n, `${name}: the same lines in every language`);
+      for (const entry of list) {
+        for (const line of typeof entry === 'string' ? [entry] : [entry.windows, entry.other]) {
+          assert.ok(line.trim() && line.length <= 110 && !line.includes('\n'), `${name}: one short line: ${line}`);
+        }
+      }
     }
   }
 });
@@ -134,16 +181,27 @@ test('the version being built, or the next one, has its notes written', () => {
   // A release whose notes were forgotten would show nothing, silently. An
   // entry is needed for the version in package.json or a later one; a
   // release with nothing to show says so with an empty entry ({}).
-  const { wn } = page();
-  delete wn.NOTES['9.9.9'];
-  assert.ok(Object.keys(wn.NOTES).some((v) => newer(v, PKG.version)),
-    `whats_new.js has no notes for ${PKG.version} or later`);
+  const numbers = (v) => String(v).split('.').map(Number);
+  const notOlder = (a, b) => {
+    const [x, y] = [numbers(a), numbers(b)];
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return true;
+  };
+  assert.ok(shipped().some(([v]) => notOlder(v, PKG.version)), `whats_new.js has no notes for ${PKG.version} or later`);
 });
 
-test('the console asks at its start and hands the version over the bridge', () => {
-  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.match(read('index_v2.html'), /<script src="whats_new\.js"\s+defer><\/script>/);
-  assert.match(read('renderer.js'), /GMWhatsNew\.start\(\{/);
-  assert.match(read('preload.js'), /getAppVersion:\s+\(\) => ipcRenderer\.invoke\('app-version'\)/);
-  assert.match(read('main.js'), /ipcMain\.handle\('app-version', \(\) => app\.getVersion\(\)\)/);
+// ── the main process ────────────────────────────────────────────────────
+test('the main process: notes only on a plain start, marked once on screen, console on the click', () => {
+  const main = read('main.js');
+  assert.match(main, /if \(!pendingUrl\) splashNotes = startNotes\.forThisStart\(/);
+  assert.match(main, /if \(splashNotes\) showSplash\(\);\n\s*else if \(!opensOnlyARequest\) setTimeout\(showSplash, SPLASH_DELAY_MS\)/);
+  assert.match(main, /splashWindow\.show\(\);\n\s*if \(splashNotes\) startNotes\.markSeen\(/);
+  assert.match(main, /else if \(!url && splashNotes && splashAlive\(\)\)/);
+  // the button is answered only from that window, and only once ready
+  assert.match(main, /ipcMain\.on\('start-notes-open', \(event\) => \{ if \(fromSplash\(event\) && consoleReady\) openFromNotes\(\); \}\)/);
+  assert.match(main, /tellNotesReady\(backendReady\)/, 'the wait that ran out is not a yes');
+  // a page that breaks does not leave the console closed
+  assert.match(main, /once\('did-fail-load', giveUp\)/);
+  assert.match(main, /once\('render-process-gone', giveUp\)/);
+  assert.doesNotMatch(read('index_v2.html'), /whats_new\.js/, 'not shown a second time over the console');
 });
