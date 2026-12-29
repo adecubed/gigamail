@@ -25,6 +25,11 @@ def _mail(mid, text="Thanks, I will think about it", minutes_ago=2.0):
             "receivedDateTime": when.isoformat()}
 
 
+class Sent(list):
+    """What was sent, and the account it was sent from."""
+    account = None
+
+
 @pytest.fixture()
 def world(tmp_path, monkeypatch, appointments_on):
     policy.set_store(policy.ApprovalStore(tmp_path / "approvals.db"))
@@ -36,7 +41,8 @@ def world(tmp_path, monkeypatch, appointments_on):
     monkeypatch.setattr(mail_router, "get_message", lambda *a, **kw: _mail("70"))
     monkeypatch.setattr(mail_router, "_close_reply_cards", lambda *a: None)
     monkeypatch.setattr(server, "_approved_mail_account", lambda a: a["account_id"])
-    sent = []
+    sent = Sent()
+    sent.account = account
     monkeypatch.setattr(mail_router, "_send_backend",
                         lambda **kw: sent.append(kw) or {"success": True})
     monkeypatch.setattr(appointments, "dalla_mail_async", lambda *a: False)
@@ -73,6 +79,46 @@ def test_the_mail_just_answered_raises_no_alert(world, send, args):
     # together with the answered one and has had no answer.
     assert _alerts([_mail("72", minutes_ago=0), _mail("71"), _mail("70")]) == ["71", "72"]
     assert _alerts([_mail("72", minutes_ago=0), _mail("71"), _mail("70")]) == []
+
+
+@pytest.mark.parametrize("send", [_by_the_watcher, server._exec_reply_mail],
+                         ids=["watcher", "server"])
+@pytest.mark.parametrize("args", [dict(ARGS, to=CLIENT), ARGS],
+                         ids=["named recipient", "plain reply"])
+def test_the_same_number_in_another_folder_is_another_mail(world, send, args):
+    """An IMAP number is unique in its folder only: answering number 70 of
+    Clients must not hide number 70 of the inbox, a reply of the client."""
+    send(dict(args, folder="Clients"))
+    assert _alerts([_mail("70", "Can we talk?", minutes_ago=0)]) == ["70"]
+
+
+def test_a_microsoft_id_is_the_same_mail_in_every_folder(world):
+    world.account["type"] = "microsoft"
+    server._exec_reply_mail(dict(ARGS, to=CLIENT, folder="Clients"))
+    assert _alerts([_mail("70")]) == []
+
+
+@pytest.mark.parametrize("folder, alerts", [("INBOX", []), ("Clients", ["70"])])
+def test_a_mail_answered_from_the_archive_counts_for_its_own_folder(
+        world, monkeypatch, folder, alerts):
+    monkeypatch.setattr(mail_router, "get_message", lambda *a, **kw: dict(
+        _mail("arch-9"), provider_id="70", folder=folder))
+    server._exec_reply_mail(dict(ARGS, message_id="arch-9", folder="inbox"))
+    assert _alerts([_mail("70")]) == alerts
+
+
+@pytest.mark.parametrize("folder, alerts", [("INBOX", []), ("Clients", ["70"])])
+def test_an_answer_written_in_the_console_says_the_folder_too(
+        world, monkeypatch, folder, alerts):
+    from gigamail.http_api import mail as http_mail
+    monkeypatch.setattr(http_mail, "_human_action",
+                        lambda tool, args, prompt, run, **kw: run(args))
+    monkeypatch.setattr(http_mail, "_save_address", lambda to: None)
+    monkeypatch.setattr(http_mail.signature, "apply", lambda aid, body: body)
+    http_mail.send_mail(http_mail.SendRequest(
+        to=CLIENT, subject=f"Re: {SUBJECT}", body="Of course.", reply_to_id="70",
+        answers_folder=folder, account_id=2), request=None)
+    assert _alerts([_mail("70")]) == alerts
 
 
 def test_a_mail_named_as_answered_is_still_sent_as_before(world):

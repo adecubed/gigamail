@@ -445,7 +445,9 @@ async function sendReply() {
       currentInstruction,
       activeAccountId,
       replyAttachments,
-      currentReplyCc.length ? currentReplyCc : undefined
+      currentReplyCc.length ? currentReplyCc : undefined,
+      undefined,
+      selectedMailFolder || getCurrentFolderRequestValue()
     );
     closeReplyModal();
     if (result?.success && result?.sent_copy_saved === false) {

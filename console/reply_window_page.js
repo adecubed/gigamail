@@ -581,6 +581,7 @@ async function execSend() {
         subject,
         body,
         reply_to_id:    mailData.id,
+        answers_folder: mailData.folder || '',
         cc:             cc ? [cc] : [],
         attachments:    attachmentsClean,
         // true while a key waits too: the server refuses with the reason

@@ -307,6 +307,7 @@ def send_message(
     auto_submitted: bool = False,
     encrypt: bool = False,
     answers_id: str = '',
+    answers_folder: str = '',
 ) -> Dict:
     """Invia, e con gli appuntamenti accesi (`gigamail extensions enable
     appointments`) porta in agenda quelli di cui la mail parla.
@@ -321,7 +322,8 @@ def send_message(
 
     `answers_id` names the mail this one answers when it is sent as a new
     mail, without reply_to_id: it does not change what is sent, it only
-    keeps the answered mail from being taken for the client's reply."""
+    keeps the answered mail from being taken for the client's reply.
+    `answers_folder` is where that mail is (empty: the inbox)."""
     esito = _send_backend(
         account_id=account_id, to=to, subject=subject, body=body,
         reply_to_id=reply_to_id, attachments=attachments, cc=cc, bcc=bcc,
@@ -341,10 +343,13 @@ def send_message(
                 # generava avvisi. I nostri indirizzi restano fuori: un
                 # inoltro a un collega non accende allarmi.
                 video = appointments.parla_di_video(body)
+                answered = str(answers_id or reply_to_id or '')
+                if not _is_in_inbox(a, answers_folder):
+                    answered = ''
                 for indirizzo in appointments.destinatari_da_seguire(
                         str(to or '')):
                     appointments.segui(int(aid), subject, indirizzo,
-                                       str(answers_id or reply_to_id or ''))
+                                       answered)
                     if video:
                         appointments.segna_video(int(aid), subject, indirizzo)
                 appointments.dalla_mail_async(int(aid), subject, body,
@@ -358,6 +363,16 @@ def send_message(
     if reply_to_id and isinstance(esito, dict) and esito.get('success'):
         _close_reply_cards(account_id, [reply_to_id])
     return esito
+
+
+def _is_in_inbox(a: Dict, folder: str) -> bool:
+    """Can this mail's id be looked for in the inbox? An IMAP number is a
+    mail's own only inside its folder: number 70 of another folder is not
+    the inbox's 70, which may be a real reply of the client. A Microsoft id
+    is unique in the whole mailbox, so there the folder does not matter."""
+    if a.get('type', 'microsoft') == 'microsoft':
+        return True
+    return str(folder or 'inbox').strip().casefold() == 'inbox'
 
 
 def _close_reply_cards(account_id, message_ids) -> None:
@@ -553,6 +568,8 @@ def reply_message(account_id=None, message_id: str = '', body: str = '',
         attachments=attachments,
         cc=cc,
         encrypt=encrypt,
+        # an archive id was exchanged for the provider's: so is its folder
+        answers_folder=folder if risposta_a == message_id else msg.get('folder') or '',
     )
     if isinstance(result, dict) and result.get('success') and risposta_a != message_id:
         # an archive id: send_message only saw the provider's id
