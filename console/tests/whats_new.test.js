@@ -16,8 +16,8 @@ const startNotes = require('../start_notes');
 
 const NEW = '9.9.9';
 wn.NOTES[NEW] = {
-  it: ['Prima novità.', { windows: 'Solo Windows.', other: 'Altri sistemi.' }],
-  en: ['First thing.', { windows: 'Windows only.', other: 'Other systems.' }],
+  it: [['Prima', 'novità.'], { windows: ['Solo', 'Windows.'], other: ['Altri', 'sistemi.'] }],
+  en: [['First', 'thing.'], { windows: ['Windows', 'only.'], other: ['Other', 'systems.'] }],
 };
 const shipped = () => Object.entries(wn.NOTES).filter(([v]) => v !== NEW);
 const tmp = (t) => {
@@ -85,11 +85,13 @@ function splash(query, { lang = null } = {}) {
   return { w, d: w.document, state, $: (id) => w.document.getElementById(id) };
 }
 const items = (d) => [...d.querySelectorAll('#lines li')].map((li) => li.textContent);
+const pairs = (d) => [...d.querySelectorAll('#lines li')].map((li) => [li.querySelector('b').textContent, li.lastChild.textContent]);
 
 test('after an update: the notes, and a button that works once GigaMail is ready', async () => {
   const { d, state, $ } = splash(`lang=en&notes=update&v=${NEW}&os=win32`, { lang: 'it' });
   assert.equal($('title').textContent, 'Novità in GigaMail 9.9.9', 'the language chosen in the console');
-  assert.deepEqual(items(d), ['Prima novità.', 'Solo Windows.']);
+  assert.deepEqual(pairs(d), [['Prima', 'novità.'], ['Solo', 'Windows.']], 'a title and a line each');
+  assert.equal(d.body.classList.contains('update'), true);
   assert.equal($('open').textContent, 'Apri GigaMail');
   assert.equal($('open').disabled, true);
   $('open').click();
@@ -101,6 +103,23 @@ test('after an update: the notes, and a button that works once GigaMail is ready
   $('open').click();
   $('open').click();
   assert.equal(state.opened, 1);
+});
+
+test('the first start says at once that it is slower, and only this time', async () => {
+  const said = {
+    it: [/dopo un aggiornamento.*solo questa volta/, /dopo l'installazione.*solo questa volta/],
+    en: [/after an update.*only this time/, /after the install.*only this time/],
+    zh: [/更新后.*仅此一次/, /安装后.*仅此一次/],
+  };
+  for (const [lang, [update, welcome]] of Object.entries(said)) {
+    const { state, $ } = splash(`lang=${lang}&notes=update&v=${NEW}&os=win32`);
+    assert.match($('sub').textContent, update);
+    state.ready(true);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal($('sub').textContent, '', 'gone once it is ready');
+    assert.match(splash(`lang=${lang}&notes=welcome&v=${NEW}&os=linux`).$('sub').textContent, welcome);
+  }
+  assert.equal(splash('lang=it').$('sub').textContent, '', 'not on any other start');
 });
 
 test('a backend that does not answer in time: the console can be opened, and nothing says it is ready', async () => {
@@ -122,6 +141,7 @@ test('a first install: what GigaMail does, in the language of the system', () =>
   const { d, $ } = splash(`lang=zh&notes=welcome&v=${NEW}&os=linux`);
   assert.equal($('title').textContent, '欢迎使用 GigaMail');
   assert.deepEqual(items(d), wn.WELCOME.zh);
+  assert.equal(d.body.classList.contains('update'), false);
   assert.equal(d.querySelectorAll('#links a').length, 0);
 });
 
@@ -138,22 +158,24 @@ test('any other start: the small window, with no notes', () => {
 test('the notes are drawn as text, and the links go to the system browser', (t) => {
   const it = wn.NOTES[NEW].it;
   t.after(() => { wn.NOTES[NEW].it = it; });
-  wn.NOTES[NEW].it = ['<img src=x onerror="alert(1)"> <b>bold</b>'];
+  wn.NOTES[NEW].it = [['<img src=x onerror="alert(1)">', '<i>text</i>']];
   const { d } = splash(`lang=it&notes=update&v=${NEW}&os=win32`);
-  assert.equal(d.querySelectorAll('#lines img, #lines b').length, 0);
+  assert.equal(d.querySelectorAll('#lines img, #lines i').length, 0);
   const links = [...d.querySelectorAll('#links a')];
   assert.deepEqual(links.map((a) => a.href), [
     'https://github.com/adecubed/gigamail/blob/main/CHANGELOG.md',
     'mailto:founder@adecubed.com?subject=GigaMail%209.9.9',
     'https://github.com/adecubed/gigamail',
   ]);
+  assert.deepEqual(links.map((a) => a.textContent), ['Altro', 'Scrivici', 'Metti una stella su GitHub']);
+  assert.deepEqual(links.map((a) => a.className), ['', '', 'star']);
   assert.ok(links.every((a) => a.target === '_blank'), 'refused as a window, opened outside (hardenWindow)');
 });
 
 // ── the texts ───────────────────────────────────────────────────────────
 test('the notes follow the language and the system', () => {
-  assert.deepEqual(wn.notesFor(NEW, 'en', true), ['First thing.', 'Windows only.']);
-  assert.deepEqual(wn.notesFor(NEW, 'zh', false), ['First thing.', 'Other systems.'], 'English when a language has none');
+  assert.deepEqual(wn.notesFor(NEW, 'en', true), [['First', 'thing.'], ['Windows', 'only.']]);
+  assert.deepEqual(wn.notesFor(NEW, 'zh', false), [['First', 'thing.'], ['Other', 'systems.']], 'English when a language has none');
   assert.deepEqual(wn.notesFor('1.2.3', 'it', true), []);
   assert.deepEqual(wn.notesFor('constructor', 'it', true), []);
 });
@@ -165,12 +187,19 @@ test('the texts shipped are short and come in the three languages', () => {
     if (!Object.keys(byLang).length) continue;   // a release with nothing to show
     assert.deepEqual(Object.keys(byLang).sort(), ['en', 'it', 'zh'], name);
     const n = byLang.en.length;
-    assert.ok(n >= 1 && n <= wn.MAX_LINES, `${name}: one to five lines`);
+    assert.ok(n >= 1 && n <= wn.MAX_LINES, `${name}: one to MAX_LINES notes`);
     for (const list of Object.values(byLang)) {
       assert.equal(list.length, n, `${name}: the same lines in every language`);
       for (const entry of list) {
-        for (const line of typeof entry === 'string' ? [entry] : [entry.windows, entry.other]) {
-          assert.ok(line.trim() && line.length <= 110 && !line.includes('\n'), `${name}: one short line: ${line}`);
+        if (name === 'welcome') {
+          assert.ok(entry.trim() && entry.length <= 110 && !entry.includes('\n'), `one short line: ${entry}`);
+          continue;
+        }
+        // each fits on one line of its column
+        for (const note of Array.isArray(entry) ? [entry] : [entry.windows, entry.other]) {
+          assert.equal(note.length, 2, `${name}: a title and a line`);
+          assert.ok(note[0].trim() && note[0].length <= 30, `${name}: a short title: ${note[0]}`);
+          assert.ok(note[1].trim() && note[1].length <= 54 && !note[1].includes('\n'), `${name}: one short line: ${note[1]}`);
         }
       }
     }
