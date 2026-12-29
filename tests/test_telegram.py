@@ -624,6 +624,21 @@ def test_a_file_search_is_not_approved_from_telegram(world, monkeypatch, lang, w
     assert world["tg"].sent[-1]["text"] == wording
 
 
+@pytest.mark.parametrize("lang,wording", [
+    ("it", "Il salvataggio degli allegati sul PC si approva solo dal PC. Da qui puoi rifiutare."),
+    ("en", "Saving attachments to the PC is approved only at the PC. From here you can reject it."),
+])
+def test_saving_attachments_is_not_approved_from_telegram(world, monkeypatch, lang, wording):
+    monkeypatch.setenv("GIGAMAIL_LANG", lang)
+    rid = policy.store().create("save_attachments",
+                                {"message_id": "m1", "destination": "C:/docs"},
+                                {"subject": "x"})
+    w = watcher_mod.Watcher()
+    w.handle_telegram_event(world["tg"], _ev_cb(f"a:{rid}"))
+    assert policy.store().get(rid)["status"] == policy.PENDING
+    assert world["tg"].sent[-1]["text"] == wording
+
+
 def test_a_file_search_gets_no_approve_button_on_telegram(world, monkeypatch):
     from gigamail.core import telegram_channel
     seen = []
