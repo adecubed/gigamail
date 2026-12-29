@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<title>GigaMail con un agente dentro</title>
+<meta name="description" content="Chiedi GigaMail con un agente AI dentro. Ti contattiamo quando è pronto, senza impegno.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://gigamail.ai/with-agent-it.html">
+<link rel="icon" href="./brand/gigamail.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="./brand/gigamail-logo-96.png?v=2">
+<link rel="apple-touch-icon" href="./brand/gigamail-logo-256.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GigaMail">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://gigamail.ai/with-agent-it.html">
+<meta property="og:title" content="GigaMail con un agente dentro">
+<meta property="og:description" content="Chiedi GigaMail con un agente AI dentro. Ti contattiamo quando è pronto, senza impegno.">
+<meta property="og:image" content="https://gigamail.ai/social-card-it.png?v=6">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo GigaMail: GIGA powered inbox.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GigaMail con un agente dentro">
+<meta name="twitter:description" content="Chiedi GigaMail con un agente AI dentro. Ti contattiamo quando è pronto, senza impegno.">
+<meta name="twitter:image" content="https://gigamail.ai/social-card-it.png?v=6">
+<meta name="twitter:image:alt" content="Logo GigaMail: GIGA powered inbox.">
+<link rel="stylesheet" href="./fonts/poppins.css?v=1">
+<link rel="stylesheet" href="./fonts/space-grotesk.css?v=1">
+<style>
+/* Home and FAQ design: self-contained styles, light and dark. */
+:root{--p-bg:#FFFFFF;--p-card:#FDF2F6;--p-panel:#FFFFFF;--p-ink:#16121A;--p-muted:#5E5560;--p-line:#EEDDE5;--p-accent:#C12679;--p-accentText:#A01F64;--p-tint:#FBE3EF;--p-deep:#C12679;--p-deep2:#FDF2F6;--p-frame:#FCE4EE;--p-nav:#FFFFFF;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--p-bg:#0B0B0D;--p-card:#16161A;--p-panel:#1E1E23;--p-ink:#F4F4F5;--p-muted:#A1A1AA;--p-line:#2A2A30;--p-accent:#E04B97;--p-accentText:#FF8FC4;--p-tint:#2A1520;--p-deep:#1E1E23;--p-deep2:#16161A;--p-frame:#16161A;--p-nav:#16161A;color-scheme:dark}}
+html{scroll-behavior:smooth;overflow-x:clip} body{overflow-x:clip}
+body{margin:0}
+a{color:inherit;text-decoration:none}
+.h{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1.06;margin:0}
+.cta{white-space:nowrap;display:inline-flex;align-items:center;gap:12px;background:#C12679;border-radius:999px;padding:20px 40px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.06em;font-size:18px}
+.card{border-radius:24px;padding:clamp(28px,4vw,44px)}
+.card p{font-size:18px;line-height:1.5;margin:14px 0 0}
+.ico{display:inline-flex;width:76px;height:76px;border-radius:20px;align-items:center;justify-content:center}
+@media (max-width: 600px){.band{gap:14px !important;padding:24px 20px !important}.band>svg{width:52px !important}.band .h{font-size:22px !important}.hero-cta{width:100%;padding:24px 20px !important;font-size:19px !important}}
+.cta{max-width:100%;box-sizing:border-box;justify-content:center;padding:18px clamp(18px,5vw,40px);font-size:clamp(14px,3.8vw,18px)}
+details>summary{list-style:none} details>summary::-webkit-details-marker{display:none}
+details[open]>summary{opacity:.85}
+.pmenu{position:relative}
+#download a.is-mine{outline:3px solid var(--p-ink);outline-offset:3px}
+.send-box{margin:36px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px} .send-box p{margin:0;color:var(--p-muted)}
+.send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--p-ink);color:var(--p-bg);padding:12px 18px;border-radius:12px;z-index:20;font-size:15px}
+.hero-cta{min-width:min(100%,440px);justify-content:center;padding:24px 44px !important;font-size:20px !important}
+.dl-board{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:36px auto 16px;padding:8px 10px;background:#111014;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.18)}
+.dl-board[hidden]{display:flex;visibility:hidden}
+.dl-label{display:inline-flex;gap:1px}
+.dl-ch,.dl-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;letter-spacing:0;border-radius:3px;background:linear-gradient(#2a2830 50%,#1f1d24 50%);box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.dl-ch::after,.dl-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.dl-ch{width:13px;height:19px;font-size:11.2px;border-radius:2px}
+.dl-gap{width:4px}
+.dl-w{color:var(--p-accent)}
+.dl-digits{display:inline-flex;gap:2px}
+.dl-row{display:inline-flex;align-items:center;gap:8px}
+.has-graf>:not(.graf-wrap){position:relative;z-index:1}.graf-wrap{position:absolute;display:block;pointer-events:none;z-index:0}.graf-card{position:absolute;inset:0;display:block;color:#FF4FA3;background:currentColor;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.75}.graf-drip{position:absolute;top:82%;width:3px;border-radius:2px;background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}@media (prefers-color-scheme: dark){.graf-card{opacity:.85}}.graf-card.on-band{color:#fff;filter:url(#spray) drop-shadow(0 0 4px rgba(255,255,255,.35));opacity:.6}.graf-drip.on-band{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}@media (prefers-color-scheme: dark){.graf-card.on-band{color:#FF4FA3;filter:url(#spray) drop-shadow(0 0 4px rgba(255,79,163,.45));opacity:.7}.graf-drip.on-band{background:linear-gradient(rgba(255,79,163,.5),rgba(255,79,163,0))}}@media (max-width:700px){.band.has-graf>.graf-wrap{left:auto!important;right:-18px!important;top:-22px!important;bottom:auto!important;transform:scale(.5);transform-origin:top right}.has-graf:not(.band)>.graf-wrap{left:auto!important;right:10px;top:6px!important;bottom:auto!important;transform:scale(.62);transform-origin:top right}}
+.dl-graf{position:absolute;right:-16px;top:-22px;width:58px;height:58px;transform:rotate(14deg);background:#FF4FA3;-webkit-mask:url(./brand/flower-outline.png) center/contain no-repeat;mask:url(./brand/flower-outline.png) center/contain no-repeat;filter:url(#spray) drop-shadow(0 0 3px rgba(255,79,163,.55));pointer-events:none}
+.dl-drip{position:absolute;display:block;width:3px;border-radius:0 0 3px 3px;background:linear-gradient(#FF4FA3,rgba(255,79,163,.2));filter:drop-shadow(0 0 2px rgba(255,79,163,.5));pointer-events:none}
+.dl-tile{width:18px;height:26px;font-size:15px;border-radius:3px}
+.cta-float{transition:opacity .25s,transform .25s}
+.cta-float.is-hidden{opacity:0;pointer-events:none;transform:translate(-50%,20px) !important}
+.pmenu>summary{cursor:pointer}
+.pmenu nav{position:absolute;right:0;top:calc(100% + 18px);min-width:200px;background:var(--p-panel);border:1px solid var(--p-line);border-radius:18px;padding:10px;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+.pmenu nav a{padding:10px 14px;border-radius:10px;font-weight:500;color:var(--p-ink)}
+.pmenu nav a:hover{background:var(--p-tint)}
+
+/* Hand-drawn marks on the card titles */
+.lbl{position:relative;display:inline-block;margin:4px 0 6px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(20px,2.2vw,26px);letter-spacing:-0.01em;padding:8px 20px;transform:rotate(var(--r))}
+.lbl.ov{padding:12px 28px}
+.mark{position:absolute;inset:-4px -6px;width:calc(100% + 12px);height:calc(100% + 8px);overflow:visible;pointer-events:none;filter:url(#spray)}
+.mark path{fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+@media (prefers-color-scheme: dark){.mark path{stroke:#E04B97}}
+
+/* The console screenshot at three quarters */
+.console-tilt{padding:40px 0 20px;perspective:2200px}
+.console-tilt>div{transform:rotateY(-22deg) rotateX(8deg) rotateZ(1.5deg);box-shadow:-30px 50px 80px rgba(120,20,70,.25)}
+@media (max-width:700px){.console-tilt{padding:16px 0 8px;perspective:1400px}.console-tilt>div{transform:rotateY(-12deg) rotateX(5deg) scale(.94)}}
+</style>
+<link rel="stylesheet" href="./comic.css?v=6">
+<style>
+/* New home sections: comparison, classic mail, agent. */
+.nh{max-width:1100px;margin:0 auto;padding:clamp(72px,9vw,120px) 20px 0;display:flex;flex-direction:column;gap:28px}
+.nh-vs{color:#C12679}
+.nh-row{display:flex;flex-wrap:wrap;gap:16px}
+.nh-col{flex:1 1 340px;box-sizing:border-box;border:3.5px solid var(--ink,#16121A);border-radius:10px;box-shadow:7px 7px 0 var(--ink,#16121A);padding:clamp(22px,3.5vw,36px)}
+.nh-col.no{background:var(--paper,#EFE9E3);color:#16121A}
+.nh-col.yes{background:var(--p-tint)}
+.nh-col h3{margin:0;font-weight:400;font-size:36px;line-height:1.02}
+.nh-col ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:24px;line-height:1.15}
+.nh-col li{display:flex;gap:12px;align-items:flex-start}
+.nh-col li::before{flex:none;color:#C12679}
+.nh-col.no li::before{content:"\2715"}
+.nh-col.yes li::before{content:"\2713"}
+.nh-card{flex:1 1 300px;box-sizing:border-box;border:3px solid var(--ink,#16121A);border-radius:10px;box-shadow:6px 6px 0 var(--ink,#16121A);padding:clamp(18px,3vw,26px);background:var(--p-panel)}
+.nh-card h3{margin:0;font-weight:400;font-size:30px;line-height:1.05}
+.nh-card h3 small{font-size:20px;color:var(--p-accentText)}
+.nh-card p{margin:8px 0 0;font-size:21px;line-height:1.3;color:var(--p-muted)}
+.nh .giga-tag{align-self:flex-start;margin:0;font-size:26px;padding:4px 18px}
+.nh-band{border:3.5px solid var(--ink,#16121A);border-radius:10px;box-shadow:7px 7px 0 var(--ink,#16121A);background:var(--p-card);padding:clamp(24px,4.5vw,48px);display:flex;flex-direction:column;gap:22px}
+.nh-band>p{margin:0;font-size:24px;line-height:1.3}
+.nh-chips{display:flex;flex-wrap:wrap;gap:12px}
+.nh-chips span{background:var(--p-panel);border:2.5px solid var(--ink,#16121A);border-radius:10px;box-shadow:3px 3px 0 var(--ink,#16121A);padding:4px 14px;font-size:21px}
+.nh-btn{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;min-height:48px;background:#C12679;color:#fff;border:3px solid var(--ink,#16121A);border-radius:16px;box-shadow:5px 5px 0 var(--ink,#16121A);padding:12px clamp(18px,4vw,32px);font-size:24px;line-height:1.15;text-align:center}
+@media (prefers-color-scheme: light){.nh-band{background:var(--paper,#EFE9E3)}}
+.nh-how{display:flex;justify-content:center}
+</style>
+</head>
+<body>
+<div style="font-family: 'Space Grotesk', sans-serif; color: var(--p-ink); background: var(--p-bg)">
+  <div aria-hidden="true" style="position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(120vw, 1000px); z-index: 0; pointer-events: none; opacity: 0.09"><svg viewBox="0 0 100 100" style="width: 100%; height: auto; display: block"><g fill="var(--p-accent)"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><g fill="var(--p-bg)"><circle cx="50.00" cy="15.60" r="13.4"></circle><circle cx="74.32" cy="25.68" r="13.4"></circle><circle cx="84.40" cy="50.00" r="13.4"></circle><circle cx="74.32" cy="74.32" r="13.4"></circle><circle cx="50.00" cy="84.40" r="13.4"></circle><circle cx="25.68" cy="74.32" r="13.4"></circle><circle cx="15.60" cy="50.00" r="13.4"></circle><circle cx="25.68" cy="25.68" r="13.4"></circle><circle cx="50" cy="50" r="32.8"></circle></g><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="var(--p-accent)" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg></div>
+  <div style="position: relative; z-index: 1">
+  <header style="position: sticky; top: 12px; z-index: 5; max-width: 1180px; margin: 12px auto 0; padding: 0 12px">
+    <div style="background: var(--p-nav); border: 1px solid var(--p-line); border-radius: 999px; padding: clamp(8px,2vw,14px) clamp(14px,3.5vw,28px); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <a href="./it.html" aria-label="GigaMail, home" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, sans-serif; font-weight: 700; font-size: clamp(19px,5vw,26px); white-space: nowrap; letter-spacing: -0.02em"><svg width="40" height="40" style="width: clamp(28px,7vw,40px); height: auto" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></a>
+      <span style="display: flex; align-items: center; gap: clamp(12px,3vw,22px); white-space: nowrap"><a href="https://github.com/adecubed/gigamail" aria-label="Metti una stella a GigaMail su GitHub" style="display: inline-flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F5B800" stroke="#F5B800" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg>GITHUB</a><details class="pmenu"><summary style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: 0.08em; font-size: clamp(13px,3.4vw,16px); color: var(--p-ink)">MENU</summary><nav><a href="./it.html">Home</a><a href="./features-it.html">Funzioni</a><a href="./console-it.html">Console</a><a href="./install-it.html">Installazione</a><a href="./security-it.html">Sicurezza</a><a href="./faq.html">Domande</a><a href="./email-check.html">Email check</a><a href="./blog/">Blog</a><a href="./changelog-it.html">Novità</a></nav></details></span>
+    </div>
+  </header>
+
+  <section class="nh" style="max-width: 720px; padding-bottom: 120px">
+    <div class="nh-col yes" style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+      <p class="giga-tag">GigaMail <span>con un agente</span></p>
+      <h1 class="h" style="font-size: clamp(36px,6vw,54px)">Vuoi GigaMail con un agente dentro?</h1>
+      <p style="margin: 0; font-size: 23px; line-height: 1.3">Scrivici. Ti contattiamo quando è pronto, senza impegno.</p>
+      <a class="nh-btn" href="mailto:founder@adecubed.com?subject=GigaMail%20con%20un%20agente%20dentro&amp;body=Buongiorno%2C%0Avorrei%20GigaMail%20con%20un%20agente%20dentro.%20Contattatemi%20quando%20%C3%A8%20pronto.%0A%0APer%20cosa%20uso%20la%20posta%3A%0A" data-agent-mail>Scrivici</a>
+      <p style="margin: 0; font-size: 20px">Oppure scrivi a <b>founder@adecubed.com</b></p>
+      <p style="margin: 0; font-size: 18px; color: var(--p-muted)">Nessun pagamento, nessun impegno. Usiamo la tua email solo per questo.</p>
+      <a href="./it.html" style="font-size: 20px; color: var(--p-accentText); border-bottom: 2.5px solid currentColor">← Torna alla home</a>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid var(--p-line); background: var(--p-card)">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 56px 20px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 32px; font-size: 15px; color: var(--p-muted)">
+      <div><span style="display: flex; align-items: center; gap: 10px; font-family: Poppins, sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><g fill="#C12679"><circle cx="50.00" cy="15.60" r="15.6"></circle><circle cx="74.32" cy="25.68" r="15.6"></circle><circle cx="84.40" cy="50.00" r="15.6"></circle><circle cx="74.32" cy="74.32" r="15.6"></circle><circle cx="50.00" cy="84.40" r="15.6"></circle><circle cx="25.68" cy="74.32" r="15.6"></circle><circle cx="15.60" cy="50.00" r="15.6"></circle><circle cx="25.68" cy="25.68" r="15.6"></circle><circle cx="50" cy="50" r="35"></circle></g><circle cx="50" cy="50" r="19.8" fill="#fff"></circle><path d="M52.6 40.6 43.3 53.4c-.4.6 0 1.4.8 1.4h5.2l-2.3 8.4c-.2.8.8 1.3 1.3.6l9.3-12.8c.4-.6 0-1.4-.8-1.4h-5.2l2.3-8.4c.2-.8-.8-1.3-1.3-.6z" fill="#C12679" transform="translate(50 50) scale(1) translate(-50 -50)"></path></svg><span><span style="color: var(--p-ink)">Giga</span><span style="color: #C12679">Mail</span></span></span><p style="margin: 14px 0 0; line-height: 1.5">La casella che ha tutto. Anche il tuo agente AI.</p></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Prodotto</b><a href="./features-it.html">Funzioni</a><a href="./console-it.html">Console</a><a href="./#download">Download</a><a href="./security-it.html">Sicurezza</a><a href="./email-check.html">Email check</a><a href="./mail-city-it.html">Mail City</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Risorse</b><a href="./changelog-it.html">Novità</a><a href="./blog/">Blog</a><a href="./install-it.html">Installazione</a><a href="./#setup-mcp">Sviluppatori (MCP)</a><a href="./mcp-map-it.html">Mappa MCP</a><a href="https://github.com/adecubed/gigamail">GitHub</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Confronti</b><a href="./gigamail-vs-agentmail-it.html">vs AgentMail</a><a href="./gigamail-vs-composio-it.html">vs Composio</a><a href="./gigamail-vs-copilot-it.html">vs Copilot in Outlook</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Note legali</b><a href="./terms.html">Termini di servizio</a><a href="./privacy.html">Privacy</a><a href="https://github.com/adecubed/gigamail/blob/main/LICENSE">Licenza</a></div>
+      <div style="display: flex; flex-direction: column; gap: 10px"><b style="color: var(--p-ink)">Contatti</b><a href="mailto:founder@adecubed.com">founder@adecubed.com</a><a href="https://github.com/adecubed/gigamail/issues">Segnala un bug</a><a href="https://x.com/GigaMail_ai">X @GigaMail_ai</a></div>
+    </div>
+    <div style="max-width: 1100px; margin: 0 auto; padding: 20px 20px 110px; border-top: 1px solid var(--p-line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--p-muted)"><span>© 2026 GigaMail, Nerine Srl</span><span><a href="./" hreflang="en" lang="en">EN</a> · IT · <a href="./zh.html" hreflang="zh-Hans" lang="zh-Hans">中文</a></span></div>
+  </footer>
+  </div>
+</div>
+<script type="module">
+// Count how many people open the mail to ask for GigaMail with an agent.
+import {track} from './business/analytics.js';
+document.querySelectorAll('[data-agent-mail]').forEach((a) => a.addEventListener('click', () => track('agent_mail', {})));
+</script>
+</body>
+</html>
