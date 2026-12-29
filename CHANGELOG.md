@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-- **Fix: answering a mail within a few minutes brought a second alert for
-  it.** With the appointments on, your answer puts the conversation under
-  watch, and the mail you had just answered was then announced as the
-  client's reply. It is now recognised as the one you answered; what the
-  client writes next is still announced.
 - **The agent can save a mail's attachments into a folder of your PC.**
   Ask it, for example, "save the attachments of this mail in
   C:\Documents\Invoices": it prepares a request that shows the mail, each
@@ -25,6 +20,11 @@
   the sender, and that path did not carry the encryption: the answer to
   an OpenPGP mail was prepared in clear. It is now sent encrypted, or
   not at all, as a rule's reply is.
+- **Fix: answering a mail within a few minutes brought a second alert for
+  it.** With the appointments on, your answer puts the conversation under
+  watch, and the mail you had just answered was then announced as the
+  client's reply. It is now recognised as the one you answered; what the
+  client writes next is still announced.
 - **Fix: those replies put in copy people who had nothing to do with
   the mail.** They took the copies of every rule of the account, paused
   rules and rules on other folders included. Only the active rules the
