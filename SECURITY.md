@@ -580,10 +580,30 @@ What this does not cover, stated plainly:
 `save_attachments` writes the attachments of one mail into a folder of the
 PC. They are files someone else sent, so:
 
-- **Nothing is downloaded or written before the approval.** The first call
-  reads the mail's list of attachments and resolves the folder; the
-  approval shows the mail, its sender, each file with its size and the
-  folder, and says when the folder will be created.
+- **Nothing is written before the approval.** The first call lists the
+  mail's attachments and resolves the folder; the approval shows the mail,
+  its sender, each file with its size and the folder, and says when the
+  folder will be created. Listing does not mark the mail as read. On a
+  Microsoft account it downloads no content. On IMAP GigaMail does not
+  fetch single parts: the mail is read whole, in memory, as `read_message`
+  reads it, and nothing of it is kept.
+- **What is saved is what was approved.** Each attachment is fetched by
+  its own reference (Graph's attachment id; on IMAP its position in the
+  mail with the SHA-256 of its content), not by name. Two attachments
+  with the same name are two files. An attachment that changed or is gone
+  since the request is not saved and nothing takes its place: not an
+  inline image of the same name, not the same message id in another
+  folder, not the archive's copy. On IMAP only the folder named in the
+  request is read (the inbox when none is named).
+- **A saving that is not whole is a failure.** When some approved files
+  could not be saved, the request is recorded as failed, and the console,
+  the command line, the audit log and the agent's result name the files
+  that are missing and why; the ones that were saved stay where they are.
+- **Masking holds.** The approval names the mail by its subject. On an
+  account that masks what agents read, the copy of the preview the agent
+  gets carries the subject masked, as `read_message` gives it; the subject
+  and the sender are not kept in the request's arguments or in the audit
+  log.
 - **Approved only at the PC**, with a click in the console or
   `gigamail approvals approve`; Telegram refuses and says so, and the
   request cannot be edited or saved for later.

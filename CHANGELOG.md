@@ -5,8 +5,10 @@
 - **The agent can save a mail's attachments into a folder of your PC.**
   Ask it, for example, "save the attachments of this mail in
   C:\Documents\Invoices": it prepares a request that shows the mail, each
-  file with its size and the folder, and nothing is downloaded or written
-  until you approve it. The request is approved only at the PC, with a
+  file with its size and the folder, and nothing is saved until you
+  approve it. What is saved is exactly the files you saw: one that
+  changed in the meantime is not saved, and if some could not be saved
+  the request says which. The request is approved only at the PC, with a
   click in the console or from the command line, never from Telegram. A
   file that runs a program is never saved, a file that is already there
   is never overwritten (the new one gets a number), and system, program

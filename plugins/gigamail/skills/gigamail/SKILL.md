@@ -287,8 +287,13 @@ web page says so.
 - Without `filenames` every attachment is saved. Name only the documents
   when the user did not ask for the signature images too.
 - It is two-phase and approved only at the PC (the console or the CLI,
-  never Telegram, never you). The first call downloads and writes nothing:
-  the preview shows the mail, each file with its size and the folder.
+  never Telegram, never you). The first call writes nothing and does not
+  mark the mail as read: the preview shows the mail, each file with its
+  size and the folder. On IMAP pass the mail's `folder` when it is not in
+  the inbox.
+- What is saved is exactly each attachment the preview listed. When the
+  result says `status: partial`, some were not saved: tell the user which
+  (`failed`) and why.
 - You never get the bytes: the result lists the saved paths. A program is
   never saved, an existing file is never overwritten (the new one gets a
   number), and system, program, hidden and dot folders, `AppData` and

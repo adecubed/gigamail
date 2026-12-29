@@ -207,6 +207,50 @@ def send_message(to: str, subject: str, body: str,
         'error': None if ok else f'HTTP {res.status_code}: {res.text[:300]}',
         'provider_result': provider_result,
     }
+def attachment_listing(message_id: str) -> Dict:
+    """Subject, sender and the attachments of a mail ({id, name, size,
+    type}, inline images left out as in get_message), read without marking
+    the mail as read and without downloading any content."""
+    url = f'{GRAPH_URL}/me/messages/{message_id}'
+    res = requests.get(url, headers=_headers(), params={'$select': 'id,subject,from'})
+    if res.status_code == 404:
+        raise ValueError(f"Messaggio Graph non trovato (404): {message_id}")
+    res.raise_for_status()
+    msg = res.json()
+    att_res = requests.get(f'{url}/attachments', headers=_headers(),
+                           params={'$select': 'id,name,contentType,size,isInline'})
+    att_res.raise_for_status()
+    msg['attachments'] = [
+        {'id': a.get('id'), 'name': a.get('name'), 'size': a.get('size'),
+         'type': a.get('contentType')}
+        for a in att_res.json().get('value', [])
+        if not a.get('isInline', False)
+    ]
+    return msg
+
+
+def get_attachment_by_id(message_id: str, attachment_id: str) -> Dict:
+    """Exactly that attachment: {name, inline, data, type}. Nothing else
+    is returned in its place when it is not there any more."""
+    import base64
+    url = f'{GRAPH_URL}/me/messages/{message_id}/attachments/{attachment_id}'
+    res = requests.get(url, headers=_headers())
+    if res.status_code == 404:
+        raise ValueError('Allegato non trovato nel messaggio')
+    res.raise_for_status()
+    att = res.json()
+    content_b64 = att.get('contentBytes')
+    if content_b64:
+        data = base64.b64decode(content_b64)
+    else:
+        # itemAttachment / referenceAttachment
+        vr = requests.get(f'{url}/$value', headers=_headers())
+        vr.raise_for_status()
+        data = vr.content
+    return {'name': att.get('name') or '', 'inline': bool(att.get('isInline')),
+            'data': data, 'type': att.get('contentType') or 'application/octet-stream'}
+
+
 def get_attachment(message_id: str, filename: str = '') -> tuple:
     """
     Scarica un allegato via Graph. Ritorna (bytes, content_type) per coerenza

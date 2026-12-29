@@ -60,6 +60,9 @@
         ? String(rec.provider_result.error || '') : '',
       accepted: rec.provider_result && typeof rec.provider_result === 'object'
         ? rec.provider_result.accepted : undefined,
+      // files a save_attachments request did write, also when it failed
+      savedFiles: rec.provider_result && Array.isArray(rec.provider_result.saved)
+        ? rec.provider_result.saved.length : 0,
     };
   }
 
@@ -104,7 +107,12 @@
       if (s.outcome === 'ok' && s.tool === 'search_files') return { cls: 'ok', text: t('st_searched', 'ricerca eseguita') };
       // attachments saved to a folder of the PC are not sent either
       if (s.outcome === 'ok' && s.tool === 'save_attachments') return { cls: 'ok', text: t('st_saved', 'allegati salvati') };
-      if (s.outcome && s.outcome !== 'dryrun' && s.tool === 'save_attachments') return { cls: 'err', text: t('st_save_failed', 'salvataggio fallito') };
+      if (s.outcome && s.outcome !== 'dryrun' && s.tool === 'save_attachments') {
+        // some files saved and some not: neither a success nor nothing done
+        return s.savedFiles
+          ? { cls: 'err', text: t('st_save_partial', 'salvataggio parziale') }
+          : { cls: 'err', text: t('st_save_failed', 'salvataggio fallito') };
+      }
       if (s.outcome === 'ok') return { cls: 'ok', text: t('st_sent', 'inviata') };
       if (s.outcome === 'dryrun') return { cls: 'warn', text: t('st_dryrun', 'prova, non inviata') };
       if (s.outcome) return { cls: 'err', text: t('st_send_failed', 'invio fallito') };

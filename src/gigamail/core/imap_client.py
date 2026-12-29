@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import parsedate_to_datetime
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from .addresses import split_addresses
 from .html_text import html_to_text
@@ -1581,6 +1581,78 @@ def get_messages(
         finally:
             if conn_key and conn:
                 _release_connection(conn_key, conn, mark_bad=bad_conn)
+def attachment_parts(msg) -> List[Tuple[Any, str, bytes]]:
+    """(part, name, decoded content) of every attachment of a parsed mail,
+    in the order of the mail: the list get_message gives, and the one a
+    caller that must fetch exactly one of them walks again."""
+    out: List[Tuple[Any, str, bytes]] = []
+    if not msg.is_multipart():
+        return out
+    for part in msg.walk():
+        if part.is_multipart():
+            continue
+        cd = str(part.get("Content-Disposition", "")).lower()
+        ct = part.get_content_type()
+        fname = part.get_filename()
+        # Allegato se: Content-Disposition attachment, OPPURE ha un filename/name
+        # (molti client mettono solo il name nel Content-Type), OPPURE inline non-immagine-testo.
+        is_attachment = (
+            "attachment" in cd
+            or bool(fname)
+            or ("inline" in cd and not ct.startswith(("text/", "image/")))
+        )
+        # escludi le parti che sono il corpo testuale vero
+        if ct in ("text/plain", "text/html") and not fname and "attachment" not in cd:
+            is_attachment = False
+        if not is_attachment:
+            continue
+        filename = _attachment_name(fname or "allegato")
+        payload = part.get_payload(decode=True) or b""
+        # salta immagini inline minuscole (loghi/tracker < 3KB) senza nome
+        if not fname and ct.startswith("image/") and len(payload) < 3000:
+            continue
+        out.append((part, filename, payload))
+    return out
+
+
+def peek_raw(
+    imap_host: str,
+    imap_port: int,
+    email_addr: str,
+    password: str,
+    message_id: str,
+    folder: str = "INBOX",
+) -> bytes:
+    """The whole mail with that UID in exactly that folder, decrypted when
+    it is encrypted, read without marking it as read (the folder is opened
+    read-only and the fetch is BODY.PEEK[]). No other folder is tried: the
+    same UID in another folder is another mail."""
+    clean_id = "".join(c for c in str(message_id) if c.isdigit())
+    if not clean_id:
+        raise ValueError(f"message_id non valido per IMAP: '{message_id}'")
+    conn = _connect(imap_host, imap_port, email_addr, password)
+    try:
+        requested = (folder or "INBOX").strip()
+        if requested.upper() == "INBOX":
+            resolved = _resolve_folder(conn, requested)
+        else:
+            resolved = _resolve_folder_strict(conn, requested)
+        if not resolved:
+            raise ValueError(f"Cartella IMAP non trovata: '{folder}'")
+        select_status, _ = conn.select(f'"{resolved}"', readonly=True)
+        if select_status != "OK":
+            raise ValueError(f"Impossibile aprire la cartella IMAP: '{resolved}'")
+        _, msg_data = _uid_fetch(conn, clean_id, "(BODY.PEEK[])")
+        if not msg_data or msg_data[0] is None:
+            raise ValueError(f"Messaggio IMAP non trovato per id: '{message_id}'")
+        raw = msg_data[0][1]
+    finally:
+        _close_conn_safely(conn)
+    from . import pgp
+    raw, _info = pgp.open_raw(raw, email_addr)
+    return raw
+
+
 def get_message(
     imap_host: str,
     imap_port: int,
@@ -1654,37 +1726,9 @@ def get_message(
                 except Exception as e:
                     logging.getLogger(__name__).warning("decrypted mail not kept: %s", e)
             body, body_type = _get_body(msg)
-            attachments = []
-            if msg.is_multipart():
-                for part in msg.walk():
-                    if part.is_multipart():
-                        continue
-                    cd = str(part.get("Content-Disposition", "")).lower()
-                    ct = part.get_content_type()
-                    fname = part.get_filename()
-                    # Allegato se: Content-Disposition attachment, OPPURE ha un filename/name
-                    # (molti client mettono solo il name nel Content-Type), OPPURE inline non-immagine-testo.
-                    is_attachment = (
-                        "attachment" in cd
-                        or bool(fname)
-                        or ("inline" in cd and not ct.startswith(("text/", "image/")))
-                    )
-                    # escludi le parti che sono il corpo testuale vero
-                    if ct in ("text/plain", "text/html") and not fname and "attachment" not in cd:
-                        is_attachment = False
-                    if is_attachment:
-                        filename = _attachment_name(fname or "allegato")
-                        payload = part.get_payload(decode=True) or b""
-                        # salta immagini inline minuscole (loghi/tracker < 3KB) senza nome
-                        if not fname and ct.startswith("image/") and len(payload) < 3000:
-                            continue
-                        attachments.append(
-                            {
-                                "name": filename,
-                                "size": len(payload),
-                                "type": ct,
-                            }
-                        )
+            attachments = [{"name": filename, "size": len(payload),
+                            "type": part.get_content_type()}
+                           for part, filename, payload in attachment_parts(msg)]
             from_raw = _hdr_str(msg.get("From", ""))
             name = _decode_header(from_raw.split("<")[0].strip())
             addr = from_raw.split("<")[-1].strip(">") if "<" in from_raw else from_raw.strip()

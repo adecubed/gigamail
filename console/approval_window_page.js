@@ -85,7 +85,12 @@ function stateOf(rec) {
   if (rec.status === 'executed') {
     // attachments saved to a folder of the PC are not sent
     if (rec.execution_outcome === 'ok' && rec.tool === 'save_attachments') return { cls: 'ok', text: T('st_saved', 'allegati salvati') };
-    if (rec.execution_outcome && rec.execution_outcome !== 'dryrun' && rec.tool === 'save_attachments') return { cls: 'err', text: T('st_save_failed', 'salvataggio fallito') };
+    if (rec.execution_outcome && rec.execution_outcome !== 'dryrun' && rec.tool === 'save_attachments') {
+      const some = rec.provider_result && Array.isArray(rec.provider_result.saved) && rec.provider_result.saved.length;
+      return some
+        ? { cls: 'err', text: T('st_save_partial', 'salvataggio parziale') }
+        : { cls: 'err', text: T('st_save_failed', 'salvataggio fallito') };
+    }
     if (rec.execution_outcome === 'ok') return { cls: 'ok', text: T('st_sent', 'inviata') };
     if (rec.execution_outcome === 'dryrun') return { cls: 'warn', text: T('st_dryrun', 'prova, non inviata') };
     if (rec.execution_outcome) return { cls: 'err', text: T('st_send_failed', 'invio fallito') };
