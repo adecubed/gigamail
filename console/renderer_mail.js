@@ -268,10 +268,11 @@ async function renderLocalDrafts() {
   const list = byId('mailList');
   if (!list) return;
   let drafts = [];
+  const view = mailListView();
   try { drafts = await api.getLocalDrafts(activeAccountId); }
   catch (e) { console.error('getLocalDrafts:', e); return; }
-  // La cartella puo' essere cambiata mentre aspettavamo.
-  if (currentFolder !== 'drafts') return;
+  // The folder or the account may have changed while we waited.
+  if (currentFolder !== 'drafts' || view !== mailListView()) return;
   list.querySelectorAll('.local-draft').forEach(el => el.remove());
   if (!Array.isArray(drafts) || !drafts.length) return;
   // La copia nella casella di una bozza che c'e' gia' qui non va mostrata

@@ -98,3 +98,20 @@ test('a sign-in not completed yet leaves the view as it is', async () => {
   assert.equal(run('currentFolder'), 'sent');
   dom.window.close();
 });
+
+test('a mail opened elsewhere while the sign-in still loads stays open', async () => {
+  const { dom, run } = load({ success: true });
+  await run('checkAuth()');
+  run(`refreshCurrentFolder = async () => {
+         byId('mailDetail').textContent = 'a mail opened meanwhile'; return null; }`);
+  await pressEntered(run);
+  assert.equal(run(`byId('mailDetail').textContent`), 'a mail opened meanwhile');
+  dom.window.close();
+});
+
+test('a search still out is dropped with the account it was made on', async () => {
+  const { dom, run } = load({ success: true });
+  run(`var dropped = 0, dropPendingSearch = () => { dropped += 1; }; forgetShownMail()`);
+  assert.equal(run('dropped'), 1);
+  dom.window.close();
+});

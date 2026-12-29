@@ -460,10 +460,12 @@ function renderFolderOptions(folders) {
 }
 
 async function loadMailFolders(selectFirst = false) {
+  const accountId = activeAccountId;
   const status = byId('moveMailStatus');
   if (status) status.textContent = T('loading','Caricamento…');
   try {
-    const folders = await api.getMailFolders(activeAccountId);
+    const folders = await api.getMailFolders(accountId);
+    if (accountId !== activeAccountId) return folders;   // the folders of an account left meanwhile
     renderFolderOptions(folders);
     refreshCustomFolderNewCounts({ fresh: true }).catch(e => console.error('refreshCustomFolderNewCounts:', e));
     if (selectFirst && byId('moveFolderSelect') && byId('moveFolderSelect').options.length) {
@@ -1015,10 +1017,36 @@ function getCurrentFolderRequestValue() {
   return currentFolder || 'inbox';
 }
 
+// What the mail list is about: a list asked for one view is never drawn in
+// another. A merged view mixes its accounts, so opening a mail of one of
+// them does not change it; a personal folder belongs to one account.
+function mailListView() {
+  const merged = activeGroup && !currentFolder.startsWith('custom:');
+  return JSON.stringify([merged ? activeGroup.account_ids : activeAccountId,
+    currentFolder, unreadOnly, priorityMode]);
+}
+
+let mailListAsked = 0;   // the last list asked for
+let mailListDrawn = 0;   // the newest one that reached the screen
+
+/** Loads the list on screen. Null when the answer came too late to be drawn:
+ *  a slow mailbox answering after the user went to another account put its
+ *  mail there, under that account's id. */
 async function refreshCurrentFolder() {
   const started = performance.now();
+  const request = ++mailListAsked;
+  const view = mailListView();
+  const outdated = () => view !== mailListView() || request < mailListDrawn;
+  // An account can change with no new list asked for (a mail opened from a
+  // notice): then the list of the account now active is asked for here.
+  const leaveIt = async () => {
+    if (request === mailListAsked) await refreshCurrentFolder();
+    return null;
+  };
   try {
     const mails = await getCurrentMailFetcher()();
+    if (outdated()) return await leaveIt();
+    mailListDrawn = request;
     renderMailList(mails);
     if (currentFolder === 'drafts') await renderLocalDrafts();
     refreshCustomFolderNewCounts().catch(e => console.error('refreshCustomFolderNewCounts:', e));
@@ -1032,9 +1060,10 @@ async function refreshCurrentFolder() {
       `folder=${currentFolderLabel || currentFolder} count=${Array.isArray(mails) ? mails.length : 0} ` +
       `accountId=${activeAccountId ?? 'none'} sampleIds=${sampleIds || '-'} sampleFolders=${sampleFolders || '-'}`
     );
-    return mails;
+    return mails ?? [];
   } catch (e) {
     console.error('refreshCurrentFolder:', e);
+    if (outdated()) return await leaveIt();
     renderMailListStatus(`${T('app_folder_open_error', 'Errore apertura cartella')} ${currentFolder}: ${String(e)}`);
     setText('statMail', '!');
     throw e;

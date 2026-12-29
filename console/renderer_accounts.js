@@ -206,6 +206,7 @@ async function deleteCurrentAccount(accountId) {
 /** Another account is about to be shown: back to its inbox, and nothing
  *  kept of the mail and the folders of the one on screen. */
 function forgetShownMail() {
+  if (typeof dropPendingSearch === 'function') dropPendingSearch();   // its results are of that account
   customFolderCountsRequestId += 1;
   customFolderNewCounts = new Map();
   mailFolderCache = [];
