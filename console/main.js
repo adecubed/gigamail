@@ -19,6 +19,7 @@ const backendWait = require('./backend_wait');
 const loginStart = require('./login_start');
 const watcherLock = require('./watcher_lock');
 const newMailCover = require('./new_mail_cover');
+const startNotes = require('./start_notes');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -793,8 +794,16 @@ const mainAlive = () => !!mainWindow && !mainWindow.isDestroyed();
 // after an install), and in the meantime there was nothing on screen: no
 // window, not even a taskbar button. It comes after a short delay, so a
 // backend already running opens the console with no flash of it.
+//
+// The first start after an install or an update shows it at once, larger,
+// with what is new or what GigaMail does (start_notes.js). It then stays
+// until its button is pressed.
 let splashWindow = null;
+let splashNotes = '';   // 'update', 'welcome' or '' (the plain one)
 const SPLASH_DELAY_MS = 400;
+const splashAlive = () => !!splashWindow && !splashWindow.isDestroyed();
+let tellNotesReady;
+const notesReady = new Promise((resolve) => { tellNotesReady = resolve; });
 
 function splashLang() {
   const l = String(app.getLocale() || '').slice(0, 2).toLowerCase();
@@ -804,17 +813,43 @@ function splashLang() {
 function showSplash() {
   if (consoleReady || (splashWindow && !splashWindow.isDestroyed())) return;
   splashWindow = new BrowserWindow({
-    width: 360, height: 220, center: true, frame: false, resizable: false,
+    ...({ update: { width: 560, height: 500 }, welcome: { width: 560, height: 400 } }[splashNotes] || { width: 360, height: 220 }), center: true, frame: false, resizable: false,
     maximizable: false, fullscreenable: false, backgroundColor: '#EBF2FA',
     title: 'GigaMail', show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      ...(splashNotes ? { preload: path.join(__dirname, 'preload_splash.js') } : {}),
+    },
   });
   hardenWindow(splashWindow);
-  splashWindow.once('ready-to-show', () => {
-    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.show();
+  // once its script has written the texts, not at the first paint
+  splashWindow.webContents.once('did-finish-load', () => {
+    if (!splashAlive()) return;
+    splashWindow.show();
+    if (splashNotes) startNotes.markSeen(appPaths.dataRoot(), app.getVersion());
   });
-  splashWindow.loadFile(path.join(__dirname, 'splash.html'), { query: { lang: splashLang() } });
+  const query = { lang: splashLang() };
+  if (splashNotes) {
+    Object.assign(query, { notes: splashNotes, v: app.getVersion(), os: process.platform });
+    // Notes that cannot be drawn never keep the console closed.
+    const giveUp = () => { splashNotes = ''; if (consoleReady) openFromNotes(); };
+    splashWindow.webContents.once('did-fail-load', giveUp);
+    splashWindow.webContents.once('render-process-gone', giveUp);
+  }
+  splashWindow.loadFile(path.join(__dirname, 'splash.html'), { query });
 }
+
+// The time spent reading is in startup.log as its own mark, so it is not
+// taken for a slow start.
+function openFromNotes() {
+  if (mainAlive()) return;
+  startTimer.mark('notes_closed');
+  ensureMainWindow();
+  timeFirstMainWindow();
+}
+const fromSplash = (event) => splashAlive() && event.sender === splashWindow.webContents;
+ipcMain.handle('start-notes-ready', (event) => (fromSplash(event) ? notesReady : false));
+ipcMain.on('start-notes-open', (event) => { if (fromSplash(event) && consoleReady) openFromNotes(); });
 
 function closeSplash() {
   const w = splashWindow;
@@ -1008,7 +1043,10 @@ app.whenReady().then(async () => {
   // Started by a notification's Approve/Read/Edit/Reply, the request's own
   // window says that GigaMail is starting: no splash there.
   const opensOnlyARequest = !!pendingUrl && !OpenUrl.needsMainWindow(OpenUrl.parse(pendingUrl));
-  if (!opensOnlyARequest) setTimeout(showSplash, SPLASH_DELAY_MS);
+  // Opened to see a mail or a request, the notes wait for the next start.
+  if (!pendingUrl) splashNotes = startNotes.forThisStart({ dataRoot: appPaths.dataRoot(), version: app.getVersion(), Database });
+  if (splashNotes) showSplash();
+  else if (!opensOnlyARequest) setTimeout(showSplash, SPLASH_DELAY_MS);
 
   // Whitelist esplicita: solo il microfono serve alle pagine (dettatura in
   // voice_mail.js). Le notifiche desktop partono dal main process e non
@@ -1060,8 +1098,10 @@ app.whenReady().then(async () => {
   if (!backendReady) console.error('[GIGAMAIL] Backend non raggiungibile entro 20s — apro comunque la finestra');
   startBridge();
   consoleReady = true;
+  tellNotesReady(true);
   const url = pendingUrl; pendingUrl = '';
   if (url && !OpenUrl.needsMainWindow(OpenUrl.parse(url))) { handleOpenUrl(url); closeSplash(); }
+  else if (!url && splashNotes && splashAlive()) { /* its button opens the console */ }
   else ensureMainWindow(url ? () => handleOpenUrl(url) : undefined);
   timeFirstMainWindow();   // no main window (a request's window only): nothing to time
 
@@ -1362,7 +1402,6 @@ ipcMain.on('open-reply-window', (event, data) => {
 });
 ipcMain.handle('mail-window-open-external', (_event, url) => openExternalSafe(url));
 ipcMain.handle('open-external', (_event, url) => openExternalSafe(url));
-ipcMain.handle('app-version', () => app.getVersion());
 
 // ── Allegati mail: apri / salva con nome ──
 const os = require('os');

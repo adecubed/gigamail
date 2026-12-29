@@ -20,6 +20,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import WebSocket from 'ws';
+import { pressOpen } from './welcome_window.mjs';
 
 const APPIMAGE = path.resolve(process.env.GIGAMAIL_APPIMAGE || '');
 const DEBUG_PORT = 9566;
@@ -82,8 +83,11 @@ async function startApp(n) {
   const log = fs.openSync(path.join(HOME, `app-${n}.log`), 'w');
   const debugArg = '--remote-debugging-port=' + DEBUG_PORT;
   const child = spawn(APPIMAGE, [debugArg], { env, stdio: ['ignore', log, log], detached: true });
-  const page = await waitUntil(async () => (await getJson(`http://127.0.0.1:${DEBUG_PORT}/json`)).body
-    .find((x) => x.type === 'page' && x.url.includes('index_v2')), 90000);
+  const page = await waitUntil(async () => {
+    const targets = (await getJson(`http://127.0.0.1:${DEBUG_PORT}/json`)).body;
+    await pressOpen(targets);   // the first start waits on its welcome
+    return targets.find((x) => x.type === 'page' && x.url.includes('index_v2'));
+  }, 90000);
   const h = await waitUntil(health, 90000);
   return { child, page, h };
 }

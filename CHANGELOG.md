@@ -230,11 +230,14 @@
   button that did nothing. The question now goes to the agent at once
   and the answer shows under the board. Nothing is sent by itself: a
   mail the agent prepares still waits for your approval.
-- **After an update, GigaMail tells you what is new.** The first start
-  on a new version shows a short list of what changed, with a link to
-  the full list, where to write when something is wrong and where to
-  leave a star. Once per version, never on a first install, and nothing
-  is sent anywhere: the links open only when you click them.
+- **The first start tells you what is new, while GigaMail gets ready.**
+  The first start after an update is the slow one: the startup window now
+  uses that time for a short list of what changed, with a link to the
+  full list, where to write when something is wrong and where to leave a
+  star. On a first install it says what GigaMail does instead. It stays
+  until you press "Open GigaMail", so there is time to read. Once per
+  version, and nothing is sent anywhere: the links open only when you
+  click them.
 - **GigaMail can be started from OpenBot.** In the settings, under
   OpenBot, Connect writes `~/.gigamail/bin/gigamail-server`
   (`gigamail-server.exe` on Windows): one command, the same for every

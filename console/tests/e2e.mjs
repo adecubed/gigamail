@@ -17,6 +17,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
+import { pressOpen } from './welcome_window.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONSOLE_DIR = path.join(__dirname, '..');
@@ -45,6 +46,7 @@ async function waitForTarget(timeoutMs) {
   while (Date.now() < end) {
     try {
       const targets = await getJson(`http://127.0.0.1:${PORT}/json`);
+      await pressOpen(targets);   // a first start waits on its welcome
       const page = targets.find((t) => t.type === 'page' && t.url.includes('index_v2'));
       if (page) return page;
     } catch (_) { /* non ancora su */ }

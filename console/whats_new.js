@@ -1,18 +1,16 @@
-// whats_new.js — what changed, shown once at the first start after an update.
+// whats_new.js — what the startup window says while GigaMail gets ready.
 //
-// An update installed itself and the console came back looking the same:
-// nobody knew what was new unless they went to read the CHANGELOG. Now the
-// first start on a new version shows a few lines, the ones that matter to
-// someone using GigaMail, with a link to the whole list, where to write
-// when something is wrong and where to leave a star.
+// The first start after an install or an update is the slow one: the window
+// that waits for the backend (splash.html) uses that time to say what is
+// new, or, on a first install, what GigaMail does. Shown once: start_notes.js
+// decides when, in the main process. This file has the texts and is loaded by
+// both, so it needs neither Node nor a page.
 //
-// - Once per version: the version seen is kept in this console's storage.
-// - Never on a first install: there the welcome steps do the talking.
 // - A version with no notes here shows nothing: write NOTES at each release
 //   (at most MAX_LINES lines, one sentence each, in the three languages).
+// - A line can depend on the system: { windows: '...', other: '...' }.
 // - Nothing is sent anywhere: the links open only on a click.
 const GMWhatsNew = (() => {
-  const SEEN_KEY = 'gm-whats-new-seen';
   const MAX_LINES = 5;
   const CHANGELOG_URL = 'https://github.com/adecubed/gigamail/blob/main/CHANGELOG.md';
   const STAR_URL = 'https://github.com/adecubed/gigamail';
@@ -21,162 +19,74 @@ const GMWhatsNew = (() => {
   const NOTES = {
     '0.6.11': {
       it: [
-        'Il watcher parte con il computer e segue posta e automazioni; se non ti serve lo spegni in Automazioni.',
-        'Il pulsante "Da leggere", accanto alle cartelle, mostra solo le mail non lette.',
-        'Negli account Microsoft ci sono anche le sottocartelle, a ogni livello.',
-        'Con l\'app chiusa lavora solo il watcher, che usa molta meno memoria di tutto GigaMail aperto.',
-        'L\'agente nella console scrive con la tua identità e le tue regole, e regge le richieste lunghe.',
+        'GigaMail ti avvisa delle nuove mail anche da chiuso: scegli per quali account in Automazioni.',
+        {
+          windows: 'Dalla notifica premi Rispondi: scrivi due parole o fai preparare la bozza. Parte solo se la approvi.',
+          other: 'Il pulsante "Da leggere", accanto alle cartelle, mostra solo le mail non lette.',
+        },
+        'Il watcher si avvia con il computer; se non ti serve, lo spegni in Automazioni.',
+        'Quando chiudi la finestra GigaMail libera molta memoria: resta acceso solo il watcher.',
+        'L\'agente può salvare gli allegati di una mail in una cartella del PC, dopo il tuo ok.',
       ],
       en: [
-        'The watcher starts with the computer and follows mail and automations; you can turn it off in Automations.',
-        'The "To read" button, next to the folders, shows only unread mail.',
-        'Microsoft accounts now list their subfolders, at every level.',
-        'With the app closed only the watcher runs, and it uses far less memory than the whole of GigaMail open.',
-        'The agent in the console writes with your identity and your rules, and copes with long requests.',
+        'GigaMail tells you about new mail even when it is closed: choose the accounts in Automations.',
+        {
+          windows: 'Press Reply on the notification: write a few words or ask for a draft. It goes only if you approve it.',
+          other: 'The "To read" button, next to the folders, shows only unread mail.',
+        },
+        'The watcher starts with the computer; if you do not need it, turn it off in Automations.',
+        'Closing the window frees a lot of memory: only the watcher keeps running.',
+        'The agent can save a mail\'s attachments into a folder of your PC, after your OK.',
       ],
       zh: [
-        '监视程序随电脑启动，处理邮件和自动化；不需要时可以在“自动化”中关闭。',
-        '文件夹旁边的“待读”按钮只显示未读邮件。',
-        'Microsoft 账户现在会列出各级子文件夹。',
-        '应用关闭时只有监视程序在运行，占用的内存远少于打开整个 GigaMail。',
-        '控制台里的智能体会按照你的身份和规则写邮件，处理较长请求的时间也更充裕。',
+        '即使 GigaMail 已关闭，也会通知你有新邮件：在“自动化”中选择账户。',
+        {
+          windows: '在通知上点“回复”：写几个字，或让智能体起草。只有你批准后才会发送。',
+          other: '文件夹旁边的“待读”按钮只显示未读邮件。',
+        },
+        '监视程序随电脑启动；不需要时可以在“自动化”中关闭。',
+        '关闭窗口会释放大量内存：只有监视程序继续运行。',
+        '经你同意后，智能体可以把邮件附件保存到电脑的文件夹中。',
       ],
     },
   };
 
-  function T(key, fallback) {
-    const t = (typeof window !== 'undefined' && window.i18n && window.i18n.t) ? window.i18n.t(key) : '';
-    return (t && t !== key) ? t : fallback;
-  }
-  function language() {
-    let l = 'it';
-    try { l = window.localStorage.getItem('ade_lang') || 'it'; } catch (_) { /* default */ }
-    return ['it', 'en', 'zh'].includes(l) ? l : 'en';
-  }
-  function seen() {
-    try { return window.localStorage.getItem(SEEN_KEY) || ''; } catch (_) { return ''; }
-  }
-  function markSeen(version) {
-    try { window.localStorage.setItem(SEEN_KEY, String(version)); } catch (_) { /* shown again next time */ }
-  }
+  // A first install: "what is new" would mean nothing to someone who has
+  // never seen GigaMail. The steps that connect a mailbox come after it.
+  const WELCOME = {
+    it: [
+      'Tutte le tue caselle in un posto solo: Microsoft, Gmail e le altre.',
+      'L\'agente legge, cerca e prepara le risposte.',
+      'L\'agente non invia niente da solo: approvi tu ogni richiesta, o le regole automatiche che crei.',
+      'Le tue mail non passano da server nostri: l\'archivio è sul tuo computer.',
+    ],
+    en: [
+      'All your mailboxes in one place: Microsoft, Gmail and the others.',
+      'The agent reads, searches and prepares the replies.',
+      'The agent sends nothing by itself: you approve each request, or the automatic rules you create.',
+      'Your mail does not go through servers of ours: the archive is on your computer.',
+    ],
+    zh: [
+      '所有邮箱集中在一处：Microsoft、Gmail 及其他。',
+      '智能体帮你阅读、搜索并准备回复。',
+      '智能体不会自行发送：每个请求由你批准，或由你创建的自动规则处理。',
+      '你的邮件不经过我们的服务器：存档保存在你的电脑上。',
+    ],
+  };
 
-  /** The lines for a version, in a language (English when it has none). */
-  function notesFor(version, lang) {
-    const byLang = NOTES[String(version || '')];
+  const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+  function pick(byLang, lang, windows) {
     if (!byLang) return [];
-    const lines = byLang[lang] || byLang.en || [];
-    return lines.filter((l) => typeof l === 'string' && l.trim()).slice(0, MAX_LINES);
+    return (own(byLang, lang) || byLang.en || [])
+      .map((l) => (l && typeof l === 'object' ? (windows ? l.windows : l.other) : l))
+      .filter((l) => typeof l === 'string' && l.trim())
+      .slice(0, MAX_LINES);
   }
+  /** The lines for a version, in a language (English when it has none). */
+  const notesFor = (version, lang, windows) => pick(own(NOTES, String(version || '')), lang, windows);
+  const welcomeFor = (lang) => pick(WELCOME, lang, false);
 
-  /**
-   * What to do at this start: 'show' the notes, only 'mark' the version as
-   * seen, or 'none'. `seenVersion` is the last version this console showed
-   * or marked; `hasAccounts` tells a first install (the welcome steps are
-   * on screen) from someone who updated from a version older than this
-   * window, who has never been marked and should see it.
-   */
-  function decide({ version, seenVersion, hasAccounts, lang }) {
-    if (!version || seenVersion === version) return 'none';
-    if (!seenVersion && !hasAccounts) return 'mark';
-    return notesFor(version, lang).length ? 'show' : 'mark';
-  }
-
-  function open(url) {
-    try { window.electronAPI.openExternal(url); } catch (_) { /* no bridge: nothing opens */ }
-  }
-  function node(tag, cls, text) {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = String(text);
-    return n;
-  }
-  function link(text, url) {
-    const a = node('a', 'wn-link', text);
-    a.href = '#';
-    a.addEventListener('click', (e) => { e.preventDefault(); open(url); });
-    return a;
-  }
-  // "before {x} after" with a link in place of {x}; all of it as text
-  function sentence(template, linkNode) {
-    const p = node('div', 'wn-line');
-    const [before, after] = String(template).split('{x}');
-    p.append(before || '', linkNode, after || '');
-    return p;
-  }
-
-  function close() {
-    const overlay = document.getElementById('whatsNewOverlay');
-    if (overlay) overlay.remove();
-  }
-
-  /** Draws the window over the console. Returns false with nothing to say. */
-  function show(version, lang) {
-    const lines = notesFor(version, lang || language());
-    if (!lines.length || document.getElementById('whatsNewOverlay')) return false;
-    const overlay = node('div', 'overlay');
-    overlay.id = 'whatsNewOverlay';
-    const modal = node('div', 'modal');
-    modal.style.maxWidth = '480px';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-labelledby', 'whatsNewTitle');
-
-    const head = node('div', 'modal-hdr');
-    const title = node('span', 'modal-title', T('wn_title', 'Novità in GigaMail {v}').replace('{v}', version));
-    title.id = 'whatsNewTitle';
-    const x = node('button', 'icon-btn', '×');
-    x.type = 'button';
-    x.title = T('close', 'Chiudi');
-    x.addEventListener('click', close);
-    head.append(title, x);
-
-    const body = node('div', 'modal-body');
-    const list = node('ul', 'wn-list');
-    lines.forEach((l) => list.append(node('li', '', l)));
-    body.append(list);
-    body.append(sentence(T('wn_more', 'Ci sono altre modifiche: {x}.'),
-      link(T('wn_more_link', 'guardale tutte qui'), CHANGELOG_URL)));
-    body.append(sentence(T('wn_contact', 'Qualcosa non ti convince? Scrivici a {x}.'),
-      link(CONTACT, `mailto:${CONTACT}?subject=${encodeURIComponent('GigaMail ' + version)}`)));
-    body.append(sentence(T('wn_star', 'Ti piace GigaMail? {x}.'),
-      link(T('wn_star_link', 'Metti una stella su GitHub'), STAR_URL)));
-
-    const foot = node('div', 'modal-ftr');
-    const spacer = node('span', 'ob-spacer');
-    const ok = node('button', 'compose-btn ob-cta-inline', T('wn_ok', 'Ho capito'));
-    ok.type = 'button';
-    ok.addEventListener('click', close);
-    foot.append(spacer, ok);
-
-    modal.append(head, body, foot);
-    overlay.append(modal);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    document.body.append(overlay);
-    ok.focus();
-    return true;
-  }
-
-  /**
-   * The check at the start of the console. Marks the version before
-   * drawing: a window that could not be drawn is not tried at every start.
-   */
-  async function start({ getVersion, getAccounts }) {
-    let version = '';
-    try { version = String((await getVersion()) || ''); } catch (_) { return 'none'; }
-    const seenVersion = seen();
-    if (!version || seenVersion === version) return 'none';
-    let hasAccounts = false;
-    try {
-      const accounts = await getAccounts();
-      hasAccounts = Array.isArray(accounts) && accounts.length > 0;
-    } catch (_) { return 'none'; }   // backend not ready: asked again at the next start
-    const lang = language();
-    const what = decide({ version, seenVersion, hasAccounts, lang });
-    if (what !== 'none') markSeen(version);
-    if (what === 'show') show(version, lang);
-    return what;
-  }
-
-  return { NOTES, MAX_LINES, SEEN_KEY, CHANGELOG_URL, STAR_URL, CONTACT, notesFor, decide, show, close, start };
+  return { NOTES, WELCOME, MAX_LINES, CHANGELOG_URL, STAR_URL, CONTACT, notesFor, welcomeFor };
 })();
 if (typeof window !== 'undefined') window.GMWhatsNew = GMWhatsNew;
 if (typeof module !== 'undefined' && module.exports) module.exports = GMWhatsNew;
