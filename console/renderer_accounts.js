@@ -227,6 +227,7 @@ function forgetShownMail() {
 async function showSignedInAccount() {
   leaveGroup();
   forgetShownMail();
+  resetMailDetail();   // now, not once the mail has loaded: it may not load
   setFolderActive('btnShowInbox');
   setFolderTitle(currentFolder, currentFolderLabel);
   bootstrappedMail = false;

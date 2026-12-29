@@ -17,7 +17,7 @@ function load(answer) {
   const dom = new JSDOM(`<!DOCTYPE html><body>
     <select id="accountSelect"></select>
     <div id="loginOverlay"></div><div id="loginStep1"></div><div id="loginStep2"></div>
-    <button id="btnCompleteLogin"></button></body>`,
+    <button id="btnCompleteLogin"></button><div id="mailDetail"></div></body>`,
   { runScripts: 'outside-only', url: 'http://localhost/' });
   const ctx = dom.getInternalVMContext();
   ctx.answer = answer;
@@ -42,7 +42,7 @@ function load(answer) {
     var loadMailFolders = async () => {};
     var refreshCurrentFolder = async () => { calls.push('mail ' + activeAccountId + ' ' + currentFolder); };
     var loadEvents = async () => { calls.push('events'); };
-    var resetMailDetail = () => {};
+    var resetMailDetail = () => { byId('mailDetail').textContent = ''; };
     console.log = () => {};
   `, ctx);
   for (const f of ['ms_login_view.js', 'accounts_view.js', 'renderer.js', 'renderer_accounts.js']) {
@@ -76,9 +76,12 @@ test('a completed sign-in loads the mail and the calendar of that account', asyn
 test('mail that does not load right after the sign-in is asked for again', async () => {
   const { dom, run } = load({ success: true });
   await run('checkAuth()');
-  run(`var works = refreshCurrentFolder; console.error = () => {};
+  run(`byId('mailDetail').textContent = 'a mail of the other account';
+       var works = refreshCurrentFolder; console.error = () => {};
        refreshCurrentFolder = async () => { throw new Error('no answer'); }`);
   await pressEntered(run);
+  // Nothing loaded, and the other account's mail is not left open either.
+  assert.equal(run(`byId('mailDetail').textContent`), '');
   run(`refreshCurrentFolder = works; calls.length = 0`);
   await run('checkAuth()');   // the check every 30 seconds
   assert.equal(run('calls.join()'), 'mail 3 inbox,events');
