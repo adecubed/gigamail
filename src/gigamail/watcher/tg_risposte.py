@@ -274,6 +274,14 @@ def _cc(account_id: int, folder: Optional[str] = None,
     return seen
 
 
+def _log_not_drafted(ctx: Dict[str, Any], reason: str) -> None:
+    """Why a reply was not drafted, in watch.log too: the user is told with
+    a notification, and once that is gone nothing else says it. Never the
+    text of the mail."""
+    _log(f"reply not drafted for {ctx['message_id']} (account {ctx['account_id']}): "
+         f"{' '.join(reason.split())[:300]}", True)
+
+
 def rispondi(w, tg, chiave: str, istruzione: str,
              previous_body: Optional[str] = None,
              feedback: Optional[str] = None,
@@ -299,6 +307,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
         _log(f"telegram, mail non riletta ({ctx['message_id']}): {e}", True)
         messaggio = {}
     if not messaggio:
+        _log_not_drafted(ctx, "mail not found")
         _say(tg, "La mail non si trova piu' nella posta in arrivo: rispondi dal PC.",
              "The mail is no longer in the inbox: reply from the PC.")
         return None
@@ -311,6 +320,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
     other = reply_guard.existing_reply(ctx["message_id"], account_id=aid, folder=in_folder)
     if other and other["state"] == reply_guard.PENDING:
         rid = other["request_id"]
+        _log_not_drafted(ctx, f"a reply is already waiting for approval ({rid})")
         _say(tg, "Una risposta a questa mail e' gia' in attesa di approvazione "
                  f"({rid}): approvala o modificala, invece di prepararne "
                  "un'altra.",
@@ -328,6 +338,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
         corpo = drafting.draft_reply(regola, aid, messaggio, feedback=feedback,
                                      previous_body=previous_body)
     except drafting.MailConOrdini as e:
+        _log_not_drafted(ctx, ", ".join(e.reasons))
         if e.reasons == ["mask_failed"]:
             _say(tg, "⚠️ Questa casella maschera i dati personali per l'agente e "
                      "la mascheratura non e' riuscita: nessuna bozza, rispondi tu.",
@@ -340,6 +351,7 @@ def rispondi(w, tg, chiave: str, istruzione: str,
              "from the PC to be safe.")
         return None
     except agent_bridge.AgentUnavailable as e:
+        _log_not_drafted(ctx, str(e))
         _say(tg, f"⚠️ Non riesco a scrivere la bozza: {str(e)[:200]}",
              f"⚠️ I can't write the draft: {str(e)[:200]}")
         return None

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fix: the audit log kept a full copy of every attachment you sent
+  from the console.** The file was written whole into
+  `agent_audit.jsonl`: megabytes for each send, and a copy of the
+  document left on disk. The log now has the name, the type and the
+  size. What older versions already wrote there is not removed.
+- **When a reply asked from a notification cannot be drafted, the
+  watcher's log says why.** The reason (the agent has to sign in again,
+  the mail is gone, ...) was only in a notification. It is now in
+  `watch.log` too.
 - **Fix: a reply asked from an alert could answer an encrypted mail in
   clear.** A reply you ask for from the "client replied" alert, from
   Telegram or from the new-mail notification is sent as a new mail to

@@ -146,7 +146,29 @@ _AUDIT_LEFT_OUT = ("body", "reply_style", "expected")
 _AUDIT_TEXTS_OF = {"update_identity": ("who_am_i", "what_i_do", "tone", "key_info")}
 
 
+# The content of a file, as base64: what the console sends as an attachment
+# and what Graph is given. The log says how big the file was, never what is
+# in it.
+_AUDIT_FILE_CONTENT = ("data_b64", "contentBytes")
+
+
+def _without_file_content(value: Any) -> Any:
+    """A copy of `value` with each file's content replaced by its size."""
+    if isinstance(value, (list, tuple)):
+        return [_without_file_content(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    out = {k: _without_file_content(v) for k, v in value.items()
+           if k not in _AUDIT_FILE_CONTENT}
+    for key in _AUDIT_FILE_CONTENT:
+        if key in value:
+            text = value[key] if isinstance(value[key], str) else ""
+            out["size"] = len(text) * 3 // 4 - text[-2:].count("=")
+    return out
+
+
 def _audit_args(tool: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    args = _without_file_content(args)
     texts = _AUDIT_TEXTS_OF.get(tool, ())
     out = {k: v for k, v in args.items() if k not in _AUDIT_LEFT_OUT and k not in texts}
     if texts and "changes" in out:
