@@ -76,12 +76,14 @@ EXECUTED = "executed"
 # (those of automatic rules too), so a request to create or change a rule,
 # or to change the identity, is approved only by a human verified at the PC
 # (Windows Hello / Touch ID), whatever the channel; deleting a rule, a
-# search of the PC's files (which lets the agent read what it finds) and an
-# internet search (whose question leaves the PC) are a click at the PC,
-# never Telegram.
+# search of the PC's files (which lets the agent read what it finds), an
+# internet search (whose question leaves the PC) and saving a mail's
+# attachments into a folder of the PC (files someone else sent, written to
+# the user's disk) are a click at the PC, never Telegram.
 VERIFIED_TOOLS = frozenset({"create_rule", "update_rule", "resume_rule", "renew_rule",
                             "update_identity"})
-PC_ONLY_TOOLS = VERIFIED_TOOLS | {"delete_rule", "search_files", "web_search"}
+PC_ONLY_TOOLS = VERIFIED_TOOLS | {"delete_rule", "search_files", "web_search",
+                                  "save_attachments"}
 # Such a request cannot be edited or saved for later: reject it and ask again.
 FIXED_TOOLS = PC_ONLY_TOOLS
 

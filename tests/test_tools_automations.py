@@ -555,6 +555,7 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
     monkeypatch.setattr(MCPServer, "run", lambda self, *a, **k: started.append(self))
     from gigamail import (
         tools_appointments,
+        tools_attachments,
         tools_files,
         tools_identity,
         tools_tasks,
@@ -563,13 +564,15 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
     saved = {k: sys.modules[k] for k in ("gigamail.server", "gigamail.tools_automations",
                                          "gigamail.tools_identity", "gigamail.tools_files",
                                          "gigamail.tools_web", "gigamail.tools_tasks",
-                                         "gigamail.tools_appointments", "__main__")
+                                         "gigamail.tools_appointments",
+                                         "gigamail.tools_attachments", "__main__")
              if k in sys.modules}
     import gigamail
     try:
         # as in a fresh process: none of the modules imported yet
         for k in ("server", "tools_automations", "tools_identity", "tools_files",
-                  "tools_web", "tools_tasks", "tools_appointments"):
+                  "tools_web", "tools_tasks", "tools_appointments",
+                  "tools_attachments"):
             sys.modules.pop("gigamail." + k, None)
             if hasattr(gigamail, k):
                 delattr(gigamail, k)
@@ -579,7 +582,7 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
     finally:
         for k in ("gigamail.server", "gigamail.tools_automations", "gigamail.tools_identity",
                   "gigamail.tools_files", "gigamail.tools_web", "gigamail.tools_tasks",
-                  "gigamail.tools_appointments"):
+                  "gigamail.tools_appointments", "gigamail.tools_attachments"):
             sys.modules.pop(k, None)
         sys.modules.update(saved)
         gigamail.server = server
@@ -589,12 +592,14 @@ def test_the_server_started_as_the_product_starts_it_lists_the_rule_tools(monkey
         gigamail.tools_web = tools_web
         gigamail.tools_tasks = tools_tasks
         gigamail.tools_appointments = tools_appointments
+        gigamail.tools_attachments = tools_attachments
     assert "create_rule" in names and set(RULE_TOOLS) <= names
     assert "update_identity" in names
     assert {"search_files", "read_file", "web_search"} <= names
     assert {"list_tasks", "add_task", "update_task"} <= names
     assert "list_appointment_notes" in names
-    assert len(names) == len(asyncio.run(server.mcp.list_tools())) == 48
+    assert "save_attachments" in names
+    assert len(names) == len(asyncio.run(server.mcp.list_tools())) == 49
 
 
 # --- the limits are measured on what is stored --------------------------------

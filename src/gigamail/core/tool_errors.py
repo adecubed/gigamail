@@ -46,7 +46,8 @@ MAX_ARG_CHARS = 80
 # request id only: the words, the folder, the path and the question say what
 # the user looks for and where (the audit log keeps what the user approved).
 LOGGED_ONLY = {"search_files": ("request_id",), "read_file": ("request_id",),
-               "web_search": ("request_id",)}
+               "web_search": ("request_id",),
+               "save_attachments": ("request_id", "account_id")}
 _ADDRESS = re.compile(r"\S+@\S+")
 
 _logger = None

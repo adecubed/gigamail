@@ -94,6 +94,23 @@ test('a PC file search on the list has neither Edit nor Save and shows its text 
   assert.ok(html.includes('z'.repeat(4000)), 'the text is not cut');
 });
 
+test('saved attachments are "saved", not "sent", and a failed saving says so', () => {
+  const rec = { ...AGENT_SEND, tool: 'save_attachments', editable: false, status: 'executed', execution_outcome: 'ok',
+    provider_result: { folder: 'C:/Users/mario/Documents/Invoices', saved: [{ name: 'invoice.pdf', path: 'C:/Users/mario/Documents/Invoices/invoice.pdf', size: 10 }], failed: [] } };
+  const done = V.outcomeOf(V.summarize(rec, NOW), t);
+  assert.equal(done.text, 'allegati salvati');
+  assert.equal(done.cls, 'ok');
+  const failed = V.outcomeOf(V.summarize({ ...rec, execution_outcome: 'failed' }, NOW), t);
+  assert.equal(failed.text, 'salvataggio parziale');
+  assert.equal(failed.cls, 'err');
+  const none = V.outcomeOf(V.summarize({ ...rec, execution_outcome: 'failed', provider_result: { error: 'no attachment was saved' } }, NOW), t);
+  assert.equal(none.text, 'salvataggio fallito');
+  const partial = V.summarize({ ...rec, execution_outcome: 'failed',
+    provider_result: { ...rec.provider_result, failed: [{ name: 'contract.docx', reason: 'changed' }], error: 'Saved 1 of 2 files. Not saved: contract.docx (changed)' } }, NOW);
+  assert.equal(partial.error, 'Saved 1 of 2 files. Not saved: contract.docx (changed)');
+  assert.equal(V.outcomeOf(V.summarize({ ...rec, execution_outcome: 'dryrun' }, NOW), t).text, 'prova, non inviata');
+});
+
 test('a decided file search shows words and folders, never the paths it found, and is not "sent"', () => {
   const rec = { ...AGENT_SEND, tool: 'search_files', editable: false, status: 'executed', execution_outcome: 'ok',
     provider_result: { paths: ['C:/Users/mario/Documents/invoice-2026.pdf'], matches: { 'C:/Users/mario/Documents/invoice-2026.pdf': 'name' }, searched_at: 1 } };

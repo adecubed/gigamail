@@ -309,6 +309,13 @@ def action(w, tg, act: str, rid: str, rs, message_id: int = 0) -> None:
                 "La ricerca su internet si approva solo dal PC. Da qui puoi rifiutare.",
                 "An internet search is approved only at the PC. From here you can reject it.")
             return
+        if rec.get("tool") == "save_attachments":
+            say(tg,
+                "Il salvataggio degli allegati sul PC si approva solo dal PC. "
+                "Da qui puoi rifiutare.",
+                "Saving attachments to the PC is approved only at the PC. "
+                "From here you can reject it.")
+            return
         if rec.get("tool") in policy.PC_ONLY_TOOLS:
             say(tg,
                 "Una regola si approva solo dal PC, con Windows Hello / "

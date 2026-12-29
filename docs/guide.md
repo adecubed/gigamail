@@ -187,7 +187,7 @@ reply, and asks you before sending.
 
 ## Tools
 
-48 typed tools, generated from the server itself:
+49 typed tools, generated from the server itself:
 
 - **Read (24)** — accounts, identity, knowledge files and search inside them, messages, unread,
   folders, hybrid search, attachment text, sender history, learned
@@ -196,11 +196,12 @@ reply, and asks you before sending.
   a PC file that an approved search found, the board of the day, your notes
   after an appointment
 - **Safe writes (6, audited)** — mark read, create folder, save a draft, pause a reply rule, add and update a card on the board of the day
-- **Dangerous (18, human approval out of band)** — move message, send,
+- **Dangerous (19, human approval out of band)** — move message, send,
   reply, delete message, delete folder, create/delete calendar event, create a Zoom
   meeting, upload a file to Drive, move a Drive file to the trash,
   create/change/resume/renew/delete a reply rule, change the identity
-  texts, search the user's own folders on the PC, search the internet
+  texts, search the user's own folders on the PC, search the internet,
+  save a mail's attachments into a folder of the PC
   (these only at the PC, never from Telegram: with Windows Hello / Touch ID /
   Linux PIN, a delete, a file search or an internet search with a click)
 

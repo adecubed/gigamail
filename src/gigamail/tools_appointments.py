@@ -106,3 +106,9 @@ def list_appointment_notes(
              if _matches(r, person)
              and (not only_with_notes or str(r.get("notes") or "").strip())]
     return [_entry(r) for r in found[:top]]
+
+
+# tools_tasks imports this module at its end, and this one imports the tool
+# that saves attachments: the registration order then does not depend on
+# which module a process imported first.
+from gigamail import tools_attachments  # noqa: E402,F401
