@@ -237,6 +237,8 @@ class SendRequest(BaseModel):
     bcc: Optional[List[str]] = None
     attachments: Optional[List[AttachmentRequest]] = None
     reply_to_id: Optional[str] = None
+    # Where the mail answered is: on IMAP its number is not enough.
+    answers_folder: str = ""
     account_id: Optional[int] = None
     # OpenPGP end to end (core/pgp.py): fail-closed, never sent in clear.
     encrypt: bool = False

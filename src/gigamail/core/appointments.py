@@ -129,7 +129,9 @@ class AppointmentStore:
                 "PRAGMA table_info(appuntamenti)")}
             for nome, tipo in (("video", "INTEGER NOT NULL DEFAULT 0"),
                                ("zoom_id", "TEXT NOT NULL DEFAULT ''"),
-                               ("zoom_url", "TEXT NOT NULL DEFAULT ''")):
+                               ("zoom_url", "TEXT NOT NULL DEFAULT ''"),
+                               # the mail whose answer opened the thread
+                               ("answered_id", "TEXT NOT NULL DEFAULT ''")):
                 if nome not in cols:
                     conn.execute(
                         f"ALTER TABLE appuntamenti ADD COLUMN {nome} {tipo}")
@@ -237,15 +239,22 @@ class AppointmentStore:
         with self._conn() as conn:
             return [dict(r) for r in conn.execute(q, args).fetchall()]
 
-    def segui(self, account_id: int, thread_key: str, con: str = "") -> None:
+    def segui(self, account_id: int, thread_key: str, con: str = "",
+              answered_id: str = "") -> None:
         """Mette un thread in ascolto senza toccare cio' che c'e' gia':
-        un appuntamento proposto o fissato non torna 'in_attesa'."""
+        un appuntamento proposto o fissato non torna 'in_attesa'.
+
+        `answered_id` is the mail our answer was for, kept only when that
+        answer opens the thread. On a thread already followed that mail is
+        a reply of the client, and may confirm a time: sweep reads it."""
         with self._conn() as conn:
             conn.execute(
                 "INSERT OR IGNORE INTO appuntamenti"
                 " (account_id, thread_key, event_id, stato, inizio, fine,"
-                "  con, updated_at) VALUES (?,?,'','in_attesa','','',?,?)",
-                (int(account_id), thread_key, con or "", time.time()))
+                "  con, updated_at, answered_id)"
+                " VALUES (?,?,'','in_attesa','','',?,?,?)",
+                (int(account_id), thread_key, con or "", time.time(),
+                 str(answered_id or "")))
 
     def vista(self, account_id: int, message_id: str) -> bool:
         with self._conn() as conn:
@@ -1143,7 +1152,8 @@ def _video_dopo_conferma(account_id: int, chiave: str,
         return {"stato": "errore", "errore": str(e)[:200]}
 
 
-def segui(account_id: int, subject: str, controparte: str) -> None:
+def segui(account_id: int, subject: str, controparte: str,
+          answered_id: str = "") -> None:
     """Abbiamo appena risposto in un thread, da una regola o dall'agente:
     la replica deve arrivare a un umano.
 
@@ -1157,7 +1167,8 @@ def segui(account_id: int, subject: str, controparte: str) -> None:
     if not indirizzo:
         return
     try:
-        store().segui(account_id, thread_key(subject, indirizzo), indirizzo)
+        store().segui(account_id, thread_key(subject, indirizzo), indirizzo,
+                      answered_id)
     except Exception as e:
         logger.warning("thread non messo in ascolto: %s", e)
 
@@ -1352,6 +1363,10 @@ def sweep(account_id: int, messaggi: list, adesso=None,
             continue
         mid = str(m.get("id") or "")
         if mid and st.vista(account_id, mid):
+            continue
+        if mid and mid == iniziale.get("answered_id"):
+            # The mail we answered, however recent: a quick answer used to
+            # bring back its own mail as "the client replied".
             continue
         ricevuta = _timestamp(m)
         if (ricevuta is not None
