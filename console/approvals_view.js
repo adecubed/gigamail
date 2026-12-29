@@ -102,6 +102,9 @@
     if (s.status === 'executed') {
       // a file search is not sent anywhere: it ran
       if (s.outcome === 'ok' && s.tool === 'search_files') return { cls: 'ok', text: t('st_searched', 'ricerca eseguita') };
+      // attachments saved to a folder of the PC are not sent either
+      if (s.outcome === 'ok' && s.tool === 'save_attachments') return { cls: 'ok', text: t('st_saved', 'allegati salvati') };
+      if (s.outcome && s.outcome !== 'dryrun' && s.tool === 'save_attachments') return { cls: 'err', text: t('st_save_failed', 'salvataggio fallito') };
       if (s.outcome === 'ok') return { cls: 'ok', text: t('st_sent', 'inviata') };
       if (s.outcome === 'dryrun') return { cls: 'warn', text: t('st_dryrun', 'prova, non inviata') };
       if (s.outcome) return { cls: 'err', text: t('st_send_failed', 'invio fallito') };

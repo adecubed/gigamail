@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The agent can save a mail's attachments into a folder of your PC.**
+  Ask it, for example, "save the attachments of this mail in
+  C:\Documents\Invoices": it prepares a request that shows the mail, each
+  file with its size and the folder, and nothing is downloaded or written
+  until you approve it. The request is approved only at the PC, with a
+  click in the console or from the command line, never from Telegram. A
+  file that runs a program is never saved, a file that is already there
+  is never overwritten (the new one gets a number), and system, program
+  and hidden folders, `AppData` and network paths are refused. New tool:
+  `save_attachments` (49 tools in all).
 - **Fix: a reply asked from an alert could answer an encrypted mail in
   clear.** A reply you ask for from the "client replied" alert, from
   Telegram or from the new-mail notification is sent as a new mail to

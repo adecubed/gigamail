@@ -575,6 +575,40 @@ What this does not cover, stated plainly:
 - **The old `.doc` format is found by name only**, and a scanned document
   has no text to find.
 
+## Saving attachments to the PC
+
+`save_attachments` writes the attachments of one mail into a folder of the
+PC. They are files someone else sent, so:
+
+- **Nothing is downloaded or written before the approval.** The first call
+  reads the mail's list of attachments and resolves the folder; the
+  approval shows the mail, its sender, each file with its size and the
+  folder, and says when the folder will be created.
+- **Approved only at the PC**, with a click in the console or
+  `gigamail approvals approve`; Telegram refuses and says so, and the
+  request cannot be edited or saved for later.
+- **The agent never gets the bytes.** GigaMail writes the files and
+  returns their paths. Reading their text still goes through
+  `read_attachment`, with the account's masking.
+- **A program is never saved.** An attachment that runs something when
+  opened (the list `read_attachment` refuses) is left out and named in the
+  approval; the check is made on the name as the mail gives it and as the
+  disk would get it, at the request and again at the saving.
+- **Nothing existing is replaced.** A file is created only as a new file;
+  a taken name gets a number (`invoice (2).pdf`).
+- **The sender does not choose the path.** Only the last component of an
+  attachment's name is used, without the characters a file system reads
+  as a path, a drive or a stream, without a leading dot and never a device
+  name.
+- **Never written to:** network paths, a drive or filesystem root, system
+  and program folders, `AppData`, `~/Library`, any path component starting
+  with a dot, hidden or system folders, GigaMail's own data. The folder is
+  checked at the request and again at the approval.
+- **Not checked for you:** GigaMail does not open or scan what it saves. A
+  document can still carry a macro or a link; the approval says to open
+  the files only if you trust the sender.
+- **Limits of one request:** 20 files, 100 MB.
+
 ## Searching the internet
 
 The agent can ask for an internet search with `web_search(question)`. The

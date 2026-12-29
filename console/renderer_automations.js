@@ -785,7 +785,10 @@
         if (!searching) toast(L('pending_confirm_hello', 'Conferma con Windows Hello…'));
         const r = await api(`/approvals/${encodeURIComponent(id)}/approve`, { method: 'POST' });
         if (r.status === 'executed' && r.outcome === 'failed') {
-          toast(`${searching ? L('st_search_failed', 'ricerca fallita') : L('st_send_failed', 'invio fallito')}: ${r.error || ''}`, 'error');
+          const failed = searching ? L('st_search_failed', 'ricerca fallita')
+            : card?.dataset.tool === 'save_attachments' ? L('st_save_failed', 'salvataggio fallito')
+              : L('st_send_failed', 'invio fallito');
+          toast(`${failed}: ${r.error || ''}`, 'error');
         } else if (r.status === 'executed' && Array.isArray(r.refused) && r.refused.length) {
           // sent, but the mail server turned some recipients down
           toast(`${L('aw_partly_sent', 'Sent, but the mail server refused')}: ${r.refused.join(', ')}`, 'error');

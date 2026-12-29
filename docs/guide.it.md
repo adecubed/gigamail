@@ -173,7 +173,7 @@ risposta e ti chiede conferma prima di inviare.
 
 ## Tool
 
-48 tool tipizzati, generati dal server stesso:
+49 tool tipizzati, generati dal server stesso:
 
 - **Lettura (24)** — account, identità, file di conoscenza e ricerca al loro interno, messaggi, non
   lette, cartelle, ricerca ibrida, testo degli allegati, storico mittenti,
@@ -182,12 +182,13 @@ risposta e ti chiede conferma prima di inviare.
   il testo di un file del PC trovato da una ricerca approvata, le cose da
   fare della giornata, le tue note dopo un appuntamento
 - **Scritture sicure (6, con audit)** — segna letto, crea cartella, salva una bozza, metti in pausa una regola di risposta, aggiungi e aggiorna una card della giornata
-- **Pericolose (18, approvazione umana fuori banda)** — spostamento,
+- **Pericolose (19, approvazione umana fuori banda)** — spostamento,
   invio, risposta, cancellazione messaggio, cancellazione cartella, creazione/cancellazione
   evento, creazione di una riunione Zoom, caricamento di un file su Drive,
   cestinamento di un file di Drive, creazione/modifica/ripresa/rinnovo/
   cancellazione di una regola di risposta, modifica dei testi dell'identità,
-  ricerca nelle cartelle dell'utente sul PC, ricerca su internet (solo al PC,
+  ricerca nelle cartelle dell'utente sul PC, ricerca su internet,
+  salvataggio degli allegati di una mail in una cartella del PC (solo al PC,
   mai da Telegram: con Windows Hello / Touch ID / PIN su Linux, la
   cancellazione, la ricerca nei file e la ricerca su internet con un clic)
 
