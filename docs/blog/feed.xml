@@ -12,7 +12,7 @@
     <link>https://gigamail.ai/blog/programs-never-reach-the-agent.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/programs-never-reach-the-agent.html</guid>
     <pubDate>Tue, 29 Dec 2026 09:00:00 +0000</pubDate>
-    <description>GigaMail 0.6.7 does not hand an executable attachment to the agent: no download, a warning after the mail, a note in the archive, and release only to a person. What it covers, and what an agent with a shell can still do.</description>
+    <description>GigaMail 0.6.7 does not hand an executable attachment to the agent: no download, a warning after the mail, a note in the archive, and release only to a person.</description>
   </item>
   <item>
     <title>An email agent can search the web, but only a question you approved</title>
