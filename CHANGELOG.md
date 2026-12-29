@@ -322,6 +322,8 @@
   later request. Now the conversation keeps the file's name only: to
   use the file again, attach it again.
 
+- **Fix: the Windows notifications had no logo.** Next to the name
+  Windows showed its generic icon: GigaMail registered the name only.
 - **Files can be attached to a request in the agent bar.** Asking the
   agent "send this mail with the plans attached" had no way to say which
   files: the bar took text only. It now has a paperclip, and files can be

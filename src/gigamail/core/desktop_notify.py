@@ -20,9 +20,12 @@ import os
 import subprocess
 import sys
 import threading
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 _APP_ID = "GigaMail"
+# Drawn by Windows next to the name in every notification.
+_LOGO = Path(__file__).resolve().parent.parent / "assets" / "notification-logo.png"
 _log = logging.getLogger(__name__)
 
 
@@ -316,6 +319,8 @@ def _win_register_aumid() -> None:
             winreg.HKEY_CURRENT_USER,
             rf"Software\Classes\AppUserModelId\{_APP_ID}")
         winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, "GigaMail")
+        if _LOGO.is_file():      # without it: a generic icon
+            winreg.SetValueEx(key, "IconUri", 0, winreg.REG_SZ, str(_LOGO))
         winreg.CloseKey(key)
     except Exception:
         pass
