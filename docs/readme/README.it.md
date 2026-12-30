@@ -68,7 +68,7 @@
   <tr><th align="left" valign="top">Dai i file al tuo agente</th><td>Trascinali nella barra dell'agente, o usa la graffetta.</td></tr>
   <tr><th align="left" valign="top">Tutta la conversazione</th><td>Sotto la risposta, mentre la scrivi.</td></tr>
   <tr><th align="left" valign="top">Ricerca nell'archivio</th><td>Cerca in tutta la posta sul tuo PC, anche in quella che il server non ha più.</td></tr>
-  <tr><th align="left" valign="top">18 provider in più</th><td>Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail e altri: scrivi l'indirizzo, i server sono già compilati.</td></tr>
+  <tr><th align="left" valign="top">Qualsiasi account IMAP</th><td>Aggiungi qualsiasi casella con un server IMAP e uno SMTP. Per altri 18 provider (Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail e altri) ora i server sono già compilati.</td></tr>
 </table>
 
 ## Cosa funziona oggi

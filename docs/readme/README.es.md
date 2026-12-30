@@ -68,7 +68,7 @@
   <tr><th align="left" valign="top">Dale archivos a tu agente</th><td>Arrástralos a la barra del agente o usa el clip.</td></tr>
   <tr><th align="left" valign="top">Toda la conversación</th><td>Debajo de la respuesta, mientras la escribes.</td></tr>
   <tr><th align="left" valign="top">Búsqueda en el archivo</th><td>Busca en todo tu correo en tu PC, también en el que el servidor ya no tiene.</td></tr>
-  <tr><th align="left" valign="top">18 proveedores más</th><td>Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail y otros: escribe la dirección, los servidores ya están rellenados.</td></tr>
+  <tr><th align="left" valign="top">Cualquier cuenta IMAP</th><td>Añade cualquier buzón que tenga un servidor IMAP y uno SMTP. Para otros 18 proveedores (Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail y otros) los servidores ya vienen rellenados.</td></tr>
 </table>
 
 ## Lo que funciona hoy

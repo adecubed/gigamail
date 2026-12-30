@@ -68,7 +68,7 @@
   <tr><th align="left" valign="top">Dateien für deinen Agenten</th><td>Zieh sie in die Agentenleiste oder nimm die Büroklammer.</td></tr>
   <tr><th align="left" valign="top">Die ganze Unterhaltung</th><td>Unter der Antwort, während du sie schreibst.</td></tr>
   <tr><th align="left" valign="top">Suche im Archiv</th><td>Durchsuche alle deine Mails auf deinem PC, auch die, die der Server nicht mehr hat.</td></tr>
-  <tr><th align="left" valign="top">18 weitere Anbieter</th><td>Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail und andere: Gib die Adresse ein, die Server sind schon eingetragen.</td></tr>
+  <tr><th align="left" valign="top">Jedes IMAP-Konto</th><td>Füge jedes Postfach mit einem IMAP- und einem SMTP-Server hinzu. Für 18 weitere Anbieter (Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail und andere) sind die Server jetzt schon eingetragen.</td></tr>
 </table>
 
 ## Was heute funktioniert

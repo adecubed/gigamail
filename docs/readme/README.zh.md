@@ -68,7 +68,7 @@
   <tr><th align="left" valign="top">把文件交给代理</th><td>拖到代理栏，或用回形针添加。</td></tr>
   <tr><th align="left" valign="top">完整的对话</th><td>写回复时，就在下方显示。</td></tr>
   <tr><th align="left" valign="top">归档搜索</th><td>在你的电脑上搜索全部邮件，包括服务器上已不存在的。</td></tr>
-  <tr><th align="left" valign="top">新增 18 家服务商</th><td>Yahoo、iCloud、Alice、TIM、PEC Aruba、Fastmail 等：输入地址，服务器已预先填好。</td></tr>
+  <tr><th align="left" valign="top">任何 IMAP 账户</th><td>任何有 IMAP 和 SMTP 服务器的邮箱都能添加。另有 18 家服务商（Yahoo、iCloud、Alice、TIM、PEC Aruba、Fastmail 等）的服务器现已预先填好。</td></tr>
 </table>
 
 ## 现在能做什么
