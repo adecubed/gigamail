@@ -95,9 +95,9 @@ function splash(query, { lang = null } = {}) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: `http://localhost/splash.html?${query}` });
   const w = dom.window;
   if (lang) w.localStorage.setItem('ade_lang', lang);
-  const state = { opened: 0 };
+  const state = { opened: 0, written: 0 };
   const ready = new Promise((resolve) => { state.ready = resolve; });
-  w.startAPI = { ready: () => ready, open: () => { state.opened += 1; } };
+  w.startAPI = { ready: () => ready, open: () => { state.opened += 1; }, write: () => { state.written += 1; } };
   w.GMWhatsNew = wn;
   vm.runInContext(read('splash.js'), dom.getInternalVMContext());
   return { w, d: w.document, state, $: (id) => w.document.getElementById(id) };
@@ -171,21 +171,47 @@ test('any other start: the small window, with no notes', () => {
   assert.equal(splash('lang=constructor').$('msg').textContent, 'GigaMail is getting ready…');
 });
 
-test('the notes are drawn as text, and the links go to the system browser', (t) => {
+test('the notes are drawn as text, and the web links go to the system browser', (t) => {
   const it = wn.NOTES[NEW].it;
   t.after(() => { wn.NOTES[NEW].it = it; });
   wn.NOTES[NEW].it = [['<img src=x onerror="alert(1)">', '<i>text</i>']];
   const { d } = splash(`lang=it&notes=update&v=${NEW}&os=win32`);
   assert.equal(d.querySelectorAll('#lines img, #lines i').length, 0);
   const links = [...d.querySelectorAll('#links a')];
-  assert.deepEqual(links.map((a) => a.href), [
+  const web = links.filter((a) => a.target === '_blank');   // refused as a window, opened outside (hardenWindow)
+  assert.deepEqual(web.map((a) => a.href), [
     'https://github.com/adecubed/gigamail/blob/main/CHANGELOG.md',
-    'mailto:founder@adecubed.com?subject=GigaMail%209.9.9',
     'https://github.com/adecubed/gigamail',
   ]);
   assert.deepEqual(links.map((a) => a.textContent), ['Altro', 'Scrivici', 'Metti una stella su GitHub']);
   assert.deepEqual(links.map((a) => a.className), ['', '', 'star']);
-  assert.ok(links.every((a) => a.target === '_blank'), 'refused as a window, opened outside (hardenWindow)');
+});
+
+test('"Write to us" writes with GigaMail, not with the mail program of the system', async () => {
+  for (const [lang, soon] of [['it', /appena GigaMail è pronto/], ['en', /as soon as GigaMail is ready/], ['zh', /就绪后/]]) {
+    const { d, state, $ } = splash(`lang=${lang}&notes=update&v=${NEW}&os=win32`);
+    assert.equal(d.querySelectorAll('a[href^="mailto:"]').length, 0);
+    const write = d.querySelectorAll('#links a')[1];
+    write.click();
+    assert.equal(state.written, 1);
+    assert.match($('sub').textContent, soon, 'a click while it starts gets an answer');
+    state.ready(true);
+    await new Promise((r) => setTimeout(r, 0));
+    write.click();
+    assert.equal(state.written, 2);
+    assert.equal($('sub').textContent, '');
+    assert.equal(state.opened, 0, 'the notes stay');
+  }
+  assert.match(read('preload_splash.js'), /write: +\(\) => ipcRenderer\.send\('start-notes-write'\)/);
+  // The page only asks: the address is the main process's. One window at a
+  // time, and only once the backend has answered or its wait has run out.
+  const main = read('main.js');
+  const at = main.indexOf("ipcMain.on('start-notes-write'");
+  assert.ok(at > 0);
+  const handler = main.slice(at, main.indexOf('\n});', at));
+  assert.match(handler, /if \(!fromSplash\(event\)\) return;\n\s*await notesReady;/);
+  assert.match(handler, /writeWindow\.focus\(\)/);
+  assert.match(handler, /openNewMailWindow\(\{ to: whatsNew\.CONTACT, subject: `GigaMail \$\{app\.getVersion\(\)\}` \}\)/);
 });
 
 // ── the texts ───────────────────────────────────────────────────────────

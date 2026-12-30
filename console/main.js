@@ -20,6 +20,7 @@ const loginStart = require('./login_start');
 const watcherLock = require('./watcher_lock');
 const newMailCover = require('./new_mail_cover');
 const startNotes = require('./start_notes');
+const whatsNew = require('./whats_new');
 
 // From the creation of the process to the main window on screen: one line
 // per start in mail/logs/startup.log (startup_timing.js).
@@ -850,6 +851,15 @@ function openFromNotes() {
 const fromSplash = (event) => splashAlive() && event.sender === splashWindow.webContents;
 ipcMain.handle('start-notes-ready', (event) => (fromSplash(event) ? notesReady : false));
 ipcMain.on('start-notes-open', (event) => { if (fromSplash(event) && consoleReady) openFromNotes(); });
+// "Write to us": GigaMail's own new mail, once the backend can send it. The
+// notes stay open behind it.
+let writeWindow = null;
+ipcMain.on('start-notes-write', async (event) => {
+  if (!fromSplash(event)) return;
+  await notesReady;
+  if (writeWindow && !writeWindow.isDestroyed()) { writeWindow.focus(); return; }
+  writeWindow = openNewMailWindow({ to: whatsNew.CONTACT, subject: `GigaMail ${app.getVersion()}` });
+});
 
 function closeSplash() {
   const w = splashWindow;
@@ -1346,7 +1356,7 @@ ipcMain.on('reply-window-maximize', (event) => {
 });
 
 // ── FINESTRA NUOVA MAIL ───────────────────────────────────────────────────────
-ipcMain.on('open-new-mail-window', (event, data) => {
+function openNewMailWindow(data) {
   const main = mainWindow?.getBounds() || { x:100, y:100, width:1280, height:820 };
   const win = new BrowserWindow({
     x: main.x + Math.floor((main.width - 600) / 2),
@@ -1368,7 +1378,9 @@ ipcMain.on('open-new-mail-window', (event, data) => {
   win.webContents.once('did-finish-load', () => {
     win.webContents.send('load-new-mail', data || {});
   });
-});
+  return win;
+}
+ipcMain.on('open-new-mail-window', (_event, data) => { openNewMailWindow(data); });
 ipcMain.on('new-mail-window-close',    (event) => { BrowserWindow.fromWebContents(event.sender)?.close(); });
 ipcMain.on('new-mail-window-minimize', (event) => { BrowserWindow.fromWebContents(event.sender)?.minimize(); });
 ipcMain.on('new-mail-window-maximize', (event) => {
