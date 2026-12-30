@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../brand/how-it-works.gif" alt="How Jo gives her agent GIGA powers on her mail, and keeps it safe" width="720" />
+  <img src="../brand/gigamail-logo-256.png" alt="GigaMail logo" width="120" />
 
   <h1>GigaMail</h1>
 
