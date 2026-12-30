@@ -60,23 +60,25 @@
 
 ## 现在能做什么
 
-- **账户。** Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba 和 Libero，服务器已预先填好；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。
-- **控制台。** 仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。
-- **你的代理。** 控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。24 个读取工具，6 个安全写入工具，18 个需要你批准的工具。
-- **批准。** 发送、回复、移动、删除，以及日历和 Drive 的改动都会等你：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。请求按你看到的样子冻结；你可以直接修改文字、附加文件，或者点"保存"稍后再决定。等待过的回复会显示这段时间里会话中新到的邮件。在 Windows 通知里一步批准。"等你处理"上有计数。
-- **如实的结果。** 只送达部分收件人的发送会说明谁被拒收；失败的请求会用文字说明原因；已批准却没发出的请求会被重新执行。
-- **回复规则。** 你选定的发件人来信，会得到一份等你批准的草稿，或一封自动发出的回复，带有效期和每日上限。规则会跟进它开启的会话，绝不给同一个人写两次，可以暂停、编辑和续期。代理可以提出规则，由你决定。
-- **像你本人写的回复。** 每个账户一个身份，也可以从你的网站生成；知识文件（价目表、条款、产品说明）按内容检索；发件人记忆和联系人备注；草稿会从你的修改中学习，只提议你日历中空闲、且在工作时间内的时段。
-- **日历、Drive、会议。** Microsoft 或 Google 日历；Google Drive，只能看到 GigaMail 自己创建的文件；Zoom 会议。
-- **归档与搜索。** 每个账户的每封邮件和附件都保存在你的电脑上，即使服务器已删除，也能离线搜索；Outlook 历史邮件一次性导入；搜索同时结合服务商和本地索引。
-- **代理能触及的范围，由你批准。** 搜索你电脑上的文件（只读、15 秒、排除系统文件夹）和联网搜索：任何事情发生之前，你都能先看到搜索词。
-- **脱敏。** 按账户设置，默认关闭：税号、增值税号、IBAN、银行卡、邮箱、电话、地址、公司名称以及美国和欧盟的各类识别号，都会以占位符的形式交给代理。扫描的表单会生成一份遮盖了字段的副本。在你批准之前，真实值会被还原。
-- **加密邮件（测试版）。** OpenPGP 端到端加密，主题也加密，可与 GigaMail、Thunderbird 和 Delta Chat 互通；密钥自动交换；密钥备份与恢复；对方密钥变更时会等你决定。
-- **待办（测试版）。** 当日看板：今天要做、进行中、待回复、已完成。卡片用平常的话写，也可以在 Telegram 里用 `/todo` 添加；一封邮件点一下就变成卡片；卡片上有"问代理"。
-- **Telegram。** 在手机上批准、修改和添加待办。
-- **你自己的服务器。** GigaMail 通过 HTTP 部署在 VPS 上，由你电脑上的 Claude Code 或 Codex 使用，用 PIN 或 Telegram 批准（第一步，面向开发者）。
-- **平台。** Windows（已签名）、macOS（已签名并经 Apple 公证）、Linux 测试版（.deb 和 AppImage）；桌面应用会自动更新。或者只装核心：`pip install gigamail`。
-- **行业扩展。** 预约（内置，默认关闭）和房地产，都在核心之外。
+<table>
+  <tr><th align="left" valign="top">账户</th><td>Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba 和 Libero，服务器已预先填好；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。</td></tr>
+  <tr><th align="left" valign="top">控制台</th><td>仪表盘：每个账户一张卡片（未读、今日已发、最新邮件），外加你的日历；把一个账户拖到另一个上，就能合成一个列表阅读，点"拆分"即可还原；始终置顶的紧凑模式；日间和夜间主题；打印邮件；收件人、抄送和密送中的地址提示。</td></tr>
+  <tr><th align="left" valign="top">你的代理</th><td>控制台的代理栏里可用 Claude Code、Codex 或 Google Antigravity，当前打开的邮件已自动附上，你也可以添加文件；Claude Code、Codex、Hermes 和 OpenClaw 插件；OpenBot，在设置里点一次"连接"即可启动 GigaMail（从下一个版本起）；任何通过 stdio 或 HTTP 连接的 MCP 客户端。24 个读取工具，6 个安全写入工具，18 个需要你批准的工具。</td></tr>
+  <tr><th align="left" valign="top">批准</th><td>发送、回复、移动、删除，以及日历和 Drive 的改动都会等你：Windows Hello、Touch ID、Linux 上的 PIN，或 Telegram。请求按你看到的样子冻结；你可以直接修改文字、附加文件，或者点"保存"稍后再决定。等待过的回复会显示这段时间里会话中新到的邮件。在 Windows 通知里一步批准。"等你处理"上有计数。</td></tr>
+  <tr><th align="left" valign="top">如实的结果</th><td>只送达部分收件人的发送会说明谁被拒收；失败的请求会用文字说明原因；已批准却没发出的请求会被重新执行。</td></tr>
+  <tr><th align="left" valign="top">回复规则</th><td>你选定的发件人来信，会得到一份等你批准的草稿，或一封自动发出的回复，带有效期和每日上限。规则会跟进它开启的会话，绝不给同一个人写两次，可以暂停、编辑和续期。代理可以提出规则，由你决定。</td></tr>
+  <tr><th align="left" valign="top">像你本人写的回复</th><td>每个账户一个身份，也可以从你的网站生成；知识文件（价目表、条款、产品说明）按内容检索；发件人记忆和联系人备注；草稿会从你的修改中学习，只提议你日历中空闲、且在工作时间内的时段。</td></tr>
+  <tr><th align="left" valign="top">日历、Drive、会议</th><td>Microsoft 或 Google 日历；Google Drive，只能看到 GigaMail 自己创建的文件；Zoom 会议。</td></tr>
+  <tr><th align="left" valign="top">归档与搜索</th><td>每个账户的每封邮件和附件都保存在你的电脑上，即使服务器已删除，也能离线搜索；Outlook 历史邮件一次性导入；搜索同时结合服务商和本地索引。</td></tr>
+  <tr><th align="left" valign="top">代理能触及的范围，由你批准</th><td>搜索你电脑上的文件（只读、15 秒、排除系统文件夹）和联网搜索：任何事情发生之前，你都能先看到搜索词。</td></tr>
+  <tr><th align="left" valign="top">脱敏</th><td>按账户设置，默认关闭：税号、增值税号、IBAN、银行卡、邮箱、电话、地址、公司名称以及美国和欧盟的各类识别号，都会以占位符的形式交给代理。扫描的表单会生成一份遮盖了字段的副本。在你批准之前，真实值会被还原。</td></tr>
+  <tr><th align="left" valign="top">加密邮件（测试版）</th><td>OpenPGP 端到端加密，主题也加密，可与 GigaMail、Thunderbird 和 Delta Chat 互通；密钥自动交换；密钥备份与恢复；对方密钥变更时会等你决定。</td></tr>
+  <tr><th align="left" valign="top">待办（测试版）</th><td>当日看板：今天要做、进行中、待回复、已完成。卡片用平常的话写，也可以在 Telegram 里用 <code>/todo</code> 添加；一封邮件点一下就变成卡片；卡片上有"问代理"。</td></tr>
+  <tr><th align="left" valign="top">Telegram</th><td>在手机上批准、修改和添加待办。</td></tr>
+  <tr><th align="left" valign="top">你自己的服务器</th><td>GigaMail 通过 HTTP 部署在 VPS 上，由你电脑上的 Claude Code 或 Codex 使用，用 PIN 或 Telegram 批准（第一步，面向开发者）。</td></tr>
+  <tr><th align="left" valign="top">平台</th><td>Windows（已签名）、macOS（已签名并经 Apple 公证）、Linux 测试版（.deb 和 AppImage）；桌面应用会自动更新。或者只装核心：<code>pip install gigamail</code>。</td></tr>
+  <tr><th align="left" valign="top">行业扩展</th><td>预约（内置，默认关闭）和房地产，都在核心之外。</td></tr>
+</table>
 
 [全部功能](../guide.zh.md)
 
