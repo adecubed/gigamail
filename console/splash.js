@@ -12,15 +12,15 @@
     it: { msg: 'GigaMail si sta avviando…', slow: 'Il primo avvio dopo un\'installazione o un aggiornamento può richiedere qualche secondo in più.',
       first: { update: 'Il primo avvio dopo un aggiornamento è un po\' più lento. Succede solo questa volta.', welcome: 'Il primo avvio dopo l\'installazione è un po\' più lento. Succede solo questa volta.' },
       update: 'Novità in GigaMail {v}', welcome: 'Ti diamo il benvenuto in GigaMail', ready: 'GigaMail è pronto.', late: 'GigaMail ci sta mettendo più del solito.', anyway: 'Puoi aprirlo lo stesso: la posta potrebbe comparire tra poco.', open: 'Apri GigaMail',
-      all: 'Altro', write: 'Scrivici', star: 'Metti una stella su GitHub' },
+      all: 'Altro', write: 'Scrivici', soon: 'La mail si apre appena GigaMail è pronto.', star: 'Metti una stella su GitHub' },
     en: { msg: 'GigaMail is getting ready…', slow: 'The first start after an install or an update can take a few more seconds.',
       first: { update: 'The first start after an update is a little slower. It happens only this time.', welcome: 'The first start after the install is a little slower. It happens only this time.' },
       update: 'New in GigaMail {v}', welcome: 'Welcome to GigaMail', ready: 'GigaMail is ready.', late: 'GigaMail is taking longer than usual.', anyway: 'You can open it anyway: your mail may show up in a moment.', open: 'Open GigaMail',
-      all: 'More', write: 'Write to us', star: 'Star it on GitHub' },
+      all: 'More', write: 'Write to us', soon: 'The mail opens as soon as GigaMail is ready.', star: 'Star it on GitHub' },
     zh: { msg: 'GigaMail 正在启动…', slow: '安装或更新后的首次启动可能需要多几秒钟。',
       first: { update: '更新后的首次启动会稍慢一些，仅此一次。', welcome: '安装后的首次启动会稍慢一些，仅此一次。' },
       update: 'GigaMail {v} 的新功能', welcome: '欢迎使用 GigaMail', ready: 'GigaMail 已就绪。', late: 'GigaMail 的启动时间比平时长。', anyway: '您仍可打开它，邮件可能稍后显示。', open: '打开 GigaMail',
-      all: '更多', write: '联系我们', star: '在 GitHub 上加星' },
+      all: '更多', write: '联系我们', soon: 'GigaMail 就绪后会打开邮件。', star: '在 GitHub 上加星' },
   };
   const has = (l) => Object.prototype.hasOwnProperty.call(TEXTS, l);
   const query = new URLSearchParams(location.search);
@@ -52,19 +52,26 @@
     li.append(title, line[1]);
     $('lines').append(li);
   });
+  const button = $('open');
   if (kind === 'update') {
     // window.open is refused by the main process, which hands safe links to
-    // the system's browser (hardenWindow)
+    // the system's browser (hardenWindow). Writing to us is GigaMail's own
+    // job: a mailto: link would open another mail program.
     [[t.all, wn.CHANGELOG_URL],
-      [t.write, `mailto:${wn.CONTACT}?subject=${encodeURIComponent('GigaMail ' + version)}`],
+      [t.write, ''],
       [t.star, wn.STAR_URL, 'star']].forEach(([text, href, icon]) => {
       const a = document.createElement('a');
-      a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = text; a.href = href || '#';
+      if (href) { a.target = '_blank'; a.rel = 'noopener'; }
+      else a.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (button.disabled) $('sub').textContent = t.soon;
+        window.startAPI.write();
+      });
       if (icon) a.className = icon;
       $('links').append(a);
     });
   }
-  const button = $('open');
   button.textContent = t.open;
   button.addEventListener('click', () => { button.disabled = true; window.startAPI.open(); });
   window.startAPI.ready().then((up) => {
