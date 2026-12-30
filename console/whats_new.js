@@ -30,7 +30,7 @@ const GMWhatsNew = (() => {
         ['Allegati e agente', 'Dagli i file, o fagli salvare quelli di una mail.'],
         ['Ricerca nell\'archivio', 'Tutta la tua posta, subito, dal tuo PC.'],
         ['OpenBot', 'Avvia GigaMail da lì: lo colleghi nelle impostazioni.'],
-        ['15 provider in più', 'Yahoo, iCloud, Virgilio, PEC Aruba e altri.'],
+        ['18 provider in più', 'Yahoo, iCloud, Alice, TIM, PEC Aruba e altri.'],
       ],
       en: [
         ['To read', 'One button shows only the unread mail.'],
@@ -43,7 +43,7 @@ const GMWhatsNew = (() => {
         ['Attachments and the agent', 'Give it files, or have it save those of a mail.'],
         ['Archive search', 'All your mail, at once, from your PC.'],
         ['OpenBot', 'Start GigaMail from there: connect it in Settings.'],
-        ['15 more providers', 'Yahoo, iCloud, Virgilio, PEC Aruba and others.'],
+        ['18 more providers', 'Yahoo, iCloud, Alice, TIM, PEC Aruba and others.'],
       ],
       zh: [
         ['待读', '一个按钮，只显示未读邮件。'],
@@ -56,7 +56,7 @@ const GMWhatsNew = (() => {
         ['附件与智能体', '把文件交给它，或让它保存邮件的附件。'],
         ['存档搜索', '在你的电脑上立即搜索全部邮件。'],
         ['OpenBot', '从那里启动 GigaMail：在设置中连接。'],
-        ['新增 15 家服务商', 'Yahoo、iCloud、Virgilio、PEC Aruba 等。'],
+        ['新增 18 家服务商', 'Yahoo、iCloud、Alice、TIM、PEC Aruba 等。'],
       ],
     },
   };

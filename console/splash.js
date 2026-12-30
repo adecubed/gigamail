@@ -12,15 +12,15 @@
     it: { msg: 'GigaMail si sta avviando…', slow: 'Il primo avvio dopo un\'installazione o un aggiornamento può richiedere qualche secondo in più.',
       first: { update: 'Il primo avvio dopo un aggiornamento è un po\' più lento. Succede solo questa volta.', welcome: 'Il primo avvio dopo l\'installazione è un po\' più lento. Succede solo questa volta.' },
       update: 'Novità in GigaMail {v}', welcome: 'Ti diamo il benvenuto in GigaMail', ready: 'GigaMail è pronto.', late: 'GigaMail ci sta mettendo più del solito.', anyway: 'Puoi aprirlo lo stesso: la posta potrebbe comparire tra poco.', open: 'Apri GigaMail',
-      all: 'Altro', write: 'Scrivici', soon: 'La mail si apre appena GigaMail è pronto.', star: 'Metti una stella su GitHub' },
+      all: 'Altro', write: 'Scrivici', soon: 'La mail si apre appena GigaMail è pronto.', star: 'Metti una stella su GitHub', why: '(aiuta altri a trovare GigaMail)' },
     en: { msg: 'GigaMail is getting ready…', slow: 'The first start after an install or an update can take a few more seconds.',
       first: { update: 'The first start after an update is a little slower. It happens only this time.', welcome: 'The first start after the install is a little slower. It happens only this time.' },
       update: 'New in GigaMail {v}', welcome: 'Welcome to GigaMail', ready: 'GigaMail is ready.', late: 'GigaMail is taking longer than usual.', anyway: 'You can open it anyway: your mail may show up in a moment.', open: 'Open GigaMail',
-      all: 'More', write: 'Write to us', soon: 'The mail opens as soon as GigaMail is ready.', star: 'Star it on GitHub' },
+      all: 'More', write: 'Write to us', soon: 'The mail opens as soon as GigaMail is ready.', star: 'Star it on GitHub', why: '(helps others find GigaMail)' },
     zh: { msg: 'GigaMail 正在启动…', slow: '安装或更新后的首次启动可能需要多几秒钟。',
       first: { update: '更新后的首次启动会稍慢一些，仅此一次。', welcome: '安装后的首次启动会稍慢一些，仅此一次。' },
       update: 'GigaMail {v} 的新功能', welcome: '欢迎使用 GigaMail', ready: 'GigaMail 已就绪。', late: 'GigaMail 的启动时间比平时长。', anyway: '您仍可打开它，邮件可能稍后显示。', open: '打开 GigaMail',
-      all: '更多', write: '联系我们', soon: 'GigaMail 就绪后会打开邮件。', star: '在 GitHub 上加星' },
+      all: '更多', write: '联系我们', soon: 'GigaMail 就绪后会打开邮件。', star: '在 GitHub 上加星', why: '（让更多人发现 GigaMail）' },
   };
   const has = (l) => Object.prototype.hasOwnProperty.call(TEXTS, l);
   const query = new URLSearchParams(location.search);
@@ -71,6 +71,9 @@
       if (icon) a.className = icon;
       $('links').append(a);
     });
+    const why = document.createElement('span');
+    why.className = 'why'; why.textContent = t.why;
+    $('links').append(why);
   }
   button.textContent = t.open;
   button.addEventListener('click', () => { button.disabled = true; window.startAPI.open(); });

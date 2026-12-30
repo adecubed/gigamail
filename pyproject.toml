@@ -18,6 +18,9 @@ dependencies = [
     "mcp>=2.0.0",
     "msal>=1.28",
     "requests>=2.31",
+    # The list of authorities a mail server's certificate is checked against,
+    # next to the system's (core/tls.py).
+    "certifi",
     "cryptography>=42",
     # OpenPGP end-to-end mail encryption (core/pgp.py): Sequoia, Rust, with
     # wheels for Windows, macOS and Linux.

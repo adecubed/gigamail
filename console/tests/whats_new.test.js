@@ -185,6 +185,10 @@ test('the notes are drawn as text, and the web links go to the system browser', 
   ]);
   assert.deepEqual(links.map((a) => a.textContent), ['Altro', 'Scrivici', 'Metti una stella su GitHub']);
   assert.deepEqual(links.map((a) => a.className), ['', '', 'star']);
+  const why = d.querySelector('#links .star + .why');
+  assert.equal(why.textContent, '(aiuta altri a trovare GigaMail)', 'what a star is for, beside the link and not part of it');
+  assert.equal(splash(`lang=en&notes=update&v=${NEW}&os=win32`).d.querySelector('.why').textContent, '(helps others find GigaMail)');
+  assert.equal(splash(`lang=zh&notes=update&v=${NEW}&os=win32`).d.querySelector('.why').textContent, '（让更多人发现 GigaMail）');
 });
 
 test('"Write to us" writes with GigaMail, not with the mail program of the system', async () => {

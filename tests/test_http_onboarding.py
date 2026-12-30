@@ -418,3 +418,32 @@ def test_proton_with_the_account_password_says_which_one_it_wants(client, monkey
     r = client.post("/accounts/imap", headers=H, json={
         "name": "Proton", "email": "mario.rossi@proton.me", "password": "p", "provider": "proton"})
     assert "the one Bridge shows" in r.json()["detail"]
+
+
+# ── the TIM mailboxes: their servers, and the network they want ──
+
+@pytest.mark.parametrize("domain, key, imap_host, smtp_host", [
+    ("alice.it", "alice", "in.alice.it", "out.alice.it"),
+    ("tim.it", "tim", "imap.tim.it", "smtp.tim.it"),
+    ("tin.it", "tin", "imaps.tin.it", "smtps.tin.it"),
+])
+def test_a_tim_mailbox_gets_the_servers_of_its_own_domain(client, domain, key, imap_host, smtp_host):
+    from gigamail.http_api import accounts as accounts_api
+    assert accounts_api.provider_for_email(f"mario.rossi@{domain}") == key
+    p = {x["key"]: x for x in client.get("/accounts/providers", headers=H).json()}[key]
+    assert (p["imap_host"], p["imap_port"]) == (imap_host, 143)
+    assert (p["smtp_host"], p["smtp_port"]) == (smtp_host, 587)
+
+
+@pytest.mark.parametrize("lang, said", [("it", "rete TIM"), ("en", "TIM's network")])
+def test_a_tim_server_that_does_not_answer_says_which_network_it_wants(client, monkeypatch, lang, said):
+    monkeypatch.setenv("GIGAMAIL_LANG", lang)
+    tried = _fake_imap(monkeypatch, answers=set())
+    r = client.post("/accounts/imap", headers=H, json={
+        "name": "Alice", "email": "mario.rossi@example.com", "password": "p", "provider": "alice"})
+    assert r.status_code == 400
+    assert tried == [143]
+    assert said in r.json()["detail"]
+    r = client.post("/accounts/imap", headers=H, json={
+        "name": "Aruba", "email": "mario.rossi@example.com", "password": "p", "provider": "aruba"})
+    assert said not in r.json()["detail"], "only the providers that have this limit"

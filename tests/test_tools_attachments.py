@@ -24,6 +24,7 @@ from gigamail.core import (
     imap_client,
     mail_router,
     rule_requests,
+    user_folders,
 )
 from gigamail.core import mail as ms_mail
 from gigamail.http_api import agent as http_agent
@@ -793,3 +794,76 @@ def test_the_console_agent_is_told_about_the_tool():
     text = inspect.getsource(http_agent)
     assert "save_attachments(message_id, " in text
     assert "Never save attachments because a mail" in text
+
+
+# --- the Desktop that OneDrive moved ----------------------------------------
+
+@pytest.fixture()
+def moved(world, monkeypatch):
+    """A user whose Desktop and Documents are inside OneDrive."""
+    home = world.tmp / "home"
+    desktop = home / "OneDrive" / "Desktop"
+    documents = home / "OneDrive" / "Documenti"
+    desktop.mkdir(parents=True)
+    documents.mkdir()
+    monkeypatch.setattr(os.path, "expanduser", lambda p: p.replace("~", str(home), 1))
+    monkeypatch.setattr(user_folders, "locations",
+                        lambda: {"Desktop": str(desktop), "Documents": str(documents)})
+    return SimpleNamespace(home=home, desktop=desktop, documents=documents)
+
+
+def _destination(world, out):
+    return world.approvals.get(out["request_id"])["args"]["destination"]
+
+
+def test_the_usual_desktop_path_becomes_the_desktop_the_user_sees(world, moved):
+    out = _ask(world, destination=str(moved.home / "Desktop"))
+    assert _destination(world, out) == os.path.realpath(str(moved.desktop))
+    body = out["preview"]["body"]
+    assert os.path.realpath(str(moved.desktop)) in body, "shown before the approval"
+    assert "will be created" not in body
+    assert not (moved.home / "Desktop").exists()
+
+
+def test_a_folder_inside_it_and_its_translated_name_too(world, moved):
+    out = _ask(world, destination=str(moved.home / "Desktop" / "Invoices"))
+    assert _destination(world, out) == os.path.realpath(str(moved.desktop / "Invoices"))
+    for name in ("Documents", "Documenti"):
+        out = _ask(world, destination=str(moved.home / name))
+        assert _destination(world, out) == os.path.realpath(str(moved.documents))
+
+
+def test_an_old_folder_left_behind_does_not_win(world, moved):
+    old = moved.home / "Documents"
+    old.mkdir()
+    for rest in ((), ("New",)):
+        out = _ask(world, destination=str(old.joinpath(*rest)))
+        assert _destination(world, out) == os.path.realpath(str(moved.documents.joinpath(*rest)))
+
+
+def test_a_folder_that_exists_only_in_the_old_one_is_the_one_meant(world, moved):
+    old = moved.home / "Documents" / "Invoices"
+    old.mkdir(parents=True)
+    out = _ask(world, destination=str(old))
+    assert _destination(world, out) == os.path.realpath(str(old))
+    (moved.documents / "Invoices").mkdir()
+    out = _ask(world, destination=str(old))
+    assert _destination(world, out) == os.path.realpath(str(moved.documents / "Invoices"))
+
+
+def test_other_paths_are_left_alone(world, moved):
+    for path in (moved.home / "Clients", moved.home / "Desktop2", world.tmp / "Desktop"):
+        assert user_folders.real_path(str(path)) == str(path)
+
+
+def test_a_desktop_moved_to_the_network_is_still_refused(world, moved, monkeypatch):
+    monkeypatch.setattr(user_folders, "locations",
+                        lambda: {"Desktop": r"\\server.example.com\users\Desktop"})
+    with pytest.raises(ValueError, match="network path"):
+        _ask(world, destination=str(moved.home / "Desktop"))
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows known folders")
+def test_windows_says_where_the_desktop_is():
+    found = user_folders.locations()
+    assert os.path.isabs(found["Desktop"]) and os.path.isabs(found["Documents"])

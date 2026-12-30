@@ -22,6 +22,7 @@ from email.mime.text import MIMEText
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
+from . import tls
 from .addresses import split_addresses
 from .html_text import html_to_text
 
@@ -298,7 +299,7 @@ def _connect_first(open_one, hosts: List[str]):
 def _tls_context(imap_host: str, imap_port: int, email_addr: str,
                  local: bool = False) -> ssl.SSLContext:
     """local: the connection goes to a verified loopback address."""
-    ctx = ssl.create_default_context()
+    ctx = tls.client_context()
     if local or (str(imap_host).lower(), int(imap_port),
             str(email_addr).lower()) in _TLS_NON_VERIFICATO:
         ctx.check_hostname = False
@@ -1996,7 +1997,7 @@ def send_message(
     tls_verified = not insecure_tls and not local_addrs
     connect_hosts = local_addrs or [smtp_host]
     try:
-        ctx = ssl.create_default_context()
+        ctx = tls.client_context()
         if not tls_verified:
             ctx.check_hostname = False
             ctx.verify_mode = ssl.CERT_NONE
