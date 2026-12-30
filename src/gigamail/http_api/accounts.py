@@ -79,7 +79,9 @@ def split_group(group_id: int):
 # here. 465 is implicit TLS, any other SMTP port is STARTTLS (send_message).
 # Every entry was checked by connecting to its servers (no login). "domains"
 # lets the console pick the provider from the address the user types;
-# "app_password" marks the ones that refuse the account's normal password.
+# "app_password" marks the ones that refuse the account's normal password,
+# "tim_only" the ones that answer mail programs only on some networks: those
+# servers are the ones of TIM's own guide.
 IMAP_PROVIDERS = {
     "aruba":   {"name": "Aruba", "imap_host": "imaps.aruba.it", "imap_port": 993,
                 "smtp_host": "smtps.aruba.it", "smtp_port": 465,
@@ -96,6 +98,15 @@ IMAP_PROVIDERS = {
     "virgilio": {"name": "Virgilio", "imap_host": "in.virgilio.it", "imap_port": 993,
                  "smtp_host": "out.virgilio.it", "smtp_port": 465,
                  "domains": ["virgilio.it"]},
+    "alice":   {"name": "Alice", "imap_host": "in.alice.it", "imap_port": 143,
+                "smtp_host": "out.alice.it", "smtp_port": 587,
+                "domains": ["alice.it"], "tim_only": True},
+    "tim":     {"name": "TIM", "imap_host": "imap.tim.it", "imap_port": 143,
+                "smtp_host": "smtp.tim.it", "smtp_port": 587,
+                "domains": ["tim.it"], "tim_only": True},
+    "tin":     {"name": "Tin.it", "imap_host": "imaps.tin.it", "imap_port": 143,
+                "smtp_host": "smtps.tin.it", "smtp_port": 587,
+                "domains": ["tin.it"], "tim_only": True},
     "yahoo":   {"name": "Yahoo", "imap_host": "imap.mail.yahoo.com", "imap_port": 993,
                 "smtp_host": "smtp.mail.yahoo.com", "smtp_port": 465,
                 "domains": ["yahoo.com", "yahoo.it", "ymail.com", "rocketmail.com"],
@@ -254,7 +265,7 @@ def _bridge_error(kind: str) -> HTTPException:
 
 
 def _imap_error(kind: str, host: str, ports: list, app_password: bool,
-                e: Exception, bridge: bool = False) -> HTTPException:
+                e: Exception, bridge: bool = False, tim_only: bool = False) -> HTTPException:
     if bridge and kind in ("auth", "unreachable"):
         return _bridge_error(kind)
     tried = _say(" e ", " and ").join(str(p) for p in ports)
@@ -286,6 +297,14 @@ def _imap_error(kind: str, host: str, ports: list, app_password: bool,
             "stata inviata. Controlla il nome del server.",
             f"The server {host} has a security certificate that is not valid, so the password was "
             "not sent. Check the server's name.")
+    elif tim_only:
+        msg = _say(
+            f"Il server {host} (porta {tried}) non risponde. TIM fa entrare i programmi di posta "
+            "solo se la casella è associata a una linea TIM attiva o se sei collegato alla rete TIM: "
+            "altrimenti resta la webmail. Prova dalla linea o dall'hotspot di un telefono TIM.",
+            f"The server {host} (port {tried}) does not answer. TIM lets mail programs in only if "
+            "the mailbox belongs to an active TIM line or if you are on TIM's network: otherwise "
+            "there is the webmail. Try from a TIM line or the hotspot of a TIM phone.")
     else:
         msg = _say(
             f"Non riesco a collegarmi a {host} (porta {tried}). Controlla il nome del server IMAP "
@@ -299,7 +318,7 @@ def _imap_error(kind: str, host: str, ports: list, app_password: bool,
 
 def _verify_imap_login(host: str, port: int, email: str, password: str,
                        fallback: bool = False, app_password: bool = False,
-                       bridge: bool = False) -> int:
+                       bridge: bool = False, tim_only: bool = False) -> int:
     """Log in before saving: a wrong password must fail here, not at the
     first sync. Returns the port that worked: with `fallback`, the other
     usual port is tried when the given one does not answer."""
@@ -313,7 +332,8 @@ def _verify_imap_login(host: str, port: int, email: str, password: str,
             kind = _imap_failure(e)
             if kind != "unreachable":
                 # The server answered, or cannot exist: another port changes nothing.
-                raise _imap_error(kind, host, tried + [p], app_password, e, bridge) from e
+                raise _imap_error(kind, host, tried + [p], app_password, e, bridge,
+                                  tim_only) from e
             tried.append(p)
             last = e
             continue
@@ -322,14 +342,15 @@ def _verify_imap_login(host: str, port: int, email: str, password: str,
         except Exception:
             pass
         return p
-    raise _imap_error("unreachable", host, tried, app_password, last, bridge) from last
+    raise _imap_error("unreachable", host, tried, app_password, last, bridge, tim_only) from last
 
 
 def _smtp_answers(host: str, port: int) -> bool:
     """Does the sending server answer, encrypted, on this port? No login."""
     import smtplib
-    import ssl
-    ctx = ssl.create_default_context()
+
+    from gigamail.core import tls
+    ctx = tls.client_context()
     try:
         if int(port) == 465:
             server = smtplib.SMTP_SSL(host, port, context=ctx, timeout=SMTP_PROBE_TIMEOUT)
@@ -373,7 +394,8 @@ def add_imap(req: ImapAccountRequest):
     hosts["imap_port"] = _verify_imap_login(
         hosts["imap_host"], asked_imap, email, req.password,
         fallback=by_hand, app_password=bool(preset.get("app_password")) and not req.imap_host,
-        bridge=bool(preset.get("bridge")) and not req.imap_host)
+        bridge=bool(preset.get("bridge")) and not req.imap_host,
+        tim_only=bool(preset.get("tim_only")) and not req.imap_host)
     if hosts["imap_port"] != asked_imap:
         notes.append(_say(
             f"Posta in arrivo: la porta {asked_imap} non rispondeva, uso la {hosts['imap_port']}.",

@@ -56,9 +56,9 @@
   list, the hidden fields were still sent and won: GigaMail tried the
   address and password of the new provider on the server typed before.
   The servers and ports are now sent only when "Custom" is selected.
-- **Connecting a mailbox is easier.** Fifteen more providers are ready
-  to pick, with nothing to look up: Virgilio, Yahoo, iCloud, Fastweb,
-  GMX, PEC Aruba, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho
+- **Connecting a mailbox is easier.** Eighteen more providers are
+  ready to pick, with nothing to look up: Virgilio, Alice, TIM, Tin.it,
+  Yahoo, iCloud, Fastweb, GMX, PEC Aruba, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho
   Mail, GoDaddy, Namecheap Private Email and Proton Mail (through Proton
   Mail Bridge on your computer, with the password Bridge shows). Type
   the address and the provider is chosen for you from its domain. For a
@@ -71,7 +71,15 @@
   do: a refused password (and when the provider wants an app password),
   a server name that does not exist, a certificate that is not valid, or
   a server that does not answer, which can also mean that the provider
-  offers no IMAP or only from its own network.
+  offers no IMAP or only from its own network. For Alice, TIM and Tin.it
+  it says it plainly: TIM lets mail programs in only for a mailbox tied
+  to an active TIM line, or from TIM's own network.
+- **Fix: a valid certificate could be refused on Windows.** Windows adds
+  an authority to its list only when one of its own programs meets it, so
+  on some PCs a mail server with a recent one (TIM's, for example) was
+  said to have a certificate that is not valid, and the mailbox could not
+  be connected. GigaMail now also uses the list it ships with. The
+  certificate and the server's name are checked as before.
 - **Fix: Windows announced all the unread mail again.** When the mail
   server did not answer for a moment, the console read "no answer" as
   "nothing unread": at the next check every unread mail looked new and
