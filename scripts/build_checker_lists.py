@@ -32,7 +32,10 @@ from pathlib import Path
 SOURCES = {
     "phishing-database": {
         "kind": "phishing",
-        "urls": ["https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt"],
+        # The project serves its lists from its own host since they left the
+        # repository (the raw.githubusercontent.com address answers 404).
+        # Downloads are limited to about 6 a minute per address.
+        "urls": ["https://phish.co.za/latest/phishing-domains-ACTIVE.txt"],
         "license": "MIT, https://github.com/Phishing-Database/Phishing.Database",
     },
     "phishing-filter": {
