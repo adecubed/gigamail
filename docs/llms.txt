@@ -49,6 +49,7 @@ Key facts:
 ## Articles
 
 - [Blog](https://gigamail.ai/blog/): notes from building GigaMail, one problem per article
+- [The agent can save a mail's attachments, but only the files you saw](https://gigamail.ai/blog/save-attachments-only-what-you-saw.html): GigaMail 0.6.11 save_attachments; the agent asks, you see each file and the folder and approve at the PC, and only those files are written.
 - [A mail says "install the attachment": the program never reaches the agent](https://gigamail.ai/blog/programs-never-reach-the-agent.html): GigaMail 0.6.7; executable attachments are not downloaded by the agent, flagged in the mail, replaced in the archive by a note, released only to a person.
 - [An email agent can search the web, but only a question you approved](https://gigamail.ai/blog/web-search-one-approved-question.html): GigaMail 0.6.9 web_search; the agent asks, you read and approve the exact question at the PC, a closed run with no mail or files searches; what leaves and what does not
 - [Two attacks on email assistants that contain no instruction](https://gigamail.ai/blog/phantommail-hidden-fact-impostor-reply.html): the PhantomMail paper (arXiv, 19 December 2026) on a false fact hidden in HTML and an impostor reply in a real thread; what it measured and what GigaMail covers
