@@ -243,6 +243,18 @@ details[open]>summary{opacity:.85}
       <code style="background: var(--p-tint); color: var(--p-accentText); border-radius: 10px; padding: 8px 14px; font-size: 15px">pip install gigamail</code>
     </div>
     <p style="margin: 22px 0 0; font-size: 15px; color: var(--p-muted)"><a href="https://github.com/adecubed/gigamail/releases/latest" style="color: var(--p-accentText); font-weight: 600">All releases and checksums →</a></p>
+    <div id="updates" style="max-width: 980px; margin: 48px auto 0; background: var(--p-panel); border: 1px solid var(--p-line); border-radius: 18px; padding: 22px; text-align: left">
+      <p style="margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-accentText); font-weight: 700">Release updates</p>
+      <p style="margin: 6px 0 0; font-size: 22px; font-weight: 700">One email when a new version comes out.</p>
+      <p style="margin: 6px 0 0; color: var(--p-muted)">What it brings, nothing else. One click to unsubscribe.</p>
+      <form action="https://buttondown.com/api/emails/embed-subscribe/gigamail" method="post" target="_blank" data-newsletter style="margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 10px">
+        <label for="sub-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Your email</label>
+        <input id="sub-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" style="flex: 1 1 240px; min-width: 0; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--p-line); background: var(--p-bg); color: var(--p-ink)">
+        <input type="hidden" name="embed" value="1">
+        <button type="submit" style="font: inherit; font-size: 17px; font-weight: 700; background: var(--p-accent); color: #fff; border: 0; border-radius: 12px; padding: 12px 22px; cursor: pointer">Subscribe</button>
+      </form>
+      <p style="margin: 10px 0 0; font-size: 13px; color: var(--p-muted)">Sent by Buttondown; you confirm from the first email. <a href="./privacy.html#newsletter" style="color: var(--p-accentText)">Privacy</a></p>
+    </div>
   </section>
 
 
@@ -354,6 +366,8 @@ if (device === 'desktop' && pick) {
 import {install} from './exit-intent.js';
 import {track} from './business/analytics.js';
 document.querySelectorAll('[data-agent-form]').forEach((a) => a.addEventListener('click', () => track('agent_form', {})));
+// Count subscriptions to release updates; the form itself posts to Buttondown.
+document.querySelectorAll('form[data-newsletter]').forEach((f) => f.addEventListener('submit', () => track('newsletter_subscribe', {})));
 import {install as navBubbles} from './nav-bubbles.js';
 import {install as howItWorks} from './how-it-works.js';
 install();
