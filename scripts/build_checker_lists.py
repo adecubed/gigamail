@@ -12,7 +12,7 @@ published on the `checker-data` branch (no history: each run replaces it):
 
 Sources (each named with its license in NOTICE.md of the branch):
 Phishing.Database (MIT), phishing-filter by curben (lists CC BY-SA 4.0),
-URLhaus by abuse.ch (CC0), the Tranco list.
+URLhaus by abuse.ch (CC0), NetAPI (CC BY 4.0), the Tranco list.
 
     python scripts/build_checker_lists.py OUT_DIR
 """
@@ -43,6 +43,14 @@ SOURCES = {
         "urls": ["https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt",
                  "https://curbengh.github.io/malware-filter/phishing-filter-domains.txt"],
         "license": "CC BY-SA 4.0, https://gitlab.com/malware-filter/phishing-filter (from OpenPhish and Phishing.Database)",
+    },
+    "netapi": {
+        "kind": "phishing",
+        # Phishing domains confirmed by CERT Polska plus NetAPI's own
+        # detection; suggested by its maintainer in issue #202. CC BY 4.0 asks
+        # for a link to the page below wherever the data is shown.
+        "urls": ["https://netapi.com/api2/netapi-compromised-domains-short.txt"],
+        "license": "CC BY 4.0, https://netapi.com/compromised-urls/",
     },
     "urlhaus": {
         "kind": "malware",
@@ -176,7 +184,7 @@ def build(bad: dict[str, list[str]], tranco: list[str], out: Path, fetched: dict
     notice += [f"- {n}: {SOURCES[n]['license']}" for n in bad]
     notice += ["", f"Popular sites: {TRANCO_LICENSE}.", "",
                "The hashed lists are an adaptation of those sources and are shared under the same terms: "
-               "CC BY-SA 4.0 for what comes from phishing-filter.", ""]
+               "CC BY-SA 4.0 for what comes from phishing-filter, CC BY 4.0 for what comes from NetAPI.", ""]
     (out / "NOTICE.md").write_text("\n".join(notice), encoding="utf-8")
     return meta
 

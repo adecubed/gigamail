@@ -214,6 +214,20 @@ def test_phishing_database_is_fetched_from_where_it_is_published():
                    for src in b.SOURCES.values() for u in src["urls"])
 
 
+def test_netapi_is_a_source_and_is_credited_with_a_link(tmp_path):
+    """CC BY 4.0: NetAPI asks for an active link to its page wherever the
+    data is shown or shared."""
+    b = _build_module()
+    page = "https://netapi.com/compromised-urls/"
+    src = b.SOURCES["netapi"]
+    assert src["kind"] == "phishing" and "CC BY 4.0" in src["license"] and page in src["license"]
+    b.build({"netapi": ["phish.example.net"]}, ["example.com"], tmp_path, {})
+    notice = (tmp_path / "NOTICE.md").read_text(encoding="utf-8")
+    assert page in notice and "CC BY 4.0 for what comes from NetAPI" in notice
+    for name in ("email-check.html", "credits.html"):
+        assert f'<a href="{page}">NetAPI</a> (CC BY 4.0)' in (DOCS / name).read_text(encoding="utf-8")
+
+
 def test_popular_sites_and_big_platforms_are_never_listed():
     b = _build_module()
     protected, big = {"example.com", "popular.example"}, {"example.com"}
