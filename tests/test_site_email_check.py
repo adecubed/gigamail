@@ -205,6 +205,15 @@ def test_list_parsing_handles_plain_and_hosts_files():
     assert b.parse_hosts(urls) == ["198.51.100.4", "mal.example.net"]
 
 
+def test_phishing_database_is_fetched_from_where_it_is_published():
+    """Its list files left the GitHub repository: the old raw address answers
+    404, and a source that cannot be fetched is skipped with a warning."""
+    b = _build_module()
+    assert b.SOURCES["phishing-database"]["urls"] == ["https://phish.co.za/latest/phishing-domains-ACTIVE.txt"]
+    assert not any("raw.githubusercontent.com/Phishing-Database" in u
+                   for src in b.SOURCES.values() for u in src["urls"])
+
+
 def test_popular_sites_and_big_platforms_are_never_listed():
     b = _build_module()
     protected, big = {"example.com", "popular.example"}, {"example.com"}
