@@ -58,20 +58,9 @@
   </picture>
 </p>
 
-## Novedades de la 0.6.11
-
-<table>
-  <tr><th align="left" valign="top">Watcher</th><td>Te avisa del correo nuevo aunque GigaMail esté cerrado, con unos 70 MB de RAM. Tú eliges las cuentas.</td></tr>
-  <tr><th align="left" valign="top">Responder desde la notificación</th><td>En Windows: escribe unas palabras o pide un borrador a tu agente, sin abrir la consola.</td></tr>
-  <tr><th align="left" valign="top">To read</th><td>Un botón muestra solo los correos que aún no has leído.</td></tr>
-  <tr><th align="left" valign="top">Guardar adjuntos con solo pedirlo</th><td>«Guarda los adjuntos de este correo en el escritorio»: el agente lo prepara, tú ves cada archivo y la carpeta, y apruebas.</td></tr>
-  <tr><th align="left" valign="top">Dale archivos a tu agente</th><td>Arrástralos a la barra del agente o usa el clip.</td></tr>
-  <tr><th align="left" valign="top">Toda la conversación</th><td>Debajo de la respuesta, mientras la escribes.</td></tr>
-  <tr><th align="left" valign="top">Búsqueda en el archivo</th><td>Busca en todo tu correo en tu PC, también en el que el servidor ya no tiene.</td></tr>
-  <tr><th align="left" valign="top">Cualquier cuenta IMAP</th><td>Añade cualquier buzón que tenga un servidor IMAP y uno SMTP. Para otros 18 proveedores (Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail y otros) los servidores ya vienen rellenados.</td></tr>
-</table>
-
 ## Lo que funciona hoy
+
+Todo esto está en la 0.6.11, la versión actual. Novedades de esta versión: el watcher, responder desde la notificación, To read, guardar adjuntos con solo pedirlo, archivos para tu agente, toda la conversación debajo de la respuesta, la búsqueda en el archivo y 18 proveedores más con los servidores ya rellenados.
 
 <table>
   <tr><th align="left" valign="top">Cuentas</th><td>Microsoft 365 y Outlook (Microsoft Graph, o IMAP con una contraseña de aplicación); Gmail y Google Workspace (IMAP con una contraseña de aplicación); Aruba, Libero y diecisiete más con los servidores ya rellenados (Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap); Proton Mail a través de Proton Bridge (STARTTLS); cualquier otro servidor IMAP y SMTP.</td></tr>

@@ -58,20 +58,9 @@
   </picture>
 </p>
 
-## 0.6.11 新功能
-
-<table>
-  <tr><th align="left" valign="top">监视程序</th><td>关闭 GigaMail 也能通知你新邮件，约占 70 MB 内存。账户由你选择。</td></tr>
-  <tr><th align="left" valign="top">从通知直接回复</th><td>在 Windows 上：写几个字，或让代理起草，无需打开控制台。</td></tr>
-  <tr><th align="left" valign="top">待读</th><td>一个按钮，只显示你还没读的邮件。</td></tr>
-  <tr><th align="left" valign="top">一句话保存附件</th><td>"把这封邮件的附件保存到桌面"：代理准备好，你先看到每个文件和文件夹，再批准。</td></tr>
-  <tr><th align="left" valign="top">把文件交给代理</th><td>拖到代理栏，或用回形针添加。</td></tr>
-  <tr><th align="left" valign="top">完整的对话</th><td>写回复时，就在下方显示。</td></tr>
-  <tr><th align="left" valign="top">归档搜索</th><td>在你的电脑上搜索全部邮件，包括服务器上已不存在的。</td></tr>
-  <tr><th align="left" valign="top">任何 IMAP 账户</th><td>任何有 IMAP 和 SMTP 服务器的邮箱都能添加。另有 18 家服务商（Yahoo、iCloud、Alice、TIM、PEC Aruba、Fastmail 等）的服务器现已预先填好。</td></tr>
-</table>
-
 ## 现在能做什么
+
+以下全部功能都在当前版本 0.6.11 中。本版新增：监视程序、从通知直接回复、待读、一句话保存附件、把文件交给代理、回复下方显示完整对话、归档搜索，以及另外 18 家服务商的服务器预先填好。
 
 <table>
   <tr><th align="left" valign="top">账户</th><td>Microsoft 365 和 Outlook（Microsoft Graph，或用应用专用密码走 IMAP）；Gmail 和 Google Workspace（用应用专用密码走 IMAP）；Aruba、Libero 以及另外十七家，服务器已预先填好（Virgilio、Alice、TIM、Tin.it、Fastweb、PEC Aruba、Yahoo、iCloud、GMX、AOL、AT&T、Comcast / Xfinity、Fastmail、mail.com、Zoho Mail、GoDaddy、Namecheap）；Proton Mail 通过 Proton Bridge（STARTTLS）；以及任何其他 IMAP 和 SMTP 服务器。</td></tr>

@@ -64,20 +64,9 @@ option) any later version. See the LICENSE file for details.
   </p>
 </div>
 
-## New in 0.6.11
-
-<table>
-  <tr><th align="left" valign="top">Watcher</th><td>Tells you about new mail even with GigaMail closed, in about 70 MB of RAM. You choose the accounts.</td></tr>
-  <tr><th align="left" valign="top">Reply from the notification</th><td>On Windows: write a few words or ask your agent for a draft, without opening the console.</td></tr>
-  <tr><th align="left" valign="top">To read</th><td>One button shows only the mail you have not read yet.</td></tr>
-  <tr><th align="left" valign="top">Save attachments by asking</th><td>"Save the attachments of this mail on the desktop": the agent prepares it, you see each file and the folder, and approve.</td></tr>
-  <tr><th align="left" valign="top">Give files to your agent</th><td>Drop them in the agent bar, or use the paperclip.</td></tr>
-  <tr><th align="left" valign="top">The whole conversation</th><td>Under the reply while you write it.</td></tr>
-  <tr><th align="left" valign="top">Archive search</th><td>Search all your mail on your PC, also what the server no longer has.</td></tr>
-  <tr><th align="left" valign="top">Any IMAP account</th><td>Add any mailbox that has an IMAP and an SMTP server. For 18 more providers (Yahoo, iCloud, Alice, TIM, PEC Aruba, Fastmail and others) the servers are now filled in for you.</td></tr>
-</table>
-
 ## What works today
+
+All of this is in 0.6.11, the current version. New in this release: the watcher, reply from the notification, To read, saving attachments by asking, files for your agent, the whole conversation under the reply, archive search, and 18 more providers filled in.
 
 <table>
   <tr><th align="left" valign="top">Accounts</th><td>Microsoft 365 and Outlook (Microsoft Graph, or IMAP with an app password); Gmail and Google Workspace (IMAP with an app password); Aruba, Libero and seventeen more with the servers already filled in (Virgilio, Alice, TIM, Tin.it, Fastweb, PEC Aruba, Yahoo, iCloud, GMX, AOL, AT&T, Comcast / Xfinity, Fastmail, mail.com, Zoho Mail, GoDaddy, Namecheap); Proton Mail through Proton Bridge (STARTTLS); any other IMAP and SMTP server.</td></tr>
