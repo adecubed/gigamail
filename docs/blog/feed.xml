@@ -8,6 +8,13 @@
   <language>en</language>
   <!-- newest first -->
   <item>
+    <title>The agent can save a mail&apos;s attachments, but only the files you saw</title>
+    <link>https://gigamail.ai/blog/save-attachments-only-what-you-saw.html</link>
+    <guid isPermaLink="true">https://gigamail.ai/blog/save-attachments-only-what-you-saw.html</guid>
+    <pubDate>Fri, 01 Jan 2027 09:00:00 +0000</pubDate>
+    <description>GigaMail 0.6.11 lets the agent ask to save a mail&apos;s attachments into a folder of your PC. You see each file and the folder, approve at the PC, and only those files are written.</description>
+  </item>
+  <item>
     <title>A mail says &quot;install the attachment&quot;: the program never reaches the agent</title>
     <link>https://gigamail.ai/blog/programs-never-reach-the-agent.html</link>
     <guid isPermaLink="true">https://gigamail.ai/blog/programs-never-reach-the-agent.html</guid>
