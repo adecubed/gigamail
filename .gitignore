@@ -38,3 +38,7 @@ demo_video/.frame/
 demo_video/.montaggio/
 demo_video/video/*.json
 demo_video/video/*.srt
+
+# pytest-cov
+.coverage
+coverage.xml
